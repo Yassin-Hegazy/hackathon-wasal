@@ -4,13 +4,14 @@ If these fail, the later engine tests would pass or fail for the wrong reason.
 """
 
 import networkx as nx
+import numpy as np
 
 from wasl.synthetic import build_city, write_contract_files
 
 REQUIRED_EDGE_ATTRS = {"length", "highway", "lts", "is_arterial", "is_stairs", "sidewalk_quality",
                        "is_crossing", "crossing_type", "crossing_width_m"}
 REQUIRED_BLDG_COLS = {"bldg_id", "height_m", "height_var", "area_m2", "floors",
-                      "est_commuters", "source_layer", "geometry"}
+                      "est_commuters", "source_layer", "compound_id", "geometry"}
 
 
 def _node_at(g, city, dx, dy):
@@ -63,8 +64,22 @@ def test_south_cluster_only_via_ramps_or_stairs(city):
     assert not nx.has_path(smooth, city.station_node, south)
 
 
-def test_gate_and_safety_zones(city):
-    assert sum(d["is_gate"] for _, d in city.graph.nodes(data=True)) == 1
+def test_walled_compound_has_one_gate_facing_away(city):
+    g = city.graph
+    gates = [n for n, d in g.nodes(data=True) if d["is_gate"]]
+    assert len(gates) == 1 and g.nodes[gates[0]]["compound_id"] == "C-01"
+    inside = city.buildings[city.buildings.compound_id == "C-01"]
+    assert len(inside) == 4
+    walls = inside.total_bounds                          # no street node inside the compound
+    assert not any(walls[0] <= d["x"] <= walls[2] and walls[1] <= d["y"] <= walls[3]
+                   for _, d in g.nodes(data=True))
+    sx, sy = g.nodes[city.station_node]["x"], g.nodes[city.station_node]["y"]
+    gx, gy = g.nodes[gates[0]]["x"], g.nodes[gates[0]]["y"]
+    cx, cy = inside.geometry.union_all().centroid.coords[0]
+    assert np.hypot(gx - sx, gy - sy) > np.hypot(cx - sx, cy - sy)   # gate on the far side
+
+
+def test_safety_zones(city):
     z = city.safety_zones
     assert {"kind", "deduction", "reason", "verified", "evidence"} <= set(z.columns)
     verified_social = z[(z.kind == "social") & z.verified]

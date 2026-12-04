@@ -10,6 +10,8 @@ Layout in meters from the station (+x = east, +y = north):
          | LTS 3 collector y 500-1000: scooters need M-01's protected connector
     M-01 scooter dock (0, 1000)
     north grid         y 80-500       the "stranded" homes: 60 m away, wall-blocked
+    walled compound C-01, x 480-720 / y 110-360, east of the grid: no streets inside,
+        its only gate at (600, 400) on the north wall, facing away from the station
     ===== north carriageway  y = 80  (LTS 4) =====
           monorail median. Ways across: far-end U-turns at x = +-900,
           jaywalk links at x = 0 and 300 (people run across at the station),
@@ -18,7 +20,7 @@ Layout in meters from the station (+x = east, +y = north):
     ===== south carriageway  y = 20  (LTS 4) =====
     station (0, 0)
          | garage-ramp spine x = 0 (blocks wheelchairs) + a stairs shortcut
-    south cluster      y -150 to -350, compound gate at (200, -300)
+    south cluster      y -150 to -350
 """
 
 from dataclasses import dataclass
@@ -128,6 +130,7 @@ def build_city() -> City:
         b.line([(x, y) for y in grid_ys], RESIDENTIAL)
     for y in grid_ys[1:]:
         b.line([(-400, y), (400, y)], RESIDENTIAL)
+    b.line([(400, 400), (600, 400)], RESIDENTIAL)           # lane to compound C-01's gate
 
     b.line([(0, 500), (0, 1000)], COLLECTOR)                # busy collector to far north
     b.line([(0, 1000), (0, 1200)], RESIDENTIAL)
@@ -137,7 +140,8 @@ def build_city() -> City:
     b.line([(0, 0), (0, -400)], RAMP_SPINE)                 # south garage-ramp spine
     b.line([(-200, -300), (200, -300)], RAMP_SPINE)
     b.curved_edge([(0, 0), (-40, -100), (-100, -300)], STAIRS)   # stairs shortcut
-    b.g.nodes[b.node(200, -300)]["is_gate"] = True          # compound gate
+    gate = b.g.nodes[b.node(600, 400)]                      # C-01's only gate
+    gate["is_gate"], gate["compound_id"] = True, "C-01"
 
     # --- Buildings (one per block, heights vary so shadows vary) -------------
     rows = []
@@ -146,14 +150,16 @@ def build_city() -> City:
         + [(x, y) for x in (-100, 100) for y in (1050, 1150)]                   # far north
         + [(x, y) for x in (-100, 100) for y in (-150, -250, -350)]             # south
     )
-    for i, (cx, cy) in enumerate(centers):
+    compound = [(x, y) for x in (530, 670) for y in (160, 300)]                # inside C-01
+    for i, (cx, cy) in enumerate(centers + compound):
         floors = 3 + (i * 5) % 4                            # 3-6 floors, deterministic
         foot = box(x0 + cx - 20, y0 + cy - 20, x0 + cx + 20, y0 + cy + 20)
         rows.append(dict(
             bldg_id=f"B-{i:03d}", height_m=floors * 3.2, height_var=0.0,
             area_m2=foot.area, floors=floors,
             est_commuters=floors * 12,                      # placeholder density
-            source_layer="GlobalBuildingAtlas", geometry=foot,
+            source_layer="GlobalBuildingAtlas",
+            compound_id="C-01" if (cx, cy) in compound else None, geometry=foot,
         ))
     buildings = gpd.GeoDataFrame(rows, crs=CRS)
 

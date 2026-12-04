@@ -51,7 +51,10 @@ def test_curved_geometry_is_read(net):
 
 
 def test_gate_node(net):
-    assert net.is_gate.sum() == 1 and net.is_gate[node_at(net, 200, -300)]
+    gate = node_at(net, 600, 400)
+    assert net.is_gate.sum() == 1 and net.is_gate[gate]
+    assert net.gate_compound[gate] == "C-01"
+    assert set(net.gate_compound) == {"", "C-01"}             # only gates carry an id
 
 
 def test_station_found(net):
