@@ -145,6 +145,16 @@ class Params:
         "car_trip_km_one_way": 20.0,
         "car_gco2_per_km": 170.0})           # EU JRC in-use fleet estimate (166 petrol / 170 diesel)
 
+    # --- Building shadows (shadows.py). Not perturbed. ------------------------------
+    use_shadows: bool = True          # False: every street unshaded (the old behavior)
+    shadow_date: str = "2026-07-15"   # a hot summer day; times are Cairo local time
+    max_shadow_m: float = 300.0       # a low sun doesn't make kilometre-long shadows
+    # Half the width of the strip people walk in along each street type, in meters:
+    # shade counts on the sidewalks, not just the centerline.
+    shade_halfwidth_m: dict = field(default_factory=lambda: {
+        "trunk": 15.0, "primary": 15.0, "secondary": 12.0, "tertiary": 8.0,
+        "residential": 5.0, "service": 5.0, "footway": 2.0, "path": 2.0, "default": 5.0})
+
     # Technical constants (not perturbed).
     shade_fix_sigma: float = 0.9      # a shade fix makes an edge at least 90% shaded
     snap_tol_m: float = 15.0
@@ -208,6 +218,11 @@ SOURCES = {
     "grave_social_block": "Team rule: a woman walking at 19:30 avoids grave social danger",
     "scooter_personas": "Team rule: only captive and choice riders may scoot",
     "shade_fix_sigma": "Team assumption: a shade fix leaves an edge at least 90% shaded at 13:30",
+    "shadow_date": "Team scenario: building shadows on a hot July day (Cairo local time, "
+                   "UTC+3), sun position from pvlib",
+    "max_shadow_m": "Team assumption: shadows are capped at 300 m when the sun is low",
+    "shade_halfwidth_m": "Team assumption: the half-width of the walking strip shaded along "
+                         "each street type (sidewalks on both sides of the carriageway)",
     "detour_factor": "Team assumption: door-to-street walks are 1.2x the straight line",
     "share.wheelchair": "Team TOD parameter table, assumption (wheelchair users and elderly)",
     "share.captive": "Team TOD parameter table, assumption (no car); the rest are choice riders",
@@ -242,7 +257,7 @@ SOURCES = {
     "known_limitations": "Model scope: what the robustness checks and the parameters don't cover",
 }
 # Params fields that are settings or plumbing, not assumptions about the world.
-NOT_ASSUMED = ("speed_class", "jaywalk_count_personas", "route_runs", "budget_tiers",
+NOT_ASSUMED = ("use_shadows", "speed_class", "jaywalk_count_personas", "route_runs", "budget_tiers",
                "headline_budget", "max_exhaustive", "robustness_draws", "robustness_top_k",
                "cost_draws", "metric_draws", "snap_tol_m", "station_warn_m", "epsilon")
 
@@ -258,6 +273,10 @@ def known_limitations(p: "Params") -> list:
         "Behavioral parameters (S-curve, persona shares and sensitivities, time weights) "
         "come from the literature and team assumptions; they are not calibrated to "
         "observed Narges ridership.",
+        "Only buildings cast shade: street trees and the monorail viaduct are not "
+        "modeled. This errs toward more heat, so today's walks look worse than they "
+        "are; where trees or the viaduct already shade a street, a shade fix is worth "
+        "less than the model says.",
     ]
 
 

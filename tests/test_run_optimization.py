@@ -118,10 +118,11 @@ def test_assumptions_list_every_assumed_param(data):
 
 def test_assumptions_list_the_known_limitations(data):
     limits = data["assumptions"]["known_limitations"]["value"]
-    assert len(limits) == 3
+    assert len(limits) == 4
     assert "fit the top budget at base prices" in limits[0]
     assert "top 20 bundles" in limits[1]
     assert "not calibrated to observed Narges ridership" in limits[2]
+    assert "trees and the monorail viaduct are not modeled" in limits[3]
 
 
 def test_budgets_shape_and_rounding(data):
