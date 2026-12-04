@@ -3,11 +3,11 @@
     "mock": false,
     "mock_note": "Real engine output (not a mock).",
     "synthetic": true,
-    "generated_at": "2026-12-04T17:52:37+00:00",
+    "generated_at": "2026-12-04T18:17:01+00:00",
     "search_path": "exhaustive",
     "n_feasible": 64,
     "n_evaluated": 64,
-    "runtime_s": 76.2,
+    "runtime_s": 19.8,
     "station_name": "Narges Monorail Station",
     "lat": 30.025453,
     "lon": 31.459884,
@@ -264,6 +264,14 @@
     "monorail_marginal_gco2": {
       "value": 0.0,
       "source": "ASSUMED 0: the trains run on the same timetable either way"
+    },
+    "known_limitations": {
+      "value": [
+        "Cost robustness only re-picks among bundles that fit the top budget at base prices (the ones the search scored): a bundle that would only fit once costs fall is never considered.",
+        "Demand robustness re-scores a shortlist (the top 20 bundles per tier) in each draw, not every feasible bundle.",
+        "Behavioral parameters (S-curve, persona shares and sensitivities, time weights) come from the literature and team assumptions; they are not calibrated to observed Narges ridership."
+      ],
+      "source": "Model scope: what the robustness checks and the parameters don't cover"
     }
   },
   "candidates": [
@@ -452,6 +460,8 @@
       "target_funder": "Rabbit / Baddel"
     }
   ],
+  "snap_failures": [],
+  "data_gaps": [],
   "corridor_ranking": [
     {
       "id": "X-01",
@@ -482,20 +492,20 @@
     },
     {
       "id": "X-04",
-      "audit_pass": false,
       "standalone_riders": null,
       "standalone_J": null,
       "swap_J": null,
       "bundle_rank": null,
+      "audit_pass": false,
       "note": "SYNTHETIC: rejected, monorail pillar in the median."
     },
     {
       "id": "X-05",
-      "audit_pass": false,
       "standalone_riders": null,
       "standalone_J": null,
       "swap_J": null,
       "bundle_rank": null,
+      "audit_pass": false,
       "note": "SYNTHETIC: rejected, 50 m from existing footbridge FB-01 (<110 m)."
     }
   ],
