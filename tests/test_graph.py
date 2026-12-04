@@ -1,12 +1,11 @@
 """graph.py on the synthetic mini-Narges (see wasl/synthetic.py for the map)."""
 
-import time as clock
 from pathlib import Path
 
 import numpy as np
 import pytest
 
-from conftest import edge_between, node_at, wgs_at
+from conftest import edge_between, node_at, time_ms, wgs_at
 from wasl.graph import (CostModel, Overrides, combine_fixes, fix_overrides, load_candidates,
                         load_network, shortest_tree, snap_fixes)
 from wasl.params import PERSONAS, TIMES, Params
@@ -403,23 +402,11 @@ def test_route_times_with_perturbed_params(net, candidates):
 
 # --- Timing ------------------------------------------------------------------
 
-def _time_ms(fn, repeats, batches=5):
-    """Best batch average, like timeit: laptop CPUs throttle mid-run, so the mean lies."""
-    fn()                                                  # warm the base-cost cache
-    best = float("inf")
-    for _ in range(batches):
-        start = clock.perf_counter()
-        for _ in range(repeats):
-            fn()
-        best = min(best, (clock.perf_counter() - start) / repeats * 1000)
-    return best
-
-
 def timing_report(m, fx, repeats):
     """ms per call for each needed (persona, time), and per bundle (all 8 calls)."""
-    per_call = {run: _time_ms(lambda: m.route_times(*run, fx), repeats)
+    per_call = {run: time_ms(lambda: m.route_times(*run, fx), repeats)
                 for run in m.p.route_runs}
-    bundle = _time_ms(lambda: [m.route_times(*run, fx) for run in m.p.route_runs], repeats)
+    bundle = time_ms(lambda: [m.route_times(*run, fx) for run in m.p.route_runs], repeats)
     calls = ", ".join(f"{p[:4]} {t[:2]} {ms:.2f}" for (p, t), ms in per_call.items())
     return f"{calls} | bundle (8 calls) {bundle:.1f} ms"
 

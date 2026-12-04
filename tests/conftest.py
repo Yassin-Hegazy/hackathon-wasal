@@ -1,3 +1,5 @@
+import time
+
 import pytest
 from pyproj import Transformer
 
@@ -52,3 +54,34 @@ def wgs_at(net, dx, dy):
     """[lon, lat] of the point (dx, dy) meters from the station, for building test candidates."""
     sx, sy = net.xy[net.station]
     return list(_TO_WGS.transform(sx + dx, sy + dy))
+
+
+@pytest.fixture(scope="session")
+def buildings(contract_dir):
+    # Read back from the GeoPackage, so null compound_ids arrive as they really will.
+    import geopandas as gpd
+    return gpd.read_file(contract_dir / "buildings_3d.gpkg")
+
+
+@pytest.fixture(scope="session")
+def model(net, candidates):
+    from wasl.graph import CostModel
+    return CostModel(net, candidates=candidates)
+
+
+@pytest.fixture(scope="session")
+def assignment(net, buildings):
+    from wasl.demand import assign_buildings
+    return assign_buildings(net, buildings)
+
+
+def time_ms(fn, repeats, batches=5):
+    """Best batch average, like timeit: laptop CPUs throttle mid-run, so the mean lies."""
+    fn()                                                  # warm the caches
+    best = float("inf")
+    for _ in range(batches):
+        start = time.perf_counter()
+        for _ in range(repeats):
+            fn()
+        best = min(best, (time.perf_counter() - start) / repeats * 1000)
+    return best
