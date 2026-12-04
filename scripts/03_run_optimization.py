@@ -154,7 +154,7 @@ def build_results(result, p: Params, station: dict, buildings, candidates: list,
                   synthetic: bool, runtime_s: float, n_metric_draws: int = None,
                   seed: int = 0) -> dict:
     n_metric_draws = p.metric_draws if n_metric_draws is None else n_metric_draws
-    ranges = metric_ranges(result.budgets, p, n_metric_draws, seed)
+    ranges = metric_ranges(result.budgets, candidates, p, n_metric_draws, seed)
     demand = _retention(result.robustness["demand_retention"])
     cost = _retention(result.robustness["cost_retention"])
     trio = result.synergy_trio
@@ -186,11 +186,12 @@ def build_results(result, p: Params, station: dict, buildings, candidates: list,
             core_retention_pct=demand["tiers"][str(p.headline_budget)]["exact_retention_pct"],
             demand_retention=demand, cost_retention=cost,
             metric_ranges=dict(
-                n_draws=n_metric_draws, percentiles=[5, 95], drawn=list(RANGE_INPUTS),
-                perturbation=f"fare, car shift share, car trip km and gCO2/km each x "
-                             f"U({1 - p.metric_spread:.2f}, {1 + p.metric_spread:.2f}), "
-                             f"riders and costs fixed, no routing; egp_per_rider depends "
-                             f"on none of them, so its band is a single value")),
+                n_draws=n_metric_draws, percentiles=[5, 95],
+                drawn=[*RANGE_INPUTS, "cost_egp"],
+                perturbation=f"fare, car shift share, car trip km, gCO2/km and each "
+                             f"selected fix's cost_egp, each x U({1 - p.metric_spread:.2f}, "
+                             f"{1 + p.metric_spread:.2f}) on its own; a bundle's cost is "
+                             f"its fixes' drawn costs summed; riders fixed, no routing")),
         gamma_sensitivity={
             name: dict(gamma_eq=g["gamma_eq"], gamma_safe=g["gamma_safe"],
                        tiers={str(t): dict(winner=list(v["winner"]), changed=v["changed"])

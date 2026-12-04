@@ -143,11 +143,11 @@ def test_metric_ranges_per_tier(data):
                     assert isinstance(band["p5"], int) and isinstance(band["p95"], int)
     mid = next(b for b in data["budgets"] if b["wasl_unlocked_riders"] > 0)["metric_ranges"]
     assert mid["wasl"]["co2_tons_year"]["p5"] < mid["wasl"]["co2_tons_year"]["p95"]
-    assert mid["wasl"]["egp_per_rider"]["p5"] == mid["wasl"]["egp_per_rider"]["p95"]
+    assert mid["wasl"]["egp_per_rider"]["p5"] < mid["wasl"]["egp_per_rider"]["p95"]
     meta = data["robustness"]["metric_ranges"]
     assert meta["n_draws"] == 200 and meta["percentiles"] == [5, 95]
     assert meta["drawn"] == ["fare_egp_per_trip", "car_shift_share", "car_trip_km_one_way",
-                             "car_gco2_per_km"]
+                             "car_gco2_per_km", "cost_egp"]
 
 
 def _script_module():

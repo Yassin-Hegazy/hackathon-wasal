@@ -6,8 +6,8 @@ import numpy as np
 import pytest
 
 from wasl.graph import CostModel
-from wasl.metrics import (RANGE_INPUTS, RANGE_OUTPUTS, bundle_metrics, draw_metric_inputs,
-                          metric_ranges, tier_metrics)
+from wasl.metrics import (RANGE_INPUTS, RANGE_OUTPUTS, bundle_metrics, draw_fix_costs,
+                          draw_metric_inputs, metric_ranges, tier_metrics)
 from wasl.params import CALENDAR_METRICS, Params
 
 
@@ -51,6 +51,13 @@ class _Tier:
     naive_unlocked_riders: float = 0
     naive_unlocked_by_persona: dict = dataclasses.field(default_factory=lambda: {"choice": 0})
     naive_cost_egp: float = 150_000
+    wasl_selected: tuple = ("X-01", "M-01")              # 280,000 + 50,000 = 330,000
+    naive_selected: tuple = ("SW-01",)                   # 150,000
+
+
+# The fixes _Tier picks from, with their costs.
+_FIXES = [dict(id="X-01", cost_egp=280_000), dict(id="SW-01", cost_egp=150_000),
+          dict(id="M-01", cost_egp=50_000)]
 
 
 def test_tier_metrics_for_wasl_and_naive():
@@ -98,29 +105,63 @@ def test_draws_are_seeded():
     assert not np.array_equal(a["fare_egp_per_trip"], c["fare_egp_per_trip"])
 
 
+def test_fix_costs_draw_per_fix_within_25_percent_and_seeded():
+    c = draw_fix_costs(_FIXES, Params(), n_draws=1000, seed=2)
+    assert list(c) == ["X-01", "SW-01", "M-01"]
+    for fix in _FIXES:
+        ratio = c[fix["id"]] / fix["cost_egp"]
+        assert ratio.min() >= 0.75 and ratio.max() <= 1.25 and ratio.max() - ratio.min() > 0.4
+    # Each fix draws on its own, not one shared multiplier.
+    assert not np.allclose(c["X-01"] / 280_000, c["M-01"] / 50_000)
+    again = draw_fix_costs(_FIXES, Params(), n_draws=1000, seed=2)
+    assert all(np.array_equal(c[k], again[k]) for k in c)
+    # A separate stream: the cost draws don't reuse the fare/car draws.
+    m = draw_metric_inputs(Params(), n_draws=1000, seed=2)
+    assert not np.allclose(c["X-01"] / 280_000, m["fare_egp_per_trip"] / 10)
+
+
 def test_ranges_bracket_the_point_values_by_hand():
-    (r,) = metric_ranges([_Tier()], Params(), n_draws=1000, seed=0)
+    (r,) = metric_ranges([_Tier()], _FIXES, Params(), n_draws=1000, seed=0)
     point = tier_metrics(_Tier(), Params())
     w = r["wasl"]
     assert set(w) == set(RANGE_OUTPUTS)
-    for k in ("cars_removed_day", "co2_tons_year", "payback_months"):
+    for k in RANGE_OUTPUTS:
         assert w[k]["p5"] < point["wasl"][k] < w[k]["p95"], k
     # cars = 40 x share: one input, so the band is 40 x 0.55 x [~0.775, ~1.225].
     assert w["cars_removed_day"]["p5"] == pytest.approx(22 * 0.775, rel=0.02)
     assert w["cars_removed_day"]["p95"] == pytest.approx(22 * 1.225, rel=0.02)
-    # payback = cost / revenue: only the fare moves, 7.5 / [~1.225, ~0.775].
-    assert w["payback_months"]["p5"] == pytest.approx(7.5 / 1.225, rel=0.02)
-    assert w["payback_months"]["p95"] == pytest.approx(7.5 / 0.775, rel=0.02)
-    # CO2 is a product of three drawn inputs, so its band is the widest.
+    # CO2 is a product of three drawn inputs, so its band is wider than cars'.
     co2 = w["co2_tons_year"]
     assert (co2["p95"] - co2["p5"]) / 38.896 > (w["cars_removed_day"]["p95"]
                                                  - w["cars_removed_day"]["p5"]) / 22
-    # EGP per rider = cost / riders: nothing drawn touches it, so the band is a point.
-    assert w["egp_per_rider"] == dict(p5=pytest.approx(3_300), p95=pytest.approx(3_300))
+    # EGP per rider and payback, recomputed from the same draws by hand:
+    # bundle cost = drawn X-01 + drawn M-01 (summed per draw), riders fixed at 100.
+    c = draw_fix_costs(_FIXES, Params(), 1000, seed=0)
+    fare = draw_metric_inputs(Params(), 1000, seed=0)["fare_egp_per_trip"]
+    cost = c["X-01"] + c["M-01"]
+    egp = cost / 100
+    payback = cost / (100 * 2 * 22 * fare)
+    assert w["egp_per_rider"]["p5"] == pytest.approx(np.percentile(egp, 5))
+    assert w["egp_per_rider"]["p95"] == pytest.approx(np.percentile(egp, 95))
+    assert w["payback_months"]["p5"] == pytest.approx(np.percentile(payback, 5))
+    assert w["payback_months"]["p95"] == pytest.approx(np.percentile(payback, 95))
+    # Two fixes drawn apart partly cancel: narrower than one fix's +-25% would give.
+    assert 3_300 * 0.775 < w["egp_per_rider"]["p5"] and w["egp_per_rider"]["p95"] < 3_300 * 1.225
+    # Payback now moves with cost as well as fare: wider than fare alone (7.5 / U).
+    fare_only = 7.5 / (fare / 10)
+    assert (w["payback_months"]["p95"] - w["payback_months"]["p5"]
+            > np.percentile(fare_only, 95) - np.percentile(fare_only, 5))
+
+
+def test_same_fixes_get_the_same_cost_draws_on_both_sides():
+    twin = _Tier(naive_unlocked_riders=100, naive_unlocked_by_persona={"choice": 40},
+                 naive_cost_egp=330_000, naive_selected=("M-01", "X-01"))
+    (r,) = metric_ranges([twin], _FIXES, Params(), n_draws=500, seed=3)
+    assert r["wasl"] == r["naive"]
 
 
 def test_ranges_with_nobody_unlocked():
-    (r,) = metric_ranges([_Tier()], Params(), n_draws=100)
+    (r,) = metric_ranges([_Tier()], _FIXES, Params(), n_draws=100)
     n = r["naive"]                                      # naive unlocks 0 riders
     assert n["payback_months"] is None and n["egp_per_rider"] is None
     assert n["cars_removed_day"] == dict(p5=0, p95=0) and n["co2_tons_year"] == dict(p5=0, p95=0)
@@ -133,8 +174,8 @@ def test_ranges_need_no_routing(net, buildings, candidates, monkeypatch):
     def no_routing(*a, **k):
         raise AssertionError("metric_ranges must not route")
     monkeypatch.setattr(CostModel, "route_times", no_routing)
-    a = metric_ranges(r.budgets, Params(), n_draws=1000, seed=7)
-    b = metric_ranges(r.budgets, Params(), n_draws=1000, seed=7)
+    a = metric_ranges(r.budgets, candidates, Params(), n_draws=1000, seed=7)
+    b = metric_ranges(r.budgets, candidates, Params(), n_draws=1000, seed=7)
     assert a == b and len(a) == len(r.budgets)
     for t, row in zip(r.budgets, a):
         point = tier_metrics(t)
@@ -146,3 +187,17 @@ def test_ranges_need_no_routing(net, buildings, candidates, monkeypatch):
                     band = row[side][k]
                     assert band["p5"] <= point[side][k] * (1 + 1e-9) + 1e-9
                     assert band["p95"] >= point[side][k] * (1 - 1e-9) - 1e-9
+            if point[side]["egp_per_rider"] is not None:       # cost draws now move it
+                band = row[side]["egp_per_rider"]
+                assert band["p5"] < band["p95"]
+    # With no spread, the summed fix costs give back each bundle's real cost, so the
+    # bands collapse onto the point values (checks the per-bundle summing).
+    flat = metric_ranges(r.budgets, candidates, dataclasses.replace(Params(), metric_spread=0.0),
+                         n_draws=10)
+    for t, row in zip(r.budgets, flat):
+        point = tier_metrics(t)
+        for side in ("wasl", "naive"):
+            for k in RANGE_OUTPUTS:
+                if point[side][k] is not None:
+                    assert row[side][k]["p5"] == pytest.approx(point[side][k]), (side, k)
+                    assert row[side][k]["p95"] == pytest.approx(point[side][k]), (side, k)

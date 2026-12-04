@@ -20,7 +20,7 @@ All numbers live in params.py (params.metrics).
 
 metric_ranges() adds a 5th-95th percentile band to four of these numbers by
 redrawing the four uncertain inputs (fare, car shift share, car trip km, gCO2/km)
-1,000 times. The riders don't change, so it needs no routing.
+and each fix's cost 1,000 times. The riders don't change, so it needs no routing.
 """
 
 import numpy as np
@@ -38,8 +38,8 @@ RANGE_OUTPUTS = ("cars_removed_day", "co2_tons_year", "payback_months", "egp_per
 
 
 def _compute(riders: float, choice: float, cost: float, m: dict) -> dict:
-    """The formulas. Values in m may be numpy arrays (one entry per draw): then the
-    answers are arrays too. riders, choice and cost are always plain numbers."""
+    """The formulas. Values in m, and cost, may be numpy arrays (one entry per
+    draw): then the answers are arrays too. riders and choice are plain numbers."""
     nobody = riders <= _NOBODY
     per = lambda top, bottom: None if nobody else top / bottom
     cars = choice * m["car_shift_share"]
@@ -87,6 +87,25 @@ def draw_metric_inputs(params: Params = None, n_draws: int = None, seed: int = 0
     return m
 
 
+def draw_fix_costs(candidates: list, params: Params = None, n_draws: int = None,
+                   seed: int = 0) -> dict:
+    """{fix id: n_draws seeded draws of its cost_egp x U(1 - spread, 1 + spread)}.
+
+    Each fix draws on its own, in candidate-file order, from a stream separate from
+    draw_metric_inputs (same seed, different stream), so adding fixes never shifts
+    the fare or car draws. A fix in both WASL's and naive's bundle gets the same draw."""
+    p = params or Params()
+    n = p.metric_draws if n_draws is None else n_draws
+    rng = np.random.default_rng([seed, 1])
+    return {c["id"]: c["cost_egp"] * rng.uniform(1 - p.metric_spread, 1 + p.metric_spread, n)
+            for c in candidates}
+
+
+def _bundle_cost(ids, costs: dict, n: int):
+    """One bundle's cost in every draw: its fixes' drawn costs, summed."""
+    return sum((costs[i] for i in ids), np.zeros(n))
+
+
 def _band(values, n: int):
     """[5th, 95th] percentile of one output over the draws; None stays None."""
     if values is None or n == 0:
@@ -95,19 +114,22 @@ def _band(values, n: int):
     return dict(p5=float(np.percentile(a, 5)), p95=float(np.percentile(a, 95)))
 
 
-def metric_ranges(tiers, params: Params = None, n_draws: int = None, seed: int = 0) -> list:
+def metric_ranges(tiers, candidates: list, params: Params = None, n_draws: int = None,
+                  seed: int = 0) -> list:
     """For each tier, {"wasl": {output: {"p5", "p95"}}, "naive": ...} over the
-    RANGE_OUTPUTS. Every tier sees the same draws, so tiers compare fairly.
+    RANGE_OUTPUTS. Every tier and side sees the same draws, so they compare fairly.
 
-    egp_per_rider depends on none of the drawn inputs (cost / riders), so its band
-    collapses to the point value; it is kept so the page can treat all four alike."""
+    cars and CO2 move with the four metric inputs; payback with the fare and the
+    bundle's drawn cost; egp_per_rider with the drawn cost only."""
     m = draw_metric_inputs(params, n_draws, seed)
+    costs = draw_fix_costs(candidates, params, n_draws, seed)
     n = len(m[RANGE_INPUTS[0]])
     out = []
     for tier in tiers:
         row = {}
-        for side, args in _sides(tier).items():
-            raw = _compute(*args, m)
+        for side, (riders, choice, _) in _sides(tier).items():
+            cost = _bundle_cost(getattr(tier, f"{side}_selected"), costs, n)
+            raw = _compute(riders, choice, cost, m)
             row[side] = {k: _band(raw[k], n) for k in RANGE_OUTPUTS}
         out.append(row)
     return out

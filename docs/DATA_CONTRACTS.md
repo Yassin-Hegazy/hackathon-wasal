@@ -141,10 +141,11 @@ Top-level blocks:
     `naive_metrics` (adding `car_trips_avoided_day`, `monthly_fare_revenue_egp`);
   - `metric_ranges`: for `wasl` and `naive`, the 5th-95th percentile `{"p5", "p95"}` of
     `cars_removed_day`, `co2_tons_year`, `payback_months` and `egp_per_rider` over 1,000
-    seeded draws of fare, car shift share, car trip km and gCO2/km (each x U(0.75, 1.25);
-    riders and costs fixed, no routing). A band is `null` where its point value is
-    `null`. `egp_per_rider` depends on none of the drawn inputs, so its `p5` equals its
-    `p95`;
+    seeded draws. Each draw moves fare, car shift share, car trip km, gCO2/km and every
+    selected fix's `cost_egp`, each x U(0.75, 1.25) on its own; a bundle's cost is its
+    fixes' drawn costs summed. Riders stay fixed (no routing). Cars and CO2 move with the
+    car inputs, `payback_months` with fare and cost, `egp_per_rider` with cost only. A fix
+    in both picks gets the same draw. A band is `null` where its point value is `null`;
   - `connector_routes_geojson`: GeoJSON `Feature`s, `LineString` in `[lon, lat]`, from each
     active dock to the station; properties `from`, `via` (first new crossing used, or
     `null`), `to`, `mode` (`"e-scooter"` | `"walk"`), `minutes`, `id`, `via_scooter`.
@@ -155,7 +156,8 @@ Top-level blocks:
   (demand draws), and per tier `demand_retention` (re-routed, costs fixed: exact %,
   mean Jaccard, `wasl_ge_naive_pct`) and `cost_retention` (costs only, no routing:
   exact %, mean Jaccard). `metric_ranges` describes the draws behind each tier's
-  `metric_ranges`: `n_draws`, `percentiles`, `drawn` (the four inputs), `perturbation`.
+  `metric_ranges`: `n_draws`, `percentiles`, `drawn` (the four inputs and `cost_egp`),
+  `perturbation`.
 - `gamma_sensitivity`: `zero` and `double`: the winner per tier with other objective
   weights, and whether it `changed`.
 
@@ -166,11 +168,11 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
     "mock": false,
     "mock_note": "Real engine output (not a mock).",
     "synthetic": true,
-    "generated_at": "2026-12-04T17:37:56+00:00",
+    "generated_at": "2026-12-04T17:52:37+00:00",
     "search_path": "exhaustive",
     "n_feasible": 64,
     "n_evaluated": 64,
-    "runtime_s": 85.8,
+    "runtime_s": 76.2,
     "station_name": "Narges Monorail Station",
     "lat": 30.025453,
     "lon": 31.459884,
@@ -326,14 +328,14 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
         "wasl": {
           "cars_removed_day": {"p5": 83.3, "p95": 133.0},
           "co2_tons_year": {"p5": 119.7, "p95": 275.7},
-          "payback_months": {"p5": 4.4, "p95": 6.8},
-          "egp_per_rider": {"p5": 2355, "p95": 2355}
+          "payback_months": {"p5": 4.1, "p95": 7.1},
+          "egp_per_rider": {"p5": 2000, "p95": 2682}
         },
         "naive": {
           "cars_removed_day": {"p5": 72.5, "p95": 115.7},
           "co2_tons_year": {"p5": 104.1, "p95": 239.9},
-          "payback_months": {"p5": 6.4, "p95": 9.9},
-          "egp_per_rider": {"p5": 3421, "p95": 3421}
+          "payback_months": {"p5": 6.0, "p95": 10.3},
+          "egp_per_rider": {"p5": 2941, "p95": 3888}
         }
       },
       "connector_routes_geojson": [
@@ -421,8 +423,8 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
     "metric_ranges": {
       "n_draws": 1000,
       "percentiles": [5, 95],
-      "drawn": ["fare_egp_per_trip", "car_shift_share", "car_trip_km_one_way", "car_gco2_per_km"],
-      "perturbation": "fare, car shift share, car trip km and gCO2/km each x U(0.75, 1.25), riders and costs fixed, no routing; egp_per_rider depends on none of them, so its band is a single value"
+      "drawn": ["fare_egp_per_trip", "car_shift_share", "car_trip_km_one_way", "car_gco2_per_km", "cost_egp"],
+      "perturbation": "fare, car shift share, car trip km, gCO2/km and each selected fix's cost_egp, each x U(0.75, 1.25) on its own; a bundle's cost is its fixes' drawn costs summed; riders fixed, no routing"
     }
   },
   "gamma_sensitivity": {

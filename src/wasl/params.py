@@ -124,7 +124,7 @@ class Params:
     cost_draws: int = 1000                   # cost draws: no routing, demand fixed
     cost_spread: float = 0.25                # each cost draw: cost_egp x U(0.75, 1.25)
     metric_draws: int = 1000                 # metrics range draws: no routing, riders fixed
-    metric_spread: float = 0.25              # each draw: fare, car share, km, gCO2 x U(0.75, 1.25)
+    metric_spread: float = 0.25              # fare, car share, km, gCO2, fix costs x U(0.75, 1.25)
 
     # --- Money, cars and CO2 (metrics.py). Perturbed +-25%, except the calendar
     # numbers in CALENDAR_METRICS (trips per day, working days). ------------------
@@ -220,8 +220,8 @@ SOURCES = {
     "gamma_safe": "ASSUMED objective weight on jaywalk exposure removed (see gamma_sensitivity)",
     "min_crossing_spacing_m": "Team engineering rule: no two new crossings within 200 m",
     "cost_spread": "Robustness: each cost_egp drawn from x U(0.75, 1.25)",
-    "metric_spread": "Metrics ranges: fare, car shift share, car trip km and gCO2/km each "
-                     "drawn from x U(0.75, 1.25)",
+    "metric_spread": "Metrics ranges: fare, car shift share, car trip km, gCO2/km and each "
+                     "selected fix's cost_egp drawn from x U(0.75, 1.25)",
     "metrics.fare_egp_per_trip": "Half the cheapest EGP 20 monorail ticket: subscriptions are "
                                  "50% off (Ministry of Transport, 2026)",
     "metrics.fare_egp_per_trip_upper": "Full single monorail ticket, reported as an upper case",
