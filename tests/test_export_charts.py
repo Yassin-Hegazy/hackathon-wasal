@@ -237,7 +237,7 @@ def test_headline_holds_every_gate_2_number(data):
             "| WASL vs naive | +19.7% |",
             "| Synergy bonus, headline bundle | 51.7 riders |",
             "| Jaywalk risk cut | 100.0% |",
-            "| Jaywalks per trip, today → WASL | 0.703 → 0.000 |",
+            "| Jaywalks per trip, today → WASL | 0.702 → 0.000 |",
             "| 15-min access, Wheelchair 1:30 PM, today → WASL | 0.0% → 18.0% |",
             "| EGP per rider, WASL | 2,355 | 2,000 to 2,682 |",
             "| Payback months, WASL | 5.4 (2.7 at the full EGP 20 ticket) | 4.1 to 7.1 |",

@@ -255,6 +255,28 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
   },
   "snap_failures": [],
   "data_gaps": [],
+  "shadows": {
+    "computed": true,
+    "date": "2026-07-15",
+    "timezone": "Africa/Cairo",
+    "times": {
+      "08:00": {
+        "elevation_deg": 23.1,
+        "azimuth_deg": 77.6,
+        "mean_street_sigma": 0.078
+      },
+      "13:30": {
+        "elevation_deg": 79.1,
+        "azimuth_deg": 219.9,
+        "mean_street_sigma": 0.001
+      },
+      "19:30": {
+        "elevation_deg": 4.7,
+        "azimuth_deg": 292.2,
+        "mean_street_sigma": 0.448
+      }
+    }
+  },
   "candidates": [
     {
       "id": "X-01",
