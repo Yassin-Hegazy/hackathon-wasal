@@ -8,16 +8,20 @@ so the +-25% robustness check can swap them all out in one go:
     p.perturbed(rng, spread=0.25)     # every magnitude moved by its own random 0.75-1.25
 
 What gets perturbed: speeds, units, waits, the penalty cap, the S-curve (p_max,
-beta, t0), the persona shares and the detour factor (real-world magnitudes we
-could be wrong about). What stays fixed: the 1/3/5 persona levels (an ordinal
-scale; scaling the unit already scales them), the category maps (phi, bands),
-the time switches and time weights (they define the scenario, they are not
-measurements) and the 15-minute access threshold (a reporting definition).
+beta, t0), the persona shares, the detour factor and the money/car/CO2 numbers
+(real-world magnitudes we could be wrong about). What stays fixed: the 1/3/5 persona
+levels (an ordinal scale; scaling the unit already scales them), the category maps
+(phi, bands), the time switches and time weights (they define the scenario, they are
+not measurements), the 15-minute access threshold (a reporting definition) and the
+calendar numbers: trips per rider per day and working days (CALENDAR_METRICS).
 """
 
 import copy
 from dataclasses import dataclass, field
 
+# Counts of trips and days: definitions of the scenario, not uncertain magnitudes.
+CALENDAR_METRICS = ("trips_per_rider_per_day", "working_days_per_month",
+                    "working_days_per_year")
 PERSONAS = ("captive", "choice", "wheelchair", "evening_female", "scooter")
 TIMES = ("08:00", "13:30", "19:30")
 BLOCK = "BLOCK"   # level meaning "this persona can't use such an edge at all"
@@ -119,6 +123,24 @@ class Params:
     robustness_top_k: int = 20               # bundles per tier re-scored in each demand draw
     cost_draws: int = 1000                   # cost draws: no routing, demand fixed
     cost_spread: float = 0.25                # each cost draw: cost_egp x U(0.75, 1.25)
+    metric_draws: int = 1000                 # metrics range draws: no routing, riders fixed
+    metric_spread: float = 0.25              # each draw: fare, car share, km, gCO2 x U(0.75, 1.25)
+
+    # --- Money, cars and CO2 (metrics.py). Perturbed +-25%, except the calendar
+    # numbers in CALENDAR_METRICS (trips per day, working days). ------------------
+    # Marginal monorail emissions are taken as 0: the trains run anyway.
+    metrics: dict = field(default_factory=lambda: {
+        # Half the cheapest EGP 20 monorail ticket: subscriptions are 50% off
+        # (Ministry of Transport, 2026).
+        "fare_egp_per_trip": 10.0,
+        "fare_egp_per_trip_upper": 20.0,     # the full single ticket, as an upper case
+        "trips_per_rider_per_day": 2.0,      # there and back
+        "working_days_per_month": 22.0,
+        "working_days_per_year": 260.0,
+        "car_shift_share": 0.55,             # team TOD parameter table, assumption
+        # Conservative; the crowdsourced Numbeo Cairo car commute average is 29.7 km.
+        "car_trip_km_one_way": 20.0,
+        "car_gco2_per_km": 170.0})           # EU JRC in-use fleet estimate (166 petrol / 170 diesel)
 
     # Technical constants (not perturbed).
     shade_fix_sigma: float = 0.9      # a shade fix makes an edge at least 90% shaded
@@ -145,6 +167,8 @@ class Params:
         # A share can't leave 0-1, and a straight line is the shortest walk, so only
         # the detour's extra part (the 0.2 of 1.2) is scaled.
         p.share = {k: min(max(fn(v), 0.0), 1.0) for k, v in p.share.items()}
+        p.metrics = {k: v if k in CALENDAR_METRICS else fn(v) for k, v in p.metrics.items()}
+        p.metrics["car_shift_share"] = min(p.metrics["car_shift_share"], 1.0)
         p.logit["p_max"] = min(p.logit["p_max"], 1.0)
         p.detour_factor = 1 + fn(p.detour_factor - 1)
         return p
@@ -155,3 +179,74 @@ class Params:
     def perturbed(self, rng, spread: float = 0.25) -> "Params":
         """rng is a numpy Generator, e.g. np.random.default_rng(42)."""
         return self._map_magnitudes(lambda v: v * rng.uniform(1 - spread, 1 + spread))
+
+
+# --- Where every assumed number comes from (written into wasl_results.json) ----
+# Key = a Params field, or "field.key" for one entry of a dict field.
+COMMUTER_SHARE = 0.33       # used by Teammate 1 to make est_commuters (Contract A)
+SOURCES = {
+    "commuter_share": "Contract A: est_commuters = residents x 0.33 (team assumption)",
+    "speed": "HCM pedestrian design speeds (4.5 km/h standard, 3.1 km/h elderly/wheelchair); "
+             "14 km/h e-scooter on LTS 1-2 streets (Mekuria/Mineta LTS framework)",
+    "levels": "Team persona table: how much each persona minds heat, sidewalks, social "
+              "danger, dogs and jaywalking (1/3/5 = low/medium/high, BLOCK = never)",
+    "unit": "Team walking-cost scheme: weight = level x unit (heat level 3 = +60% unshaded, "
+            "in line with hot-arid shade literature); crossing unit in minutes",
+    "heat_on": "Team scenario: heat penalty only at 13:30 (Cairo midday sun)",
+    "night": "Team scenario: social and dog fear at half strength by day, full at 19:30",
+    "phi": "Team sidewalk scheme: 0 continuous, 0.5 exposed to an arterial, 1 ramps/stairs",
+    "bands": "Team safety/dog band scheme: score 8-10 safe (0), 5-7 risk (1/3), "
+             "2-4 danger (2/3), 0-1 grave danger (1)",
+    "score_start": "Team safety scheme: every street starts at 10 and loses each zone's deduction",
+    "penalty_cap": "Team assumption: a street never feels worse than 3.5x its walking time",
+    "wait": "Team assumptions: 0.4 min average HAWK signal wait, 1.5 min waiting for a gap "
+            "in 80 km/h traffic, 1.5 min to unlock a scooter",
+    "sidewalk_block": "Team rule: wheelchairs can't use garage ramps or stairs",
+    "grave_social_block": "Team rule: a woman walking at 19:30 avoids grave social danger",
+    "scooter_personas": "Team rule: only captive and choice riders may scoot",
+    "shade_fix_sigma": "Team assumption: a shade fix leaves an edge at least 90% shaded at 13:30",
+    "detour_factor": "Team assumption: door-to-street walks are 1.2x the straight line",
+    "share.wheelchair": "Team TOD parameter table, assumption (wheelchair users and elderly)",
+    "share.captive": "Team TOD parameter table, assumption (no car); the rest are choice riders",
+    "share.evening_female": "CAPMAS: women's share of Egypt's workforce (0.23)",
+    "logit.p_max": "Team assumption: at most half of commuters ride however short the walk",
+    "logit.beta": "Team assumption: S-curve steepness per perceived minute",
+    "logit.t0": "TOD rapid-transit catchment threshold 11.5-12.0 generalized min "
+                "(Calthorpe / ITDP TOD Standard)",
+    "time_weight": "Team scenario: share of daily trips at 08:00 / 13:30 / 19:30",
+    "access_minutes": "Reporting definition: the 15-minute access threshold",
+    "gamma_eq": "ASSUMED objective weight on wheelchair + evening_female riders "
+                "(see gamma_sensitivity)",
+    "gamma_safe": "ASSUMED objective weight on jaywalk exposure removed (see gamma_sensitivity)",
+    "min_crossing_spacing_m": "Team engineering rule: no two new crossings within 200 m",
+    "cost_spread": "Robustness: each cost_egp drawn from x U(0.75, 1.25)",
+    "metric_spread": "Metrics ranges: fare, car shift share, car trip km and gCO2/km each "
+                     "drawn from x U(0.75, 1.25)",
+    "metrics.fare_egp_per_trip": "Half the cheapest EGP 20 monorail ticket: subscriptions are "
+                                 "50% off (Ministry of Transport, 2026)",
+    "metrics.fare_egp_per_trip_upper": "Full single monorail ticket, reported as an upper case",
+    "metrics.trips_per_rider_per_day": "Team assumption: there and back",
+    "metrics.working_days_per_month": "Team assumption",
+    "metrics.working_days_per_year": "Team assumption",
+    "metrics.car_shift_share": "Team TOD parameter table, assumption (conservative New Cairo "
+                               "car/ride-hailing shift)",
+    "metrics.car_trip_km_one_way": "Conservative; the crowdsourced Numbeo Cairo car commute "
+                                   "average is 29.7 km",
+    "metrics.car_gco2_per_km": "EU JRC in-use fleet estimate (166 petrol / 170 diesel)",
+    "monorail_marginal_gco2": "ASSUMED 0: the trains run on the same timetable either way",
+}
+# Params fields that are settings or plumbing, not assumptions about the world.
+NOT_ASSUMED = ("speed_class", "jaywalk_count_personas", "route_runs", "budget_tiers",
+               "headline_budget", "max_exhaustive", "robustness_draws", "robustness_top_k",
+               "cost_draws", "metric_draws", "snap_tol_m", "station_warn_m", "epsilon")
+
+
+def assumptions(p: "Params") -> dict:
+    """{name: {"value", "source"}} for every assumed number, with p's values."""
+    extra = {"commuter_share": COMMUTER_SHARE, "monorail_marginal_gco2": 0.0}
+    out = {}
+    for key, source in SOURCES.items():
+        name, _, sub = key.partition(".")
+        value = extra[name] if name in extra else getattr(p, name)
+        out[key] = dict(value=value[sub] if sub else value, source=source)
+    return out

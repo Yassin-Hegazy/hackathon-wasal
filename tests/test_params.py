@@ -1,7 +1,7 @@
 import numpy as np
 import pytest
 
-from wasl.params import BLOCK, PERSONAS, TIMES, Params
+from wasl.params import BLOCK, CALENDAR_METRICS, PERSONAS, TIMES, Params
 
 
 def test_agreed_numbers():
@@ -82,3 +82,33 @@ def test_gammas_and_budgets_are_not_perturbed():
     for p in (up, drawn):
         assert (p.gamma_eq, p.gamma_safe) == (1.0, 0.5)
         assert p.budget_tiers == Params().budget_tiers and p.cost_spread == 0.25
+
+
+def test_metrics_numbers_and_perturbation():
+    p = Params()
+    assert p.metrics == {"fare_egp_per_trip": 10.0, "fare_egp_per_trip_upper": 20.0,
+                         "trips_per_rider_per_day": 2.0, "working_days_per_month": 22.0,
+                         "working_days_per_year": 260.0, "car_shift_share": 0.55,
+                         "car_trip_km_one_way": 20.0, "car_gco2_per_km": 170.0}
+    up = p.scaled(1.25)
+    assert up.metrics["fare_egp_per_trip"] == pytest.approx(12.5)
+    assert up.metrics["car_shift_share"] == pytest.approx(0.6875)
+    rng = np.random.default_rng(3)
+    for _ in range(50):
+        d = p.perturbed(rng)
+        for k, v in d.metrics.items():
+            assert 0.75 <= v / p.metrics[k] <= 1.25, k
+        assert d.metrics["car_shift_share"] <= 1
+
+
+def test_calendar_metrics_are_not_perturbed():
+    """Trips per day and working days are counts that define the scenario, not
+    uncertain magnitudes: +-25% on 260 working days would give a 325-day year."""
+    p = Params()
+    rng = np.random.default_rng(5)
+    for d in (p.scaled(1.25), p.scaled(0.75), *(p.perturbed(rng) for _ in range(20))):
+        for k in CALENDAR_METRICS:
+            assert d.metrics[k] == p.metrics[k], k
+    moved = p.scaled(1.25).metrics
+    for k in set(p.metrics) - set(CALENDAR_METRICS):
+        assert moved[k] != p.metrics[k], k
