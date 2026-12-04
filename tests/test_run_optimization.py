@@ -109,6 +109,14 @@ def test_assumptions_list_every_assumed_param(data):
     assert set(a) == set(SOURCES)
 
 
+def test_assumptions_list_the_known_limitations(data):
+    limits = data["assumptions"]["known_limitations"]["value"]
+    assert len(limits) == 3
+    assert "fit the top budget at base prices" in limits[0]
+    assert "top 20 bundles" in limits[1]
+    assert "not calibrated to observed Narges ridership" in limits[2]
+
+
 def test_budgets_shape_and_rounding(data):
     tiers = [b["budget_egp"] for b in data["budgets"]]
     assert tiers == list(Params().budget_tiers)

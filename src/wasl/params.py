@@ -234,6 +234,7 @@ SOURCES = {
                                    "average is 29.7 km",
     "metrics.car_gco2_per_km": "EU JRC in-use fleet estimate (166 petrol / 170 diesel)",
     "monorail_marginal_gco2": "ASSUMED 0: the trains run on the same timetable either way",
+    "known_limitations": "Model scope: what the robustness checks and the parameters don't cover",
 }
 # Params fields that are settings or plumbing, not assumptions about the world.
 NOT_ASSUMED = ("speed_class", "jaywalk_count_personas", "route_runs", "budget_tiers",
@@ -241,9 +242,24 @@ NOT_ASSUMED = ("speed_class", "jaywalk_count_personas", "route_runs", "budget_ti
                "cost_draws", "metric_draws", "snap_tol_m", "station_warn_m", "epsilon")
 
 
+def known_limitations(p: "Params") -> list:
+    """What the numbers can't tell you, in plain sentences (listed with the assumptions)."""
+    return [
+        "Cost robustness only re-picks among bundles that fit the top budget at base "
+        "prices (the ones the search scored): a bundle that would only fit once costs "
+        "fall is never considered.",
+        f"Demand robustness re-scores a shortlist (the top {p.robustness_top_k} bundles "
+        f"per tier) in each draw, not every feasible bundle.",
+        "Behavioral parameters (S-curve, persona shares and sensitivities, time weights) "
+        "come from the literature and team assumptions; they are not calibrated to "
+        "observed Narges ridership.",
+    ]
+
+
 def assumptions(p: "Params") -> dict:
     """{name: {"value", "source"}} for every assumed number, with p's values."""
-    extra = {"commuter_share": COMMUTER_SHARE, "monorail_marginal_gco2": 0.0}
+    extra = {"commuter_share": COMMUTER_SHARE, "monorail_marginal_gco2": 0.0,
+             "known_limitations": known_limitations(p)}
     out = {}
     for key, source in SOURCES.items():
         name, _, sub = key.partition(".")

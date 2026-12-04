@@ -126,6 +126,8 @@ Top-level blocks:
   `n_feasible`, `n_evaluated`, `runtime_s`.
 - `assumptions`: every assumed number, `{name: {"value", "source"}}`. A dict-valued
   parameter is listed key by key (`"share.captive"`, `"metrics.fare_egp_per_trip"`).
+  `known_limitations.value` is a list of sentences: what the robustness checks and the
+  parameters don't cover (show them next to the results).
 - `candidates`: `audited_candidates.json`'s candidates, passed through unchanged
   (rejected ones included, with their `audit_evidence`).
 - `snap_failures`: `[{"id", "category", "reason"}]`, everything that couldn't be put on
