@@ -115,6 +115,8 @@ Written by `python scripts/03_run_optimization.py` from the real data in `data/p
 `--synthetic` runs the test city and writes `web/data/wasl_results_synthetic.json` instead
 (same shape), so only a real-data run writes `wasl_results.json`. Until the first real run,
 the committed `wasl_results.json` is synthetic output (`meta.synthetic: true`).
+`python scripts/04_export_charts.py` reads this file alone (`--in`) and writes the video
+figures (PNG + SVG) and `HEADLINE.md`, the Gate 2 numbers sheet, to `docs/figures/` (`--out`).
 Rounding: riders, J, cars, CO2, minutes and percentages to 1 decimal; EGP to whole numbers;
 `jaywalks_per_trip` and Jaccard to 3 decimals. A value that can't be computed (e.g. EGP per
 rider when nobody is unlocked) is `null`, never `NaN` or `Infinity`. Budget tiers are keyed

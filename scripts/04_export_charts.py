@@ -1,4 +1,4 @@
-"""Turn the results JSON into the video's figures.
+"""Turn the results JSON into the video's figures and the Gate 2 headline sheet.
 
     python scripts/04_export_charts.py              # web/data/wasl_results.json -> docs/figures
     python scripts/04_export_charts.py --in web/data/wasl_results_synthetic.json --out tmp/figs
@@ -6,6 +6,10 @@
 Reads ONLY the results JSON (Contract B, docs/DATA_CONTRACTS.md). It never imports
 the engine or routes anything, so it runs in seconds: every number on a figure is
 one the JSON already holds.
+
+It also writes HEADLINE.md next to the figures: one table with every number the
+team freezes at Gate 2, then the assumptions and known limitations. It is generated
+from the same JSON: never edit it by hand, re-run the script.
 
 Each figure is written as a 1920x1080 PNG (for the video) and an SVG (for editing).
 They are made to be read at a glance on screen:
@@ -499,6 +503,134 @@ FIGURES = {
 }
 
 
+# --- HEADLINE.md: the numbers the team freezes at Gate 2 --------------------------------
+
+def _value(x, nested=False) -> str:
+    """A JSON value in plain words: {"a": 1} -> "a: 1", [[8, 0.0], [5, 0.33]] ->
+    "(8, 0), (5, 0.3333)". Nested lists and dicts go in parentheses so they stay
+    readable; floats get 4 significant digits."""
+    if x is None:
+        return "n/a"
+    if isinstance(x, float):
+        return f"{x:.4g}"
+    if isinstance(x, dict):
+        text = ", ".join(f"{k}: {_value(v, True)}" for k, v in x.items())
+    elif isinstance(x, (list, tuple)):
+        text = ", ".join(_value(v, True) for v in x)
+    else:
+        return str(x)
+    return f"({text})" if nested else text
+
+
+def _cell(x) -> str:
+    """A value as one Markdown table cell (pipes escaped, one line)."""
+    return _value(x).replace("|", "\\|").replace("\n", " ")
+
+
+def _band(ranges: dict, side: str, key: str, fmt: str) -> str:
+    b = (ranges.get(side) or {}).get(key)
+    return "" if not b else f"{fmt.format(b['p5'])} to {fmt.format(b['p95'])}"
+
+
+def headline_rows(data: dict) -> list:
+    """(what, value, 5-95% range) for every Gate 2 number, from the headline tier."""
+    head = headline_tier(data) or {}
+    base = data.get("baseline") or {}
+    wm, nm = head.get("wasl_metrics") or {}, head.get("naive_metrics") or {}
+    ranges = head.get("metric_ranges") or {}
+    rob = data.get("robustness") or {}
+    trio = data.get("synergy_trio") or {}
+    knee = data.get("pareto_knee")
+    fare = ((data.get("assumptions") or {}).get("metrics.fare_egp_per_trip_upper")
+            or {}).get("value")
+
+    def pct_of(block):
+        b = rob.get(block) or {}
+        v = ((b.get("tiers") or {}).get(str(head.get("budget_egp"))) or {})
+        return f"{num(v.get('exact_retention_pct'), '{:.1f}', '%')} of {num(b.get('n_draws'))} draws"
+
+    def picks(side):
+        ids = head.get(f"{side}_selected")
+        if ids is None:
+            return "n/a"
+        return (", ".join(ids) or "nothing fits") + f" ({num(head.get(f'{side}_cost_egp'))} EGP)"
+
+    vs = head.get("vs_naive_pct")
+    rows = [
+        ("Headline budget", num(head.get("budget_egp"), suffix=" EGP"), ""),
+        ("WASL picks", picks("wasl"), ""),
+        ("Naive picks (riders per EGP)", picks("naive"), ""),
+        ("Unlocked riders, WASL", num(head.get("wasl_unlocked_riders"), "{:,.1f}"), ""),
+        ("Unlocked riders, naive", num(head.get("naive_unlocked_riders"), "{:,.1f}"), ""),
+        ("WASL vs naive", num(vs, "{:+.1f}", "%"), ""),
+        ("Synergy bonus, headline bundle", num(head.get("synergy_bonus_riders"), "{:,.1f}",
+                                               " riders"), ""),
+        (f"Synergy bonus, trio {' + '.join(trio.get('ids') or []) or 'n/a'}",
+         num(trio.get("synergy"), "{:,.1f}", " riders"), ""),
+        ("Jaywalk risk cut", num(head.get("jaywalk_risk_cut_pct"), "{:.1f}", "%"), ""),
+        ("Jaywalks per trip, today → WASL",
+         f"{num(base.get('jaywalks_per_trip'), '{:.3f}')} → "
+         f"{num(head.get('jaywalks_per_trip'), '{:.3f}')}", ""),
+    ]
+    before = base.get("access_15m_pct") or {}
+    after = head.get("access_15m_pct") or {}
+    for key, label in PERSONAS.items():
+        rows.append((f"15-min access, {label.replace(chr(10), ' ')}, today → WASL",
+                     f"{num(before.get(key), '{:.1f}', '%')} → "
+                     f"{num(after.get(key), '{:.1f}', '%')}", ""))
+    rows += [
+        ("EGP per rider, WASL", num(wm.get("egp_per_rider")),
+         _band(ranges, "wasl", "egp_per_rider", "{:,.0f}")),
+        ("EGP per rider, naive", num(nm.get("egp_per_rider")),
+         _band(ranges, "naive", "egp_per_rider", "{:,.0f}")),
+        ("Payback months, WASL", num(wm.get("payback_months"), "{:.1f}")
+         + (f" ({num(wm.get('payback_months_upper'), '{:.1f}')} at the full EGP "
+            f"{num(fare)} ticket)" if wm.get("payback_months_upper") is not None else ""),
+         _band(ranges, "wasl", "payback_months", "{:.1f}")),
+        ("Payback months, naive", num(nm.get("payback_months"), "{:.1f}"),
+         _band(ranges, "naive", "payback_months", "{:.1f}")),
+        ("Cars off the road per day, WASL", num(wm.get("cars_removed_day"), "{:,.1f}"),
+         _band(ranges, "wasl", "cars_removed_day", "{:,.1f}")),
+        ("CO2 avoided, tonnes per year, WASL", num(wm.get("co2_tons_year"), "{:,.1f}"),
+         _band(ranges, "wasl", "co2_tons_year", "{:,.1f}")),
+        ("Demand retention (same bundle wins)", pct_of("demand_retention"), ""),
+        ("Cost retention (same bundle wins)", pct_of("cost_retention"), ""),
+        ("Pareto knee", "n/a" if not knee else
+         f"{money(knee['budget_egp'])} (+{num(knee['marginal_before'], '{:,.1f}')} riders "
+         f"per extra 100k EGP before it, +{num(knee['marginal_after'], '{:,.1f}')} after)", ""),
+    ]
+    return rows
+
+
+def headline_markdown(data: dict, source: str) -> str:
+    meta = data.get("meta") or {}
+    assumptions = dict(data.get("assumptions") or {})
+    limits = (assumptions.pop("known_limitations", None) or {}).get("value") or []
+    lines = [f"<!-- Generated by scripts/04_export_charts.py from {source}. "
+             f"Do not edit by hand: re-run the script. -->", ""]
+    if is_synthetic(data):
+        lines += [f"> **{WATERMARK}.** These numbers come from the synthetic test city. "
+                  f"Do not freeze them or put them in the video.", ""]
+    lines += ["# WASL headline numbers (Gate 2)", "",
+              f"From `{source}`, generated {meta.get('generated_at', 'n/a')}, "
+              f"{meta.get('n_buildings', 'n/a')} buildings, "
+              f"{num(meta.get('total_commuters'))} commuters, search "
+              f"{meta.get('search_path', 'n/a')} ({num(meta.get('n_evaluated'))} bundles scored).",
+              ""]
+    gaps = data.get("data_gaps") or []
+    if gaps:
+        lines += ["**Data gaps in this run** (it was run with `--allow-data-gaps`):", ""]
+        lines += [f"- {g}" for g in gaps] + [""]
+    lines += ["| Number | Value | 5-95% range |", "|---|---|---|"]
+    lines += [f"| {_cell(a)} | {_cell(b)} | {_cell(c)} |" for a, b, c in headline_rows(data)]
+    lines += ["", "## Known limitations", ""]
+    lines += [f"- {x}" for x in limits] or ["- n/a"]
+    lines += ["", "## Assumptions", "", "| Name | Value | Source |", "|---|---|---|"]
+    lines += [f"| `{name}` | {_cell(a.get('value'))} | {_cell(a.get('source'))} |"
+              for name, a in assumptions.items()]
+    return "\n".join(lines) + "\n"
+
+
 def build_figure(name: str, data: dict):
     """One figure, styled (tests use this to look inside before it's saved)."""
     with plt.rc_context(STYLE):
@@ -534,6 +666,13 @@ def main(argv=None) -> int:
         print("warning: synthetic results: every figure is stamped "
               f"\"{WATERMARK}\"")
     paths = render_all(data, args.out)
+    try:
+        source = args.in_path.resolve().relative_to(REPO).as_posix()
+    except ValueError:                       # a file outside the repo: just its name
+        source = args.in_path.name
+    headline = args.out / "HEADLINE.md"
+    headline.write_text(headline_markdown(data, source), encoding="utf-8")
+    paths.append(headline)
     print(f"wrote {len(paths)} files to {args.out} in {time.perf_counter() - start:.1f} s")
     return 0
 
