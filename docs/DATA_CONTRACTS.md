@@ -16,6 +16,7 @@ Required columns:
 - `floors` (`int`)
 - `est_commuters` (`int`): estimated residents × **commuter share `0.33`**
 - `source_layer` (`"GlobalBuildingAtlas"` | `"Manual_Audit"`)
+- `compound_id` (`str`, or null if the building is not in a walled compound): its commuters can only leave through the gate nodes with the same `compound_id`. A compound with no gate in the graph can't reach the station.
 - `geometry` (`Polygon`)
 
 ### 2. `ground_graph.graphml` (`EPSG:32636`)
@@ -26,6 +27,7 @@ Attributes may be saved as strings (OSMnx default); the loader converts them.
 Required node attributes:
 - `x`, `y` (`float`, EPSG:32636 meters)
 - `is_gate` (`bool`): a verified compound gate, the only way in or out of a compound
+- `compound_id` (`str`, on gate nodes only): which compound the gate opens; matches `buildings_3d.gpkg`. If no node carries it, every building falls back to its nearest node (with a warning).
 
 Required edge attributes:
 - `length` (`float`, meters)
