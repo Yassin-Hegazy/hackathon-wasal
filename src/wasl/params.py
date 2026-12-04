@@ -104,6 +104,22 @@ class Params:
         "08:00": 0.5, "13:30": 0.2, "19:30": 0.3})
     access_minutes: float = 15.0      # "within 15 minutes" (a reporting definition: fixed)
 
+    # --- Optimizer (optimizer.py) -----------------------------------------------
+    # J = unlocked riders + gamma_eq x (unlocked wheelchair + evening_female riders)
+    #     + gamma_safe x (jaywalk exposure removed). ASSUMPTIONS, not measurements:
+    # they are reported as such, and the gamma sensitivity check re-picks the
+    # winners with both at 0 and both doubled. Not perturbed.
+    gamma_eq: float = 1.0
+    gamma_safe: float = 0.5
+    budget_tiers: tuple = (150_000, 300_000, 500_000, 750_000, 1_000_000, 1_500_000)  # EGP
+    headline_budget: int = 750_000
+    min_crossing_spacing_m: float = 200.0    # no two new crossings closer than this
+    max_exhaustive: int = 20_000             # more feasible bundles -> local search instead
+    robustness_draws: int = 50               # demand draws: re-routed, costs fixed
+    robustness_top_k: int = 20               # bundles per tier re-scored in each demand draw
+    cost_draws: int = 1000                   # cost draws: no routing, demand fixed
+    cost_spread: float = 0.25                # each cost draw: cost_egp x U(0.75, 1.25)
+
     # Technical constants (not perturbed).
     shade_fix_sigma: float = 0.9      # a shade fix makes an edge at least 90% shaded
     snap_tol_m: float = 15.0

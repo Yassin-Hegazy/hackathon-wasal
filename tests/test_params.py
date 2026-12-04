@@ -65,3 +65,20 @@ def test_perturbed_demand_stays_physical():
         assert all(0 <= v <= 1 for v in p.share.values())
         assert 0 < p.logit["p_max"] <= 1
         assert 1.15 <= p.detour_factor <= 1.25
+
+
+def test_optimizer_numbers():
+    p = Params()
+    assert (p.gamma_eq, p.gamma_safe) == (1.0, 0.5)
+    assert p.budget_tiers == (150_000, 300_000, 500_000, 750_000, 1_000_000, 1_500_000)
+    assert p.headline_budget == 750_000 and p.headline_budget in p.budget_tiers
+    assert p.min_crossing_spacing_m == 200.0 and p.max_exhaustive == 20_000
+    assert (p.robustness_draws, p.robustness_top_k, p.cost_draws) == (50, 20, 1000)
+    assert p.cost_spread == 0.25
+
+
+def test_gammas_and_budgets_are_not_perturbed():
+    up, drawn = Params().scaled(1.25), Params().perturbed(np.random.default_rng(2))
+    for p in (up, drawn):
+        assert (p.gamma_eq, p.gamma_safe) == (1.0, 0.5)
+        assert p.budget_tiers == Params().budget_tiers and p.cost_spread == 0.25
