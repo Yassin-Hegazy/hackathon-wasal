@@ -25,6 +25,10 @@ GlobalBuildingAtlas heights cast real shadows:
 
 Only buildings cast shade: trees and the monorail viaduct are not modeled (see
 params.known_limitations).
+
+Exports (written by scripts/03_run_optimization.py): the shadow polygons per time
+for QGIS and the video's shadow sweep (shadows_geojson), and every street with its
+shade, LTS and safety bands for the web map (streets_geojson). Both in WGS84.
 """
 
 import ast
@@ -34,7 +38,9 @@ import warnings
 import numpy as np
 import pandas as pd
 import pvlib
+from pyproj import Transformer
 import shapely
+import shapely.geometry
 from shapely import STRtree
 
 from wasl.params import TIMES, Params
@@ -163,3 +169,54 @@ def compute_shade(edge_geoms, highways, buildings, lat: float, lon: float,
     for t, sun in suns.items():
         sigma[t], shadows[t] = shade_at(sun, edge_geoms, highways, footprints, heights, p)
     return sigma, shadows, suns
+
+
+# --- Exports for the map and the video ---------------------------------------------------
+
+_TO_WGS = Transformer.from_crs("EPSG:32636", "EPSG:4326", always_xy=True)
+DECIMALS = 6                     # ~0.1 m: plenty for a map, and keeps the files small
+BAND_NAMES = ("safe", "risk", "danger", "grave_danger")    # params.bands, in order
+
+
+def _to_wgs84(geoms) -> np.ndarray:
+    """EPSG:32636 geometries -> WGS84 [lon, lat], rounded to DECIMALS."""
+    def convert(xy):
+        lon, lat = _TO_WGS.transform(xy[:, 0], xy[:, 1])
+        return np.round(np.column_stack([lon, lat]), DECIMALS)
+    return shapely.transform(np.asarray(geoms, dtype=object), convert)
+
+
+def _collection(geoms, properties: list) -> dict:
+    return dict(type="FeatureCollection", features=[
+        dict(type="Feature", geometry=shapely.geometry.mapping(g), properties=props)
+        for g, props in zip(_to_wgs84(geoms), properties)])
+
+
+def shadows_geojson(polygons, time: str) -> dict:
+    """One time's shadow polygons as a WGS84 FeatureCollection (empty: sun down)."""
+    return _collection(polygons, [dict(time=time)] * len(polygons))
+
+
+def band_name(score: int, bands) -> str:
+    """A 0-10 safety score's band: "safe" (8-10), "risk", "danger", "grave_danger" (0-1)."""
+    for (lowest, _), name in zip(bands, BAND_NAMES):
+        if score >= lowest:
+            return name
+    return BAND_NAMES[-1]
+
+
+def streets_geojson(net, params: Params = None) -> dict:
+    """Every edge as a WGS84 LineString with what the web map colors it by:
+    sigma_08/13/19 (shaded share), lts, social and dog band, crossing_type."""
+    p = params or Params()
+    sigma = {t: net.sigma[t] for t in TIMES}
+    props = [dict(edge=e, highway=str(net.highway[e]) if net.highway is not None else "",
+                  sigma_08=round(float(sigma["08:00"][e]), 3),
+                  sigma_13=round(float(sigma["13:30"][e]), 3),
+                  sigma_19=round(float(sigma["19:30"][e]), 3),
+                  lts=int(net.lts[e]),
+                  social_band=band_name(int(net.social[e]), p.bands),
+                  dog_band=band_name(int(net.dogs[e]), p.bands),
+                  crossing_type=str(net.crossing_type[e]))
+             for e in range(net.n_edges)]
+    return _collection(net.geoms, props)

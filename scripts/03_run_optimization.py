@@ -7,9 +7,14 @@
 Only a real-data run writes web/data/wasl_results.json by default, so a quick
 synthetic run never overwrites the page's real numbers.
 
-Steps: load Teammate 1's contract files, run the optimizer (search, naive,
-corridor table, synergy trio, connector routes, robustness), add metrics, and
-write the JSON Teammate 3's page reads. See docs/DATA_CONTRACTS.md, Contract B.
+Steps: load Teammate 1's contract files (streets shaded by building shadows unless
+--no-shadows), run the optimizer (search, naive, corridor table, synergy trio,
+connector routes, robustness), add metrics, and write the JSON Teammate 3's page
+reads. See docs/DATA_CONTRACTS.md, Contract B.
+
+Map layers: web/data/streets.geojson (every street with its shade, LTS and safety
+bands; streets_synthetic.geojson with --synthetic) and, on real data,
+data/processed/shadows_0800/1330/1930.geojson (the shadow polygons).
 """
 
 import argparse
@@ -31,10 +36,13 @@ from wasl.graph import (candidate_cost, load_candidates, load_network,  # noqa: 
 from wasl.metrics import RANGE_INPUTS, knee, metric_ranges, tier_metrics   # noqa: E402
 from wasl.optimizer import optimize                              # noqa: E402
 from wasl.params import Params, assumptions                      # noqa: E402
+from wasl.shadows import shadows_geojson, streets_geojson         # noqa: E402
 
 WEB_DATA = REPO / "web" / "data"
 REAL_OUT = WEB_DATA / "wasl_results.json"
 SYNTHETIC_OUT = WEB_DATA / "wasl_results_synthetic.json"
+STREETS_OUT = WEB_DATA / "streets.geojson"
+SYNTHETIC_STREETS_OUT = WEB_DATA / "streets_synthetic.geojson"
 REQUIRED = ("ground_graph.graphml", "buildings_3d.gpkg", "audited_candidates.json")
 OPTIONAL = ("existing_overpasses.gpkg", "safety_zones.gpkg")
 
@@ -264,6 +272,30 @@ def default_out(synthetic: bool) -> Path:
     return SYNTHETIC_OUT if synthetic else REAL_OUT
 
 
+def default_streets_out(synthetic: bool) -> Path:
+    """Where the street layer goes without --streets-out (same rule as the JSON)."""
+    return SYNTHETIC_STREETS_OUT if synthetic else STREETS_OUT
+
+
+def _write_json(obj, path: Path) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    with open(path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, allow_nan=False, separators=(",", ":"))
+
+
+def write_map_layers(net, p: Params, streets_out: Path, shadows_dir) -> list:
+    """streets.geojson for the web map, and one shadows_HHMM.geojson per time for
+    QGIS and the video (only when shadows were computed and shadows_dir is set)."""
+    _write_json(streets_geojson(net, p), streets_out)
+    written = [streets_out]
+    if net.shadows is not None and shadows_dir is not None:
+        for t, polygons in net.shadows.items():
+            path = Path(shadows_dir) / f"shadows_{t.replace(':', '')}.geojson"
+            _write_json(shadows_geojson(polygons, t), path)
+            written.append(path)
+    return written
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--synthetic", action="store_true",
@@ -279,12 +311,22 @@ def main(argv=None) -> int:
                          "don't snap or compound data is missing (they're listed in the JSON)")
     ap.add_argument("--no-shadows", action="store_true",
                     help="don't compute building shadows: every street unshaded (sigma 0)")
+    ap.add_argument("--streets-out", type=Path, default=None,
+                    help="street layer for the web map (default: web/data/streets.geojson, "
+                         "or web/data/streets_synthetic.geojson with --synthetic)")
+    ap.add_argument("--shadows-dir", type=Path, default=None,
+                    help="where shadows_0800/1330/1930.geojson go (default: the data dir, "
+                         "data/processed; with --synthetic none are written unless given)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=None,
                     help="default: web/data/wasl_results.json, or "
                          "web/data/wasl_results_synthetic.json with --synthetic")
     args = ap.parse_args(argv)
     args.out = default_out(args.synthetic) if args.out is None else args.out
+    if args.streets_out is None:
+        args.streets_out = default_streets_out(args.synthetic)
+    if args.shadows_dir is None and not args.synthetic:
+        args.shadows_dir = args.data_dir        # Teammate 1's QGIS reads data/processed
 
     start = time.perf_counter()
     p = Params(use_shadows=not args.no_shadows)
@@ -318,6 +360,8 @@ def main(argv=None) -> int:
     print(f"search path: {result.search_path} ({result.n_evaluated} bundles scored)")
     print(f"runtime: {runtime:.1f} s")
     print(f"wrote {args.out}")
+    for path in write_map_layers(net, p, args.streets_out, args.shadows_dir):
+        print(f"wrote {path}")
     return 0
 
 

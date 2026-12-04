@@ -190,3 +190,61 @@ def test_shade_only_helps(shaded_net, net, candidates, buildings):
         riders[name] = evaluate(CostModel(n, candidates=candidates),
                                 assign_buildings(n, buildings)).riders
     assert riders["shadows"] >= riders["no shadows"]
+
+
+# --- exports ------------------------------------------------------------------------------
+
+def coords_of(fc) -> np.ndarray:
+    """Every [lon, lat] in a FeatureCollection."""
+    return np.vstack([shapely.get_coordinates(shapely.geometry.shape(f["geometry"]))
+                      for f in fc["features"]])
+
+
+def near_narges(xy) -> bool:
+    lon, lat = xy[:, 0], xy[:, 1]
+    return bool(((31.40 < lon) & (lon < 31.52) & (29.97 < lat) & (lat < 30.09)).all())
+
+
+def test_streets_geojson_for_the_web_map(shaded_net, tmp_path):
+    import json
+    import geopandas as gpd
+    from wasl.shadows import streets_geojson
+    fc = streets_geojson(shaded_net)
+    assert fc["type"] == "FeatureCollection" and len(fc["features"]) == shaded_net.n_edges
+    assert near_narges(coords_of(fc))
+    assert all(f["geometry"]["type"] == "LineString" for f in fc["features"])
+    first = fc["features"][0]["properties"]
+    assert set(first) == {"edge", "highway", "sigma_08", "sigma_13", "sigma_19", "lts",
+                          "social_band", "dog_band", "crossing_type"}
+    bands = {"safe", "risk", "danger", "grave_danger"}
+    for f in fc["features"]:
+        pr = f["properties"]
+        assert all(0 <= pr[k] <= 1 for k in ("sigma_08", "sigma_13", "sigma_19"))
+        assert pr["social_band"] in bands and pr["dog_band"] in bands
+    # The synthetic zones: one grave social danger, one dog risk, the rest safe.
+    social = {f["properties"]["social_band"] for f in fc["features"]}
+    assert {"safe", "grave_danger"} <= social
+    # At most 6 decimals, and GDAL reads it back as WGS84 GeoJSON.
+    xy = coords_of(fc)
+    assert np.allclose(xy, np.round(xy, 6))
+    path = tmp_path / "streets.geojson"
+    path.write_text(json.dumps(fc), encoding="utf-8")
+    back = gpd.read_file(path)
+    assert len(back) == shaded_net.n_edges and back.crs.to_epsg() == 4326
+
+
+def test_shadows_geojson_per_time(shaded_net):
+    from wasl.shadows import shadows_geojson
+    for t, polygons in shaded_net.shadows.items():
+        fc = shadows_geojson(polygons, t)
+        assert len(fc["features"]) == len(polygons) > 0, t
+        assert all(f["geometry"]["type"] == "Polygon" for f in fc["features"])
+        assert near_narges(coords_of(fc)), t
+    assert shadows_geojson(np.array([], dtype=object), "19:30")["features"] == []
+
+
+def test_band_names():
+    from wasl.shadows import band_name
+    bands = Params().bands
+    assert [band_name(s, bands) for s in (10, 8, 7, 5, 4, 2, 1, 0)] == [
+        "safe", "safe", "risk", "risk", "danger", "danger", "grave_danger", "grave_danger"]

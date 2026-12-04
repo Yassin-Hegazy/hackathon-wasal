@@ -207,6 +207,21 @@ Top-level blocks:
 - `gamma_sensitivity`: `zero` and `double`: the winner per tier with other objective
   weights, and whether it `changed`.
 
+### Map layers (also written by `03_run_optimization.py`, WGS84, 6 decimals)
+
+- `web/data/streets.geojson` (Teammate 3's map; `streets_synthetic.geojson` with
+  `--synthetic`, same rule as the JSON): one `LineString` `Feature` per network edge
+  (split halves and footbridges included), properties `edge` (index), `highway`,
+  `sigma_08`, `sigma_13`, `sigma_19` (shaded share 0–1, 3 decimals; all `0` with
+  `--no-shadows`), `lts`, `social_band` and `dog_band` (`"safe"` 8–10, `"risk"` 5–7,
+  `"danger"` 2–4, `"grave_danger"` 0–1, from the verified safety zones), `crossing_type`
+  (`""` for a street).
+- `data/processed/shadows_0800.geojson`, `shadows_1330.geojson`, `shadows_1930.geojson`
+  (Teammate 1's QGIS and Teammate 3's shadow sweep): one `Polygon` `Feature` per building
+  shadow (the footprint included), property `time`. Real-data runs only (`--shadows-dir`
+  to write them elsewhere, or for `--synthetic`); none with `--no-shadows`; an empty
+  collection if the sun is down.
+
 Example (synthetic city, trimmed: `"..."` marks cut lists):
 ```json
 {

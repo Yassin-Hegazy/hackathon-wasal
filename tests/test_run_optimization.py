@@ -28,7 +28,8 @@ def _run(*args):
 def run(tmp_path_factory):
     out = tmp_path_factory.mktemp("results") / "wasl_results.json"
     proc = _run("--synthetic", "--draws", "3", "--cost-draws", "50", "--metric-draws", "200",
-                "--out", str(out))
+                "--out", str(out), "--streets-out", str(out.parent / "streets.geojson"),
+                "--shadows-dir", str(out.parent))
     assert proc.returncode == 0, proc.stderr
     return proc, out
 
@@ -186,9 +187,14 @@ def test_shadows_block(data):
 def no_shadows(tmp_path_factory):
     out = tmp_path_factory.mktemp("results") / "no_shadows.json"
     proc = _run("--synthetic", "--no-shadows", "--draws", "1", "--cost-draws", "10",
-                "--metric-draws", "10", "--out", str(out))
+                "--metric-draws", "10", "--out", str(out),
+                "--streets-out", str(out.parent / "streets.geojson"),
+                "--shadows-dir", str(out.parent))
     assert proc.returncode == 0, proc.stderr
     assert "mean street shade: off (--no-shadows)" in proc.stdout
+    # Without shadows there is no shadow layer to write; the street layer still is.
+    assert (out.parent / "streets.geojson").exists()
+    assert not list(out.parent.glob("shadows_*"))
     return json.loads(out.read_text(encoding="utf-8"))
 
 
@@ -202,11 +208,23 @@ def test_shade_only_adds_baseline_riders(data, no_shadows):
     assert data["baseline"]["riders"] >= no_shadows["baseline"]["riders"]
 
 
+def test_writes_the_map_layers(run):
+    folder = run[1].parent
+    streets = json.loads((folder / "streets.geojson").read_text(encoding="utf-8"))
+    assert streets["type"] == "FeatureCollection" and streets["features"]
+    for hhmm in ("0800", "1330", "1930"):
+        shadows = json.loads((folder / f"shadows_{hhmm}.geojson").read_text(encoding="utf-8"))
+        assert shadows["features"], hhmm                  # the sun is up at all three
+        assert f"wrote {folder / f'shadows_{hhmm}.geojson'}" in run[0].stdout
+
+
 def test_only_a_real_run_writes_the_main_results_file():
     script = _script_module()
     web = REPO / "web" / "data"
     assert script.default_out(synthetic=True) == web / "wasl_results_synthetic.json"
     assert script.default_out(synthetic=False) == web / "wasl_results.json"
+    assert script.default_streets_out(synthetic=True) == web / "streets_synthetic.geojson"
+    assert script.default_streets_out(synthetic=False) == web / "streets.geojson"
 
 
 def test_robustness_block(data):
