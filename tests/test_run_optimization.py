@@ -247,3 +247,33 @@ def test_allow_data_gaps_runs_and_lists_them(gappy_dir, tmp_path):
     assert len(d["data_gaps"]) == 2 and d["meta"]["synthetic"] is False
     for b in d["budgets"]:
         assert "X-07" not in b["wasl_selected"] and "X-07" not in b["naive_selected"]
+
+
+# --- rejected sites may have no cost at all (see also test_candidate_costs.py) -------------
+
+def test_rejected_sites_without_costs_change_nothing(data, tmp_path, monkeypatch):
+    # X-04 (rejected) with cost_egp null, X-05 (rejected) with no cost_egp at all,
+    # run exactly like test_run_optimization's synthetic run, which they must match.
+    script = _script_module()
+    monkeypatch.setattr("wasl.synthetic.build_city",
+                        lambda: _city_with({"X-04": None, "X-05": "missing"}))
+    out = tmp_path / "r.json"
+    assert script.main(["--synthetic", "--draws", "3", "--cost-draws", "50",
+                        "--metric-draws", "200", "--out", str(out)]) == 0
+    got = json.loads(out.read_text(encoding="utf-8"))
+    for key in data:
+        if key not in ("meta", "candidates"):
+            assert got[key] == data[key], key
+    # The candidates array passes the rejected sites' costs through as given...
+    costs = {c["id"]: c.get("cost_egp", "missing") for c in got["candidates"]}
+    assert costs["X-04"] is None and costs["X-05"] == "missing"
+    assert [c for c in got["candidates"] if c["id"] not in ("X-04", "X-05")] ==         [c for c in data["candidates"] if c["id"] not in ("X-04", "X-05")]
+    # ...and the corridor table gives every rejected row a null cost.
+    rows = {r["id"]: r for r in got["corridor_ranking"]}
+    assert rows["X-04"]["cost_egp"] is None and rows["X-05"]["cost_egp"] is None
+    assert rows["X-01"]["cost_egp"] == 280_000
+
+
+def _city_with(costs: dict):
+    from test_candidate_costs import city_with
+    return city_with(costs)

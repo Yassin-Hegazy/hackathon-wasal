@@ -192,7 +192,8 @@ def test_three_parts_add_up_to_j(result):
 
 # --- Chunk 3: corridor optimality table ------------------------------------------
 
-FIELDS = {"id", "audit_pass", "standalone_riders", "standalone_J", "swap_J", "bundle_rank", "note"}
+FIELDS = {"id", "audit_pass", "cost_egp", "standalone_riders", "standalone_J", "swap_J",
+          "bundle_rank", "note"}
 
 
 def test_corridor_table_lists_every_crossing(result, candidates):
@@ -204,6 +205,9 @@ def test_corridor_table_lists_every_crossing(result, candidates):
             r = rows[c["id"]]
             assert r["note"] == c["audit_evidence"]
             assert r["standalone_riders"] is r["standalone_J"] is r["swap_J"] is None
+            assert r["cost_egp"] is None                 # a rejected site's cost is never read
+        elif c["category"] == "crossing":
+            assert rows[c["id"]]["cost_egp"] == c["cost_egp"]
     ranked = [r for r in result.corridor_ranking if r["bundle_rank"] is not None]
     assert [r["bundle_rank"] for r in ranked] == list(range(1, len(ranked) + 1))
     assert ranked[0]["note"] == f"best of {len(ranked)} audited sites"

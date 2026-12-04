@@ -26,7 +26,8 @@ sys.path.insert(0, str(REPO / "src"))          # run straight from a checkout, n
 import geopandas as gpd                                          # noqa: E402
 
 from wasl.demand import compound_gaps                            # noqa: E402
-from wasl.graph import load_candidates, load_network, snap_candidates   # noqa: E402
+from wasl.graph import (candidate_cost, load_candidates, load_network,  # noqa: E402
+                        snap_candidates)
 from wasl.metrics import RANGE_INPUTS, knee, metric_ranges, tier_metrics   # noqa: E402
 from wasl.optimizer import optimize                              # noqa: E402
 from wasl.params import Params, assumptions                      # noqa: E402
@@ -72,8 +73,9 @@ def check_files(data_dir: Path) -> None:
 def find_data_gaps(net, buildings, candidates: list, p: Params) -> tuple:
     """(snap_failures, data_gaps): everything that would quietly change the answer.
 
-    snap_failures: candidates that snapped to nothing or only partly (left out of
-    both WASL and naive), footbridges and station entrances that couldn't be placed.
+    snap_failures: approved candidates with a missing or invalid cost_egp, or that
+    snapped to nothing or only partly (left out of both WASL and naive), footbridges
+    and station entrances that couldn't be placed.
     data_gaps: one sentence per problem, those plus missing compound data."""
     _, failures = snap_candidates(net, candidates, p)
     failures = (failures
@@ -153,8 +155,16 @@ def _budget(t, p: Params, ranges: dict) -> dict:
         connector_routes_geojson=[_route(f) for f in t.connector_routes_geojson])
 
 
+def _candidate(c: dict) -> dict:
+    """A candidate as given, except an approved one's valid cost is written as a whole
+    number ("280000" -> 280000). Any other cost_egp (a rejected site's null, or the bad
+    value that got an approved one excluded) is passed through untouched, never read."""
+    cost = candidate_cost(c) if c.get("audit_pass") else None
+    return c if cost is None else dict(c, cost_egp=egp(cost))
+
+
 def _corridor_row(row: dict) -> dict:
-    return dict(row, standalone_riders=r1(row["standalone_riders"]),
+    return dict(row, cost_egp=egp(row["cost_egp"]), standalone_riders=r1(row["standalone_riders"]),
                 standalone_J=r1(row["standalone_J"]), swap_J=r1(row["swap_J"]))
 
 
@@ -196,7 +206,7 @@ def build_results(result, p: Params, station: dict, buildings, candidates: list,
             calibration_source="Published TOD & HCM parameters (+-25% sensitivity); "
                                "every assumed number is listed under assumptions"),
         assumptions=assumptions(p),
-        candidates=candidates,
+        candidates=[_candidate(c) for c in candidates],
         snap_failures=list(snap_failures), data_gaps=list(data_gaps),
         corridor_ranking=[_corridor_row(r) for r in result.corridor_ranking],
         baseline=dict(riders=r1(result.baseline["riders"]),

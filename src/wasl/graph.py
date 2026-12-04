@@ -35,6 +35,7 @@ import copy
 from dataclasses import dataclass, field
 from pathlib import Path
 import json
+import math
 import warnings
 
 import geopandas as gpd
@@ -289,7 +290,7 @@ def prepare_network(net: Network, candidates: list, footbridges=None,
             found.append(node)
     net.entrances = np.array(found, dtype=int)
 
-    for c in candidates:
+    for c in validate_candidates(candidates)[0]:      # no street splits for unusable fixes
         if c.get("audit_pass"):
             for lon, lat in candidate_points(c):
                 node = _snap_to_street(net, _utm(lon, lat), p.snap_tol_m)
@@ -753,17 +754,54 @@ def _snap_one(net: Network, c: dict, params: Params):
     return fx, reason
 
 
-def snap_candidates(net: Network, candidates: list, params: Params = None) -> tuple:
-    """Snap every audited (audit_pass) candidate once.
+def candidate_cost(c: dict):
+    """An approved candidate's cost_egp as a finite number > 0, or None.
 
-    Returns ({id: Overrides} for the ones that snapped fully, [snap failures]).
-    A failure is {"id", "category", "reason"}: it snapped to nothing or only
-    partly, and is left out, so neither WASL nor the naive planner can pick it.
+    Accepts numbers and numeric strings ("280000"); None, missing, 0, negative,
+    NaN, infinity, booleans and text are all None. Only ever called for approved
+    candidates: a rejected site's cost is never read."""
+    value = c.get("cost_egp")
+    if isinstance(value, bool):
+        return None
+    try:
+        cost = float(value)
+    except (TypeError, ValueError):
+        return None
+    return cost if math.isfinite(cost) and cost > 0 else None
+
+
+def validate_candidates(candidates: list) -> tuple:
+    """(valid, errors): the candidates the engine may use, and why others can't be.
+
+    An approved candidate (audit_pass true) needs a usable cost_egp (see
+    candidate_cost); one without is left out of `valid` and reported as
+    {"id", "category", "reason"}, like a snap failure. Rejected candidates (audit_pass
+    false or missing) stay in `valid` whatever their cost_egp says: the corridor table
+    and the JSON still show them, and nothing ever reads their cost."""
+    valid, errors = [], []
+    for c in candidates:
+        if c.get("audit_pass") and candidate_cost(c) is None:
+            shown = "missing" if "cost_egp" not in c else json.dumps(c["cost_egp"], default=str)
+            errors.append(dict(id=c["id"], category=c["category"],
+                               reason=f"missing/invalid cost_egp: {shown}"))
+        else:
+            valid.append(c)
+    return valid, errors
+
+
+def snap_candidates(net: Network, candidates: list, params: Params = None) -> tuple:
+    """Snap every audited (audit_pass) candidate with a valid cost once.
+
+    Returns ({id: Overrides} for the ones that snapped fully, [failures]).
+    A failure is {"id", "category", "reason"}: an approved candidate with a missing
+    or invalid cost_egp (validate_candidates), or one that snapped to nothing or only
+    partly. It is left out, so neither WASL nor the naive planner can pick it.
     Rejected candidates are left out too, so they can never be switched on later.
     """
     params = params or Params()
-    fixes, failures = {}, []
-    for c in candidates:
+    valid, failures = validate_candidates(candidates)
+    fixes = {}
+    for c in valid:
         if not c.get("audit_pass"):
             continue
         fx, reason = _snap_one(net, c, params)

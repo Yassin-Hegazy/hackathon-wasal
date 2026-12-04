@@ -28,6 +28,7 @@ knee() finds the Pareto knee of the budget curve: the tier after which an extra
 
 import numpy as np
 
+from wasl.graph import candidate_cost
 from wasl.params import Params
 
 _NOBODY = 1e-9        # unlocked riders at or below this count as nobody
@@ -92,7 +93,8 @@ def draw_metric_inputs(params: Params = None, n_draws: int = None, seed: int = 0
 
 def draw_fix_costs(candidates: list, params: Params = None, n_draws: int = None,
                    seed: int = 0) -> dict:
-    """{fix id: n_draws seeded draws of its cost_egp x U(1 - spread, 1 + spread)}.
+    """{fix id: n_draws seeded draws of its cost_egp x U(1 - spread, 1 + spread)},
+    for the approved candidates with a valid cost_egp (graph.candidate_cost).
 
     Each fix draws on its own, in candidate-file order, from a stream separate from
     draw_metric_inputs (same seed, different stream), so adding fixes never shifts
@@ -100,8 +102,16 @@ def draw_fix_costs(candidates: list, params: Params = None, n_draws: int = None,
     p = params or Params()
     n = p.metric_draws if n_draws is None else n_draws
     rng = np.random.default_rng([seed, 1])
-    return {c["id"]: c["cost_egp"] * rng.uniform(1 - p.metric_spread, 1 + p.metric_spread, n)
-            for c in candidates}
+    out = {}
+    for c in candidates:
+        # Draw for every candidate, so each fix keeps the same draw whatever its
+        # neighbours' costs say; keep only approved fixes with a valid cost (a rejected
+        # site's cost_egp may be null and is never read).
+        factor = rng.uniform(1 - p.metric_spread, 1 + p.metric_spread, n)
+        cost = candidate_cost(c) if c.get("audit_pass") else None
+        if cost is not None:
+            out[c["id"]] = cost * factor
+    return out
 
 
 def _bundle_cost(ids, costs: dict, n: int):

@@ -56,8 +56,10 @@ class _Tier:
 
 
 # The fixes _Tier picks from, with their costs.
-_FIXES = [dict(id="X-01", cost_egp=280_000), dict(id="SW-01", cost_egp=150_000),
-          dict(id="M-01", cost_egp=50_000)]
+# Approved fixes (only an approved fix's cost is ever read).
+_FIXES = [dict(id="X-01", cost_egp=280_000, audit_pass=True),
+          dict(id="SW-01", cost_egp=150_000, audit_pass=True),
+          dict(id="M-01", cost_egp=50_000, audit_pass=True)]
 
 
 def test_tier_metrics_for_wasl_and_naive():

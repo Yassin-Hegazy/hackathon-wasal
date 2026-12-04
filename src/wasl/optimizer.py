@@ -17,7 +17,7 @@ three parts are always reported separately as well as J.
 
 THE RULES A BUNDLE MUST KEEP
 ----------------------------
-* only audited candidates (audit_pass true);
+* only audited candidates (audit_pass true) that snap and have a valid cost_egp;
 * total cost_egp within the budget;
 * no two new crossings within 200 m of each other.
 
@@ -57,7 +57,7 @@ from pyproj import Transformer
 from shapely.geometry import LineString, Point
 
 from wasl.demand import Assignment, DemandResult, assign_buildings, evaluate
-from wasl.graph import CRS, CostModel
+from wasl.graph import CRS, CostModel, candidate_cost
 from wasl.params import Params
 
 log = logging.getLogger(__name__)
@@ -126,7 +126,10 @@ class Optimizer:
         self.category = {c["id"]: c["category"] for c in candidates}
         self.audited = [c["id"] for c in candidates
                         if c.get("audit_pass") and c["id"] in model.fixes]
-        self.cost = costs or {c["id"]: float(c["cost_egp"]) for c in candidates}
+        # Only the fixes that can be picked (approved, snapped, valid cost: model.fixes
+        # holds no others), so a rejected site's cost_egp, maybe null, is never read.
+        self.cost = costs or {c["id"]: candidate_cost(c) for c in candidates
+                              if c["id"] in self.audited}
         self.too_close = _crossings_too_close(candidates, self.p.min_crossing_spacing_m)
         self.cache = {}                       # frozenset of ids -> Score
 
@@ -262,8 +265,9 @@ class Optimizer:
                 continue
             cid = c["id"]
             if cid not in self.audited:
-                blank = dict(id=cid, standalone_riders=None, standalone_J=None, swap_J=None,
-                             bundle_rank=None)
+                # Rejected or excluded: no cost (it may be null in the file; never read).
+                blank = dict(id=cid, cost_egp=None, standalone_riders=None,
+                             standalone_J=None, swap_J=None, bundle_rank=None)
                 if cid in unsnapped:          # passed the audit, but not on the map
                     excluded.append(dict(blank, audit_pass=True,
                                          note=f"excluded: {unsnapped[cid]}"))
@@ -271,7 +275,8 @@ class Optimizer:
                     rows.append(dict(blank, audit_pass=False,
                                      note=c.get("audit_evidence", "rejected in audit")))
                 continue
-            row = dict(id=cid, audit_pass=True, standalone_riders=self.score({cid}).unlocked,
+            row = dict(id=cid, audit_pass=True, cost_egp=self.cost[cid],
+                       standalone_riders=self.score({cid}).unlocked,
                        standalone_J=self.J({cid}), swap_J=None, bundle_rank=None, note="")
             if cid in headline:
                 row["swap_J"] = self.J(headline)

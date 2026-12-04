@@ -105,6 +105,12 @@ Candidate geometry (all coordinates `[lon, lat]`, WGS84):
 **Snapping.** Every point above (crossing ends, docks, connector ends, footbridge ends, station entrances) goes to the nearest street edge within `15 m`, not the nearest node: real OSM nodes are often 30–90 m apart. If that spot is more than `1 m` from a node, the loader splits the street there (both halves keep every attribute; lengths in proportion). Crossing links are never split. Buildings still join the network at the nearest node of the graph file itself, so the no-fix baseline doesn't depend on the candidates.
 
 Only candidates with `"audit_pass": true` are ever used by the engine.
+**`cost_egp`:** an approved candidate (`audit_pass: true`) needs a finite number `> 0`
+(a numeric string like `"280000"` is accepted). One with a missing, `null`, zero,
+negative, `NaN` or non-numeric cost is excluded like a snap failure (out of WASL and
+naive, listed in Contract B's `snap_failures`), and a real-data run stops on it unless
+`--allow-data-gaps` is passed. A rejected candidate's `cost_egp` may be `null` or
+missing: it is never read.
 Sites with `"audit_pass": false` stay in the file with their rejection reason (`audit_evidence`) so we can transparently show judges what was audited and excluded!
 
 ---
@@ -132,17 +138,22 @@ Top-level blocks:
   `known_limitations.value` is a list of sentences: what the robustness checks and the
   parameters don't cover (show them next to the results).
 - `candidates`: `audited_candidates.json`'s candidates, passed through unchanged
-  (rejected ones included, with their `audit_evidence`).
-- `snap_failures`: `[{"id", "category", "reason"}]`, everything that couldn't be put on
-  the map: audited candidates that snapped to nothing or only partly (left out of both
-  WASL and naive; a crossing among them shows in `corridor_ranking` as
-  `"excluded: <reason>"`), footbridges (`category` `"footbridge"`) and station entrances
-  (`"station_entrance"`). Empty when the data is clean.
+  (rejected ones included, with their `audit_evidence`), except that an approved
+  candidate's valid `cost_egp` is written as a whole number (`"280000"` becomes
+  `280000`). Any other `cost_egp` (a rejected site's `null`, or a bad value that got
+  an approved one excluded) is passed through as given, or stays missing.
+- `snap_failures`: `[{"id", "category", "reason"}]`, every candidate, footbridge or
+  entrance the engine couldn't use: approved candidates with a missing or invalid
+  `cost_egp` (reason `"missing/invalid cost_egp: <value>"`, e.g. `null`, `0`, `"abc"`,
+  `missing`) or that snapped to nothing or only partly (both kinds left out of WASL and
+  naive; a crossing among them shows in `corridor_ranking` as `"excluded: <reason>"`),
+  footbridges (`category` `"footbridge"`) and station entrances (`"station_entrance"`).
+  Empty when the data is clean.
 - `data_gaps`: one sentence per problem: the snap failures above plus missing compound
   data. A real-data run stops on any gap unless `--allow-data-gaps` is passed, so in a
   real-data file a non-empty list means someone chose to run anyway.
-- `corridor_ranking`: one row per crossing candidate: `id`, `audit_pass`,
-  `standalone_riders`, `standalone_J`, `swap_J` (the headline bundle with this crossing
+- `corridor_ranking`: one row per crossing candidate: `id`, `audit_pass`, `cost_egp`
+  (`null` for a rejected or excluded site), `standalone_riders`, `standalone_J`, `swap_J` (the headline bundle with this crossing
   swapped in), `bundle_rank`, `note` ("best of N audited sites", "over budget", or the
   audit evidence for rejected sites).
 - `baseline`: no fixes: `riders`, `access_15m_pct`, `jaywalk_exposure`, `jaywalks_per_trip`.
@@ -250,6 +261,7 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
     {
       "id": "X-01",
       "audit_pass": true,
+      "cost_egp": 280000,
       "standalone_riders": 204.2,
       "standalone_J": 280.5,
       "swap_J": 339.5,
@@ -258,6 +270,7 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
     },
     {
       "id": "X-05",
+      "cost_egp": null,
       "audit_pass": false,
       "standalone_riders": null,
       "standalone_J": null,
