@@ -37,3 +37,9 @@ dist/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local-only: raw GBA download, QGIS projects, test caches
+MAPS CAIRO 3D*/
+*.qgz
+.pytest_cache/
+scratch/

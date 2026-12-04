@@ -10,3 +10,8 @@ requires-python = ">=3.10"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+[tool.pytest.ini_options]
+# Lets `pytest` import wasl straight from src/ without `pip install -e .`
+pythonpath = ["src"]
+testpaths = ["tests"]
