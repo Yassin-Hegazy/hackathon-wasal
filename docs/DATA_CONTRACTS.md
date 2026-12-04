@@ -128,6 +128,14 @@ Top-level blocks:
   parameter is listed key by key (`"share.captive"`, `"metrics.fare_egp_per_trip"`).
 - `candidates`: `audited_candidates.json`'s candidates, passed through unchanged
   (rejected ones included, with their `audit_evidence`).
+- `snap_failures`: `[{"id", "category", "reason"}]`, everything that couldn't be put on
+  the map: audited candidates that snapped to nothing or only partly (left out of both
+  WASL and naive; a crossing among them shows in `corridor_ranking` as
+  `"excluded: <reason>"`), footbridges (`category` `"footbridge"`) and station entrances
+  (`"station_entrance"`). Empty when the data is clean.
+- `data_gaps`: one sentence per problem: the snap failures above plus missing compound
+  data. A real-data run stops on any gap unless `--allow-data-gaps` is passed, so in a
+  real-data file a non-empty list means someone chose to run anyway.
 - `corridor_ranking`: one row per crossing candidate: `id`, `audit_pass`,
   `standalone_riders`, `standalone_J`, `swap_J` (the headline bundle with this crossing
   swapped in), `bundle_rank`, `note` ("best of N audited sites", "over budget", or the
@@ -197,6 +205,8 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
     },
     "...": "one entry per assumed number"
   },
+  "snap_failures": [],
+  "data_gaps": [],
   "candidates": [
     {
       "id": "X-01",

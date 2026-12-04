@@ -137,6 +137,31 @@ def assign_buildings(net: Network, buildings, params: Params = None) -> Assignme
         exit_node=exit_node, exit_m=exit_m, xy=pts)
 
 
+def compound_gaps(net: Network, buildings) -> list:
+    """What's missing for walled compounds to be modeled, as plain sentences.
+
+    Empty when buildings carry compound_id, some are in compounds, and every such
+    compound has a gate node with the same compound_id. Otherwise assign_buildings
+    falls back to nearest nodes (or strands a gateless compound), which a real
+    run should not do silently."""
+    if "compound_id" not in buildings.columns:
+        return ["buildings_3d.gpkg has no compound_id column: walled compounds can't be "
+                "modeled, every building would leave by its nearest node"]
+    compounds = {clean_id(c) for c in buildings["compound_id"]} - {""}
+    if not compounds:
+        return ["no building has a compound_id: walled compounds can't be modeled"]
+    if net.gate_compound is None:
+        return ["no gate node in ground_graph.graphml carries a compound_id: every "
+                "building would leave by its nearest node"]
+    no_gate = sorted(compounds - set(net.gate_compound[net.is_gate]))
+    if no_gate:
+        shown = ", ".join(no_gate[:10]) + (f" and {len(no_gate) - 10} more"
+                                           if len(no_gate) > 10 else "")
+        return [f"{len(no_gate)} compound(s) have no gate node in the graph, so their "
+                f"buildings can't reach the station: {shown}"]
+    return []
+
+
 def _gate_exits(net, pts, compound, node, access_m):
     """Ways out for every building: its nearest node, or its compound's gates."""
     gates = {cid: np.flatnonzero(net.is_gate & (net.gate_compound == cid))

@@ -273,4 +273,76 @@ def test_gate_far_from_streets_snaps_to_nothing(city, tmp_path):
     net = load_network(d)
     with pytest.warns(UserWarning, match="G-08"):
         model = CostModel(net, candidates=load_candidates(d))
-    assert model.fixes["G-08"].gates == []
+    assert "G-08" not in model.fixes                                # excluded (chunk 4)
+    assert model.snap_failures == [dict(id="G-08", category="gate",
+                                        reason="the wall opening is more than 15 m from any street")]
+
+
+# --- Chunk 4: snap failures are excluded, and listed -------------------------------
+
+def half_crossing(city, cid="X-07"):
+    """A crossing whose north curb point is in the middle of a block (60 m from any
+    street): only one of its ends snaps."""
+    c = crossing(city, cid, 150)
+    c["coords_wgs84"] = [wgs(city, 150, 20), wgs(city, 150, 140)]
+    return c
+
+
+def test_partly_snapped_candidate_is_excluded_from_wasl_and_naive(city, tmp_path, buildings):
+    from wasl.optimizer import optimize
+    d = write_city(city, tmp_path, [half_crossing(city)])
+    net, cands = load_network(d), load_candidates(d)
+    with pytest.warns(UserWarning, match="X-07"):
+        model = CostModel(net, candidates=cands)
+    assert "X-07" not in model.fixes
+    assert model.snap_failures == [dict(id="X-07", category="crossing",
+                                        reason="only one curb end is within 15 m of a street")]
+    with pytest.warns(UserWarning, match="X-07"):
+        r = optimize(net, buildings, cands, n_draws=0, n_cost_draws=0)
+    for t in r.budgets:
+        assert "X-07" not in t.wasl_selected and "X-07" not in t.naive_selected
+    row = next(x for x in r.corridor_ranking if x["id"] == "X-07")
+    assert row["audit_pass"] is True and row["bundle_rank"] is None
+    assert row["note"] == "excluded: only one curb end is within 15 m of a street"
+
+
+def test_every_kind_of_snap_failure_has_a_reason(city, tmp_path):
+    lon, lat = wgs(city, -550, 150)                       # mid-block: no street within 15 m
+    off = dict(subtype="t", title="t", cost_egp=1, lat=lat, lon=lon, audit_pass=True,
+               audit_evidence="", civil_spec="", target_funder="")
+    lost = [
+        dict(off, id="X-98", category="crossing", coords_wgs84=[[lon, lat], [lon, lat]]),
+        dict(off, id="SH-98", category="shade", coords_wgs84=[[lon, lat], wgs(city, -560, 160)]),
+        dict(off, id="M-98", category="micromobility", coords_wgs84=[]),
+        dict(off, id="M-97", category="micromobility", lat=wgs(city, 0, 1000)[1],
+             lon=wgs(city, 0, 1000)[0], coords_wgs84=[wgs(city, 0, 1000), [lon, lat]]),
+        dict(off, id="G-98", category="gate", compound_id="C-01"),
+        dict(off, id="G-97", category="gate", lat=wgs(city, 600, 94)[1],
+             lon=wgs(city, 600, 94)[0]),                  # snaps, but no compound_id
+    ]
+    d = write_city(city, tmp_path, lost)
+    with pytest.warns(UserWarning):
+        model = CostModel(load_network(d), candidates=load_candidates(d))
+    reasons = {f["id"]: f["reason"] for f in model.snap_failures}
+    assert reasons == {
+        "X-98": "neither curb end is within 15 m of a street",
+        "SH-98": "no street runs along its line (within 15 m)",
+        "M-98": "the dock is more than 15 m from any street",
+        "M-97": "the connector's ends don't land on two street nodes",
+        "G-98": "the wall opening is more than 15 m from any street",
+        "G-97": "no compound_id",
+    }
+    assert not set(reasons) & set(model.fixes)
+
+
+def test_compound_gaps(net, buildings):
+    from wasl.demand import compound_gaps
+    assert compound_gaps(net, buildings) == []
+    assert "no compound_id column" in compound_gaps(net, buildings.drop(columns="compound_id"))[0]
+    nobody = buildings.assign(compound_id=None)
+    assert "no building has a compound_id" in compound_gaps(net, nobody)[0]
+    elsewhere = buildings.assign(compound_id=buildings["compound_id"].replace("C-01", "C-02"))
+    assert "C-02" in compound_gaps(net, elsewhere)[0]
+    no_ids = copy.copy(net)
+    no_ids.gate_compound = None
+    assert "carries a compound_id" in compound_gaps(no_ids, buildings)[0]

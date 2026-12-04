@@ -25,7 +25,8 @@ sys.path.insert(0, str(REPO / "src"))          # run straight from a checkout, n
 
 import geopandas as gpd                                          # noqa: E402
 
-from wasl.graph import load_candidates, load_network             # noqa: E402
+from wasl.demand import compound_gaps                            # noqa: E402
+from wasl.graph import load_candidates, load_network, snap_candidates   # noqa: E402
 from wasl.metrics import RANGE_INPUTS, metric_ranges, tier_metrics                            # noqa: E402
 from wasl.optimizer import optimize                              # noqa: E402
 from wasl.params import Params, assumptions                      # noqa: E402
@@ -66,6 +67,22 @@ def check_files(data_dir: Path) -> None:
     for name in OPTIONAL:
         if not (data_dir / name).exists():
             print(f"warning: {name} not found in {data_dir}: continuing without it")
+
+
+def find_data_gaps(net, buildings, candidates: list, p: Params) -> tuple:
+    """(snap_failures, data_gaps): everything that would quietly change the answer.
+
+    snap_failures: candidates that snapped to nothing or only partly (left out of
+    both WASL and naive), footbridges and station entrances that couldn't be placed.
+    data_gaps: one sentence per problem, those plus missing compound data."""
+    _, failures = snap_candidates(net, candidates, p)
+    failures = (failures
+                + [dict(id=e["id"], category="footbridge", reason=e["reason"])
+                   for e in net.footbridge_errors]
+                + [dict(id=f"entrance {e['entrance']}", category="station_entrance",
+                        reason=e["reason"]) for e in net.entrance_errors])
+    gaps = [f"{f['category']} {f['id']}: {f['reason']}" for f in failures]
+    return failures, gaps + compound_gaps(net, buildings)
 
 
 def load_inputs(data_dir: Path):
@@ -152,7 +169,7 @@ def _retention(report: dict) -> dict:
 
 def build_results(result, p: Params, station: dict, buildings, candidates: list,
                   synthetic: bool, runtime_s: float, n_metric_draws: int = None,
-                  seed: int = 0) -> dict:
+                  seed: int = 0, snap_failures: list = (), data_gaps: list = ()) -> dict:
     n_metric_draws = p.metric_draws if n_metric_draws is None else n_metric_draws
     ranges = metric_ranges(result.budgets, candidates, p, n_metric_draws, seed)
     demand = _retention(result.robustness["demand_retention"])
@@ -170,6 +187,7 @@ def build_results(result, p: Params, station: dict, buildings, candidates: list,
                                "every assumed number is listed under assumptions"),
         assumptions=assumptions(p),
         candidates=candidates,
+        snap_failures=list(snap_failures), data_gaps=list(data_gaps),
         corridor_ranking=[_corridor_row(r) for r in result.corridor_ranking],
         baseline=dict(riders=r1(result.baseline["riders"]),
                       access_15m_pct=_r1_dict(result.baseline["access_15m_pct"]),
@@ -216,6 +234,9 @@ def main(argv=None) -> int:
     ap.add_argument("--cost-draws", type=int, default=1000, help="cost robustness draws")
     ap.add_argument("--metric-draws", type=int, default=None,
                     help="metrics range draws (default: params, 1000)")
+    ap.add_argument("--allow-data-gaps", action="store_true",
+                    help="real data: run even if candidates, footbridges or entrances "
+                         "don't snap or compound data is missing (they're listed in the JSON)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=None,
                     help="default: web/data/wasl_results.json, or "
@@ -232,11 +253,19 @@ def main(argv=None) -> int:
             data_dir = Path(tmp)
             write_contract_files(build_city(), data_dir)
         net, buildings, candidates, station = load_inputs(data_dir)
+    snap_failures, gaps = find_data_gaps(net, buildings, candidates, p)
+    if gaps and not args.synthetic and not args.allow_data_gaps:
+        sys.exit(f"error: the data in {data_dir} has gaps that would change the answer:\n"
+                 + "".join(f"  - {g}\n" for g in gaps)
+                 + "Fix the contract files, or pass --allow-data-gaps to run anyway "
+                   "(the gaps are then listed in the JSON).")
+    for g in gaps:
+        print(f"warning: data gap: {g}")
     result = optimize(net, buildings, candidates, p, n_draws=args.draws, seed=args.seed,
                       n_cost_draws=args.cost_draws)
     runtime = time.perf_counter() - start
     out = build_results(result, p, station, buildings, candidates, args.synthetic, runtime,
-                        args.metric_draws, args.seed)
+                        args.metric_draws, args.seed, snap_failures, gaps)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:

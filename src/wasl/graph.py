@@ -458,7 +458,8 @@ class CostModel:
     def __init__(self, net: Network, params: Params = None, candidates: list = None):
         self.net = net
         self.p = params or Params()
-        self.fixes = snap_fixes(net, candidates or [], self.p)     # {id: Overrides}
+        # {id: Overrides}; candidates that don't snap fully are left out and listed.
+        self.fixes, self.snap_failures = snap_candidates(net, candidates or [], self.p)
         self.table = self._table(
             length=net.length, sigma=net.sigma, sidewalk=net.sidewalk,
             is_stairs=net.is_stairs, crossing_type=net.crossing_type, lts=net.lts,
@@ -680,50 +681,86 @@ def _new_link(net: Network, a: int, b: int, geom: LineString, params: Params) ->
     return dict(u=a, v=b, length=geom.length, social=int(social[0]), dogs=int(dogs[0]))
 
 
-def _snap_one(net: Network, c: dict, params: Params) -> Overrides:
+def _snap_one(net: Network, c: dict, params: Params):
+    """(Overrides, None) for a candidate that snaps fully, or (Overrides, reason)
+    for one that snaps to nothing or only partly (e.g. one curb of a crossing)."""
     tol, cat = params.snap_tol_m, c["category"]
+    far = f"more than {tol:.0f} m from any street"
     fx = Overrides(used=[c["id"]])
+    reason = None
     if cat == "crossing":
-        a, b = (_snap_node(net, *p, tol) for p in (c["coords_wgs84"][0], c["coords_wgs84"][-1]))
-        if a is not None and b is not None and a != b:
+        line = c.get("coords_wgs84") or []
+        a, b = ((_snap_node(net, *p, tol) for p in (line[0], line[-1])) if line
+                else (None, None))
+        if a is None and b is None:
+            reason = f"neither curb end is within {tol:.0f} m of a street"
+        elif a is None or b is None:
+            reason = f"only one curb end is within {tol:.0f} m of a street"
+        elif a == b:
+            reason = "both curb ends land on the same street node"
+        else:
             fx.crossings = [_new_link(net, a, b, LineString([net.xy[a], net.xy[b]]), params)]
-    elif cat == "shade":
-        fx.shade = _edges_along(net, c["coords_wgs84"], tol)
-    elif cat == "sidewalk":
-        fx.sidewalk = _edges_along(net, c["coords_wgs84"], tol)
+    elif cat in ("shade", "sidewalk"):
+        edges = _edges_along(net, c.get("coords_wgs84") or [], tol)
+        if edges.size == 0:
+            reason = f"no street runs along its line (within {tol:.0f} m)"
+        setattr(fx, cat, edges)
     elif cat == "micromobility":
         dock = _snap_node(net, c["lon"], c["lat"], tol)
-        fx.docks = _EMPTY() if dock is None else np.array([dock])
-        line = c["coords_wgs84"]
+        line = c.get("coords_wgs84") or []
+        if dock is None:
+            reason = f"the dock is {far}"
+        else:
+            fx.docks = np.array([dock])
         if len(line) >= 2:          # the protected connector: one new ride-only link
             a, b = (_snap_node(net, *p, tol) for p in (line[0], line[-1]))
-            geom = LineString([_utm(*pt) for pt in line])
             if a is None or b is None or a == b:
-                warnings.warn(f"candidate {c['id']}: connector ends don't snap to two nodes")
+                reason = reason or "the connector's ends don't land on two street nodes"
             else:
+                geom = LineString([_utm(*pt) for pt in line])
                 fx.connectors = [_new_link(net, a, b, geom, params)]
     elif cat == "gate":
+        compound = clean_id(c.get("compound_id"))
         node = _snap_node(net, c["lon"], c["lat"], tol)
-        if node is not None:
-            fx.gates = [dict(compound_id=clean_id(c.get("compound_id")), node=node,
+        if not compound:
+            reason = "no compound_id"
+        elif node is None:
+            reason = f"the wall opening is {far}"
+        else:
+            fx.gates = [dict(compound_id=compound, node=node,
                              xy=np.array(_utm(c["lon"], c["lat"])))]
     else:
         raise ValueError(f"{c['id']}: unknown category {cat!r}")
 
-    snapped = (len(fx.crossings) + len(fx.shade) + len(fx.sidewalk) + len(fx.docks)
-               + len(fx.gates))
-    if snapped == 0:
-        warnings.warn(f"candidate {c['id']} ({cat}) snaps to nothing within {tol:.0f} m")
-    return fx
+    if reason:
+        warnings.warn(f"candidate {c['id']} ({cat}) excluded: {reason}")
+    return fx, reason
+
+
+def snap_candidates(net: Network, candidates: list, params: Params = None) -> tuple:
+    """Snap every audited (audit_pass) candidate once.
+
+    Returns ({id: Overrides} for the ones that snapped fully, [snap failures]).
+    A failure is {"id", "category", "reason"}: it snapped to nothing or only
+    partly, and is left out, so neither WASL nor the naive planner can pick it.
+    Rejected candidates are left out too, so they can never be switched on later.
+    """
+    params = params or Params()
+    fixes, failures = {}, []
+    for c in candidates:
+        if not c.get("audit_pass"):
+            continue
+        fx, reason = _snap_one(net, c, params)
+        if reason:
+            failures.append(dict(id=c["id"], category=c["category"], reason=reason))
+        else:
+            fixes[c["id"]] = fx
+    return fixes, failures
 
 
 def snap_fixes(net: Network, candidates: list, params: Params = None) -> dict:
-    """Snap every audited (audit_pass) candidate to the network once: {id: Overrides}.
-
-    Rejected candidates are left out here, so they can never be switched on later.
-    """
-    params = params or Params()
-    return {c["id"]: _snap_one(net, c, params) for c in candidates if c.get("audit_pass")}
+    """{id: Overrides} for the audited candidates that snap (see snap_candidates)."""
+    return snap_candidates(net, candidates, params)[0]
 
 
 def combine_fixes(snapped: dict, active_ids) -> Overrides:

@@ -255,15 +255,21 @@ class Optimizer:
         """Every crossing alone, and swapped into the headline bundle (see module docstring)."""
         mine = [i for i in headline if self.category[i] == "crossing"]
         budget = self.p.headline_budget
-        rows = []
+        unsnapped = {f["id"]: f["reason"] for f in self.model.snap_failures}
+        rows, excluded = [], []
         for c in self.candidates:
             if c["category"] != "crossing":
                 continue
             cid = c["id"]
             if cid not in self.audited:
-                rows.append(dict(id=cid, audit_pass=False, standalone_riders=None,
-                                 standalone_J=None, swap_J=None, bundle_rank=None,
-                                 note=c.get("audit_evidence", "rejected in audit")))
+                blank = dict(id=cid, standalone_riders=None, standalone_J=None, swap_J=None,
+                             bundle_rank=None)
+                if cid in unsnapped:          # passed the audit, but not on the map
+                    excluded.append(dict(blank, audit_pass=True,
+                                         note=f"excluded: {unsnapped[cid]}"))
+                else:
+                    rows.append(dict(blank, audit_pass=False,
+                                     note=c.get("audit_evidence", "rejected in audit")))
                 continue
             row = dict(id=cid, audit_pass=True, standalone_riders=self.score({cid}).unlocked,
                        standalone_J=self.J({cid}), swap_J=None, bundle_rank=None, note="")
@@ -289,7 +295,7 @@ class Optimizer:
                          else f"rank {k} of {len(scored)} audited sites")
         unranked = sorted((r for r in rows if r["audit_pass"] and r["swap_J"] is None),
                           key=lambda r: -r["standalone_J"])
-        return scored + unranked + [r for r in rows if not r["audit_pass"]]
+        return scored + unranked + excluded + [r for r in rows if not r["audit_pass"]]
 
     def synergy_trio(self, winners: dict) -> dict:
         """The 3 fixes of the winning bundle that gain most from each other."""

@@ -191,3 +191,44 @@ def test_missing_real_files_fail_clearly(tmp_path):
     for name in ("ground_graph.graphml", "buildings_3d.gpkg", "audited_candidates.json"):
         assert name in proc.stderr
     assert not (tmp_path / "x.json").exists()
+
+
+# --- Data gaps: a real-data run fails loudly unless told otherwise --------------------
+
+def test_synthetic_run_has_no_data_gaps(data):
+    assert data["snap_failures"] == [] and data["data_gaps"] == []
+
+
+@pytest.fixture(scope="module")
+def gappy_dir(city, tmp_path_factory):
+    """Real-data-style files with two gaps: a crossing with only one curb on a
+    street, and buildings without their compound_id column."""
+    import geopandas as gpd
+    from test_snapping import half_crossing, write_city
+    d = write_city(city, tmp_path_factory.mktemp("gappy"), [half_crossing(city)])
+    b = gpd.read_file(d / "buildings_3d.gpkg").drop(columns="compound_id")
+    b.to_file(d / "buildings_3d.gpkg", driver="GPKG")
+    return d
+
+
+def test_data_gaps_stop_a_real_run(gappy_dir, tmp_path):
+    out = tmp_path / "x.json"
+    proc = _run("--data-dir", str(gappy_dir), "--out", str(out))
+    assert proc.returncode != 0
+    assert "X-07" in proc.stderr and "only one curb end" in proc.stderr
+    assert "no compound_id column" in proc.stderr and "--allow-data-gaps" in proc.stderr
+    assert not out.exists()
+
+
+def test_allow_data_gaps_runs_and_lists_them(gappy_dir, tmp_path):
+    out = tmp_path / "x.json"
+    proc = _run("--data-dir", str(gappy_dir), "--allow-data-gaps", "--draws", "2",
+                "--cost-draws", "20", "--metric-draws", "20", "--out", str(out))
+    assert proc.returncode == 0, proc.stderr
+    assert "warning: data gap" in proc.stdout
+    d = json.loads(out.read_text(encoding="utf-8"))
+    assert d["snap_failures"] == [dict(id="X-07", category="crossing",
+                                       reason="only one curb end is within 15 m of a street")]
+    assert len(d["data_gaps"]) == 2 and d["meta"]["synthetic"] is False
+    for b in d["budgets"]:
+        assert "X-07" not in b["wasl_selected"] and "X-07" not in b["naive_selected"]
