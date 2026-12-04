@@ -3,11 +3,11 @@
     "mock": false,
     "mock_note": "Real engine output (not a mock).",
     "synthetic": true,
-    "generated_at": "2026-12-04T17:37:56+00:00",
+    "generated_at": "2026-12-04T17:52:37+00:00",
     "search_path": "exhaustive",
     "n_feasible": 64,
     "n_evaluated": 64,
-    "runtime_s": 85.8,
+    "runtime_s": 76.2,
     "station_name": "Narges Monorail Station",
     "lat": 30.025453,
     "lon": 31.459884,
@@ -227,7 +227,7 @@
     },
     "metric_spread": {
       "value": 0.25,
-      "source": "Metrics ranges: fare, car shift share, car trip km and gCO2/km each drawn from x U(0.75, 1.25)"
+      "source": "Metrics ranges: fare, car shift share, car trip km, gCO2/km and each selected fix's cost_egp drawn from x U(0.75, 1.25)"
     },
     "metrics.fare_egp_per_trip": {
       "value": 10.0,
@@ -688,12 +688,12 @@
             "p95": 233.3
           },
           "payback_months": {
-            "p5": 2.6,
-            "p95": 4.0
+            "p5": 2.2,
+            "p95": 4.3
           },
           "egp_per_rider": {
-            "p5": 1371,
-            "p95": 1371
+            "p5": 1058,
+            "p95": 1673
           }
         },
         "naive": {
@@ -706,12 +706,12 @@
             "p95": 233.3
           },
           "payback_months": {
-            "p5": 2.6,
-            "p95": 4.0
+            "p5": 2.2,
+            "p95": 4.3
           },
           "egp_per_rider": {
-            "p5": 1371,
-            "p95": 1371
+            "p5": 1058,
+            "p95": 1673
           }
         }
       },
@@ -800,12 +800,12 @@
             "p95": 269.0
           },
           "payback_months": {
-            "p5": 3.2,
-            "p95": 5.1
+            "p5": 3.0,
+            "p95": 5.4
           },
           "egp_per_rider": {
-            "p5": 1742,
-            "p95": 1742
+            "p5": 1429,
+            "p95": 2057
           }
         },
         "naive": {
@@ -818,12 +818,12 @@
             "p95": 234.0
           },
           "payback_months": {
-            "p5": 4.4,
-            "p95": 6.9
+            "p5": 4.0,
+            "p95": 7.2
           },
           "egp_per_rider": {
-            "p5": 2386,
-            "p95": 2386
+            "p5": 1966,
+            "p95": 2797
           }
         }
       },
@@ -964,12 +964,12 @@
             "p95": 275.7
           },
           "payback_months": {
-            "p5": 4.4,
-            "p95": 6.8
+            "p5": 4.1,
+            "p95": 7.1
           },
           "egp_per_rider": {
-            "p5": 2355,
-            "p95": 2355
+            "p5": 2000,
+            "p95": 2682
           }
         },
         "naive": {
@@ -982,12 +982,12 @@
             "p95": 239.9
           },
           "payback_months": {
-            "p5": 6.4,
-            "p95": 9.9
+            "p5": 6.0,
+            "p95": 10.3
           },
           "egp_per_rider": {
-            "p5": 3421,
-            "p95": 3421
+            "p5": 2941,
+            "p95": 3888
           }
         }
       },
@@ -1130,12 +1130,12 @@
             "p95": 276.4
           },
           "payback_months": {
-            "p5": 5.8,
-            "p95": 9.1
+            "p5": 5.6,
+            "p95": 9.4
           },
           "egp_per_rider": {
-            "p5": 3140,
-            "p95": 3140
+            "p5": 2759,
+            "p95": 3518
           }
         },
         "naive": {
@@ -1148,12 +1148,12 @@
             "p95": 269.0
           },
           "payback_months": {
-            "p5": 7.5,
-            "p95": 11.6
+            "p5": 7.1,
+            "p95": 11.9
           },
           "egp_per_rider": {
-            "p5": 4011,
-            "p95": 4011
+            "p5": 3506,
+            "p95": 4521
           }
         }
       },
@@ -1298,12 +1298,12 @@
             "p95": 276.4
           },
           "payback_months": {
-            "p5": 5.8,
-            "p95": 9.1
+            "p5": 5.6,
+            "p95": 9.4
           },
           "egp_per_rider": {
-            "p5": 3140,
-            "p95": 3140
+            "p5": 2759,
+            "p95": 3518
           }
         },
         "naive": {
@@ -1316,12 +1316,12 @@
             "p95": 276.4
           },
           "payback_months": {
-            "p5": 9.8,
-            "p95": 15.3
+            "p5": 9.5,
+            "p95": 15.6
           },
           "egp_per_rider": {
-            "p5": 5259,
-            "p95": 5259
+            "p5": 4748,
+            "p95": 5773
           }
         }
       },
@@ -1482,9 +1482,10 @@
         "fare_egp_per_trip",
         "car_shift_share",
         "car_trip_km_one_way",
-        "car_gco2_per_km"
+        "car_gco2_per_km",
+        "cost_egp"
       ],
-      "perturbation": "fare, car shift share, car trip km and gCO2/km each x U(0.75, 1.25), riders and costs fixed, no routing; egp_per_rider depends on none of them, so its band is a single value"
+      "perturbation": "fare, car shift share, car trip km, gCO2/km and each selected fix's cost_egp, each x U(0.75, 1.25) on its own; a bundle's cost is its fixes' drawn costs summed; riders fixed, no routing"
     }
   },
   "gamma_sensitivity": {
