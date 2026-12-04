@@ -285,10 +285,13 @@ def test_data_gaps_stop_a_real_run(gappy_dir, tmp_path):
 
 def test_allow_data_gaps_runs_and_lists_them(gappy_dir, tmp_path):
     out = tmp_path / "x.json"
+    # A real-data run: keep its map layers out of web/data (shadows go to gappy_dir).
     proc = _run("--data-dir", str(gappy_dir), "--allow-data-gaps", "--draws", "2",
-                "--cost-draws", "20", "--metric-draws", "20", "--out", str(out))
+                "--cost-draws", "20", "--metric-draws", "20", "--out", str(out),
+                "--streets-out", str(tmp_path / "streets.geojson"))
     assert proc.returncode == 0, proc.stderr
     assert "warning: data gap" in proc.stdout
+    assert (gappy_dir / "shadows_1330.geojson").exists()     # real data: next to the inputs
     d = json.loads(out.read_text(encoding="utf-8"))
     assert d["snap_failures"] == [dict(id="X-07", category="crossing",
                                        reason="only one curb end is within 15 m of a street")]
