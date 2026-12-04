@@ -87,11 +87,27 @@ def find_data_gaps(net, buildings, candidates: list, p: Params) -> tuple:
     return failures, gaps + compound_gaps(net, buildings)
 
 
-def load_inputs(data_dir: Path):
+def load_inputs(data_dir: Path, p: Params):
+    """(net, buildings, candidates, station). With p.use_shadows the buildings cast
+    shadows on the streets as the network loads (shadows.py)."""
     check_files(data_dir)
     candidates_file = json.loads((data_dir / "audited_candidates.json").read_text())
-    return (load_network(data_dir), gpd.read_file(data_dir / "buildings_3d.gpkg"),
+    buildings = gpd.read_file(data_dir / "buildings_3d.gpkg")
+    return (load_network(data_dir, p, buildings=buildings), buildings,
             load_candidates(data_dir), candidates_file["station"])
+
+
+def shade_summary(net, p: Params) -> dict:
+    """The JSON's shadows block: was shade computed, the sun, and mean street shade."""
+    street = ~net.is_crossing
+    times = {}
+    for t, sigma in net.sigma.items():
+        sun = (net.suns or {}).get(t)
+        times[t] = dict(elevation_deg=r1(sun.elevation) if sun else None,
+                        azimuth_deg=r1(sun.azimuth) if sun else None,
+                        mean_street_sigma=r3(sigma[street].mean()) if street.any() else None)
+    return dict(computed=net.shadows is not None, date=p.shadow_date,
+                timezone="Africa/Cairo", times=times)
 
 
 # --- the JSON ---------------------------------------------------------------------
@@ -187,7 +203,8 @@ def _knee(budgets: list, p: Params):
 
 def build_results(result, p: Params, station: dict, buildings, candidates: list,
                   synthetic: bool, runtime_s: float, n_metric_draws: int = None,
-                  seed: int = 0, snap_failures: list = (), data_gaps: list = ()) -> dict:
+                  seed: int = 0, snap_failures: list = (), data_gaps: list = (),
+                  shadows: dict = None) -> dict:
     n_metric_draws = p.metric_draws if n_metric_draws is None else n_metric_draws
     ranges = metric_ranges(result.budgets, candidates, p, n_metric_draws, seed)
     demand = _retention(result.robustness["demand_retention"])
@@ -208,6 +225,7 @@ def build_results(result, p: Params, station: dict, buildings, candidates: list,
         assumptions=assumptions(p),
         candidates=[_candidate(c) for c in candidates],
         snap_failures=list(snap_failures), data_gaps=list(data_gaps),
+        shadows=shadows,
         corridor_ranking=[_corridor_row(r) for r in result.corridor_ranking],
         baseline=dict(riders=r1(result.baseline["riders"]),
                       access_15m_pct=_r1_dict(result.baseline["access_15m_pct"]),
@@ -259,6 +277,8 @@ def main(argv=None) -> int:
     ap.add_argument("--allow-data-gaps", action="store_true",
                     help="real data: run even if candidates, footbridges or entrances "
                          "don't snap or compound data is missing (they're listed in the JSON)")
+    ap.add_argument("--no-shadows", action="store_true",
+                    help="don't compute building shadows: every street unshaded (sigma 0)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=None,
                     help="default: web/data/wasl_results.json, or "
@@ -267,14 +287,14 @@ def main(argv=None) -> int:
     args.out = default_out(args.synthetic) if args.out is None else args.out
 
     start = time.perf_counter()
-    p = Params()
+    p = Params(use_shadows=not args.no_shadows)
     with tempfile.TemporaryDirectory() as tmp:
         data_dir = args.data_dir
         if args.synthetic:
             from wasl.synthetic import build_city, write_contract_files
             data_dir = Path(tmp)
             write_contract_files(build_city(), data_dir)
-        net, buildings, candidates, station = load_inputs(data_dir)
+        net, buildings, candidates, station = load_inputs(data_dir, p)
     snap_failures, gaps = find_data_gaps(net, buildings, candidates, p)
     if gaps and not args.synthetic and not args.allow_data_gaps:
         sys.exit(f"error: the data in {data_dir} has gaps that would change the answer:\n"
@@ -283,15 +303,18 @@ def main(argv=None) -> int:
                    "(the gaps are then listed in the JSON).")
     for g in gaps:
         print(f"warning: data gap: {g}")
+    shade = shade_summary(net, p)
     result = optimize(net, buildings, candidates, p, n_draws=args.draws, seed=args.seed,
                       n_cost_draws=args.cost_draws)
     runtime = time.perf_counter() - start
     out = build_results(result, p, station, buildings, candidates, args.synthetic, runtime,
-                        args.metric_draws, args.seed, snap_failures, gaps)
+                        args.metric_draws, args.seed, snap_failures, gaps, shade)
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:
         json.dump(out, f, indent=2, ensure_ascii=False, allow_nan=False)
+    print("mean street shade: " + ("off (--no-shadows)" if not shade["computed"] else ", ".join(
+        f"{t} {v['mean_street_sigma']}" for t, v in shade["times"].items())))
     print(f"search path: {result.search_path} ({result.n_evaluated} bundles scored)")
     print(f"runtime: {runtime:.1f} s")
     print(f"wrote {args.out}")

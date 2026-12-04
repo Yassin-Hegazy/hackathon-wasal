@@ -173,6 +173,35 @@ def _script_module():
     return module
 
 
+def test_shadows_block(data):
+    sh = data["shadows"]
+    assert sh["computed"] is True and sh["date"] == Params().shadow_date
+    assert set(sh["times"]) == {"08:00", "13:30", "19:30"}
+    noon, morning = sh["times"]["13:30"], sh["times"]["08:00"]
+    assert noon["elevation_deg"] > 70 and 60 <= morning["azimuth_deg"] <= 120
+    assert noon["mean_street_sigma"] < morning["mean_street_sigma"]
+
+
+@pytest.fixture(scope="module")
+def no_shadows(tmp_path_factory):
+    out = tmp_path_factory.mktemp("results") / "no_shadows.json"
+    proc = _run("--synthetic", "--no-shadows", "--draws", "1", "--cost-draws", "10",
+                "--metric-draws", "10", "--out", str(out))
+    assert proc.returncode == 0, proc.stderr
+    assert "mean street shade: off (--no-shadows)" in proc.stdout
+    return json.loads(out.read_text(encoding="utf-8"))
+
+
+def test_no_shadows_falls_back_to_unshaded_streets(no_shadows):
+    sh = no_shadows["shadows"]
+    assert sh["computed"] is False
+    assert all(t["mean_street_sigma"] == 0 for t in sh["times"].values())
+
+
+def test_shade_only_adds_baseline_riders(data, no_shadows):
+    assert data["baseline"]["riders"] >= no_shadows["baseline"]["riders"]
+
+
 def test_only_a_real_run_writes_the_main_results_file():
     script = _script_module()
     web = REPO / "web" / "data"

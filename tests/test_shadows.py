@@ -120,3 +120,73 @@ def test_a_street_with_no_shadows_near_it_is_unshaded():
     far = building_shadows([box(1000, 1000, 1010, 1010)], [10.0], east_sun(), 300)
     assert street_sigma([LineString([(0, 0), (50, 0)])], ["primary"], far)[0] == 0
     assert shapely.area(far[0]) > 0
+
+
+# --- on the synthetic city, through load_network ----------------------------------------
+
+@pytest.fixture(scope="module")
+def shaded_net(contract_dir, buildings):
+    from wasl.graph import load_network
+    return load_network(contract_dir, buildings=buildings)
+
+
+def mean_street_sigma(net, time):
+    return net.sigma[time][~net.is_crossing].mean()
+
+
+def test_official_mean_shade_at_1330_is_lower_than_at_0800(shaded_net):
+    # WORK_SPLIT pass test: the midday sun is high, so shadows are short.
+    assert mean_street_sigma(shaded_net, "13:30") < mean_street_sigma(shaded_net, "08:00")
+
+
+def test_every_edge_gets_shade_in_0_to_1(shaded_net):
+    for t, sigma in shaded_net.sigma.items():
+        assert len(sigma) == shaded_net.n_edges, t                 # split halves included
+        assert ((sigma >= 0) & (sigma <= 1)).all(), t
+    assert set(shaded_net.shadows) == {"08:00", "13:30", "19:30"}
+    assert "footbridge" in set(shaded_net.highway)                # FB-01, added by the loader
+
+
+def test_split_halves_get_their_own_shade(city, buildings, tmp_path):
+    # A mid-block crossing at x = 150 splits both carriageways (see test_snapping.py).
+    # Shade is computed after the split, so each half is measured on its own strip.
+    from test_snapping import crossing, write_city
+    from wasl.graph import load_network
+    from wasl.shadows import street_sigma
+    net = load_network(write_city(city, tmp_path, [crossing(city, "X-06", 150)]),
+                       buildings=buildings)
+    halves = [e for e in range(net.n_edges) if not net.is_crossing[e]
+              and any(str(net.node_ids[n]).startswith("split-") for n in (net.u[e], net.v[e]))]
+    assert len(halves) == 4                                   # two per carriageway
+    for t in ("08:00", "13:30", "19:30"):
+        alone = street_sigma([net.geoms[e] for e in halves], net.highway[halves],
+                             net.shadows[t])
+        assert net.sigma[t][halves] == pytest.approx(alone), t
+    assert net.sigma["19:30"][halves].max() > 0          # the low evening sun reaches them
+
+
+def test_no_buildings_or_shadows_off_keeps_the_old_zeros(contract_dir, buildings, net):
+    from wasl.graph import load_network
+    off = load_network(contract_dir, Params(use_shadows=False), buildings=buildings)
+    for n in (net, off):                     # conftest's net is loaded without buildings
+        assert all((s == 0).all() for s in n.sigma.values())
+        assert n.shadows is None
+
+
+def test_shade_fix_still_reaches_90_percent(shaded_net, candidates):
+    from wasl.graph import CostModel, combine_fixes
+    model = CostModel(shaded_net, candidates=candidates)
+    changed, rows = model._fixed_rows(combine_fixes(model.fixes, ["SH-01"]))
+    before = shaded_net.sigma["13:30"][changed]
+    assert rows["sigma"]["13:30"] == pytest.approx(np.maximum(before, 0.9))
+    assert rows["sigma"]["08:00"] == pytest.approx(shaded_net.sigma["08:00"][changed])
+
+
+def test_shade_only_helps(shaded_net, net, candidates, buildings):
+    from wasl.demand import assign_buildings, evaluate
+    from wasl.graph import CostModel
+    riders = {}
+    for name, n in (("shadows", shaded_net), ("no shadows", net)):
+        riders[name] = evaluate(CostModel(n, candidates=candidates),
+                                assign_buildings(n, buildings)).riders
+    assert riders["shadows"] >= riders["no shadows"]

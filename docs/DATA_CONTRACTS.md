@@ -42,7 +42,7 @@ Required edge attributes:
 
 Optional edge attributes:
 - `geometry` (WKT `LineString`): the street's real shape; a straight line between the nodes is used if missing
-- `sigma_08`, `sigma_13`, `sigma_19` (`float` 0–1): shaded share of the edge at each hour. Filled in by `shadows.py`; `0` if missing.
+- `sigma_08`, `sigma_13`, `sigma_19` (`float` 0–1): shaded share of the edge at each hour. Not needed: `shadows.py` computes them from `buildings_3d.gpkg` heights when the network loads (after streets are split, so each half gets its own value) and **replaces** any values given here. They are only used with `--no-shadows`, which otherwise means `0` everywhere.
 
 ### 3. `existing_overpasses.gpkg` (`EPSG:32636`)
 All existing pedestrian bridges / Monorail station concourses so Teammate 2 includes them as existing baseline links and never duplicates them.
@@ -149,6 +149,15 @@ Top-level blocks:
   naive; a crossing among them shows in `corridor_ranking` as `"excluded: <reason>"`),
   footbridges (`category` `"footbridge"`) and station entrances (`"station_entrance"`).
   Empty when the data is clean.
+- `shadows`: building shade used for this run. `computed` (`false` with `--no-shadows`:
+  every street unshaded), `date` (`shadow_date`, a hot July day), `timezone`
+  (`"Africa/Cairo"`, UTC+3 in summer), and per time (`"08:00"`, `"13:30"`, `"19:30"`) the
+  sun's `elevation_deg` and `azimuth_deg` (clockwise from north; `null` without shadows)
+  and `mean_street_sigma` (mean shaded share of non-crossing edges, 3 decimals). Shadows
+  point away from the sun, length height / tan(elevation) capped at 300 m; shade is
+  measured on a strip along each street whose half-width depends on its `highway` type
+  (`shade_halfwidth_m` in `assumptions`). Only buildings cast shade (trees and the
+  monorail viaduct are not modeled). Sun below the horizon: every street counts as shaded.
 - `data_gaps`: one sentence per problem: the snap failures above plus missing compound
   data. A real-data run stops on any gap unless `--allow-data-gaps` is passed, so in a
   real-data file a non-empty list means someone chose to run anyway.

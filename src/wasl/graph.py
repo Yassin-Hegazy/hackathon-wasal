@@ -96,6 +96,13 @@ class Network:
     # = none given in the file, so the station is the single node `station`.
     entrances: np.ndarray = field(default_factory=lambda: np.array([], dtype=int))
     entrance_errors: list = field(default_factory=list)
+    # OSM highway type per edge ("footbridge" for the ones added from the overpasses
+    # file): sets how wide a strip of street the shadows are measured on.
+    highway: np.ndarray = None
+    # Filled when load_network computes building shadows: {time: shadow polygons}
+    # and {time: shadows.Sun}, for the exports. None when shadows are off.
+    shadows: dict = field(default=None, repr=False)
+    suns: dict = None
 
     @property
     def sources(self) -> list:
@@ -148,14 +155,20 @@ def _clean_edge(data: dict) -> dict:
     return d
 
 
-def load_network(data_dir, params: Params = None, include_unverified: bool = False) -> Network:
+def load_network(data_dir, params: Params = None, include_unverified: bool = False,
+                 buildings=None) -> Network:
     """Read Teammate 1's contract files into a Network.
 
     Steps: coerce graphml strings to real types and make the graph undirected
     (_read_graph); split streets where the audited candidates and the existing
-    footbridges touch them, and add the footbridges (prepare_network); score every
-    edge for social/dog safety; find the station node. Parallel links are all kept
-    (see the module docstring).
+    footbridges touch them, and add the footbridges (prepare_network); with
+    buildings given (and params.use_shadows), compute every edge's shaded share
+    from building shadows (shadows.py), replacing any sigma_* in the graphml;
+    score every edge for social/dog safety; find the station node. Parallel links
+    are all kept (see the module docstring).
+
+    Shade is computed after the split, so each half of a split street gets its own
+    value, and once per load: every bundle and robustness draw reuses it.
     """
     params = params or Params()
     data_dir = Path(data_dir)
@@ -163,6 +176,10 @@ def load_network(data_dir, params: Params = None, include_unverified: bool = Fal
     station = json.loads((data_dir / "audited_candidates.json").read_text())["station"]
     net = prepare_network(net, load_candidates(data_dir), _read_footbridges(data_dir), params,
                           entrances=station.get("entrances") or [])
+    if buildings is not None and params.use_shadows:
+        from wasl.shadows import compute_shade      # pvlib is only needed here
+        net.sigma, net.shadows, net.suns = compute_shade(
+            net.geoms, net.highway, buildings, station["lat"], station["lon"], params)
     net.zones = _load_zones(data_dir, include_unverified)
     net.social, net.dogs = safety_scores(net, net.geoms, params)
     net.station = _find_station(net, station, params)
@@ -214,7 +231,7 @@ def _read_graph(path: Path) -> Network:
         is_arterial=col("is_arterial", bool), is_stairs=col("is_stairs", bool),
         sidewalk=col("sidewalk_quality", object), is_crossing=is_crossing,
         crossing_type=col("crossing_type", object),
-        social=None, dogs=None,
+        social=None, dogs=None, highway=col("highway", object),
         sigma={t: col(k, float) for t, k in _SIGMA_KEYS.items()},
         geoms=geoms, gate_compound=gate_compound,
         edge_tree=STRtree(geoms), node_tree=cKDTree(xy), n_graph_nodes=len(node_ids),
@@ -231,7 +248,7 @@ def _read_footbridges(data_dir: Path):
 # ---------------------------------------------------------------------------
 
 _EDGE_ARRAYS = ("u", "v", "length", "lts", "is_arterial", "is_stairs", "sidewalk",
-                "is_crossing", "crossing_type")
+                "is_crossing", "crossing_type", "highway")
 _ON_NODE_M = 1.0          # a point this close to an existing node just uses that node
 
 
@@ -364,7 +381,7 @@ def _add_footbridge(net: Network, row, p: Params) -> None:
     stairs = _to_bool(getattr(row, "is_stairs", True))
     values = dict(u=ends[0], v=ends[1], length=geom.length, lts=1, is_arterial=False,
                   is_stairs=stairs, sidewalk="stairs_blocked" if stairs else "continuous",
-                  is_crossing=True, crossing_type="footbridge")
+                  is_crossing=True, crossing_type="footbridge", highway="footbridge")
     for name in _EDGE_ARRAYS:
         arr = getattr(net, name)
         setattr(net, name, np.append(arr, np.array([values[name]], dtype=arr.dtype)))

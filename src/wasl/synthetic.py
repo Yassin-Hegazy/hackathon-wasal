@@ -144,6 +144,11 @@ def build_city() -> City:
     gate["is_gate"], gate["compound_id"] = True, "C-01"
 
     # --- Buildings (one per block, heights vary so shadows vary) -------------
+    # North-grid blocks are 160 x 60 m apartment rows that front their streets
+    # (20 m from the nearest street line): low morning and evening sun throws
+    # their shadows across the sidewalks, the 13:30 sun barely leaves the
+    # building. The rest are 40 x 40 m. Only the centroids matter for demand.
+    north_grid = 16                                         # the first 16 centers
     rows = []
     centers = (
         [(x, y) for x in (-300, -100, 100, 300) for y in (140, 250, 350, 450)]  # north grid
@@ -153,7 +158,8 @@ def build_city() -> City:
     compound = [(x, y) for x in (530, 670) for y in (160, 300)]                # inside C-01
     for i, (cx, cy) in enumerate(centers + compound):
         floors = 3 + (i * 5) % 4                            # 3-6 floors, deterministic
-        foot = box(x0 + cx - 20, y0 + cy - 20, x0 + cx + 20, y0 + cy + 20)
+        hx, hy = (80, 30) if i < north_grid else (20, 20)    # half sizes, meters
+        foot = box(x0 + cx - hx, y0 + cy - hy, x0 + cx + hx, y0 + cy + hy)
         rows.append(dict(
             bldg_id=f"B-{i:03d}", height_m=floors * 3.2, height_var=0.0,
             area_m2=foot.area, floors=floors,
