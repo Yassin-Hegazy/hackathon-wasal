@@ -94,12 +94,13 @@ Human-verified candidate interventions audited against **Google Satellite + YouT
 ```
 `station.entrances` (optional, `[[lon, lat], ...]`): every street-level way into the station, e.g. the stairs on **each side** of the arterial. Each is snapped to the nearest street within `15 m` (see *Snapping*), and every route may end at any of them, so a home across the road reaches the station without crossing. If the list is missing, routes end at the single graph node nearest `lat`/`lon` (with a warning): give the entrances whenever the station spans a road.
 
-Categories: `"crossing"` | `"shade"` | `"sidewalk"` | `"micromobility"`.
+Categories: `"crossing"` | `"shade"` | `"sidewalk"` | `"micromobility"` | `"gate"`.
 
 Candidate geometry (all coordinates `[lon, lat]`, WGS84):
 - `crossing`: `coords_wgs84` is the curb-to-curb line, one point on each curb. Each end must be within `15 m` of a street.
 - `shade` / `sidewalk`: `coords_wgs84` is a line along the improved street. Street edges with most of their length within `15 m` of it are upgraded.
 - `micromobility`: `lat`/`lon` is the dock (within `15 m` of a street). `coords_wgs84` is the protected connector line the dock comes with: its two ends must each be within `15 m` of a street, and it becomes one new **scooter-only** link (LTS 2, length = the line's length). Existing streets are never upgraded, so it may run along an arterial.
+- `gate`: a new opening in a walled compound's wall. `lat`/`lon` is the opening (within `15 m` of the street outside), plus `compound_id` (`str`, matching `buildings_3d.gpkg`). When built, that compound's buildings get one more way out: the straight line to the opening x `1.2`, then the street node just outside it. `coords_wgs84` is not needed.
 
 **Snapping.** Every point above (crossing ends, docks, connector ends, footbridge ends, station entrances) goes to the nearest street edge within `15 m`, not the nearest node: real OSM nodes are often 30–90 m apart. If that spot is more than `1 m` from a node, the loader splits the street there (both halves keep every attribute; lengths in proportion). Crossing links are never split. Buildings still join the network at the nearest node of the graph file itself, so the no-fix baseline doesn't depend on the candidates.
 

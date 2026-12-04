@@ -219,3 +219,58 @@ def test_entrance_off_the_streets_is_listed(city, tmp_path):
     assert [e["entrance"] for e in net.entrance_errors] == [1]
     with pytest.warns(UserWarning, match="no station entrance snapped"):
         load_network(write_city(city, tmp_path, entrances=[(-550, 150)]))
+
+
+# --- Chunk 3: gate interventions -------------------------------------------------
+
+def gate(city, cid, x, y, compound="C-01"):
+    lon, lat = wgs(city, x, y)
+    return dict(id=cid, category="gate", subtype="wall_opening", title=cid, cost_egp=60000,
+                lat=lat, lon=lon, compound_id=compound, audit_pass=True,
+                audit_evidence="TEST", civil_spec="TEST", target_funder="TEST")
+
+
+def _compound_rows(buildings):
+    return np.flatnonzero(buildings["compound_id"].fillna("") == "C-01")
+
+
+def test_gate_facing_the_station_unlocks_the_compound(city, tmp_path, buildings):
+    # C-01's only gate is on its north wall (600, 400), facing away from the
+    # station. G-01 opens its south side towards the carriageway, 14 m away.
+    d = write_city(city, tmp_path, [gate(city, "G-01", 600, 94)])
+    net = load_network(d)
+    model = CostModel(net, candidates=load_candidates(d))
+    (g,) = model.fixes["G-01"].gates
+    assert g["compound_id"] == "C-01" and g["node"] == node_at(net, 600, 80)
+
+    a = assign_buildings(net, buildings)
+    base, opened = evaluate(model, a), evaluate(model, a, ["G-01"])
+    assert opened.unlocked > 0
+    inside = _compound_rows(buildings)
+    gained = opened.building_riders - base.building_riders
+    assert (gained[inside] > 0).all()
+    outside = np.setdiff1d(np.arange(len(buildings)), inside)
+    assert np.allclose(gained[outside], 0)                # nobody else may use the gate
+    # The walk is centroid -> opening x detour, then the outside node's time.
+    i = inside[0]
+    p = model.p
+    walk = np.linalg.norm(a.xy[i] - g["xy"]) * p.detour_factor / p.speed_of("captive")
+    t_node = model.route_times("captive", "08:00", model.overrides(["G-01"])).time[g["node"]]
+    assert opened.T["captive", "08:00"][i] == pytest.approx(min(walk + t_node,
+                                                                base.T["captive", "08:00"][i]))
+
+
+def test_gate_for_another_compound_changes_nothing(city, tmp_path, buildings):
+    d = write_city(city, tmp_path, [gate(city, "G-09", 600, 94, compound="C-99")])
+    net = load_network(d)
+    model = CostModel(net, candidates=load_candidates(d))
+    r = evaluate(model, assign_buildings(net, buildings), ["G-09"])
+    assert r.unlocked == pytest.approx(0, abs=1e-9)
+
+
+def test_gate_far_from_streets_snaps_to_nothing(city, tmp_path):
+    d = write_city(city, tmp_path, [gate(city, "G-08", 600, 200)])   # mid-compound
+    net = load_network(d)
+    with pytest.warns(UserWarning, match="G-08"):
+        model = CostModel(net, candidates=load_candidates(d))
+    assert model.fixes["G-08"].gates == []

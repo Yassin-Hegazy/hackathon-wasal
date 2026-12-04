@@ -240,11 +240,13 @@ def _point_key(lon, lat) -> tuple:
 
 def candidate_points(c: dict) -> list:
     """[lon, lat] points of a candidate that must land on a street node:
-    crossing ends, a dock and its connector's ends. Lines along a street (shade,
-    sidewalk) are matched to whole edges instead, so they need none."""
+    crossing ends, a dock and its connector's ends, a new compound gate. Lines
+    along a street (shade, sidewalk) are matched to whole edges instead."""
     cat, line = c["category"], c.get("coords_wgs84") or []
     if cat == "crossing":
         return [line[0], line[-1]] if line else []
+    if cat == "gate":
+        return [[c["lon"], c["lat"]]]
     if cat == "micromobility":
         return [[c["lon"], c["lat"]]] + ([line[0], line[-1]] if len(line) >= 2 else [])
     return []
@@ -639,6 +641,9 @@ class Overrides:
     crossings: list = field(default_factory=list)           # new signalized links (dicts)
     connectors: list = field(default_factory=list)          # new ride-only links (dicts)
     docks: np.ndarray = field(default_factory=_EMPTY)       # nodes with an active dock
+    # New compound gates: dicts with compound_id, node (the street node just
+    # outside) and xy (the wall opening, EPSG:32636). Used by demand.evaluate.
+    gates: list = field(default_factory=list)
     used: list = field(default_factory=list)                # candidate ids applied
 
 
@@ -697,10 +702,16 @@ def _snap_one(net: Network, c: dict, params: Params) -> Overrides:
                 warnings.warn(f"candidate {c['id']}: connector ends don't snap to two nodes")
             else:
                 fx.connectors = [_new_link(net, a, b, geom, params)]
+    elif cat == "gate":
+        node = _snap_node(net, c["lon"], c["lat"], tol)
+        if node is not None:
+            fx.gates = [dict(compound_id=clean_id(c.get("compound_id")), node=node,
+                             xy=np.array(_utm(c["lon"], c["lat"])))]
     else:
         raise ValueError(f"{c['id']}: unknown category {cat!r}")
 
-    snapped = len(fx.crossings) + len(fx.shade) + len(fx.sidewalk) + len(fx.docks)
+    snapped = (len(fx.crossings) + len(fx.shade) + len(fx.sidewalk) + len(fx.docks)
+               + len(fx.gates))
     if snapped == 0:
         warnings.warn(f"candidate {c['id']} ({cat}) snaps to nothing within {tol:.0f} m")
     return fx
@@ -723,7 +734,7 @@ def combine_fixes(snapped: dict, active_ids) -> Overrides:
         shade=cat("shade"), sidewalk=cat("sidewalk"),
         crossings=[c for f in active for c in f.crossings],
         connectors=[c for f in active for c in f.connectors], docks=cat("docks"),
-        used=[i for f in active for i in f.used])
+        gates=[g for f in active for g in f.gates], used=[i for f in active for i in f.used])
 
 
 def fix_overrides(net: Network, candidates: list, active_ids, params: Params = None) -> Overrides:

@@ -9,7 +9,9 @@ This file turns those minutes into riders, in four steps.
    time to the station. A building in a walled compound can only leave through
    its compound's gates, so its T is the best over those gates of (walk to the
    gate + the gate's time). A compound with no gate in the graph can't reach
-   the station at all.
+   the station at all. A "gate" fix opens a new gate in a compound's wall: its
+   buildings get one more way out (walk to the opening + the time from the
+   street node just outside it).
 
 2. T BECOMES A CHANCE OF RIDING (the S-curve)
        P(T) = 0.5 / (1 + exp(0.3 x (T - 11.8)))
@@ -96,6 +98,7 @@ class Assignment:
     # Usually just (node, access_m). For a compound: one column per gate.
     exit_node: np.ndarray     # (buildings, ways out)
     exit_m: np.ndarray
+    xy: np.ndarray = None     # building centroids (EPSG:32636), for gate fixes
     # The no-fix result, per CostModel. A weak dict, so a dropped CostModel
     # (e.g. after a robustness run) frees its entry too.
     baseline: weakref.WeakKeyDictionary = field(
@@ -131,7 +134,7 @@ def assign_buildings(net: Network, buildings, params: Params = None) -> Assignme
     return Assignment(
         bldg_id=b["bldg_id"].to_numpy(), commuters=b["est_commuters"].fillna(0).to_numpy(float),
         compound_id=compound, node=node, access_m=access_m,
-        exit_node=exit_node, exit_m=exit_m)
+        exit_node=exit_node, exit_m=exit_m, xy=pts)
 
 
 def _gate_exits(net, pts, compound, node, access_m):
@@ -218,11 +221,30 @@ def _shares(p: Params) -> dict:
     return out
 
 
-def _building_route(a: Assignment, route: RouteResult, speed: float, detour: float):
+def _exits(a: Assignment, fixes) -> tuple:
+    """(exit_node, exit_m) with the bundle's new gates added as extra columns.
+
+    A new gate is one more way out for its compound's buildings only: the
+    straight line to the wall opening (x detour later, like every exit), then
+    the time of the street node just outside it."""
+    gates = [] if fixes is None else fixes.gates
+    if not gates:
+        return a.exit_node, a.exit_m
+    node = np.full((len(a.node), len(gates)), -1)
+    meters = np.full((len(a.node), len(gates)), np.inf)
+    for k, g in enumerate(gates):
+        rows = (a.compound_id == g["compound_id"]) & (g["compound_id"] != "")
+        node[rows, k] = g["node"]
+        meters[rows, k] = np.linalg.norm(a.xy[rows] - g["xy"], axis=1)
+    return np.hstack([a.exit_node, node]), np.hstack([a.exit_m, meters])
+
+
+def _building_route(exits: tuple, route: RouteResult, speed: float, detour: float):
     """Per building: T (best way out), whether that route scoots, and its jaywalks."""
-    ok = a.exit_node >= 0
-    node = np.where(ok, a.exit_node, 0)
-    t = np.where(ok, a.exit_m * detour / speed + route.time[node], np.inf)
+    exit_node, exit_m = exits
+    ok = exit_node >= 0
+    node = np.where(ok, exit_node, 0)
+    t = np.where(ok, exit_m * detour / speed + route.time[node], np.inf)
     best = np.argmin(t, axis=1)
     rows = np.arange(len(t))
     T, chosen = t[rows, best], node[rows, best]
@@ -234,10 +256,11 @@ def _building_route(a: Assignment, route: RouteResult, speed: float, detour: flo
 
 def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline) -> DemandResult:
     T, via, jay = {}, {}, {}
+    exits = _exits(a, fixes)
     for persona, time in p.route_runs:             # the 8 Dijkstras
         route = cm.route_times(persona, time, fixes)
         T[persona, time], via[persona, time], jay[persona, time] = _building_route(
-            a, route, p.speed_of(persona), p.detour_factor)
+            exits, route, p.speed_of(persona), p.detour_factor)
     P = {run: logit(t, p) for run, t in T.items()}
 
     n = a.commuters
