@@ -232,7 +232,7 @@ def test_swap_marks_over_budget(net, model, assignment, candidates):
 
 # --- Chunk 4: synergy trio --------------------------------------------------------
 
-MOCK = Path(__file__).resolve().parents[1] / "web" / "data" / "wasl_results.json"
+MOCK = Path(__file__).resolve().parents[1] / "tests" / "data" / "mock_wasl_results.json"
 
 
 def test_synergy_trio(result, opt):
@@ -274,6 +274,8 @@ def test_connector_route_from_dock_to_station(net, model, candidates):
     assert m(coords[0], (dock["lon"], dock["lat"])) < 1               # starts at the dock
     assert m(coords[-1], (31.459884, 30.025453)) < 15                 # ends at the station
     assert f["properties"]["id"] == "M-01" and f["properties"]["via_scooter"]
+    assert {k: f["properties"][k] for k in ("from", "via", "to", "mode")} == dict(
+        **{"from": "M-01"}, via="X-01", to="station", mode="e-scooter")
 
 
 def test_no_dock_no_routes(model):

@@ -244,6 +244,7 @@ class Optimizer:
             wasl_scooter_riders=s.scooter_riders,
             naive_selected=self.sorted(naive), naive_cost_egp=self.bundle_cost(naive),
             naive_unlocked_riders=n.unlocked, naive_objective=self.parts(naive),
+            naive_unlocked_by_persona=n.unlocked_by_persona,
             synergy_bonus_riders=s.unlocked - standalone,
             vs_naive_pct=100 * (s.unlocked - n.unlocked) / n.unlocked if n.unlocked else None,
             jaywalk_risk_cut_pct=s.jaywalk_risk_cut_pct, jaywalks_per_trip=s.jaywalks_per_trip,
@@ -327,6 +328,9 @@ def connector_routes(model: CostModel, ids) -> list:
 
     One choice-rider routing at 08:00 with the bundle on; the route is traced
     back from the dock through the predecessor tree. Empty list if no dock.
+    Properties: from (the dock's id), via (the first new crossing on the way,
+    or None), to ("station"), mode ("e-scooter" or "walk"), minutes, and the
+    older id / via_scooter.
     """
     fixes = model.overrides(ids)
     if fixes.docks.size == 0:
@@ -336,6 +340,10 @@ def connector_routes(model: CostModel, ids) -> list:
     shapes = {}
     for k in range(net.n_edges):
         shapes.setdefault(frozenset((int(net.u[k]), int(net.v[k]))), net.geoms[k])
+    # Which new crossing each node pair is. Choice riders can't jaywalk, so a hop
+    # on such a pair is the new crossing, not a jaywalk link between the same nodes.
+    crossing_at = {frozenset((c["u"], c["v"])): cid for cid in fixes.used
+                   for c in model.fixes[cid].crossings}
     features = []
     for cid in fixes.used:
         for dock in model.fixes[cid].docks:
@@ -347,10 +355,15 @@ def connector_routes(model: CostModel, ids) -> list:
             for a, b in zip(nodes, nodes[1:]):
                 coords += _leg(shapes.get(frozenset((a, b))), net.xy[a], net.xy[b])[1:]
             lonlat = [list(_TO_WGS.transform(x, y)) for x, y in coords]
-            features.append(dict(type="Feature", geometry=dict(type="LineString",
-                                                                  coordinates=lonlat),
-                                 properties=dict(id=cid, minutes=float(route.time[dock]),
-                                                 via_scooter=bool(route.via_scooter[dock]))))
+            via = [crossing_at[frozenset(h)] for h in zip(nodes, nodes[1:])
+                   if frozenset(h) in crossing_at]
+            scoots = bool(route.via_scooter[dock])
+            features.append(dict(
+                type="Feature", geometry=dict(type="LineString", coordinates=lonlat),
+                properties={"from": cid, "via": via[0] if via else None, "to": "station",
+                            "mode": "e-scooter" if scoots else "walk",
+                            "minutes": float(route.time[dock]), "id": cid,
+                            "via_scooter": scoots}))
     return features
 
 
@@ -462,6 +475,7 @@ class TierResult:
     naive_cost_egp: float
     naive_unlocked_riders: float
     naive_objective: dict
+    naive_unlocked_by_persona: dict
     synergy_bonus_riders: float       # wasl unlocked - sum of its fixes' standalone unlocked
     vs_naive_pct: float               # None if naive unlocks nobody
     jaywalk_risk_cut_pct: float
