@@ -1,0 +1,616 @@
+"""The street network and how long each street *feels* to walk.
+
+THE COST OF ONE STREET SEGMENT (edge), in perceived minutes
+-----------------------------------------------------------
+    cost = walking time x (1 + penalty) + fixed waits + crossing risk
+
+* walking time  = length / speed of the persona (75 m/min on foot, 51.67 m/min in
+  a wheelchair, 233.3 m/min on a scooter).
+* penalty       = how much worse than a perfect street this one feels. It adds up:
+      heat      - only at 13:30, and only for the unshaded part of the street
+      sidewalk  - broken or exposed sidewalk (0 = continuous, 1 = ramps/stairs)
+      social    - feeling unsafe (harassment, empty lots), full strength at night
+      dogs      - stray dogs, full strength at night
+  Each part = how much this persona cares (level 1/3/5 x a unit) x how bad the
+  street is (0-1). The total is capped at 2.5, so a street never feels more than
+  3.5x its real walking time.
+* fixed waits   = 0.4 min at a signal, 1.5 min waiting for a gap to jaywalk.
+* crossing risk = extra minutes for every jaywalk link a persona uses (10 min for
+  a woman walking in the evening, 0 for a captive rider: they jaywalk anyway, so
+  we count their jaywalks instead, as crash risk).
+
+Some edges are simply left out of a persona's network ("blocked"): jaywalking for
+choice riders, wheelchairs and scooters; stairs and broken sidewalks for
+wheelchairs; grave social danger for a woman walking at 19:30. We never use
+infinite costs.
+
+Two streets can join the same two corners (a jaywalk link right under a
+footbridge). We keep both, and routing picks whichever is cheapest *for that
+persona*: the jaywalk for a captive rider, the footbridge for a choice rider.
+
+All the numbers live in params.py.
+"""
+
+from dataclasses import dataclass, field
+from pathlib import Path
+import json
+import warnings
+
+import geopandas as gpd
+import networkx as nx
+import numpy as np
+from pyproj import Transformer
+from scipy.spatial import cKDTree
+from shapely import STRtree, wkt
+from shapely.geometry import LineString
+
+from wasl.params import BLOCK, Params
+
+CRS = "EPSG:32636"
+_TO_UTM = Transformer.from_crs("EPSG:4326", CRS, always_xy=True)
+
+
+# ---------------------------------------------------------------------------
+# Network: plain numpy arrays, one slot per edge (the "edge index")
+# ---------------------------------------------------------------------------
+
+@dataclass
+class Network:
+    # Nodes (index 0..n-1)
+    node_ids: list               # original graphml ids
+    xy: np.ndarray               # (n, 2) meters, EPSG:32636
+    is_gate: np.ndarray          # (n,) bool
+    station: int                 # node index of the station
+    # Edges (index 0..m-1). Undirected; one pair of nodes may have several parallel links.
+    u: np.ndarray
+    v: np.ndarray
+    length: np.ndarray           # meters walked (curb-to-curb width for crossings)
+    lts: np.ndarray              # 1-4
+    is_arterial: np.ndarray
+    is_stairs: np.ndarray
+    sidewalk: np.ndarray         # sidewalk_quality strings
+    is_crossing: np.ndarray
+    crossing_type: np.ndarray    # "jaywalk" | "footbridge" | "signalized" | ""
+    social: np.ndarray           # safety score 0-10 (10 = safe)
+    dogs: np.ndarray
+    sigma: dict                  # time -> shaded share 0-1 per edge
+    geoms: list                  # shapely LineStrings, for snapping fixes
+    zones: gpd.GeoDataFrame = None   # safety zones in use, to score new edges
+    edge_tree: STRtree = field(default=None, repr=False)
+    node_tree: cKDTree = field(default=None, repr=False)
+
+    @property
+    def n_nodes(self):
+        return len(self.node_ids)
+
+    @property
+    def n_edges(self):
+        return len(self.u)
+
+
+# graphml (as saved by OSMnx) stores every value as a string: convert back.
+def _to_bool(value) -> bool:
+    if isinstance(value, str):
+        return value.strip().lower() in ("true", "1", "yes")
+    return bool(value)
+
+
+_BOOL_ATTRS = ("is_arterial", "is_stairs", "is_crossing")
+_FLOAT_ATTRS = ("length", "crossing_width_m", "sigma_08", "sigma_13", "sigma_19")
+_DEFAULTS = dict(is_crossing=False, crossing_type="", crossing_width_m=0.0,
+                 sigma_08=0.0, sigma_13=0.0, sigma_19=0.0)
+_REQUIRED = ("length", "highway", "lts", "is_arterial", "is_stairs", "sidewalk_quality")
+_SIGMA_KEYS = {"08:00": "sigma_08", "13:30": "sigma_13", "19:30": "sigma_19"}
+
+
+def _clean_edge(data: dict) -> dict:
+    missing = [k for k in _REQUIRED if k not in data]
+    if missing:
+        raise KeyError(f"ground_graph edge is missing required attributes {missing}")
+    d = {**_DEFAULTS, **data}
+    for k in _BOOL_ATTRS:
+        d[k] = _to_bool(d[k])
+    for k in _FLOAT_ATTRS:
+        d[k] = float(d[k])
+    d["lts"] = int(float(d["lts"]))
+    d["crossing_type"] = str(d["crossing_type"]) if d["is_crossing"] else ""
+    return d
+
+
+def load_network(data_dir, params: Params = None, include_unverified: bool = False) -> Network:
+    """Read Teammate 1's contract files into a Network.
+
+    Steps: coerce graphml strings to real types, make the graph undirected, add
+    existing footbridges, score every edge for social/dog safety, and find the
+    station node. Parallel links are all kept (see the module docstring).
+    """
+    params = params or Params()
+    data_dir = Path(data_dir)
+    g = nx.read_graphml(data_dir / "ground_graph.graphml", force_multigraph=True)
+
+    # --- nodes ---------------------------------------------------------------
+    node_ids = list(g.nodes)
+    index = {nid: i for i, nid in enumerate(node_ids)}
+    xy = np.array([[float(g.nodes[n]["x"]), float(g.nodes[n]["y"])] for n in node_ids])
+    is_gate = np.array([_to_bool(g.nodes[n].get("is_gate", False)) for n in node_ids])
+
+    # --- edges: undirected, every distinct parallel link kept ------------------
+    # OSMnx stores a two-way street twice (a->b and b->a). Drop that mirror copy,
+    # but keep links that really differ, e.g. a jaywalk under a footbridge.
+    edges, seen = [], set()
+
+    def add(d, i, j):
+        twin = (min(i, j), max(i, j), round(d["length"], 1), d["crossing_type"],
+                d["sidewalk_quality"], d["is_stairs"], d["lts"])
+        if twin not in seen:
+            seen.add(twin)
+            edges.append({**d, "u": i, "v": j})
+
+    for a, b, data in g.edges(data=True):
+        i, j = index[a], index[b]
+        if i == j:
+            continue                                   # self-loops never help routing
+        d = _clean_edge(data)
+        d["geometry"] = (wkt.loads(data["geometry"]) if "geometry" in data
+                         else LineString([xy[i], xy[j]]))
+        add(d, i, j)
+
+    # --- existing footbridges become baseline crossing edges -------------------
+    tree = cKDTree(xy)
+    bridges_path = data_dir / "existing_overpasses.gpkg"
+    if bridges_path.exists():
+        for row in gpd.read_file(bridges_path).to_crs(CRS).itertuples():
+            ends = [row.geometry.coords[0], row.geometry.coords[-1]]
+            (d1, i), (d2, j) = (tree.query(p) for p in ends)
+            if max(d1, d2) > params.snap_tol_m:
+                warnings.warn(f"footbridge {row.overpass_id}: an end is "
+                              f"{max(d1, d2):.0f} m from the nearest node")
+            stairs = _to_bool(getattr(row, "is_stairs", True))
+            d = {**_DEFAULTS, "length": row.geometry.length,
+                 "highway": "footway", "lts": 1, "is_arterial": False,
+                 "is_stairs": stairs,
+                 "sidewalk_quality": "stairs_blocked" if stairs else "continuous",
+                 "is_crossing": True, "crossing_type": "footbridge",
+                 "crossing_width_m": row.geometry.length, "geometry": row.geometry}
+            add(d, int(i), int(j))
+
+    col = lambda k, dtype=None: np.array([e[k] for e in edges], dtype=dtype)
+    length = col("length", float)
+    width = col("crossing_width_m", float)
+    is_crossing = col("is_crossing", bool)
+    # Crossing links are walked curb to curb, so use the measured width when we have it.
+    walked = np.where(is_crossing & (width > 0), width, length)
+    geoms = [e["geometry"] for e in edges]
+
+    zones = _load_zones(data_dir, include_unverified)
+    net = Network(
+        node_ids=node_ids, xy=xy, is_gate=is_gate, station=-1,
+        u=col("u", int), v=col("v", int), length=walked, lts=col("lts", int),
+        is_arterial=col("is_arterial", bool), is_stairs=col("is_stairs", bool),
+        sidewalk=col("sidewalk_quality", object), is_crossing=is_crossing,
+        crossing_type=col("crossing_type", object),
+        social=None, dogs=None,
+        sigma={t: col(k, float) for t, k in _SIGMA_KEYS.items()},
+        geoms=geoms, zones=zones, edge_tree=STRtree(geoms), node_tree=tree,
+    )
+    net.social, net.dogs = safety_scores(net, geoms, params)
+    net.station = _find_station(net, data_dir, params)
+    return net
+
+
+def _load_zones(data_dir: Path, include_unverified: bool):
+    path = data_dir / "safety_zones.gpkg"
+    if not path.exists():
+        return None
+    zones = gpd.read_file(path).to_crs(CRS)
+    zones["verified"] = zones["verified"].map(_to_bool)
+    if not include_unverified:
+        zones = zones[zones["verified"]]
+    return zones.reset_index(drop=True)
+
+
+def safety_scores(net: Network, geoms, params: Params):
+    """Social and dog scores (0-10, 10 = safe) for a list of edge geometries.
+
+    Every edge starts at 10 per kind; each zone it touches takes off its deduction
+    once. Used at load time and again for brand-new crossing edges.
+    """
+    social = np.full(len(geoms), params.score_start, dtype=int)
+    dogs = social.copy()
+    if net.zones is None or len(net.zones) == 0 or len(geoms) == 0:
+        return social, dogs
+    tree = STRtree(geoms)
+    for z in net.zones.itertuples():
+        hit = tree.query(z.geometry, predicate="intersects")   # each zone once per edge
+        target = social if z.kind == "social" else dogs
+        target[hit] -= int(z.deduction)
+    return np.maximum(social, 0), np.maximum(dogs, 0)
+
+
+def _find_station(net: Network, data_dir: Path, params: Params) -> int:
+    station = json.loads((data_dir / "audited_candidates.json").read_text())["station"]
+    point = _TO_UTM.transform(station["lon"], station["lat"])
+    dist, i = net.node_tree.query(point)
+    if dist > params.station_warn_m:
+        warnings.warn(f"station is {dist:.0f} m from the nearest ground node")
+    return int(i)
+
+
+def load_candidates(data_dir) -> list:
+    return json.loads((Path(data_dir) / "audited_candidates.json").read_text())["candidates"]
+
+
+def nearest_node(net: Network, x: float, y: float) -> int:
+    return int(net.node_tree.query((x, y))[1])
+
+
+# ---------------------------------------------------------------------------
+# Costs: perceived minutes per edge, for one persona at one time of day
+# ---------------------------------------------------------------------------
+
+def _take(table: dict, idx) -> dict:
+    """The rows `idx` of an edge table (sigma is a dict per time, so slice inside it)."""
+    return {k: ({t: a[idx] for t, a in v.items()} if isinstance(v, dict) else v[idx])
+            for k, v in table.items()}
+
+
+@dataclass
+class EdgeCosts:
+    """Everything routing needs: base edges, then new crossings, then new connectors."""
+    u: np.ndarray
+    v: np.ndarray
+    cost: np.ndarray        # perceived minutes, always finite
+    keep: np.ndarray        # False = blocked for this persona/time
+    jaywalk: np.ndarray     # True = a jaywalk link (counted for crash risk)
+    ride: np.ndarray        # True = a scooter may ride it (see _ride_mask)
+
+
+class CostModel:
+    """A Network plus a set of Params: turns streets into perceived minutes.
+
+    The base cost of every edge is computed once per (persona, time) and cached;
+    fixes then only recompute the handful of edges they touch.
+    """
+
+    def __init__(self, net: Network, params: Params = None):
+        self.net = net
+        self.p = params or Params()
+        self.table = self._table(
+            length=net.length, sigma=net.sigma, sidewalk=net.sidewalk,
+            is_stairs=net.is_stairs, crossing_type=net.crossing_type, lts=net.lts,
+            social=net.social, dogs=net.dogs)
+        self._base = {}
+
+    def _table(self, **cols) -> dict:
+        cols["phi"] = np.array([self.p.phi[s] for s in cols["sidewalk"]], dtype=float)
+        return cols
+
+    def _band(self, score: np.ndarray) -> np.ndarray:
+        """Safety score 0-10 -> penalty 0 (safe) .. 1 (grave danger), using params.bands."""
+        *upper, (_, worst) = self.p.bands
+        return np.select([score >= low for low, _ in upper], [val for _, val in upper],
+                         default=worst)
+
+    def _cost_and_keep(self, persona: str, time: str, t: dict):
+        """The formula from the module docstring, on a whole table of edges at once."""
+        p = self.p
+        w = {f: p.weight(persona, f) for f in ("heat", "sidewalk", "social", "dogs", "crossing")}
+        social_v, dogs_v = self._band(t["social"]), self._band(t["dogs"])
+
+        penalty = (w["heat"] * p.heat_on[time] * (1 - t["sigma"][time])
+                   + w["sidewalk"] * t["phi"]
+                   + w["social"] * p.night[time] * social_v
+                   + w["dogs"] * p.night[time] * dogs_v)
+        walk = t["length"] / p.speed_of(persona) * (1 + np.minimum(penalty, p.penalty_cap))
+
+        jay = t["crossing_type"] == "jaywalk"
+        waits = (np.where(t["crossing_type"] == "signalized", p.wait["signalized"], 0.0)
+                 + np.where(jay, p.wait["jaywalk_gap"], 0.0))
+        blocked_crossing = w["crossing"] == BLOCK
+        risk = np.where(jay, 0.0 if blocked_crossing else w["crossing"], 0.0)
+
+        keep = np.ones(len(walk), dtype=bool)
+        if blocked_crossing:
+            keep &= ~jay
+        bad_sidewalks = p.sidewalk_block.get(persona)
+        if bad_sidewalks:
+            keep &= ~t["is_stairs"] & ~np.isin(t["sidewalk"], bad_sidewalks)
+        if (persona, time) in p.grave_social_block:
+            keep &= social_v < 1.0
+        return walk + waits + risk, keep
+
+    def base(self, persona: str, time: str):
+        """(cost, keep) for every base edge, with no fixes. Cached."""
+        key = (persona, time)
+        if key not in self._base:
+            self._base[key] = self._cost_and_keep(persona, time, self.table)
+        return self._base[key]
+
+    def _ride_mask(self, t: dict, keep_scooter: np.ndarray) -> np.ndarray:
+        """Edges a scooter may ride: quiet streets (LTS 1-2) and signalized crossings.
+
+        Never an LTS 3-4 road, a jaywalk link, a footbridge or stairs. Busy roads
+        only become rideable through a micromobility fix's own connector links.
+        """
+        ctype = t["crossing_type"]
+        quiet_street = (ctype == "") & (t["lts"] <= 2)
+        return keep_scooter & ~t["is_stairs"] & (quiet_street | (ctype == "signalized"))
+
+    def _base_ride(self, time: str) -> np.ndarray:
+        key = ("ride", time)
+        if key not in self._base:
+            self._base[key] = self._ride_mask(self.table, self.base("scooter", time)[1])
+        return self._base[key]
+
+    def _fixed_rows(self, fixes: "Overrides"):
+        """Edge indices touched by fixes, and their attribute rows after the fix."""
+        changed = np.unique(np.concatenate([fixes.shade, fixes.sidewalk]))
+        rows = _take(self.table, changed)
+        shaded = np.isin(changed, fixes.shade)
+        paved = np.isin(changed, fixes.sidewalk)
+        rows["sigma"] = {**rows["sigma"], "13:30": np.where(
+            shaded, np.maximum(rows["sigma"]["13:30"], self.p.shade_fix_sigma),
+            rows["sigma"]["13:30"])}
+        rows["sidewalk"] = np.where(paved, "continuous", rows["sidewalk"]).astype(object)
+        rows["phi"] = np.where(paved, self.p.phi["continuous"], rows["phi"])
+        rows["is_stairs"] = rows["is_stairs"] & ~paved
+        return changed, rows
+
+    def _new_rows(self, links: list, crossing_type: str, lts: int) -> dict:
+        """Attribute rows for brand-new links built by a fix (smooth, unshaded)."""
+        n = len(links)
+        return self._table(
+            length=np.array([c["length"] for c in links], dtype=float),
+            sigma={t: np.zeros(n) for t in self.net.sigma},
+            sidewalk=np.full(n, "continuous", dtype=object),
+            is_stairs=np.zeros(n, dtype=bool),
+            crossing_type=np.full(n, crossing_type, dtype=object),
+            lts=np.full(n, lts, dtype=int),
+            social=np.array([c["social"] for c in links], dtype=int),
+            dogs=np.array([c["dogs"] for c in links], dtype=int))
+
+    def edge_costs(self, persona: str, time: str, fixes: "Overrides" = None) -> EdgeCosts:
+        """Costs of every edge for this persona/time, with the given fixes applied.
+
+        The cached base arrays are never changed: we copy them, recompute only the
+        edges a fix touches, and append new links at the end: signalized crossings
+        (open to everyone) and scooter connectors (ride layer only, keep=False).
+        """
+        cost, keep = (a.copy() for a in self.base(persona, time))
+        ride = self._base_ride(time).copy()
+        u, v = self.net.u, self.net.v
+        jay = self.table["crossing_type"] == "jaywalk"
+        if fixes is None:
+            return EdgeCosts(u, v, cost, keep, jay, ride)
+
+        changed, rows = self._fixed_rows(fixes)
+        if changed.size:
+            cost[changed], keep[changed] = self._cost_and_keep(persona, time, rows)
+            _, scooter_keep = self._cost_and_keep("scooter", time, rows)
+            ride[changed] = self._ride_mask(rows, scooter_keep)
+
+        for links, ctype, lts, walkable in ((fixes.crossings, "signalized", 1, True),
+                                            (fixes.connectors, "", 2, False)):
+            if not links:
+                continue
+            rows = self._new_rows(links, ctype, lts)
+            n_cost, n_keep = self._cost_and_keep(persona, time, rows)
+            _, n_scooter = self._cost_and_keep("scooter", time, rows)
+            u = np.concatenate([u, [c["u"] for c in links]])
+            v = np.concatenate([v, [c["v"] for c in links]])
+            cost = np.concatenate([cost, n_cost])
+            keep = np.concatenate([keep, n_keep & walkable])
+            jay = np.concatenate([jay, np.zeros(len(links), dtype=bool)])
+            ride = np.concatenate([ride, self._ride_mask(rows, n_scooter)])
+        return EdgeCosts(u, v, cost, keep, jay, ride)
+
+    def route_times(self, persona: str, time: str, fixes: "Overrides" = None) -> "RouteResult":
+        """Perceived minutes from every node to the station, for this persona/time/fixes.
+
+        Captive and choice riders may also scoot. We then stack two copies of the
+        network: a walk layer (node i) and a ride layer (node i + n). The layers only
+        touch at active docks (1.5 min to unlock), and both start at the station, so
+        one Dijkstra finds, for every home, the better of "walk all the way" and
+        "walk to a dock, then ride". Jaywalks are only counted for captive riders.
+        """
+        n, p, station = self.net.n_nodes, self.p, self.net.station
+        walk = self.edge_costs(persona, time, fixes)
+        k = walk.keep
+        parts = [(walk.u[k], walk.v[k], walk.cost[k], walk.jaywalk[k])]
+
+        docks = fixes.docks if fixes is not None else _EMPTY()
+        two_layer = docks.size > 0 and persona in p.scooter_personas
+        sources = [station]
+        if two_layer:
+            ride = self.edge_costs("scooter", time, fixes)
+            r = ride.ride                       # quiet streets, signals, connectors only
+            no_jay = lambda size: np.zeros(size, dtype=bool)
+            parts += [
+                (ride.u[r] + n, ride.v[r] + n, ride.cost[r], no_jay(r.sum())),
+                (docks, docks + n, np.full(docks.size, p.wait["scooter_unlock"]),
+                 no_jay(docks.size)),
+            ]
+            sources.append(station + n)         # riders hand the scooter back at the station
+        u, v, w, jay = (np.concatenate(col) for col in zip(*parts))
+        return shortest_tree(2 * n if two_layer else n, u, v, w, jay, sources, n_walk=n,
+                             count_jaywalks=persona in p.jaywalk_count_personas,
+                             epsilon=p.epsilon)
+
+
+# ---------------------------------------------------------------------------
+# Fixes: audited candidates turned into overrides on top of the base network
+# ---------------------------------------------------------------------------
+
+_EMPTY = lambda: np.array([], dtype=int)
+
+
+@dataclass
+class Overrides:
+    """What a set of active fixes changes. The Network itself is never edited."""
+    shade: np.ndarray = field(default_factory=_EMPTY)       # edges -> 13:30 shade >= 0.9
+    sidewalk: np.ndarray = field(default_factory=_EMPTY)    # edges -> continuous, no stairs
+    crossings: list = field(default_factory=list)           # new signalized links (dicts)
+    connectors: list = field(default_factory=list)          # new ride-only links (dicts)
+    docks: np.ndarray = field(default_factory=_EMPTY)       # nodes with an active dock
+    used: list = field(default_factory=list)                # candidate ids applied
+
+
+def _utm(lon, lat):
+    return _TO_UTM.transform(lon, lat)
+
+
+def _snap_node(net: Network, lon, lat, tol):
+    dist, i = net.node_tree.query(_utm(lon, lat))
+    return int(i) if dist <= tol else None
+
+
+def _edges_along(net: Network, coords, tol) -> np.ndarray:
+    """Edges running along a line: at least half their length within `tol` meters of it.
+
+    "Half their length" stops cross streets that merely touch the line from counting.
+    Flat end caps stop the fix from leaking past its ends onto short edges beyond.
+    """
+    if len(coords) < 2:
+        return _EMPTY()
+    buf = LineString([_utm(*c) for c in coords]).buffer(tol, cap_style="flat")
+    near = net.edge_tree.query(buf, predicate="intersects")
+    along = [i for i in near if net.geoms[i].intersection(buf).length >= 0.5 * net.geoms[i].length]
+    return np.array(sorted(along), dtype=int)
+
+
+def _new_link(net: Network, a: int, b: int, geom: LineString, params: Params) -> dict:
+    """A link a fix builds between nodes a and b, scored against the safety zones."""
+    social, dogs = safety_scores(net, [geom], params)
+    return dict(u=a, v=b, length=geom.length, social=int(social[0]), dogs=int(dogs[0]))
+
+
+def _snap_one(net: Network, c: dict, params: Params) -> Overrides:
+    tol, cat = params.snap_tol_m, c["category"]
+    fx = Overrides(used=[c["id"]])
+    if cat == "crossing":
+        a, b = (_snap_node(net, *p, tol) for p in (c["coords_wgs84"][0], c["coords_wgs84"][-1]))
+        if a is not None and b is not None and a != b:
+            fx.crossings = [_new_link(net, a, b, LineString([net.xy[a], net.xy[b]]), params)]
+    elif cat == "shade":
+        fx.shade = _edges_along(net, c["coords_wgs84"], tol)
+    elif cat == "sidewalk":
+        fx.sidewalk = _edges_along(net, c["coords_wgs84"], tol)
+    elif cat == "micromobility":
+        dock = _snap_node(net, c["lon"], c["lat"], tol)
+        fx.docks = _EMPTY() if dock is None else np.array([dock])
+        line = c["coords_wgs84"]
+        if len(line) >= 2:          # the protected connector: one new ride-only link
+            a, b = (_snap_node(net, *p, tol) for p in (line[0], line[-1]))
+            geom = LineString([_utm(*pt) for pt in line])
+            if a is None or b is None or a == b:
+                warnings.warn(f"candidate {c['id']}: connector ends don't snap to two nodes")
+            else:
+                fx.connectors = [_new_link(net, a, b, geom, params)]
+    else:
+        raise ValueError(f"{c['id']}: unknown category {cat!r}")
+
+    snapped = len(fx.crossings) + len(fx.shade) + len(fx.sidewalk) + len(fx.docks)
+    if snapped == 0:
+        warnings.warn(f"candidate {c['id']} ({cat}) snaps to nothing within {tol:.0f} m")
+    return fx
+
+
+def snap_fixes(net: Network, candidates: list, params: Params = None) -> dict:
+    """Snap every audited (audit_pass) candidate to the network once: {id: Overrides}.
+
+    Rejected candidates are left out here, so they can never be switched on later.
+    """
+    params = params or Params()
+    return {c["id"]: _snap_one(net, c, params) for c in candidates if c.get("audit_pass")}
+
+
+def combine_fixes(snapped: dict, active_ids) -> Overrides:
+    """Merge the snapped fixes whose ids are active. Unknown/rejected ids are ignored."""
+    active = [snapped[i] for i in active_ids if i in snapped]
+    cat = lambda name: np.unique(np.concatenate([_EMPTY()] + [getattr(f, name) for f in active]))
+    return Overrides(
+        shade=cat("shade"), sidewalk=cat("sidewalk"),
+        crossings=[c for f in active for c in f.crossings],
+        connectors=[c for f in active for c in f.connectors], docks=cat("docks"),
+        used=[i for f in active for i in f.used])
+
+
+def fix_overrides(net: Network, candidates: list, active_ids, params: Params = None) -> Overrides:
+    """One-shot version: snap the candidates and merge the active ones.
+
+    The optimizer should call snap_fixes once and combine_fixes many times instead.
+    """
+    return combine_fixes(snap_fixes(net, candidates, params), active_ids)
+
+
+# ---------------------------------------------------------------------------
+# Routing: one Dijkstra from the station gives every node's time to it
+# ---------------------------------------------------------------------------
+
+@dataclass
+class RouteResult:
+    """Best route from every node to the station (arrays indexed by node)."""
+    time: np.ndarray         # perceived minutes; inf = can't get there at all
+    jaywalks: np.ndarray     # jaywalk links on that route; -1 = can't get there.
+                             # None unless counted (captive riders only)
+    via_scooter: np.ndarray  # True = the best route rides a scooter part of the way
+    pred: np.ndarray         # next node towards the station (-9999 = none), incl. ride layer
+
+    def path(self, node: int) -> list:
+        """Nodes from `node` to the station. Ride-layer nodes are >= n_nodes."""
+        out = [node]
+        while self.pred[out[-1]] >= 0:
+            out.append(int(self.pred[out[-1]]))
+        return out
+
+
+def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
+                  count_jaywalks: bool = True, epsilon: float = 1e-6) -> RouteResult:
+    """Undirected Dijkstra from `sources` (the station, and its ride-layer twin).
+
+    `via_scooter` comes free from scipy: it tells us which source each node's best
+    route started from. Jaywalk counts need a walk over the tree, so they are
+    only computed when asked for.
+
+    Two traps with sparse matrices, handled here:
+    * a zero weight means "no edge", so every weight is at least `epsilon`;
+    * duplicate (i, j) entries are ADDED together, so we keep only the cheapest.
+      This is also where parallel links get resolved per persona.
+    """
+    from scipy.sparse import csr_matrix
+    from scipy.sparse.csgraph import dijkstra
+
+    u, v = np.asarray(u, dtype=np.int64), np.asarray(v, dtype=np.int64)
+    w = np.maximum(np.asarray(w, dtype=float), epsilon)
+    lo, hi = np.minimum(u, v), np.maximum(u, v)
+    key = lo * n_total + hi
+    order = np.lexsort((w, key))                      # by pair, cheapest first
+    first = np.r_[True, key[order][1:] != key[order][:-1]]
+    pick = order[first]
+
+    graph = csr_matrix((w[pick], (lo[pick], hi[pick])), shape=(n_total, n_total))
+    sources = list(sources)
+    dist, pred, origin = dijkstra(graph, directed=False, indices=sources,
+                                  return_predecessors=True, min_only=True)
+    via_scooter = (origin[:n_walk] >= 0) & (origin[:n_walk] != sources[0])
+
+    jaywalks = None
+    if count_jaywalks:
+        # Walk the tree outward from the station, nearest nodes first, so a node's
+        # predecessor is always done before the node itself.
+        jay_pairs = set(key[pick][np.asarray(jaywalk, dtype=bool)[pick]].tolist())
+        count = [-1] * n_total
+        for s in sources:
+            count[s] = 0
+        reached = np.flatnonzero(np.isfinite(dist))
+        preds = pred.tolist()                         # plain lists: much faster in a loop
+        for node in reached[np.argsort(dist[reached], kind="stable")].tolist():
+            p = preds[node]
+            if p < 0:
+                continue                              # a source
+            count[node] = count[p] + (min(p, node) * n_total + max(p, node) in jay_pairs)
+        jaywalks = np.array(count[:n_walk])
+    return RouteResult(time=dist[:n_walk], jaywalks=jaywalks, via_scooter=via_scooter,
+                       pred=pred)
+
+
