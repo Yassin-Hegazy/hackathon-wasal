@@ -75,6 +75,9 @@ class Network:
     dogs: np.ndarray
     sigma: dict                  # time -> shaded share 0-1 per edge
     geoms: list                  # shapely LineStrings, for snapping fixes
+    # Which walled compound each gate node opens (str, "" for none). None if the
+    # graph carries no compound_id at all (compound data missing).
+    gate_compound: np.ndarray = None
     zones: gpd.GeoDataFrame = None   # safety zones in use, to score new edges
     edge_tree: STRtree = field(default=None, repr=False)
     node_tree: cKDTree = field(default=None, repr=False)
@@ -93,6 +96,14 @@ def _to_bool(value) -> bool:
     if isinstance(value, str):
         return value.strip().lower() in ("true", "1", "yes")
     return bool(value)
+
+
+def clean_id(value) -> str:
+    """A missing id read back from graphml or a GeoPackage (None, NaN, "None") -> ""."""
+    if value is None or (isinstance(value, float) and np.isnan(value)):
+        return ""
+    value = str(value).strip()
+    return "" if value.lower() in ("", "none", "nan", "null") else value
 
 
 _BOOL_ATTRS = ("is_arterial", "is_stairs", "is_crossing")
@@ -133,6 +144,10 @@ def load_network(data_dir, params: Params = None, include_unverified: bool = Fal
     index = {nid: i for i, nid in enumerate(node_ids)}
     xy = np.array([[float(g.nodes[n]["x"]), float(g.nodes[n]["y"])] for n in node_ids])
     is_gate = np.array([_to_bool(g.nodes[n].get("is_gate", False)) for n in node_ids])
+    gate_compound = None
+    if any("compound_id" in g.nodes[n] for n in node_ids):
+        gate_compound = np.array([clean_id(g.nodes[n].get("compound_id")) if is_gate[i]
+                                  else "" for i, n in enumerate(node_ids)], dtype=object)
 
     # --- edges: undirected, every distinct parallel link kept ------------------
     # OSMnx stores a two-way street twice (a->b and b->a). Drop that mirror copy,
@@ -191,7 +206,8 @@ def load_network(data_dir, params: Params = None, include_unverified: bool = Fal
         crossing_type=col("crossing_type", object),
         social=None, dogs=None,
         sigma={t: col(k, float) for t, k in _SIGMA_KEYS.items()},
-        geoms=geoms, zones=zones, edge_tree=STRtree(geoms), node_tree=tree,
+        geoms=geoms, gate_compound=gate_compound, zones=zones,
+        edge_tree=STRtree(geoms), node_tree=tree,
     )
     net.social, net.dogs = safety_scores(net, geoms, params)
     net.station = _find_station(net, data_dir, params)
@@ -269,17 +285,24 @@ class CostModel:
     """A Network plus a set of Params: turns streets into perceived minutes.
 
     The base cost of every edge is computed once per (persona, time) and cached;
-    fixes then only recompute the handful of edges they touch.
+    fixes then only recompute the handful of edges they touch. Pass the audited
+    candidates to have them snapped once here; overrides(ids) then switches any
+    set of them on.
     """
 
-    def __init__(self, net: Network, params: Params = None):
+    def __init__(self, net: Network, params: Params = None, candidates: list = None):
         self.net = net
         self.p = params or Params()
+        self.fixes = snap_fixes(net, candidates or [], self.p)     # {id: Overrides}
         self.table = self._table(
             length=net.length, sigma=net.sigma, sidewalk=net.sidewalk,
             is_stairs=net.is_stairs, crossing_type=net.crossing_type, lts=net.lts,
             social=net.social, dogs=net.dogs)
         self._base = {}
+
+    def overrides(self, active_ids) -> "Overrides":
+        """The snapped fixes for these candidate ids (unknown/rejected ids are ignored)."""
+        return combine_fixes(self.fixes, active_ids)
 
     def _table(self, **cols) -> dict:
         cols["phi"] = np.array([self.p.phi[s] for s in cols["sidewalk"]], dtype=float)

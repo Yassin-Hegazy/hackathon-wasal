@@ -242,6 +242,14 @@ def test_connector_is_ride_only(net, candidates):
         assert not ec.keep[-1] and ec.ride[-1]            # nobody walks it, scooters ride it
 
 
+def test_cost_model_snaps_candidates_once(net, candidates):
+    m = CostModel(net, candidates=candidates)
+    assert set(m.fixes) == set(ALL_GOOD)                      # rejected sites never snapped
+    fx = m.overrides(["X-01", "X-04", "SW-01"])
+    assert fx.used == ["X-01", "SW-01"] and len(fx.crossings) == 1
+    assert CostModel(net).fixes == {} and CostModel(net).overrides(["X-01"]).used == []
+
+
 def test_warns_when_candidate_snaps_to_nothing(net, candidates):
     lost = dict(candidates[0], id="X-99", coords_wgs84=[[31.0, 29.0], [31.0, 29.001]])
     with pytest.warns(UserWarning, match="X-99"):
