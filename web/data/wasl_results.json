@@ -1,0 +1,566 @@
+{
+  "meta": {
+    "mock": true,
+    "mock_note": "FAKE NUMBERS for UI wiring only. Replaced by scripts/03_run_optimization.py.",
+    "station_name": "Narges Monorail Station",
+    "lat": 30.025453,
+    "lon": 31.459884,
+    "n_buildings": 6112,
+    "total_commuters": 37881,
+    "calibration_source": "Published TOD & HCM parameters (±25% sensitivity)"
+  },
+  "candidates": [
+    {
+      "id": "X-01",
+      "category": "crossing",
+      "subtype": "jaywalk_arterial",
+      "title": "HAWK Refuge Crossing - Station Axis",
+      "cost_egp": 280000,
+      "lat": 30.0261747,
+      "lon": 31.4598728,
+      "coords_wgs84": [
+        [
+          31.4598812,
+          30.0256334
+        ],
+        [
+          31.4598728,
+          30.0261747
+        ]
+      ],
+      "audit_pass": true,
+      "audit_evidence": "SYNTHETIC: open curbs both sides.",
+      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
+      "target_funder": "NUCA / Monorail Authority"
+    },
+    {
+      "id": "X-02",
+      "category": "crossing",
+      "subtype": "jaywalk_arterial",
+      "title": "HAWK Refuge Crossing - East",
+      "cost_egp": 280000,
+      "lat": 30.0262111,
+      "lon": 31.462983,
+      "coords_wgs84": [
+        [
+          31.4629914,
+          30.0256698
+        ],
+        [
+          31.462983,
+          30.0262111
+        ]
+      ],
+      "audit_pass": true,
+      "audit_evidence": "SYNTHETIC: open curbs both sides.",
+      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
+      "target_funder": "NUCA / Monorail Authority"
+    },
+    {
+      "id": "X-03",
+      "category": "crossing",
+      "subtype": "jaywalk_arterial",
+      "title": "HAWK Refuge Crossing - West",
+      "cost_egp": 280000,
+      "lat": 30.0261383,
+      "lon": 31.4567627,
+      "coords_wgs84": [
+        [
+          31.456771,
+          30.025597
+        ],
+        [
+          31.4567627,
+          30.0261383
+        ]
+      ],
+      "audit_pass": true,
+      "audit_evidence": "SYNTHETIC: open curbs both sides.",
+      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
+      "target_funder": "NUCA / Monorail Authority"
+    },
+    {
+      "id": "X-04",
+      "category": "crossing",
+      "subtype": "jaywalk_arterial",
+      "title": "HAWK Refuge Crossing - Far East",
+      "cost_egp": 280000,
+      "lat": 30.0262474,
+      "lon": 31.4660932,
+      "coords_wgs84": [
+        [
+          31.4661016,
+          30.0257061
+        ],
+        [
+          31.4660932,
+          30.0262474
+        ]
+      ],
+      "audit_pass": false,
+      "audit_evidence": "SYNTHETIC: rejected, monorail pillar in the median.",
+      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
+      "target_funder": "NUCA / Monorail Authority"
+    },
+    {
+      "id": "X-05",
+      "category": "crossing",
+      "subtype": "jaywalk_arterial",
+      "title": "HAWK Refuge Crossing - Far West",
+      "cost_egp": 280000,
+      "lat": 30.0260956,
+      "lon": 31.4531341,
+      "coords_wgs84": [
+        [
+          31.4531425,
+          30.0255544
+        ],
+        [
+          31.4531341,
+          30.0260956
+        ]
+      ],
+      "audit_pass": false,
+      "audit_evidence": "SYNTHETIC: rejected, 50 m from existing footbridge FB-01 (<110 m).",
+      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
+      "target_funder": "NUCA / Monorail Authority"
+    },
+    {
+      "id": "SH-01",
+      "category": "shade",
+      "subtype": "tree_canopy",
+      "title": "Shade + LED Corridor - North Spine",
+      "cost_egp": 180000,
+      "lat": 30.0299637,
+      "lon": 31.4598143,
+      "coords_wgs84": [
+        [
+          31.4598728,
+          30.0261747
+        ],
+        [
+          31.4598143,
+          30.0299637
+        ]
+      ],
+      "audit_pass": true,
+      "audit_evidence": "SYNTHETIC: 3m verge available.",
+      "civil_spec": "Drought-tolerant trees + solar canopy with LED strip.",
+      "target_funder": "Adjacent compounds"
+    },
+    {
+      "id": "SW-01",
+      "category": "sidewalk",
+      "subtype": "bollard_level_ramps",
+      "title": "Continuous Sidewalk - South Spine",
+      "cost_egp": 220000,
+      "lat": 30.0218445,
+      "lon": 31.4599398,
+      "coords_wgs84": [
+        [
+          31.459884,
+          30.025453
+        ],
+        [
+          31.4599398,
+          30.0218445
+        ]
+      ],
+      "audit_pass": true,
+      "audit_evidence": "SYNTHETIC: 4 garage ramps, cars on curb.",
+      "civil_spec": "Anti-parking bollards + level walkway across garage ramps.",
+      "target_funder": "Developers"
+    },
+    {
+      "id": "M-01",
+      "category": "micromobility",
+      "subtype": "lts_safe_hub",
+      "title": "E-Scooter Dock - Far North",
+      "cost_egp": 150000,
+      "lat": 30.0344743,
+      "lon": 31.4597445,
+      "coords_wgs84": [
+        [
+          31.4597445,
+          30.0344743
+        ]
+      ],
+      "audit_pass": true,
+      "audit_evidence": "SYNTHETIC: quiet LTS 2 street, space for 15 docks.",
+      "civil_spec": "15-unit solar e-scooter/e-bike dock.",
+      "target_funder": "Rabbit / Baddel"
+    }
+  ],
+  "corridor_ranking": [
+    {
+      "id": "X-01",
+      "audit_pass": true,
+      "standalone_riders": 45,
+      "bundle_rank": 1,
+      "note": "Optimal feasible crossing"
+    },
+    {
+      "id": "X-02",
+      "audit_pass": true,
+      "standalone_riders": 30,
+      "bundle_rank": 2,
+      "note": "Feasible, rank 2"
+    },
+    {
+      "id": "X-03",
+      "audit_pass": true,
+      "standalone_riders": 28,
+      "bundle_rank": 3,
+      "note": "Feasible, rank 3"
+    },
+    {
+      "id": "X-04",
+      "audit_pass": false,
+      "standalone_riders": null,
+      "bundle_rank": null,
+      "note": "SYNTHETIC: rejected, monorail pillar in the median."
+    },
+    {
+      "id": "X-05",
+      "audit_pass": false,
+      "standalone_riders": null,
+      "bundle_rank": null,
+      "note": "SYNTHETIC: rejected, 50 m from existing footbridge FB-01 (<110 m)."
+    }
+  ],
+  "baseline": {
+    "riders": 120,
+    "access_15m_pct": {
+      "std_08": 8.0,
+      "std_13": 4.2,
+      "fem_19": 3.5,
+      "whl_13": 1.1
+    }
+  },
+  "budgets": [
+    {
+      "budget_egp": 200000,
+      "wasl_selected": [
+        "SH-01"
+      ],
+      "wasl_cost_egp": 180000,
+      "wasl_unlocked_riders": 12,
+      "naive_selected": [
+        "SH-01"
+      ],
+      "naive_unlocked_riders": 12,
+      "synergy_bonus_riders": 0,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": 0.0,
+      "cars_removed_day": 7,
+      "co2_tons_year": 8.4,
+      "payback_months": 22.7,
+      "egp_per_rider": 15000,
+      "access_15m_pct": {
+        "std_08": 9.2,
+        "std_13": 5.3,
+        "fem_19": 4.5,
+        "whl_13": 1.9
+      },
+      "connector_routes_geojson": []
+    },
+    {
+      "budget_egp": 300000,
+      "wasl_selected": [
+        "X-01"
+      ],
+      "wasl_cost_egp": 280000,
+      "wasl_unlocked_riders": 45,
+      "naive_selected": [
+        "X-01"
+      ],
+      "naive_unlocked_riders": 45,
+      "synergy_bonus_riders": 0,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": 52.0,
+      "cars_removed_day": 25,
+      "co2_tons_year": 29.9,
+      "payback_months": 9.4,
+      "egp_per_rider": 6222,
+      "access_15m_pct": {
+        "std_08": 12.5,
+        "std_13": 8.5,
+        "fem_19": 7.3,
+        "whl_13": 4.1
+      },
+      "connector_routes_geojson": []
+    },
+    {
+      "budget_egp": 500000,
+      "wasl_selected": [
+        "X-01",
+        "M-01"
+      ],
+      "wasl_cost_egp": 430000,
+      "wasl_unlocked_riders": 155,
+      "naive_selected": [
+        "X-01",
+        "SW-01"
+      ],
+      "naive_unlocked_riders": 65,
+      "synergy_bonus_riders": 110,
+      "vs_naive_pct": 138.5,
+      "jaywalk_risk_cut_pct": 52.0,
+      "cars_removed_day": 85,
+      "co2_tons_year": 101.6,
+      "payback_months": 4.2,
+      "egp_per_rider": 2774,
+      "access_15m_pct": {
+        "std_08": 23.5,
+        "std_13": 18.9,
+        "fem_19": 16.8,
+        "whl_13": 11.5
+      },
+      "connector_routes_geojson": [
+        {
+          "type": "Feature",
+          "properties": {
+            "from": "M-01",
+            "via": "X-01",
+            "to": "station",
+            "mode": "e-scooter"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4597445,
+                30.0344743
+              ],
+              [
+                31.4598728,
+                30.0261747
+              ],
+              [
+                31.4598812,
+                30.0256334
+              ],
+              [
+                31.459884,
+                30.025453
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "budget_egp": 750000,
+      "wasl_selected": [
+        "X-01",
+        "SH-01",
+        "M-01"
+      ],
+      "wasl_cost_egp": 610000,
+      "wasl_unlocked_riders": 240,
+      "naive_selected": [
+        "X-01",
+        "X-02",
+        "SH-01"
+      ],
+      "naive_unlocked_riders": 105,
+      "synergy_bonus_riders": 183,
+      "vs_naive_pct": 128.6,
+      "jaywalk_risk_cut_pct": 52.0,
+      "cars_removed_day": 132,
+      "co2_tons_year": 157.7,
+      "payback_months": 3.9,
+      "egp_per_rider": 2542,
+      "access_15m_pct": {
+        "std_08": 32.0,
+        "std_13": 27.0,
+        "fem_19": 24.0,
+        "whl_13": 17.1
+      },
+      "connector_routes_geojson": [
+        {
+          "type": "Feature",
+          "properties": {
+            "from": "M-01",
+            "via": "X-01",
+            "to": "station",
+            "mode": "e-scooter"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4597445,
+                30.0344743
+              ],
+              [
+                31.4598728,
+                30.0261747
+              ],
+              [
+                31.4598812,
+                30.0256334
+              ],
+              [
+                31.459884,
+                30.025453
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "budget_egp": 1000000,
+      "wasl_selected": [
+        "X-01",
+        "X-02",
+        "SH-01",
+        "M-01"
+      ],
+      "wasl_cost_egp": 890000,
+      "wasl_unlocked_riders": 265,
+      "naive_selected": [
+        "X-01",
+        "X-02",
+        "X-03"
+      ],
+      "naive_unlocked_riders": 84,
+      "synergy_bonus_riders": 178,
+      "vs_naive_pct": 215.5,
+      "jaywalk_risk_cut_pct": 64.0,
+      "cars_removed_day": 146,
+      "co2_tons_year": 174.5,
+      "payback_months": 5.1,
+      "egp_per_rider": 3358,
+      "access_15m_pct": {
+        "std_08": 34.5,
+        "std_13": 29.4,
+        "fem_19": 26.2,
+        "whl_13": 18.8
+      },
+      "connector_routes_geojson": [
+        {
+          "type": "Feature",
+          "properties": {
+            "from": "M-01",
+            "via": "X-01",
+            "to": "station",
+            "mode": "e-scooter"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4597445,
+                30.0344743
+              ],
+              [
+                31.4598728,
+                30.0261747
+              ],
+              [
+                31.4598812,
+                30.0256334
+              ],
+              [
+                31.459884,
+                30.025453
+              ]
+            ]
+          }
+        }
+      ]
+    },
+    {
+      "budget_egp": 1500000,
+      "wasl_selected": [
+        "X-01",
+        "X-02",
+        "X-03",
+        "SH-01",
+        "SW-01",
+        "M-01"
+      ],
+      "wasl_cost_egp": 1390000,
+      "wasl_unlocked_riders": 299,
+      "naive_selected": [
+        "X-01",
+        "X-02",
+        "X-03",
+        "SW-01",
+        "SH-01"
+      ],
+      "naive_unlocked_riders": 139,
+      "synergy_bonus_riders": 164,
+      "vs_naive_pct": 115.1,
+      "jaywalk_risk_cut_pct": 74.0,
+      "cars_removed_day": 164,
+      "co2_tons_year": 196.0,
+      "payback_months": 7.0,
+      "egp_per_rider": 4649,
+      "access_15m_pct": {
+        "std_08": 37.9,
+        "std_13": 32.6,
+        "fem_19": 29.1,
+        "whl_13": 21.1
+      },
+      "connector_routes_geojson": [
+        {
+          "type": "Feature",
+          "properties": {
+            "from": "M-01",
+            "via": "X-01",
+            "to": "station",
+            "mode": "e-scooter"
+          },
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4597445,
+                30.0344743
+              ],
+              [
+                31.4598728,
+                30.0261747
+              ],
+              [
+                31.4598812,
+                30.0256334
+              ],
+              [
+                31.459884,
+                30.025453
+              ]
+            ]
+          }
+        }
+      ]
+    }
+  ],
+  "synergy_trio": {
+    "ids": [
+      "X-01",
+      "SH-01",
+      "M-01"
+    ],
+    "subsets": {
+      "none": 0,
+      "X-01": 45,
+      "SH-01": 12,
+      "M-01": 0,
+      "X-01+SH-01": 80,
+      "X-01+M-01": 155,
+      "SH-01+M-01": 12,
+      "X-01+SH-01+M-01": 240
+    },
+    "sum_of_standalones": 57,
+    "joint": 240
+  },
+  "robustness": {
+    "perturbation": "±25% cost & demand",
+    "n_draws": 500,
+    "core_retention_pct": 85.0
+  }
+}
