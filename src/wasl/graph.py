@@ -607,6 +607,7 @@ class CostModel:
         walk = self.edge_costs(persona, time, fixes)
         k = walk.keep
         parts = [(walk.u[k], walk.v[k], walk.cost[k], walk.jaywalk[k])]
+        edge_of_row = [np.flatnonzero(k)]          # each row's EdgeCosts index
 
         docks = fixes.docks if fixes is not None else _EMPTY()
         two_layer = docks.size > 0 and persona in p.scooter_personas
@@ -621,10 +622,22 @@ class CostModel:
                  no_jay(docks.size)),
             ]
             sources = sources + [s + n for s in sources]   # or hand the scooter back there
+            edge_of_row += [np.flatnonzero(r), np.full(docks.size, -1)]
         u, v, w, jay = (np.concatenate(col) for col in zip(*parts))
-        return shortest_tree(2 * n if two_layer else n, u, v, w, jay, sources, n_walk=n,
-                             count_jaywalks=persona in p.jaywalk_count_personas,
-                             epsilon=p.epsilon)
+        result = shortest_tree(2 * n if two_layer else n, u, v, w, jay, sources, n_walk=n,
+                               count_jaywalks=persona in p.jaywalk_count_personas,
+                               epsilon=p.epsilon)
+        result.row_edge = np.concatenate(edge_of_row)
+        return result
+
+    def link(self, fixes: "Overrides", e: int):
+        """(geometry, fix id or None) of EdgeCosts index e under these fixes: a base
+        street, or one of the new links edge_costs appends (crossings, then connectors)."""
+        if e < self.net.n_edges:
+            return self.net.geoms[e], None
+        new = (fixes.crossings if fixes.crossings else []) + (fixes.connectors or [])
+        c = new[e - self.net.n_edges]
+        return c["geometry"], c["fix_id"]
 
 
 # ---------------------------------------------------------------------------
@@ -675,10 +688,12 @@ def _edges_along(net: Network, coords, tol) -> np.ndarray:
     return np.array(sorted(along), dtype=int)
 
 
-def _new_link(net: Network, a: int, b: int, geom: LineString, params: Params) -> dict:
-    """A link a fix builds between nodes a and b, scored against the safety zones."""
+def _new_link(net: Network, a: int, b: int, geom: LineString, params: Params,
+              fix_id: str) -> dict:
+    """A link fix `fix_id` builds between nodes a and b, scored against the safety zones."""
     social, dogs = safety_scores(net, [geom], params)
-    return dict(u=a, v=b, length=geom.length, social=int(social[0]), dogs=int(dogs[0]))
+    return dict(u=a, v=b, length=geom.length, social=int(social[0]), dogs=int(dogs[0]),
+                geometry=geom, fix_id=fix_id)
 
 
 def _snap_one(net: Network, c: dict, params: Params):
@@ -699,7 +714,8 @@ def _snap_one(net: Network, c: dict, params: Params):
         elif a == b:
             reason = "both curb ends land on the same street node"
         else:
-            fx.crossings = [_new_link(net, a, b, LineString([net.xy[a], net.xy[b]]), params)]
+            fx.crossings = [_new_link(net, a, b, LineString([net.xy[a], net.xy[b]]), params,
+                                      c["id"])]
     elif cat in ("shade", "sidewalk"):
         edges = _edges_along(net, c.get("coords_wgs84") or [], tol)
         if edges.size == 0:
@@ -718,7 +734,7 @@ def _snap_one(net: Network, c: dict, params: Params):
                 reason = reason or "the connector's ends don't land on two street nodes"
             else:
                 geom = LineString([_utm(*pt) for pt in line])
-                fx.connectors = [_new_link(net, a, b, geom, params)]
+                fx.connectors = [_new_link(net, a, b, geom, params, c["id"])]
     elif cat == "gate":
         compound = clean_id(c.get("compound_id"))
         node = _snap_node(net, c["lon"], c["lat"], tol)
@@ -794,6 +810,13 @@ class RouteResult:
                              # None unless counted (captive riders only)
     via_scooter: np.ndarray  # True = the best route rides a scooter part of the way
     pred: np.ndarray         # next node towards the station (-9999 = none), incl. ride layer
+    # The link the tree uses between each pair of nodes: pair_key (sorted) ->
+    # pair_row, a row of the u/v/w arrays given to shortest_tree. route_times
+    # adds row_edge: that row's edge index in EdgeCosts (-1 = a dock link).
+    n_total: int = 0
+    pair_key: np.ndarray = None
+    pair_row: np.ndarray = None
+    row_edge: np.ndarray = None
 
     def path(self, node: int) -> list:
         """Nodes from `node` to the station. Ride-layer nodes are >= n_nodes."""
@@ -801,6 +824,19 @@ class RouteResult:
         while self.pred[out[-1]] >= 0:
             out.append(int(self.pred[out[-1]]))
         return out
+
+    def row_between(self, a: int, b: int) -> int:
+        """The row (in shortest_tree's u/v/w) of the cheapest link joining a and b:
+        the one the route really uses when it steps from a to b."""
+        key = min(a, b) * self.n_total + max(a, b)
+        i = int(np.searchsorted(self.pair_key, key))
+        if i == len(self.pair_key) or self.pair_key[i] != key:
+            raise KeyError(f"no link between nodes {a} and {b}")
+        return int(self.pair_row[i])
+
+    def edge_between(self, a: int, b: int) -> int:
+        """EdgeCosts index of the link used from a to b (-1 = a dock link)."""
+        return int(self.row_edge[self.row_between(a, b)])
 
 
 def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
@@ -825,6 +861,16 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
     sources = list(sources)
     two_layer = n_total > n_walk
     u, v = np.asarray(u, dtype=np.int64), np.asarray(v, dtype=np.int64)
+    if u.size == 0:                                   # nothing left to walk on
+        dist = np.full(n_total, np.inf)
+        dist[sources] = 0.0
+        pred = np.full(n_total, -9999)
+        return RouteResult(time=dist[:n_walk],
+                           jaywalks=(np.where(np.isfinite(dist[:n_walk]), 0, -1)
+                                     if count_jaywalks else None),
+                           via_scooter=np.zeros(n_walk, dtype=bool), pred=pred,
+                           n_total=n_total, pair_key=np.array([], dtype=np.int64),
+                           pair_row=np.array([], dtype=np.int64))
     w = np.maximum(np.asarray(w, dtype=float), epsilon)
     lo, hi = np.minimum(u, v), np.maximum(u, v)
     key = lo * n_total + hi
@@ -859,4 +905,4 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
         if two_layer:
             via_scooter = np.array(rode[:n_walk])
     return RouteResult(time=dist[:n_walk], jaywalks=jaywalks, via_scooter=via_scooter,
-                       pred=pred)
+                       pred=pred, n_total=n_total, pair_key=key[pick], pair_row=pick)

@@ -387,3 +387,59 @@ def test_walk_across_then_ride_between_docks_on_the_synthetic_city(city, tmp_pat
     assert path[-1] == net.station                            # ends on foot at the station
     assert any(i >= net.n_nodes for i in path)                # ...but rode in between
     assert route.via_scooter[home]
+
+
+# --- Chunk 6: exact edges, and no crash on an empty graph ----------------------------
+
+def test_route_knows_which_parallel_link_it_used(net, model):
+    # At x = 0 the jaywalk and X-01's new crossing join the same two nodes. A
+    # captive rider takes the jaywalk with no fixes, and X-01 once it's built
+    # (a 0.4 min signal beats waiting 1.5 min for a gap).
+    a, b = node_at(net, 0, 20), node_at(net, 0, 80)
+    before = model.route_times("captive", "08:00")
+    assert net.crossing_type[before.edge_between(a, b)] == "jaywalk"
+    fixes = model.overrides(["X-01"])
+    after = model.route_times("captive", "08:00", fixes)
+    e = after.edge_between(a, b)
+    assert e >= net.n_edges and model.link(fixes, e)[1] == "X-01"
+    # FB-01 and its jaywalk: choice riders never jaywalk, so the footbridge.
+    choice = model.route_times("choice", "08:00")
+    fb = choice.edge_between(node_at(net, -800, 20), node_at(net, -800, 80))
+    assert net.crossing_type[fb] == "footbridge"
+    with pytest.raises(KeyError):
+        before.edge_between(a, node_at(net, 0, 1200))         # not joined at all
+
+
+def test_connector_route_draws_the_footbridge_not_the_jaywalk(city, tmp_path):
+    # A dock on the north carriageway at FB-01: choice riders walk over the bridge,
+    # whose stairs reach out to x = -810. Drawing "whatever joins these two nodes"
+    # would draw the straight jaywalk at x = -800 instead.
+    from wasl.optimizer import connector_routes
+    lon, lat = wgs(city, -800, 80)
+    m03 = dict(id="M-03", category="micromobility", subtype="t", title="t", cost_egp=1,
+               lat=lat, lon=lon, coords_wgs84=[], audit_pass=True, audit_evidence="",
+               civil_spec="", target_funder="")
+    d = write_city(city, tmp_path, [m03])
+    net = load_network(d)
+    (route,) = connector_routes(CostModel(net, candidates=load_candidates(d)), ["M-03"])
+    assert route["properties"]["mode"] == "walk" and route["properties"]["via"] is None
+    to_utm = Transformer.from_crs("EPSG:4326", CRS, always_xy=True)
+    sx, sy = net.xy[net.station]
+    xs = [round(to_utm.transform(lon, lat)[0] - sx) for lon, lat in
+          route["geometry"]["coordinates"]]
+    assert -810 in xs
+
+
+def test_connector_via_names_the_new_crossing(model):
+    from wasl.optimizer import connector_routes
+    (route,) = connector_routes(model, ["X-01", "M-01"])
+    assert route["properties"]["via"] == "X-01"
+
+
+def test_shortest_tree_with_no_edges_left():
+    r = shortest_tree(3, [], [], [], [], [0], n_walk=3)
+    assert r.time.tolist() == [0, np.inf, np.inf]
+    assert r.jaywalks.tolist() == [0, -1, -1]
+    assert not r.via_scooter.any() and r.path(2) == [2]
+    two = shortest_tree(6, [], [], [], [], [0, 3], n_walk=3, count_jaywalks=False)
+    assert two.time.tolist() == [0, np.inf, np.inf] and two.jaywalks is None

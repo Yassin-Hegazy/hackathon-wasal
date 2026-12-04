@@ -333,36 +333,35 @@ def connector_routes(model: CostModel, ids) -> list:
     """GeoJSON LineStrings (WGS84 [lon, lat]) from each active dock to the station.
 
     One choice-rider routing at 08:00 with the bundle on; the route is traced
-    back from the dock through the predecessor tree. Empty list if no dock.
-    Properties: from (the dock's id), via (the first new crossing on the way,
-    or None), to ("station"), mode ("e-scooter" or "walk"), minutes, and the
-    older id / via_scooter.
+    back from the dock through the predecessor tree, and each step is drawn with
+    the exact link the routing picked (two links can join the same two nodes).
+    Empty list if no dock. Properties: from (the dock's id), via (the first new
+    crossing on the way, or None), to ("station"), mode ("e-scooter" or "walk"),
+    minutes, and the older id / via_scooter.
     """
     fixes = model.overrides(ids)
     if fixes.docks.size == 0:
         return []
-    net, n = model.net, model.net.n_nodes
+    net = model.net
+    n = net.n_nodes
     route = model.route_times("choice", "08:00", fixes)
-    shapes = {}
-    for k in range(net.n_edges):
-        shapes.setdefault(frozenset((int(net.u[k]), int(net.v[k]))), net.geoms[k])
-    # Which new crossing each node pair is. Choice riders can't jaywalk, so a hop
-    # on such a pair is the new crossing, not a jaywalk link between the same nodes.
-    crossing_at = {frozenset((c["u"], c["v"])): cid for cid in fixes.used
-                   for c in model.fixes[cid].crossings}
+    crossing_ids = {c["fix_id"] for c in fixes.crossings}
     features = []
     for cid in fixes.used:
         for dock in model.fixes[cid].docks:
             if not np.isfinite(route.time[dock]):
                 continue                             # no way to the station at all
-            nodes = [i % n for i in route.path(int(dock))]      # ride-layer node i + n -> i
-            nodes = [a for k, a in enumerate(nodes) if k == 0 or a != nodes[k - 1]]
-            coords = [tuple(net.xy[nodes[0]])]
-            for a, b in zip(nodes, nodes[1:]):
-                coords += _leg(shapes.get(frozenset((a, b))), net.xy[a], net.xy[b])[1:]
+            path = route.path(int(dock))
+            coords, via = [tuple(net.xy[path[0] % n])], []
+            for a, b in zip(path, path[1:]):
+                e = route.edge_between(a, b)
+                if e < 0:
+                    continue                         # a dock link: same spot, other layer
+                geom, fix_id = model.link(fixes, e)
+                coords += _leg(geom, net.xy[a % n], net.xy[b % n])[1:]
+                if fix_id in crossing_ids:
+                    via.append(fix_id)
             lonlat = [list(_TO_WGS.transform(x, y)) for x, y in coords]
-            via = [crossing_at[frozenset(h)] for h in zip(nodes, nodes[1:])
-                   if frozenset(h) in crossing_at]
             scoots = bool(route.via_scooter[dock])
             features.append(dict(
                 type="Feature", geometry=dict(type="LineString", coordinates=lonlat),
@@ -374,9 +373,7 @@ def connector_routes(model: CostModel, ids) -> list:
 
 
 def _leg(geom, a_xy, b_xy) -> list:
-    """Points of one hop from a to b: the street's real shape if we have it."""
-    if geom is None:                                 # e.g. a fix's new link: straight
-        return [tuple(a_xy), tuple(b_xy)]
+    """Points of one hop from a to b, along the link's real shape."""
     pts = list(geom.coords)
     if np.hypot(*(np.array(pts[0]) - a_xy)) > np.hypot(*(np.array(pts[-1]) - a_xy)):
         pts.reverse()
