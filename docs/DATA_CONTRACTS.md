@@ -105,48 +105,357 @@ Sites with `"audit_pass": false` stay in the file with their rejection reason (`
 
 ## Contract B: Teammate 2 → Teammate 3 (`web/data/wasl_results.json`)
 
+Written by `python scripts/03_run_optimization.py` from the real data in `data/processed`.
+`--synthetic` runs the test city and writes `web/data/wasl_results_synthetic.json` instead
+(same shape), so only a real-data run writes `wasl_results.json`. Until the first real run,
+the committed `wasl_results.json` is synthetic output (`meta.synthetic: true`).
+Rounding: riders, J, cars, CO2, minutes and percentages to 1 decimal; EGP to whole numbers;
+`jaywalks_per_trip` and Jaccard to 3 decimals. A value that can't be computed (e.g. EGP per
+rider when nobody is unlocked) is `null`, never `NaN` or `Infinity`. Budget tiers are keyed
+as strings (`"750000"`) inside `robustness` and `gamma_sensitivity`.
+
+Top-level blocks:
+- `meta`: station, `n_buildings`, `total_commuters`, `mock` (`false` for real output),
+  `synthetic`, `generated_at` (UTC), `search_path` (`"exhaustive"` | `"local_search"`),
+  `n_feasible`, `n_evaluated`, `runtime_s`.
+- `assumptions`: every assumed number, `{name: {"value", "source"}}`. A dict-valued
+  parameter is listed key by key (`"share.captive"`, `"metrics.fare_egp_per_trip"`).
+- `candidates`: `audited_candidates.json`'s candidates, passed through unchanged
+  (rejected ones included, with their `audit_evidence`).
+- `corridor_ranking`: one row per crossing candidate: `id`, `audit_pass`,
+  `standalone_riders`, `standalone_J`, `swap_J` (the headline bundle with this crossing
+  swapped in), `bundle_rank`, `note` ("best of N audited sites", "over budget", or the
+  audit evidence for rejected sites).
+- `baseline`: no fixes: `riders`, `access_15m_pct`, `jaywalk_exposure`, `jaywalks_per_trip`.
+- `budgets`: one object per tier, smallest first:
+  - WASL pick: `wasl_selected`, `wasl_cost_egp`, `wasl_unlocked_riders`,
+    `wasl_unlocked_by_persona`, `wasl_scooter_riders`, `wasl_objective`
+    (`unlocked`, `equity`, `safety`, `J`);
+  - naive pick: `naive_selected`, `naive_cost_egp`, `naive_unlocked_riders`,
+    `naive_unlocked_by_persona`, `naive_objective`;
+  - `synergy_bonus_riders`, `vs_naive_pct` (`null` if naive unlocks nobody),
+    `jaywalk_risk_cut_pct` (can be negative), `jaywalks_per_trip`, `access_15m_pct`
+    (`std_08`, `std_13`, `fem_19`, `whl_13`);
+  - WASL metrics flat (`cars_removed_day`, `co2_tons_year`, `payback_months`,
+    `payback_months_upper`, `egp_per_rider`), and both sides in full in `wasl_metrics` and
+    `naive_metrics` (adding `car_trips_avoided_day`, `monthly_fare_revenue_egp`);
+  - `metric_ranges`: for `wasl` and `naive`, the 5th-95th percentile `{"p5", "p95"}` of
+    `cars_removed_day`, `co2_tons_year`, `payback_months` and `egp_per_rider` over 1,000
+    seeded draws of fare, car shift share, car trip km and gCO2/km (each x U(0.75, 1.25);
+    riders and costs fixed, no routing). A band is `null` where its point value is
+    `null`. `egp_per_rider` depends on none of the drawn inputs, so its `p5` equals its
+    `p95`;
+  - `connector_routes_geojson`: GeoJSON `Feature`s, `LineString` in `[lon, lat]`, from each
+    active dock to the station; properties `from`, `via` (first new crossing used, or
+    `null`), `to`, `mode` (`"e-scooter"` | `"walk"`), `minutes`, `id`, `via_scooter`.
+- `synergy_trio`: `ids` (3 fixes of the headline bundle), `subsets` keyed `"none"`,
+  `"X-01"`, `"X-01+SH-01"`, ... in `ids` order (the keys depend on the trio: build them
+  from `ids`), `sum_of_standalones`, `joint`, `synergy`.
+- `robustness`: `core_retention_pct` (demand exact retention at the 750k tier), `n_draws`
+  (demand draws), and per tier `demand_retention` (re-routed, costs fixed: exact %,
+  mean Jaccard, `wasl_ge_naive_pct`) and `cost_retention` (costs only, no routing:
+  exact %, mean Jaccard). `metric_ranges` describes the draws behind each tier's
+  `metric_ranges`: `n_draws`, `percentiles`, `drawn` (the four inputs), `perturbation`.
+- `gamma_sensitivity`: `zero` and `double`: the winner per tier with other objective
+  weights, and whether it `changed`.
+
+Example (synthetic city, trimmed: `"..."` marks cut lists):
 ```json
 {
   "meta": {
+    "mock": false,
+    "mock_note": "Real engine output (not a mock).",
+    "synthetic": true,
+    "generated_at": "2026-12-04T17:37:56+00:00",
+    "search_path": "exhaustive",
+    "n_feasible": 64,
+    "n_evaluated": 64,
+    "runtime_s": 85.8,
     "station_name": "Narges Monorail Station",
     "lat": 30.025453,
     "lon": 31.459884,
-    "n_buildings": 6112,
-    "total_commuters": 37881,
-    "calibration_source": "Published TOD & HCM parameters (±25% sensitivity)"
+    "n_buildings": 30,
+    "total_commuters": 1596,
+    "calibration_source": "Published TOD & HCM parameters (+-25% sensitivity); every assumed number is listed under assumptions"
   },
+  "assumptions": {
+    "gamma_eq": {
+      "value": 1.0,
+      "source": "ASSUMED objective weight on wheelchair + evening_female riders (see gamma_sensitivity)"
+    },
+    "metrics.car_shift_share": {
+      "value": 0.55,
+      "source": "Team TOD parameter table, assumption (conservative New Cairo car/ride-hailing shift)"
+    },
+    "...": "one entry per assumed number"
+  },
+  "candidates": [
+    {
+      "id": "X-01",
+      "category": "crossing",
+      "subtype": "jaywalk_arterial",
+      "title": "HAWK Refuge Crossing - Station Axis",
+      "cost_egp": 280000,
+      "lat": 30.0261747,
+      "lon": 31.4598728,
+      "coords_wgs84": [
+        [
+          31.4598812,
+          30.0256334
+        ],
+        [
+          31.4598728,
+          30.0261747
+        ]
+      ],
+      "audit_pass": true,
+      "audit_evidence": "SYNTHETIC: open curbs both sides.",
+      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
+      "target_funder": "NUCA / Monorail Authority"
+    },
+    "..."
+  ],
   "corridor_ranking": [
-    { "id": "X-25", "audit_pass": true, "standalone_riders": 45, "bundle_rank": 1, "note": "Optimal feasible crossing" }
+    {
+      "id": "X-01",
+      "audit_pass": true,
+      "standalone_riders": 204.2,
+      "standalone_J": 280.5,
+      "swap_J": 339.5,
+      "bundle_rank": 1,
+      "note": "best of 3 audited sites"
+    },
+    {
+      "id": "X-05",
+      "audit_pass": false,
+      "standalone_riders": null,
+      "standalone_J": null,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "SYNTHETIC: rejected, 50 m from existing footbridge FB-01 (<110 m)."
+    },
+    "..."
   ],
   "baseline": {
-    "riders": 120,
-    "access_15m_pct": { "std_08": 8.0, "std_13": 4.2, "fem_19": 3.5, "whl_13": 1.1 }
+    "riders": 224.5,
+    "access_15m_pct": {
+      "std_08": 40.5,
+      "std_13": 33.8,
+      "fem_19": 23.3,
+      "whl_13": 0.0
+    },
+    "jaywalk_exposure": 101.7,
+    "jaywalks_per_trip": 0.703
   },
   "budgets": [
     {
       "budget_egp": 750000,
-      "wasl_selected": ["X-25", "S-01", "M-01"],
-      "wasl_cost_egp": 690000,
-      "wasl_unlocked_riders": 420,
-      "naive_unlocked_riders": 135,
-      "synergy_bonus_riders": 240,
-      "vs_naive_pct": 211.1,
-      "jaywalk_risk_cut_pct": 52.0,
-      "cars_removed_day": 231,
-      "co2_tons_year": 276.0,
-      "payback_months": 2.4,
-      "egp_per_rider": 1642,
-      "access_15m_pct": { "std_08": 34.0, "std_13": 28.5, "fem_19": 25.0, "whl_13": 18.2 },
-      "connector_routes_geojson": []
-    }
+      "wasl_selected": [
+        "X-01",
+        "SH-01",
+        "M-01"
+      ],
+      "wasl_cost_egp": 610000,
+      "wasl_unlocked_riders": 259.0,
+      "wasl_unlocked_by_persona": {
+        "captive": 32.1,
+        "choice": 197.2,
+        "wheelchair": 11.0,
+        "evening_female": 18.7
+      },
+      "wasl_scooter_riders": 54.6,
+      "wasl_objective": {
+        "unlocked": 259.0,
+        "equity": 29.6,
+        "safety": 101.7,
+        "J": 339.5
+      },
+      "naive_selected": [
+        "X-01",
+        "X-02",
+        "SH-01"
+      ],
+      "naive_cost_egp": 740000,
+      "naive_unlocked_riders": 216.3,
+      "naive_unlocked_by_persona": {
+        "captive": 15.1,
+        "choice": 171.6,
+        "wheelchair": 11.0,
+        "evening_female": 18.7
+      },
+      "naive_objective": {
+        "unlocked": 216.3,
+        "equity": 29.6,
+        "safety": 101.7,
+        "J": 296.8
+      },
+      "synergy_bonus_riders": 51.7,
+      "vs_naive_pct": 19.7,
+      "jaywalk_risk_cut_pct": 100.0,
+      "jaywalks_per_trip": 0.0,
+      "access_15m_pct": {
+        "std_08": 86.5,
+        "std_13": 86.5,
+        "fem_19": 72.9,
+        "whl_13": 18.0
+      },
+      "cars_removed_day": 108.5,
+      "co2_tons_year": 191.8,
+      "payback_months": 5.4,
+      "payback_months_upper": 2.7,
+      "egp_per_rider": 2355,
+      "wasl_metrics": {
+        "cars_removed_day": 108.5,
+        "car_trips_avoided_day": 216.9,
+        "co2_tons_year": 191.8,
+        "monthly_fare_revenue_egp": 113949,
+        "payback_months": 5.4,
+        "payback_months_upper": 2.7,
+        "egp_per_rider": 2355
+      },
+      "naive_metrics": {
+        "cars_removed_day": 94.4,
+        "car_trips_avoided_day": 188.8,
+        "co2_tons_year": 166.9,
+        "monthly_fare_revenue_egp": 95167,
+        "payback_months": 7.8,
+        "payback_months_upper": 3.9,
+        "egp_per_rider": 3421
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {"p5": 83.3, "p95": 133.0},
+          "co2_tons_year": {"p5": 119.7, "p95": 275.7},
+          "payback_months": {"p5": 4.4, "p95": 6.8},
+          "egp_per_rider": {"p5": 2355, "p95": 2355}
+        },
+        "naive": {
+          "cars_removed_day": {"p5": 72.5, "p95": 115.7},
+          "co2_tons_year": {"p5": 104.1, "p95": 239.9},
+          "payback_months": {"p5": 6.4, "p95": 9.9},
+          "egp_per_rider": {"p5": 3421, "p95": 3421}
+        }
+      },
+      "connector_routes_geojson": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4597445,
+                30.0344743
+              ],
+              [
+                31.4598143,
+                30.0299637
+              ],
+              "..."
+            ]
+          },
+          "properties": {
+            "from": "M-01",
+            "via": "X-01",
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 6.2,
+            "id": "M-01",
+            "via_scooter": true
+          }
+        }
+      ]
+    },
+    "... one object per budget tier, smallest first"
   ],
   "synergy_trio": {
-    "ids": ["X-25", "S-01", "M-01"],
-    "subsets": {}
+    "ids": [
+      "X-01",
+      "SH-01",
+      "M-01"
+    ],
+    "subsets": {
+      "none": 0.0,
+      "M-01": 0.0,
+      "SH-01": 3.0,
+      "SH-01+M-01": 3.0,
+      "X-01": 204.2,
+      "X-01+M-01": 246.8,
+      "X-01+SH-01": 216.3,
+      "X-01+SH-01+M-01": 259.0
+    },
+    "sum_of_standalones": 207.2,
+    "joint": 259.0,
+    "synergy": 51.7
   },
   "robustness": {
-    "perturbation": "±25% cost & demand",
-    "core_retention_pct": 85.0
+    "perturbation": "demand: every Params magnitude +-25%, re-routed, costs fixed; cost: each cost_egp x U(0.75, 1.25), demand fixed",
+    "n_draws": 50,
+    "core_retention_pct": 100.0,
+    "demand_retention": {
+      "perturbation": "every Params magnitude +-25%, costs fixed (re-routed)",
+      "n_draws": 50,
+      "seed": 0,
+      "shortlist_size": 49,
+      "tiers": {
+        "750000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 100.0
+        },
+        "...": "every tier"
+      }
+    },
+    "cost_retention": {
+      "perturbation": "each cost_egp x U(0.75, 1.25), demand fixed (no routing)",
+      "n_draws": 1000,
+      "seed": 0,
+      "pool_size": 64,
+      "tiers": {
+        "750000": {
+          "exact_retention_pct": 89.3,
+          "mean_jaccard": 0.973
+        },
+        "...": "every tier"
+      }
+    },
+    "metric_ranges": {
+      "n_draws": 1000,
+      "percentiles": [5, 95],
+      "drawn": ["fare_egp_per_trip", "car_shift_share", "car_trip_km_one_way", "car_gco2_per_km"],
+      "perturbation": "fare, car shift share, car trip km and gCO2/km each x U(0.75, 1.25), riders and costs fixed, no routing; egp_per_rider depends on none of them, so its band is a single value"
+    }
+  },
+  "gamma_sensitivity": {
+    "zero": {
+      "gamma_eq": 0.0,
+      "gamma_safe": 0.0,
+      "tiers": {
+        "750000": {
+          "winner": [
+            "X-01",
+            "SH-01",
+            "M-01"
+          ],
+          "changed": false
+        },
+        "...": "every tier"
+      }
+    },
+    "double": {
+      "gamma_eq": 2.0,
+      "gamma_safe": 1.0,
+      "tiers": {
+        "750000": {
+          "winner": [
+            "X-01",
+            "SH-01",
+            "M-01"
+          ],
+          "changed": false
+        },
+        "...": "every tier"
+      }
+    }
   }
 }
 ```
