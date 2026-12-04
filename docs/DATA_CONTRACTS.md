@@ -14,12 +14,19 @@ Required columns:
 - `height_var` (`float`, GBA height variance; `0.0` for manual)
 - `area_m2` (`float`)
 - `floors` (`int`)
-- `est_commuters` (`int`)
+- `est_commuters` (`int`): estimated residents × **commuter share `0.33`**
 - `source_layer` (`"GlobalBuildingAtlas"` | `"Manual_Audit"`)
 - `geometry` (`Polygon`)
 
 ### 2. `ground_graph.graphml` (`EPSG:32636`)
 Ground-level walkable/drivable OSM graph **excluding** `railway=monorail`, elevated viaducts (`bridge=yes`/`layer>0`), and `highway=construction`.
+**Private compound roads are removed, except at verified gates** (see `is_gate`).
+Attributes may be saved as strings (OSMnx default); the loader converts them.
+
+Required node attributes:
+- `x`, `y` (`float`, EPSG:32636 meters)
+- `is_gate` (`bool`): a verified compound gate, the only way in or out of a compound
+
 Required edge attributes:
 - `length` (`float`, meters)
 - `highway` (`str`)
@@ -27,9 +34,32 @@ Required edge attributes:
 - `is_arterial` (`bool`)
 - `is_stairs` (`bool`)
 - `sidewalk_quality` (`"continuous"` | `"fragmented_ramps"` | `"arterial_exposed"` | `"stairs_blocked"`)
+- `is_crossing` (`bool`): this edge is a link across a road, not along it
+- `crossing_type` (`"jaywalk"` | `"footbridge"` | `"signalized"`, empty string if not a crossing). Tag a `jaywalk` link wherever people really run across an arterial today, **even under an existing footbridge**: parallel links between the same two nodes are all kept, and each persona's routing picks its own cheapest one.
+- `crossing_width_m` (`float`, curb to curb; `0.0` if not a crossing)
+
+Optional edge attributes:
+- `geometry` (WKT `LineString`): the street's real shape; a straight line between the nodes is used if missing
+- `sigma_08`, `sigma_13`, `sigma_19` (`float` 0–1): shaded share of the edge at each hour. Filled in by `shadows.py`; `0` if missing.
 
 ### 3. `existing_overpasses.gpkg` (`EPSG:32636`)
 All existing pedestrian bridges / Monorail station concourses so Teammate 2 includes them as existing baseline links and never duplicates them.
+Put them **here only, not in the graph**: the loader adds each one as a `footbridge` crossing edge, snapping both ends to the nearest graph nodes.
+Columns: `overpass_id` (`str`), `kind` (`str`), `is_stairs` (`bool`; stairs block wheelchairs), `geometry` (`LineString`, one end on each side).
+
+### 3b. `safety_zones.gpkg` (`EPSG:32636`)
+Places that make a street feel unsafe. Every edge starts at a score of `10` per kind; each zone it touches subtracts its `deduction` once (floor `0`).
+Columns:
+- `kind` (`"social"` | `"dogs"`)
+- `deduction` (`int` 1–10)
+- `reason` (`str`)
+- `verified` (`bool`): only verified zones count by default
+- `evidence` (`str`)
+- `geometry` (`Polygon`)
+
+Score bands: `8–10` safe, `5–7` risk, `2–4` danger, `0–1` grave danger. Social grave danger blocks the `evening_female` persona at `19:30`.
+
+**Lighting is not part of the model.** No lighting layer is needed.
 
 ### 4. `audited_candidates.json`
 Human-verified candidate interventions audited against **Google Satellite + YouTube driving videos**:
@@ -60,6 +90,13 @@ Human-verified candidate interventions audited against **Google Satellite + YouT
 }
 ```
 Categories: `"crossing"` | `"shade"` | `"sidewalk"` | `"micromobility"`.
+
+Candidate geometry (all coordinates `[lon, lat]`, WGS84):
+- `crossing`: `coords_wgs84` is the curb-to-curb line, one point on each curb. Each end must be within `15 m` of a graph node.
+- `shade` / `sidewalk`: `coords_wgs84` is a line along the improved street. Street edges with most of their length within `15 m` of it are upgraded.
+- `micromobility`: `lat`/`lon` is the dock (within `15 m` of a graph node). `coords_wgs84` is the protected connector line the dock comes with: its two ends must each be within `15 m` of a graph node, and it becomes one new **scooter-only** link (LTS 2, length = the line's length). Existing streets are never upgraded, so it may run along an arterial.
+
+Only candidates with `"audit_pass": true` are ever used by the engine.
 Sites with `"audit_pass": false` stay in the file with their rejection reason (`audit_evidence`) so we can transparently show judges what was audited and excluded!
 
 ---
