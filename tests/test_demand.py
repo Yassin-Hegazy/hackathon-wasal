@@ -1,16 +1,14 @@
 """demand.py on the synthetic mini-Narges (see wasl/synthetic.py for the map)."""
 
 import dataclasses
-import json
-from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
 import pytest
-from pyproj import Transformer
 from shapely.geometry import box
 
 from conftest import node_at, time_ms
+from real_size import WALK_GRAPH, real_size_city
 from wasl.demand import assign_buildings, evaluate, logit
 from wasl.graph import CostModel, load_candidates, load_network
 from wasl.params import Params
@@ -311,70 +309,10 @@ def test_timing_demand_synthetic(model, assignment, capsys):
         print(f"\n[timing] evaluate() synthetic ({len(assignment.node)} buildings):\n  {report}")
 
 
-WALK_GRAPH = Path(__file__).resolve().parents[1] / "data" / "processed" / "walk_graph.graphml"
-
-
-def _real_size_city(out: Path, n_buildings=7255, seed=3):
-    """Contract files from the OSM walk graph with FAKE attributes, plus fake
-    buildings, gates and candidates: only the sizes are real."""
-    import osmnx as ox
-    rng = np.random.default_rng(seed)
-    g = ox.project_graph(ox.load_graphml(WALK_GRAPH), to_crs="EPSG:32636")
-    lts_of = {"primary": 4, "secondary": 4, "trunk": 4, "tertiary": 3}
-    for _, _, d in g.edges(data=True):
-        hw = d["highway"] if isinstance(d["highway"], str) else d["highway"][0]
-        d.update(lts=lts_of.get(hw, 2 if hw in ("residential", "service", "unclassified") else 1),
-                 is_arterial=lts_of.get(hw) == 4, is_stairs=hw == "steps",
-                 sidewalk_quality="stairs_blocked" if hw == "steps" else "continuous")
-    nodes = list(g.nodes)
-    xy = np.array([[g.nodes[n]["x"], g.nodes[n]["y"]] for n in nodes])
-    for n in nodes:
-        g.nodes[n]["is_gate"] = False
-    to_wgs = Transformer.from_crs("EPSG:32636", "EPSG:4326", always_xy=True)
-    lat, lon = 30.025453, 31.459884
-    sx, sy = Transformer.from_crs("EPSG:4326", "EPSG:32636", always_xy=True).transform(lon, lat)
-    dist = np.hypot(xy[:, 0] - sx, xy[:, 1] - sy)
-
-    # Buildings spread over the 1,550 m catchment; 25 compounds with one gate each.
-    r, ang = 1550 * np.sqrt(rng.random(n_buildings)), rng.random(n_buildings) * 2 * np.pi
-    cx, cy = sx + r * np.cos(ang), sy + r * np.sin(ang)
-    compound = np.full(n_buildings, None, dtype=object)
-    for k, gi in enumerate(rng.choice(np.flatnonzero(dist < 1500), 25, replace=False)):
-        g.nodes[nodes[gi]].update(is_gate=True, compound_id=f"C-{k:02d}")
-        near = (np.hypot(cx - xy[gi, 0], cy - xy[gi, 1]) < 120) & (compound == None)  # noqa: E711
-        compound[near] = f"C-{k:02d}"
-    buildings = gpd.GeoDataFrame(dict(
-        bldg_id=[f"F-{i}" for i in range(n_buildings)],
-        est_commuters=rng.integers(1, 12, n_buildings), compound_id=compound,
-        geometry=[box(x - 5, y - 5, x + 5, y + 5) for x, y in zip(cx, cy)]), crs="EPSG:32636")
-    ox.save_graphml(g, out / "ground_graph.graphml")
-
-    # One fix of each kind, snapped onto real nodes.
-    wgs = lambda i: list(to_wgs.transform(*xy[i]))
-    near_station = np.argsort(dist)
-    a = near_station[0]
-    b = near_station[(np.abs(np.hypot(*(xy[near_station] - xy[a]).T) - 60)).argmin()]
-    index = {n: i for i, n in enumerate(nodes)}
-    street = [wgs(a), wgs(index[next(iter(g.neighbors(nodes[a])))])]   # a street leaving a
-    dock = int(np.argmax(np.where(dist < 1550, dist, 0)))
-    toward = xy[dock] + 0.4 * (np.array([sx, sy]) - xy[dock])
-    hub = int(np.hypot(*(xy - toward).T).argmin())
-    cand = lambda cid, cat, pts, pin=None: dict(
-        id=cid, category=cat, subtype="fake", title=cid, cost_egp=100000,
-        lon=(pin or pts[0])[0], lat=(pin or pts[0])[1], coords_wgs84=pts, audit_pass=True,
-        audit_evidence="FAKE", civil_spec="", target_funder="")
-    (out / "audited_candidates.json").write_text(json.dumps({
-        "station": dict(name="Narges", lat=lat, lon=lon, radius_m=1550),
-        "candidates": [cand("X-F", "crossing", [wgs(a), wgs(b)]),
-                       cand("SW-F", "sidewalk", street), cand("SH-F", "shade", street),
-                       cand("M-F", "micromobility", [wgs(dock), wgs(hub)])]}))
-    return buildings
-
-
 @pytest.mark.skipif(not WALK_GRAPH.exists(), reason="data/processed/walk_graph.graphml missing")
 def test_timing_demand_real_size(tmp_path, capsys):
     import warnings
-    buildings = _real_size_city(tmp_path)
+    buildings = real_size_city(tmp_path)
     with warnings.catch_warnings():
         warnings.simplefilter("ignore")                       # fake data: station/snap warnings
         net = load_network(tmp_path)
