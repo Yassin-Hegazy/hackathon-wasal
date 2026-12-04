@@ -30,7 +30,7 @@ For GIW26, we execute a **deep, ground-truth-audited pilot** around:
 WASL scores every street segment on **walk time, solar exposure, sidewalk continuity, and Level of Traffic Stress (`LTS 1–4`)**, then deploys budget *only* onto high-flow bottleneck links:
 
 1. **Safe Perpendicular Crossings & Hard-Wall Links:** Signalized HAWK refuge crossings, 1:12 ADA ramps, and compound/station pedestrian gates — simultaneously **cutting lethal jaywalking exposure** for captive commuters and **unlocking trapped neighborhoods** for choice riders.
-2. **Smart 3D Shade & Night Lighting:** Using **GlobalBuildingAtlas 3D building heights + Cairo sun angles**, places **drought-tolerant urban trees** (where verge space allows) and **modular umbrellas / solar-powered shade canopies** (on tight station approaches) *only* on high-flow exposed bottlenecks — with canopy solar panels powering **nighttime LED lighting**.
+2. **Smart 3D Shade:** Using **GlobalBuildingAtlas 3D building heights + Cairo sun angles**, places **drought-tolerant urban trees** (where verge space allows) and **modular umbrellas / solar-powered shade canopies** (on tight station approaches) *only* on high-flow exposed bottlenecks. Canopies are modeled as shade only.
 3. **Continuous Safe Sidewalk Retrofits:** On the top 2–3 station spine streets, deploys **anti-parking bollards**, **continuous level walkways across garage ramps** (acting as raised speed tables forcing exiting cars to slow and yield), and clear shop-frontage setbacks.
 4. **Safe LTS Micro-Mobility Networks (`800m–2.5km`):** Applies **Level of Traffic Stress (`LTS 1–4`)** safety filtering so e-bikes and scooters are **never dumped onto 80 km/h highways**. Routes micro-mobility on quiet internal streets (`LTS 1–2`) and *only* unlocks docks when paired with low-cost **protected pinch-point connectors/delineators and safe crossings**.
 
@@ -44,7 +44,7 @@ WASL scores every street segment on **walk time, solar exposure, sidewalk contin
 2. **Intervention Complementarity (`1 + 1 = 3` Proven Live):**
    - Because Cairo’s barriers act **in series**, joint bundle optimization under a nonlinear **mode-shift + crash-risk** objective beats conventional independent ranking under the exact same EGP budget (verified under `±25%` cost/demand sensitivity).
 3. **4D Time-of-Day Shadows & Inclusive Personas:**
-   - Evaluates real moving 3D shadows & street safety across **`8:00 AM` → `1:30 PM` (peak heat) → `7:30 PM` (night lighting)** and three personas (**`Standard`**, **`Elderly / Wheelchair`**, **`Evening Female`**).
+   - Evaluates real moving 3D shadows & street safety across **`8:00 AM` → `1:30 PM` (peak heat) → `7:30 PM` (night safety from social-safety and stray-dog zones)** and three personas (**`Standard`**, **`Elderly / Wheelchair`**, **`Evening Female`**).
 4. **Pareto Budget "Knee" & Grounded Cairo Business Model:**
    - Pinpoints optimal spend before diminishing returns, benchmarks **EGP per unlocked daily rider** against new station construction, and pairs every recommended fix with a **Civil Spec, CAPEX, EGP Payback, CO₂ savings, and B2B buyer** (developers/compounds/universities like GUC/GIU, micro-mobility operators like Rabbit/Baddel, and NUCA/transit authorities).
 

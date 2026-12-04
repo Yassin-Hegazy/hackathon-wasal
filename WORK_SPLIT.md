@@ -50,7 +50,7 @@ Each teammate owns an **independent, testable module** connected by explicit fil
    - Compute exact `% shaded` per street segment at each hour.
 2. **Cairo-Realistic Persona & Dual-Objective Demand Model (`demand.py`):**
    - Model **Hard Walls** (true detours) vs. **High-Speed Jaywalk Arterials** (captive pedestrian crash-risk exposure vs. choice-rider/elderly/e-scooter exclusion).
-   - Model 3 inclusive personas: **`Standard`**, **`Wheelchair / Elderly`** (blocked by broken/garage-ramp sidewalks & stairs), and **`Evening Female`** (penalizes unlit `7:30 PM` shoulders).
+   - Model 3 inclusive personas: **`Standard`**, **`Wheelchair / Elderly`** (blocked by broken/garage-ramp sidewalks & stairs), and **`Evening Female`** (penalizes social-safety and stray-dog zones at `7:30 PM`).
    - Model **Safe-LTS Micro-Mobility** strictly on `LTS 1–2` quiet streets + active protected arterial connectors (`LTS 4` highways blocked without a safe crossing).
    - Calibrate the **Nonlinear Logistic Mode-Shift S-Curve** using published **Transit-Oriented Development (TOD)** walk-decay & hot-arid thermal impedance parameters, verified under **`±25%` cost & demand sensitivity**.
 3. **Exhaustive Corridor Ranking + Joint Bundle Optimizer (`optimizer.py`):**
@@ -80,7 +80,7 @@ Each teammate owns an **independent, testable module** connected by explicit fil
    - Run **Depth Anything V2 (Metric Outdoor) + YOLOv8** on a short credited YouTube South Teseen / Narges driving or walking clip to quantify curb heights, garage-ramp elevation drops, sidewalk-parked cars, and road widths that satellite imagery cannot see.
    - *(Optional stretch if time allows)*: Static **3D Gaussian Splat (`gsplat` / `nerfstudio`)** on one slow, clean walking pan of a Narges street corner (see `docs/VISUAL_AND_COLAB_GUIDE.md`).
 2. **Before/After Civil Engineering Redesign Concepts:**
-   - Anchor real Narges / South Teseen frames with clean architectural concept renders (prompts in `docs/VISUAL_AND_COLAB_GUIDE.md`), clearly labeled *"Proposed Civil Concept"* (showing bollards, level garage exits, HAWK refuge crossing + ADA ramps, solar shade/LED pergolas, and delineated safe e-scooter lanes).
+   - Anchor real Narges / South Teseen frames with clean architectural concept renders (prompts in `docs/VISUAL_AND_COLAB_GUIDE.md`), clearly labeled *"Proposed Civil Concept"* (showing bollards, level garage exits, HAWK refuge crossing + ADA ramps, solar shade pergolas, and delineated safe e-scooter lanes).
 3. **Clean Interactive Showcase (`web/`) & Business/Video Assembly:**
    - Keep UI crisp, minimal, and cartographically legible (clear labels, glowing `Dock → Crossing → Station` connector routes, clean light/satellite toggle, zero neon clutter).
    - Finalize the **EGP CAPEX, Payback, CO₂, and B2B Buyer Model** (Developers/Compounds/GUC-GIU, Rabbit/Baddel, NUCA + GlobalBuildingAtlas `CC BY-NC 4.0` → Overture/commercial DSM commercial roadmap).
