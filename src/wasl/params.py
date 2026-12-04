@@ -7,10 +7,12 @@ so the +-25% robustness check can swap them all out in one go:
     p.scaled(1.25)                    # every magnitude +25%
     p.perturbed(rng, spread=0.25)     # every magnitude moved by its own random 0.75-1.25
 
-What gets perturbed: speeds, units, waits and the penalty cap (real-world magnitudes
-we could be wrong about). What stays fixed: the 1/3/5 persona levels (an ordinal
-scale; scaling the unit already scales them), the category maps (phi, bands) and
-the time switches (they define the scenario, they are not measurements).
+What gets perturbed: speeds, units, waits, the penalty cap, the S-curve (p_max,
+beta, t0), the persona shares and the detour factor (real-world magnitudes we
+could be wrong about). What stays fixed: the 1/3/5 persona levels (an ordinal
+scale; scaling the unit already scales them), the category maps (phi, bands),
+the time switches and time weights (they define the scenario, they are not
+measurements) and the 15-minute access threshold (a reporting definition).
 """
 
 import copy
@@ -84,6 +86,24 @@ class Params:
                          ("choice", "08:00"), ("choice", "13:30"), ("choice", "19:30"),
                          ("wheelchair", "13:30"), ("evening_female", "19:30"))
 
+    # --- Demand (demand.py) ---------------------------------------------------
+    # Walking from a building's door to its node: straight line x this detour factor.
+    detour_factor: float = 1.2
+    # Who the commuters are. Only the independent shares live here; demand.py
+    # derives the rest (standard = 1 - wheelchair, choice = 1 - captive), so they
+    # still add up to 1 after the +-25% perturbation.
+    share: dict = field(default_factory=lambda: {
+        "wheelchair": 0.10,           # of all commuters (wheelchair users and the elderly)
+        "captive": 0.40,              # of standard commuters (no car); the rest are choice
+        "evening_female": 0.23})      # of standard commuters at 19:30 (women's share of
+                                      # Egypt's workforce, CAPMAS): they walk as evening_female
+    # S-curve: P(T) = p_max / (1 + exp(beta * (T - t0))), T in perceived minutes.
+    logit: dict = field(default_factory=lambda: {"p_max": 0.5, "beta": 0.3, "t0": 11.8})
+    # How much each time slot counts in the daily total (a scenario choice: not perturbed).
+    time_weight: dict = field(default_factory=lambda: {
+        "08:00": 0.5, "13:30": 0.2, "19:30": 0.3})
+    access_minutes: float = 15.0      # "within 15 minutes" (a reporting definition: fixed)
+
     # Technical constants (not perturbed).
     shade_fix_sigma: float = 0.9      # a shade fix makes an edge at least 90% shaded
     snap_tol_m: float = 15.0
@@ -102,10 +122,15 @@ class Params:
     def _map_magnitudes(self, fn) -> "Params":
         """Copy of self with fn(value) applied to every perturbable magnitude."""
         p = copy.deepcopy(self)
-        for group in (p.speed, p.unit, p.wait):
+        for group in (p.speed, p.unit, p.wait, p.logit):
             for k in group:
                 group[k] = fn(group[k])
         p.penalty_cap = fn(p.penalty_cap)
+        # A share can't leave 0-1, and a straight line is the shortest walk, so only
+        # the detour's extra part (the 0.2 of 1.2) is scaled.
+        p.share = {k: min(max(fn(v), 0.0), 1.0) for k, v in p.share.items()}
+        p.logit["p_max"] = min(p.logit["p_max"], 1.0)
+        p.detour_factor = 1 + fn(p.detour_factor - 1)
         return p
 
     def scaled(self, factor: float) -> "Params":

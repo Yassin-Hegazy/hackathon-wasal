@@ -38,3 +38,30 @@ def test_perturbed_stays_within_spread():
                 ratio = v / getattr(base, group)[k]
                 assert 0.75 <= ratio <= 1.25
     assert base.unit["heat"] == 0.2
+
+
+def test_demand_numbers():
+    p = Params()
+    assert p.share == {"wheelchair": 0.10, "captive": 0.40, "evening_female": 0.23}
+    assert p.logit == {"p_max": 0.5, "beta": 0.3, "t0": 11.8}
+    assert p.time_weight == {"08:00": 0.5, "13:30": 0.2, "19:30": 0.3}
+    assert sum(p.time_weight.values()) == pytest.approx(1.0)
+    assert p.detour_factor == 1.2 and p.access_minutes == 15.0
+
+
+def test_demand_numbers_respond_to_scaling():
+    up, down = Params().scaled(1.25), Params().scaled(0.75)
+    assert up.logit["t0"] == pytest.approx(14.75) and up.logit["beta"] == pytest.approx(0.375)
+    assert up.share["captive"] == pytest.approx(0.5)
+    assert up.detour_factor == pytest.approx(1.25)      # the 0.2 extra, scaled
+    assert down.detour_factor == pytest.approx(1.15)
+    assert up.time_weight == Params().time_weight and up.access_minutes == 15.0
+
+
+def test_perturbed_demand_stays_physical():
+    rng = np.random.default_rng(1)
+    for _ in range(50):
+        p = Params().perturbed(rng)
+        assert all(0 <= v <= 1 for v in p.share.values())
+        assert 0 < p.logit["p_max"] <= 1
+        assert 1.15 <= p.detour_factor <= 1.25
