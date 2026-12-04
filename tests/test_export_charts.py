@@ -10,6 +10,7 @@ import subprocess
 import sys
 
 import pytest
+from matplotlib.patches import Rectangle
 from matplotlib.text import Text
 import matplotlib.pyplot as plt
 
@@ -95,12 +96,54 @@ def test_budget_curve_marks_the_knee(data):
     assert "Diminishing returns after 300k EGP" in labels
 
 
+def bars(fig) -> list:
+    """Every bar drawn on the figure's axes (legend swatches aren't axes patches)."""
+    return [p for ax in fig.axes for p in ax.patches
+            if isinstance(p, Rectangle) and p.get_width() > 0 and p.get_height() > 0]
+
+
 def test_corridor_shows_rejected_sites_with_their_reason(data):
     fig = charts.build_figure("corridor", data)
-    labels = [t.get_text() for t in texts(fig)]
+    found = {t.get_text().strip(): t for t in texts(fig)}
     plt.close(fig)
-    assert "Rejected in audit: monorail pillar in the median" in labels
-    assert not any("SYNTHETIC:" in t for t in labels)
+    reason = found["Rejected in audit: monorail pillar in the median"]
+    assert reason.get_position()[0] == 0                 # starts at x = 0
+    assert reason.get_color() == charts.REJECTED
+    assert not any("SYNTHETIC:" in t for t in found)
+
+
+def test_rejected_and_excluded_sites_get_no_bar(data):
+    d = copy.deepcopy(data)
+    d["corridor_ranking"].append(dict(id="X-06", audit_pass=True, standalone_riders=None,
+                                      standalone_J=None, swap_J=None, bundle_rank=None,
+                                      note="excluded: no street runs along its line"))
+    rows = d["corridor_ranking"]
+    no_score = {y for y, r in enumerate(rows)
+                if not r["audit_pass"] or r["note"].startswith("excluded")}
+    assert no_score == {3, 4, 5}                 # X-04, X-05 rejected; X-06 excluded
+    fig = charts.build_figure("corridor", d)
+    drawn = bars(fig)
+    labels = [t.get_text().strip() for t in texts(fig)]
+    plt.close(fig)
+    rows_with_a_bar = {round(p.get_y() + p.get_height() / 2) for p in drawn}
+    assert rows_with_a_bar == {0, 1, 2}          # the three scored sites only
+    assert "Excluded: no street runs along its line" in labels
+
+
+@pytest.mark.parametrize("variant", ["synthetic", "degraded"])
+def test_robustness_draws_no_bars_where_nothing_is_affordable(data, variant):
+    # Synthetic: nothing fits at 150k. Degraded: WASL picks nothing at 750k either.
+    d = data if variant == "synthetic" else degraded(data)
+    empty = {x for x, t in enumerate(d["budgets"]) if not t["wasl_selected"]}
+    assert empty == ({0} if variant == "synthetic" else {0, 3})
+    fig = charts.build_figure("robustness", d)
+    drawn = bars(fig)
+    notes = [t for t in texts(fig) if t.get_text() == "nothing\naffordable"]
+    plt.close(fig)
+    tiers_with_bars = {round(p.get_x() + p.get_width() / 2) for p in drawn}
+    assert tiers_with_bars == set(range(len(d["budgets"]))) - empty
+    assert {round(t.get_position()[0]) for t in notes} == empty
+    assert all(t.get_color() == charts.REJECTED for t in notes)
 
 
 def degraded(data) -> dict:

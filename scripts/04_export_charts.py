@@ -43,7 +43,8 @@ DEFAULT_OUT = REPO / "docs" / "figures"
 WASL = "#0072B2"          # Okabe-Ito blue: colorblind-safe, WASL's color everywhere
 WASL_LIGHT = "#A6CDE8"    # the same blue, lighter: WASL's secondary series
 NAIVE = "#8C8C8C"         # mid grey: naive "rank by riders per EGP" picks
-REJECTED = "#E3E3E3"      # light grey: sites rejected by the audit or excluded
+REJECTED = "#767676"      # grey italic text, never a bar: rejected or excluded sites and
+                          # tiers where nothing fits (the darkest grey still clearly grey)
 TODAY = "#4D4D4D"         # dark grey outline / dashes: the city today, no fixes
 INK = "#222222"           # text
 WATERMARK = "SYNTHETIC TEST CITY, not Narges results"
@@ -289,11 +290,11 @@ def corridor(data):
     for y, r in enumerate(rows):
         value = r.get(key)
         if not r.get("audit_pass") or r.get("note", "").startswith("excluded"):
-            # No value to show: a light grey band across the row, hatched, with the reason.
+            # No score, so no bar: anything along the score axis would read as a value.
+            # Just the reason, in grey, from x = 0.
             word = "Rejected in audit" if not r.get("audit_pass") else "Excluded"
-            ax.barh(y, top * 1.25, color=REJECTED, hatch="//", edgecolor="white", height=0.7)
-            ax.text(top * 0.02, y, f"{word}: {short_reason(r.get('note'))}", va="center",
-                    fontsize=NOTE_PT, color=TODAY)
+            ax.text(0, y, f"  {word}: {short_reason(r.get('note'))}", va="center",
+                    fontsize=NOTE_PT, color=REJECTED, style="italic")
         elif value is None:
             ax.text(top * 0.02, y, f"n/a: {r.get('note') or 'no score'}", va="center",
                     fontsize=NOTE_PT, color=TODAY)
@@ -304,7 +305,8 @@ def corridor(data):
             ax.text(value + top * 0.01, y, f"{value:,.0f}" + ("   WASL's pick" if best else ""),
                     va="center", fontsize=NOTE_PT, weight="bold" if best else "normal")
     ax.set_yticks(range(len(rows)), [r["id"] for r in rows])
-    ax.invert_yaxis()                                  # best at the top
+    # Best at the top. Set by hand: rows without a bar get no automatic padding.
+    ax.set_ylim(len(rows) - 0.5, -0.5)
     ax.set_xlim(0, top * 1.3)
     ax.set_xlabel("Bundle score J (riders + equity + safety)" if use_swap
                   else "Unlocked riders")
@@ -382,21 +384,25 @@ def robustness(data):
         not_available(ax, "no robustness results in this run")
         return fig
 
-    xs = range(len(ts))
     w = 0.38
-    d = [pct(demand, t) for t in ts]
-    c = [pct(cost, t) for t in ts]
     ax.set_ylim(0, 118)
-    b1 = ax.bar([x - w / 2 for x in xs], [v or 0 for v in d], w, color=WASL, edgecolor=WASL,
-                lw=2, label="Demand ±25%")
-    b2 = ax.bar([x + w / 2 for x in xs], [v or 0 for v in c], w, color=WASL_LIGHT,
+    # A tier where WASL picks nothing "keeps picking nothing" in every draw: 100%
+    # retention that means nothing. No bars there, just a note.
+    picked = [x for x, t in enumerate(ts) if t.get("wasl_selected")]
+    for x, t in enumerate(ts):
+        if x not in picked:
+            ax.text(x, 3, "nothing\naffordable", ha="center", va="bottom", fontsize=NOTE_PT,
+                    color=REJECTED, style="italic")
+    d = [pct(demand, ts[x]) for x in picked]
+    c = [pct(cost, ts[x]) for x in picked]
+    b1 = ax.bar([x - w / 2 for x in picked], [v or 0 for v in d], w, color=WASL,
+                edgecolor=WASL, lw=2, label="Demand ±25%")
+    b2 = ax.bar([x + w / 2 for x in picked], [v or 0 for v in c], w, color=WASL_LIGHT,
                 edgecolor=WASL, hatch="//", lw=2, label="Cost ±25%")
     label_bars(ax, b1, d, "{:.0f}", "%")
     label_bars(ax, b2, c, "{:.0f}", "%")
-    # A tier where nothing fits keeps "picking nothing": say so under its tick.
-    ax.set_xticks(list(xs), [tier_label(t["budget_egp"])
-                             + ("\n(no fix fits)" if not t.get("wasl_selected") else "")
-                             for t in ts])
+    ax.set_xticks(range(len(ts)), [tier_label(t["budget_egp"]) for t in ts])
+    ax.set_xlim(-0.6, len(ts) - 0.4)
     ax.set_xlabel("Budget (EGP)")
     ax.set_ylabel("Same bundle wins (%)")
     ax.legend(loc="upper left", ncols=2)
