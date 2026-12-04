@@ -346,3 +346,44 @@ def test_compound_gaps(net, buildings):
     no_ids = copy.copy(net)
     no_ids.gate_compound = None
     assert "carries a compound_id" in compound_gaps(no_ids, buildings)[0]
+
+
+# --- Chunk 5: a route counts as scooter if it uses the ride layer anywhere ---------
+
+def test_walk_ride_walk_between_two_docks_counts_as_scooter():
+    # Walk layer 0-1-2-3-4 (0 = station); the 1-2-3 stretch is slow on foot. The
+    # ride layer (node + 5) has one quick street 6-8, reached by docks at 1 and 3.
+    # The ride-layer station twin (5) is isolated, so no route can START riding.
+    n = 5
+    u = [0, 1, 2, 3, 6, 1, 3]
+    v = [1, 2, 3, 4, 8, 6, 8]
+    w = [1, 10, 10, 1, 1, 0.5, 0.5]
+    r = shortest_tree(2 * n, u, v, w, [False] * 7, [0, n], n_walk=n, count_jaywalks=False)
+    assert r.time[4] == pytest.approx(1 + 0.5 + 1 + 0.5 + 1)
+    assert r.path(4) == [4, 3, 8, 6, 1, 0]                   # walk, ride, walk
+    assert r.via_scooter.tolist() == [False, False, False, True, True]
+
+
+def test_single_layer_never_counts_as_scooter():
+    r = shortest_tree(3, [0, 1], [1, 2], [1, 1], [False, False], [0], n_walk=3)
+    assert not r.via_scooter.any()
+
+
+def test_walk_across_then_ride_between_docks_on_the_synthetic_city(city, tmp_path):
+    # Without X-01 the ride layer can't leave the station northwards (the arterial
+    # is no place for a scooter). With a dock M-02 at the north curb, a captive
+    # rider walks across, rides north and through M-01's connector, and walks
+    # home from M-01: the route starts AND ends on foot, but it scoots.
+    lon, lat = wgs(city, 0, 80)
+    m02 = dict(id="M-02", category="micromobility", subtype="t", title="t", cost_egp=1,
+               lat=lat, lon=lon, coords_wgs84=[], audit_pass=True, audit_evidence="",
+               civil_spec="", target_funder="")
+    d = write_city(city, tmp_path, [m02])
+    net = load_network(d)
+    model = CostModel(net, candidates=load_candidates(d))
+    route = model.route_times("captive", "08:00", model.overrides(["M-01", "M-02"]))
+    home = node_at(net, 0, 1200)
+    path = route.path(home)
+    assert path[-1] == net.station                            # ends on foot at the station
+    assert any(i >= net.n_nodes for i in path)                # ...but rode in between
+    assert route.via_scooter[home]

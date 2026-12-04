@@ -808,9 +808,11 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
     """Undirected Dijkstra from `sources` (the station entrances, and their ride-layer
     twins when the two-layer graph is on).
 
-    `via_scooter` comes free from scipy: it tells us which source each node's best
-    route started from. Jaywalk counts need a walk over the tree, so they are
-    only computed when asked for.
+    Nodes n_walk and up are the ride layer (n_total > n_walk means it is on).
+    `via_scooter` = the best route uses at least one ride-layer node. Where the
+    route started isn't enough: a route can leave the station on foot, ride
+    between two docks and walk home. So, like the jaywalk count, it comes from
+    a walk over the tree, and only when there is a ride layer at all.
 
     Two traps with sparse matrices, handled here:
     * a zero weight means "no edge", so every weight is at least `epsilon`;
@@ -820,6 +822,8 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
     from scipy.sparse import csr_matrix
     from scipy.sparse.csgraph import dijkstra
 
+    sources = list(sources)
+    two_layer = n_total > n_walk
     u, v = np.asarray(u, dtype=np.int64), np.asarray(v, dtype=np.int64)
     w = np.maximum(np.asarray(w, dtype=float), epsilon)
     lo, hi = np.minimum(u, v), np.maximum(u, v)
@@ -829,28 +833,30 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
     pick = order[first]
 
     graph = csr_matrix((w[pick], (lo[pick], hi[pick])), shape=(n_total, n_total))
-    sources = list(sources)
-    dist, pred, origin = dijkstra(graph, directed=False, indices=sources,
-                                  return_predecessors=True, min_only=True)
-    via_scooter = origin[:n_walk] >= n_walk           # started at a ride-layer twin
+    dist, pred = dijkstra(graph, directed=False, indices=sources, return_predecessors=True,
+                          min_only=True)[:2]
 
-    jaywalks = None
-    if count_jaywalks:
+    jaywalks, via_scooter = None, np.zeros(n_walk, dtype=bool)
+    if count_jaywalks or two_layer:
         # Walk the tree outward from the station, nearest nodes first, so a node's
         # predecessor is always done before the node itself.
         jay_pairs = set(key[pick][np.asarray(jaywalk, dtype=bool)[pick]].tolist())
         count = [-1] * n_total
+        rode = [False] * n_total                      # route so far used the ride layer
         for s in sources:
-            count[s] = 0
+            count[s], rode[s] = 0, s >= n_walk
         reached = np.flatnonzero(np.isfinite(dist))
         preds = pred.tolist()                         # plain lists: much faster in a loop
         for node in reached[np.argsort(dist[reached], kind="stable")].tolist():
             p = preds[node]
             if p < 0:
                 continue                              # a source
-            count[node] = count[p] + (min(p, node) * n_total + max(p, node) in jay_pairs)
-        jaywalks = np.array(count[:n_walk])
+            if count_jaywalks:
+                count[node] = count[p] + (min(p, node) * n_total + max(p, node) in jay_pairs)
+            rode[node] = rode[p] or node >= n_walk
+        if count_jaywalks:
+            jaywalks = np.array(count[:n_walk])
+        if two_layer:
+            via_scooter = np.array(rode[:n_walk])
     return RouteResult(time=dist[:n_walk], jaywalks=jaywalks, via_scooter=via_scooter,
                        pred=pred)
-
-
