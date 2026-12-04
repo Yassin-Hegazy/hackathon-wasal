@@ -27,7 +27,7 @@ import geopandas as gpd                                          # noqa: E402
 
 from wasl.demand import compound_gaps                            # noqa: E402
 from wasl.graph import load_candidates, load_network, snap_candidates   # noqa: E402
-from wasl.metrics import RANGE_INPUTS, metric_ranges, tier_metrics                            # noqa: E402
+from wasl.metrics import RANGE_INPUTS, knee, metric_ranges, tier_metrics   # noqa: E402
 from wasl.optimizer import optimize                              # noqa: E402
 from wasl.params import Params, assumptions                      # noqa: E402
 
@@ -167,6 +167,14 @@ def _retention(report: dict) -> dict:
     return dict({k: v for k, v in report.items() if k != "tiers"}, tiers=tiers)
 
 
+def _knee(budgets: list, p: Params):
+    """pareto_knee, rounded like the riders (None when the curve has no knee)."""
+    k = knee(budgets, p)
+    return None if k is None else dict(budget_egp=egp(k["budget_egp"]),
+                                       marginal_before=r1(k["marginal_before"]),
+                                       marginal_after=r1(k["marginal_after"]))
+
+
 def build_results(result, p: Params, station: dict, buildings, candidates: list,
                   synthetic: bool, runtime_s: float, n_metric_draws: int = None,
                   seed: int = 0, snap_failures: list = (), data_gaps: list = ()) -> dict:
@@ -175,12 +183,14 @@ def build_results(result, p: Params, station: dict, buildings, candidates: list,
     demand = _retention(result.robustness["demand_retention"])
     cost = _retention(result.robustness["cost_retention"])
     trio = result.synergy_trio
+    budgets = [_budget(t, p, r) for t, r in zip(result.budgets, ranges)]
     return dict(
         meta=dict(
             mock=False, mock_note="Real engine output (not a mock).", synthetic=synthetic,
             generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
             search_path=result.search_path, n_feasible=result.n_feasible,
             n_evaluated=result.n_evaluated, runtime_s=r1(runtime_s),
+            headline_budget_egp=egp(p.headline_budget),
             station_name=station["name"], lat=station["lat"], lon=station["lon"],
             n_buildings=len(buildings), total_commuters=int(buildings["est_commuters"].sum()),
             calibration_source="Published TOD & HCM parameters (+-25% sensitivity); "
@@ -193,7 +203,9 @@ def build_results(result, p: Params, station: dict, buildings, candidates: list,
                       access_15m_pct=_r1_dict(result.baseline["access_15m_pct"]),
                       jaywalk_exposure=r1(result.baseline["jaywalk_exposure"]),
                       jaywalks_per_trip=r3(result.baseline["jaywalks_per_trip"])),
-        budgets=[_budget(t, p, r) for t, r in zip(result.budgets, ranges)],
+        budgets=budgets,
+        # From the rounded tiers above, so anyone can recompute it from this file.
+        pareto_knee=_knee(budgets, p),
         synergy_trio=dict(ids=list(trio["ids"]), subsets=_r1_dict(trio["subsets"]),
                           sum_of_standalones=r1(trio["sum_of_standalones"]),
                           joint=r1(trio["joint"]), synergy=r1(trio["synergy"])),

@@ -7,7 +7,7 @@ import pytest
 
 from wasl.graph import CostModel
 from wasl.metrics import (RANGE_INPUTS, RANGE_OUTPUTS, bundle_metrics, draw_fix_costs,
-                          draw_metric_inputs, metric_ranges, tier_metrics)
+                          draw_metric_inputs, knee, metric_ranges, tier_metrics)
 from wasl.params import CALENDAR_METRICS, Params
 
 
@@ -201,3 +201,67 @@ def test_ranges_need_no_routing(net, buildings, candidates, monkeypatch):
                 if point[side][k] is not None:
                     assert row[side][k]["p5"] == pytest.approx(point[side][k]), (side, k)
                     assert row[side][k]["p95"] == pytest.approx(point[side][k]), (side, k)
+
+
+# --- knee(): the budget curve's Pareto knee ------------------------------------------
+
+def tiers(*pairs):
+    """Hand-made Contract B tiers from (budget_egp, wasl_unlocked_riders) pairs."""
+    return [dict(budget_egp=b, wasl_unlocked_riders=r) for b, r in pairs]
+
+
+# The synthetic city's curve. Steps per 100k EGP: 136.1, 21.3, 4.9, 2.1, 0.
+SYNTHETIC = tiers((150_000, 0.0), (300_000, 204.2), (500_000, 246.8), (750_000, 259.0),
+                  (1_000_000, 264.3), (1_500_000, 264.3))
+
+
+def test_knee_by_hand():
+    k = knee(SYNTHETIC)
+    # 21.3 < 0.25 x 136.1 = 34.0, so returns drop off after 300k.
+    assert k["budget_egp"] == 300_000
+    assert k["marginal_before"] == pytest.approx(204.2 / 1.5)
+    assert k["marginal_after"] == pytest.approx(42.6 / 2)
+
+
+def test_knee_ignores_tier_order():
+    assert knee(list(reversed(SYNTHETIC))) == knee(SYNTHETIC)
+
+
+def test_knee_follows_knee_fraction():
+    # At 0.1 the 21.3 step (15.7% of the steepest) still counts; 4.9 (3.6%) doesn't.
+    k = knee(SYNTHETIC, dataclasses.replace(Params(), knee_fraction=0.1))
+    assert k["budget_egp"] == 500_000
+    assert k["marginal_before"] == pytest.approx(21.3) and k["marginal_after"] == pytest.approx(4.88)
+
+
+def test_slow_start_is_not_a_knee():
+    # 10 riders per 100k, then 100, 80, then 5: the knee is at 400k, not at 100k.
+    k = knee(tiers((100_000, 0), (200_000, 10), (300_000, 110), (400_000, 190),
+                   (500_000, 195)))
+    assert k["budget_egp"] == 400_000 and k["marginal_after"] == pytest.approx(5)
+
+
+def test_flat_curve_has_no_knee():
+    assert knee(tiers((100_000, 50), (200_000, 50), (300_000, 50))) is None
+    assert knee(tiers((100_000, 0), (200_000, 0))) is None
+
+
+def test_steady_returns_have_no_knee():
+    assert knee(tiers((100_000, 0), (200_000, 100), (300_000, 200), (400_000, 300))) is None
+
+
+def test_single_tier_or_none_has_no_knee():
+    assert knee(tiers((750_000, 259.0))) is None
+    assert knee([]) is None
+
+
+def test_knee_can_be_the_second_to_last_tier():
+    k = knee(tiers((100_000, 0), (200_000, 100), (300_000, 101)))
+    assert k == dict(budget_egp=200_000, marginal_before=pytest.approx(100),
+                     marginal_after=pytest.approx(1))
+
+
+def test_a_falling_curve_counts_as_falling():
+    # WASL maximizes J, not riders, so riders can drop a little at a bigger budget.
+    k = knee(tiers((100_000, 0), (200_000, 100), (300_000, 98)))
+    assert k["budget_egp"] == 200_000 and k["marginal_after"] == pytest.approx(-2)

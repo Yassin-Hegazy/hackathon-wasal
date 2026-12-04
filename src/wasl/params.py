@@ -125,6 +125,9 @@ class Params:
     cost_spread: float = 0.25                # each cost draw: cost_egp x U(0.75, 1.25)
     metric_draws: int = 1000                 # metrics range draws: no routing, riders fixed
     metric_spread: float = 0.25              # fare, car share, km, gCO2, fix costs x U(0.75, 1.25)
+    # The budget curve's knee (metrics.knee): the last tier before an extra 100k EGP
+    # buys less than this share of the steepest step's riders. A reporting definition.
+    knee_fraction: float = 0.25
 
     # --- Money, cars and CO2 (metrics.py). Perturbed +-25%, except the calendar
     # numbers in CALENDAR_METRICS (trips per day, working days). ------------------
@@ -215,6 +218,8 @@ SOURCES = {
                 "(Calthorpe / ITDP TOD Standard)",
     "time_weight": "Team scenario: share of daily trips at 08:00 / 13:30 / 19:30",
     "access_minutes": "Reporting definition: the 15-minute access threshold",
+    "knee_fraction": "Reporting definition: the budget curve's knee is the last tier before "
+                     "an extra 100k EGP buys under 25% of the steepest step's riders",
     "gamma_eq": "ASSUMED objective weight on wheelchair + evening_female riders "
                 "(see gamma_sensitivity)",
     "gamma_safe": "ASSUMED objective weight on jaywalk exposure removed (see gamma_sensitivity)",

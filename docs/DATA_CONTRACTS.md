@@ -123,7 +123,8 @@ as strings (`"750000"`) inside `robustness` and `gamma_sensitivity`.
 Top-level blocks:
 - `meta`: station, `n_buildings`, `total_commuters`, `mock` (`false` for real output),
   `synthetic`, `generated_at` (UTC), `search_path` (`"exhaustive"` | `"local_search"`),
-  `n_feasible`, `n_evaluated`, `runtime_s`.
+  `n_feasible`, `n_evaluated`, `runtime_s`, `headline_budget_egp` (the tier the headline
+  numbers come from, 750000).
 - `assumptions`: every assumed number, `{name: {"value", "source"}}`. A dict-valued
   parameter is listed key by key (`"share.captive"`, `"metrics.fare_egp_per_trip"`).
   `known_limitations.value` is a list of sentences: what the robustness checks and the
@@ -165,6 +166,13 @@ Top-level blocks:
   - `connector_routes_geojson`: GeoJSON `Feature`s, `LineString` in `[lon, lat]`, from each
     active dock to the station; properties `from`, `via` (first new crossing used, or
     `null`), `to`, `mode` (`"e-scooter"` | `"walk"`), `minutes`, `id`, `via_scooter`.
+- `pareto_knee`: where extra money stops paying off: `budget_egp` (the knee tier),
+  `marginal_before` and `marginal_after` (extra WASL riders per extra 100k EGP on the step
+  into the knee tier and the step out of it). For each step between consecutive tiers the
+  marginal is extra riders per 100k EGP; the knee is the last tier before the marginal
+  falls below `knee_fraction` (0.25, in `assumptions`) of the steepest step (only steps
+  after the steepest count). Computed from the rounded `budgets` above. `null` when the
+  curve has no knee: one tier, a flat curve, or returns that never fall that far.
 - `synergy_trio`: `ids` (3 fixes of the headline bundle), `subsets` keyed `"none"`,
   `"X-01"`, `"X-01+SH-01"`, ... in `ids` order (the keys depend on the trio: build them
   from `ids`), `sum_of_standalones`, `joint`, `synergy`.
@@ -189,6 +197,7 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
     "n_feasible": 64,
     "n_evaluated": 64,
     "runtime_s": 76.2,
+    "headline_budget_egp": 750000,
     "station_name": "Narges Monorail Station",
     "lat": 30.025453,
     "lon": 31.459884,
@@ -387,6 +396,11 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
     },
     "... one object per budget tier, smallest first"
   ],
+  "pareto_knee": {
+    "budget_egp": 300000,
+    "marginal_before": 136.1,
+    "marginal_after": 21.3
+  },
   "synergy_trio": {
     "ids": [
       "X-01",

@@ -86,6 +86,13 @@ def test_meta(data):
     assert m["mock"] is False and m["synthetic"] is True
     assert m["search_path"] == "exhaustive" and m["generated_at"].endswith("+00:00")
     assert m["n_buildings"] == 30 and m["total_commuters"] > 0
+    assert m["headline_budget_egp"] == Params().headline_budget
+
+
+def test_pareto_knee(data):
+    # The synthetic curve flattens after 300k (worked by hand in test_metrics.py).
+    k = data["pareto_knee"]
+    assert k == dict(budget_egp=300_000, marginal_before=136.1, marginal_after=21.3)
 
 
 def test_assumptions_list_every_assumed_param(data):

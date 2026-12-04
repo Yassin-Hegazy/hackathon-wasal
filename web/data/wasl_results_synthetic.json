@@ -3,11 +3,12 @@
     "mock": false,
     "mock_note": "Real engine output (not a mock).",
     "synthetic": true,
-    "generated_at": "2026-12-04T18:17:01+00:00",
+    "generated_at": "2026-12-04T18:57:43+00:00",
     "search_path": "exhaustive",
     "n_feasible": 64,
     "n_evaluated": 64,
-    "runtime_s": 19.8,
+    "runtime_s": 84.5,
+    "headline_budget_egp": 750000,
     "station_name": "Narges Monorail Station",
     "lat": 30.025453,
     "lon": 31.459884,
@@ -208,6 +209,10 @@
     "access_minutes": {
       "value": 15.0,
       "source": "Reporting definition: the 15-minute access threshold"
+    },
+    "knee_fraction": {
+      "value": 0.25,
+      "source": "Reporting definition: the budget curve's knee is the last tier before an extra 100k EGP buys under 25% of the steepest step's riders"
     },
     "gamma_eq": {
       "value": 1.0,
@@ -1388,6 +1393,11 @@
       ]
     }
   ],
+  "pareto_knee": {
+    "budget_egp": 300000,
+    "marginal_before": 136.1,
+    "marginal_after": 21.3
+  },
   "synergy_trio": {
     "ids": [
       "X-01",

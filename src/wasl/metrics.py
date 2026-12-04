@@ -21,6 +21,9 @@ All numbers live in params.py (params.metrics).
 metric_ranges() adds a 5th-95th percentile band to four of these numbers by
 redrawing the four uncertain inputs (fare, car shift share, car trip km, gCO2/km)
 and each fix's cost 1,000 times. The riders don't change, so it needs no routing.
+
+knee() finds the Pareto knee of the budget curve: the tier after which an extra
+100k EGP buys far fewer riders than before.
 """
 
 import numpy as np
@@ -133,3 +136,36 @@ def metric_ranges(tiers, candidates: list, params: Params = None, n_draws: int =
             row[side] = {k: _band(raw[k], n) for k in RANGE_OUTPUTS}
         out.append(row)
     return out
+
+
+def _marginal(lo: dict, hi: dict) -> float:
+    """Extra WASL riders per extra 100k EGP between two budget tiers."""
+    extra_riders = hi["wasl_unlocked_riders"] - lo["wasl_unlocked_riders"]
+    return extra_riders / ((hi["budget_egp"] - lo["budget_egp"]) / 100_000)
+
+
+def knee(budgets: list, params: Params = None):
+    """The Pareto knee: the budget tier after which more money stops paying off.
+
+    budgets: Contract B tier dicts (only budget_egp and wasl_unlocked_riders are read).
+    For each step between consecutive tiers, the marginal is the extra riders WASL
+    unlocks per extra 100k EGP. The knee is the last tier before the marginal falls
+    below params.knee_fraction (0.25) of the steepest step. Only steps after the
+    steepest one count as "falling": a slow start (a first tier too small to buy
+    anything useful) is not a knee.
+
+    Returns {"budget_egp", "marginal_before", "marginal_after"} (riders per 100k EGP
+    on the step into the knee and the step out of it), or None when there is no knee:
+    fewer than two tiers, a flat curve, or a marginal that never falls that far."""
+    p = params or Params()
+    tiers = sorted(budgets, key=lambda t: t["budget_egp"])
+    steps = [_marginal(lo, hi) for lo, hi in zip(tiers, tiers[1:])]
+    if not steps or max(steps) <= 0:
+        return None
+    steepest = steps.index(max(steps))
+    for i in range(steepest + 1, len(steps)):
+        if steps[i] < p.knee_fraction * steps[steepest]:
+            # Step i runs from tiers[i] to tiers[i + 1]: the knee is where it starts.
+            return dict(budget_egp=tiers[i]["budget_egp"], marginal_before=steps[i - 1],
+                        marginal_after=steps[i])
+    return None
