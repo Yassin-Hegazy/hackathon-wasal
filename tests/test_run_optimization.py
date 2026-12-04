@@ -1,0 +1,193 @@
+"""scripts/03_run_optimization.py end to end on the synthetic city."""
+
+from dataclasses import fields
+import importlib.util
+import json
+import math
+from pathlib import Path
+import subprocess
+import sys
+
+import pytest
+
+from wasl.params import NOT_ASSUMED, SOURCES, Params
+
+REPO = Path(__file__).resolve().parents[1]
+SCRIPT = REPO / "scripts" / "03_run_optimization.py"
+# The mock Teammate 3 built the page against, frozen here (the script overwrites
+# web/data/wasl_results.json with real output).
+MOCK = REPO / "tests" / "data" / "mock_wasl_results.json"
+
+
+def _run(*args):
+    return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True,
+                          text=True, cwd=REPO)
+
+
+@pytest.fixture(scope="module")
+def run(tmp_path_factory):
+    out = tmp_path_factory.mktemp("results") / "wasl_results.json"
+    proc = _run("--synthetic", "--draws", "3", "--cost-draws", "50", "--metric-draws", "200",
+                "--out", str(out))
+    assert proc.returncode == 0, proc.stderr
+    return proc, out
+
+
+@pytest.fixture(scope="module")
+def data(run):
+    return json.loads(run[1].read_text(encoding="utf-8"))
+
+
+def _key_paths(x, path=""):
+    """Every key path in a JSON value; list items are merged under "[]"."""
+    if isinstance(x, dict):
+        out = set()
+        for k, v in x.items():
+            out |= {f"{path}.{k}"} | _key_paths(v, f"{path}.{k}")
+        return out
+    if isinstance(x, list):
+        return set().union(*(_key_paths(v, f"{path}[]") for v in x)) if x else set()
+    return set()
+
+
+def test_prints_runtime_and_search_path(run):
+    proc, _ = run
+    assert "search path: exhaustive" in proc.stdout and "runtime:" in proc.stdout
+
+
+def test_json_is_strict_and_round_trips(run):
+    text = run[1].read_text(encoding="utf-8")
+
+    def refuse(token):
+        raise ValueError(f"non-finite number in JSON: {token}")
+
+    data = json.loads(text, parse_constant=refuse)             # NaN / Infinity -> error
+    again = json.loads(json.dumps(data, allow_nan=False))
+    assert again == data
+
+    def finite(x):
+        if isinstance(x, dict):
+            return all(finite(v) for v in x.values())
+        if isinstance(x, list):
+            return all(finite(v) for v in x)
+        return not isinstance(x, float) or math.isfinite(x)
+    assert finite(data)
+
+
+def test_every_mock_key_path_still_exists(data):
+    """Teammate 3's page reads the mock's keys: all of them must still be there."""
+    mock = json.loads(MOCK.read_text(encoding="utf-8"))
+    missing = _key_paths(mock) - _key_paths(data)
+    assert not missing, sorted(missing)
+
+
+def test_meta(data):
+    m = data["meta"]
+    assert m["mock"] is False and m["synthetic"] is True
+    assert m["search_path"] == "exhaustive" and m["generated_at"].endswith("+00:00")
+    assert m["n_buildings"] == 30 and m["total_commuters"] > 0
+
+
+def test_assumptions_list_every_assumed_param(data):
+    a = data["assumptions"]
+    for f in fields(Params):
+        if f.name in NOT_ASSUMED:
+            continue
+        value = getattr(Params(), f.name)
+        if f.name in a:
+            continue
+        # A dict field may be listed key by key instead: then every key must be there.
+        assert isinstance(value, dict), f"{f.name} missing from assumptions"
+        assert {f"{f.name}.{k}" for k in value} <= set(a), f.name
+    for name in ("gamma_eq", "gamma_safe", "share.wheelchair", "share.captive",
+                 "share.evening_female", "time_weight", "logit.p_max", "logit.beta",
+                 "logit.t0", "metrics.fare_egp_per_trip", "metrics.car_shift_share",
+                 "metrics.car_trip_km_one_way", "metrics.car_gco2_per_km", "commuter_share",
+                 "bands", "monorail_marginal_gco2"):
+        assert name in a and a[name]["source"], name
+    assert a["commuter_share"]["value"] == 0.33 and a["gamma_safe"]["value"] == 0.5
+    assert set(a) == set(SOURCES)
+
+
+def test_budgets_shape_and_rounding(data):
+    tiers = [b["budget_egp"] for b in data["budgets"]]
+    assert tiers == list(Params().budget_tiers)
+    for b in data["budgets"]:
+        assert isinstance(b["wasl_cost_egp"], int)
+        assert b["egp_per_rider"] is None or isinstance(b["egp_per_rider"], int)
+        assert b["wasl_unlocked_riders"] == round(b["wasl_unlocked_riders"], 1)
+        for side in ("wasl_objective", "naive_objective"):
+            assert set(b[side]) == {"unlocked", "equity", "safety", "J"}
+        for side in ("wasl_metrics", "naive_metrics"):
+            assert {"cars_removed_day", "co2_tons_year", "payback_months",
+                    "payback_months_upper", "egp_per_rider"} <= set(b[side])
+        assert "jaywalks_per_trip" in b
+        assert b["cars_removed_day"] == b["wasl_metrics"]["cars_removed_day"]
+    empty = data["budgets"][0]
+    assert empty["wasl_selected"] == [] and empty["egp_per_rider"] is None
+    assert empty["payback_months"] is None and empty["cars_removed_day"] == 0
+
+
+def test_metric_ranges_per_tier(data):
+    outputs = {"cars_removed_day", "co2_tons_year", "payback_months", "egp_per_rider"}
+    for b in data["budgets"]:
+        for side in ("wasl", "naive"):
+            ranges, point = b["metric_ranges"][side], b[f"{side}_metrics"]
+            assert set(ranges) == outputs
+            for k, band in ranges.items():
+                if point[k] is None:
+                    assert band is None, (b["budget_egp"], side, k)
+                    continue
+                assert band["p5"] <= point[k] <= band["p95"], (b["budget_egp"], side, k)
+                if k == "egp_per_rider":                   # EGP: whole numbers
+                    assert isinstance(band["p5"], int) and isinstance(band["p95"], int)
+    mid = next(b for b in data["budgets"] if b["wasl_unlocked_riders"] > 0)["metric_ranges"]
+    assert mid["wasl"]["co2_tons_year"]["p5"] < mid["wasl"]["co2_tons_year"]["p95"]
+    assert mid["wasl"]["egp_per_rider"]["p5"] == mid["wasl"]["egp_per_rider"]["p95"]
+    meta = data["robustness"]["metric_ranges"]
+    assert meta["n_draws"] == 200 and meta["percentiles"] == [5, 95]
+    assert meta["drawn"] == ["fare_egp_per_trip", "car_shift_share", "car_trip_km_one_way",
+                             "car_gco2_per_km"]
+
+
+def _script_module():
+    spec = importlib.util.spec_from_file_location("run_optimization", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def test_only_a_real_run_writes_the_main_results_file():
+    script = _script_module()
+    web = REPO / "web" / "data"
+    assert script.default_out(synthetic=True) == web / "wasl_results_synthetic.json"
+    assert script.default_out(synthetic=False) == web / "wasl_results.json"
+
+
+def test_robustness_block(data):
+    r = data["robustness"]
+    headline = str(Params().headline_budget)
+    assert r["core_retention_pct"] == r["demand_retention"]["tiers"][headline]["exact_retention_pct"]
+    assert r["demand_retention"]["n_draws"] == 3 and r["cost_retention"]["n_draws"] == 50
+    for report in (r["demand_retention"], r["cost_retention"]):
+        for tier in report["tiers"].values():
+            assert 0 <= tier["exact_retention_pct"] <= 100 and 0 <= tier["mean_jaccard"] <= 1
+    assert set(data["gamma_sensitivity"]) == {"zero", "double"}
+
+
+def test_synergy_subsets_keyed_like_the_mock(data):
+    trio = data["synergy_trio"]
+    assert len(trio["subsets"]) == 8 and trio["subsets"]["none"] == 0
+    assert trio["joint"] == trio["subsets"]["+".join(trio["ids"])]
+
+
+def test_candidates_passed_through(data, candidates):
+    assert data["candidates"] == candidates
+
+
+def test_missing_real_files_fail_clearly(tmp_path):
+    proc = _run("--data-dir", str(tmp_path), "--out", str(tmp_path / "x.json"))
+    assert proc.returncode != 0
+    for name in ("ground_graph.graphml", "buildings_3d.gpkg", "audited_candidates.json"):
+        assert name in proc.stderr
+    assert not (tmp_path / "x.json").exists()

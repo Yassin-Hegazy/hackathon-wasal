@@ -1,0 +1,250 @@
+"""Run the WASL engine end to end and write web/data/wasl_results.json (Contract B).
+
+    python scripts/03_run_optimization.py                 # real data -> wasl_results.json
+    python scripts/03_run_optimization.py --synthetic     # mini-Narges -> wasl_results_synthetic.json
+    python scripts/03_run_optimization.py --draws 3 --cost-draws 50 --out tmp.json
+
+Only a real-data run writes web/data/wasl_results.json by default, so a quick
+synthetic run never overwrites the page's real numbers.
+
+Steps: load Teammate 1's contract files, run the optimizer (search, naive,
+corridor table, synergy trio, connector routes, robustness), add metrics, and
+write the JSON Teammate 3's page reads. See docs/DATA_CONTRACTS.md, Contract B.
+"""
+
+import argparse
+from datetime import datetime, timezone
+import json
+from pathlib import Path
+import sys
+import tempfile
+import time
+
+REPO = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(REPO / "src"))          # run straight from a checkout, no install
+
+import geopandas as gpd                                          # noqa: E402
+
+from wasl.graph import load_candidates, load_network             # noqa: E402
+from wasl.metrics import RANGE_INPUTS, metric_ranges, tier_metrics                            # noqa: E402
+from wasl.optimizer import optimize                              # noqa: E402
+from wasl.params import Params, assumptions                      # noqa: E402
+
+WEB_DATA = REPO / "web" / "data"
+REAL_OUT = WEB_DATA / "wasl_results.json"
+SYNTHETIC_OUT = WEB_DATA / "wasl_results_synthetic.json"
+REQUIRED = ("ground_graph.graphml", "buildings_3d.gpkg", "audited_candidates.json")
+OPTIONAL = ("existing_overpasses.gpkg", "safety_zones.gpkg")
+
+
+# --- rounding: riders 1 decimal, percentages 1 decimal, EGP whole numbers -------------
+
+def r1(x):
+    return None if x is None else round(float(x), 1)
+
+
+def r3(x):
+    return None if x is None else round(float(x), 3)
+
+
+def egp(x):
+    return None if x is None else int(round(float(x)))
+
+
+def _r1_dict(d: dict) -> dict:
+    return {k: r1(v) for k, v in d.items()}
+
+
+# --- loading ----------------------------------------------------------------------
+
+def check_files(data_dir: Path) -> None:
+    """Stop with one clear message listing every missing contract file."""
+    missing = [name for name in REQUIRED if not (data_dir / name).exists()]
+    if missing:
+        sys.exit(f"error: missing contract file(s) in {data_dir}: {', '.join(missing)}\n"
+                 f"(see docs/DATA_CONTRACTS.md, Contract A; or run with --synthetic)")
+    for name in OPTIONAL:
+        if not (data_dir / name).exists():
+            print(f"warning: {name} not found in {data_dir}: continuing without it")
+
+
+def load_inputs(data_dir: Path):
+    check_files(data_dir)
+    candidates_file = json.loads((data_dir / "audited_candidates.json").read_text())
+    return (load_network(data_dir), gpd.read_file(data_dir / "buildings_3d.gpkg"),
+            load_candidates(data_dir), candidates_file["station"])
+
+
+# --- the JSON ---------------------------------------------------------------------
+
+def _route(feature: dict) -> dict:
+    coords = [[round(x, 7), round(y, 7)] for x, y in feature["geometry"]["coordinates"]]
+    props = dict(feature["properties"], minutes=r1(feature["properties"]["minutes"]))
+    return dict(type="Feature", geometry=dict(type="LineString", coordinates=coords),
+                properties=props)
+
+
+def _objective(o: dict) -> dict:
+    return _r1_dict(o)
+
+
+def _metrics(m: dict) -> dict:
+    return dict(cars_removed_day=r1(m["cars_removed_day"]),
+                car_trips_avoided_day=r1(m["car_trips_avoided_day"]),
+                co2_tons_year=r1(m["co2_tons_year"]),
+                monthly_fare_revenue_egp=egp(m["monthly_fare_revenue_egp"]),
+                payback_months=r1(m["payback_months"]),
+                payback_months_upper=r1(m["payback_months_upper"]),
+                egp_per_rider=egp(m["egp_per_rider"]))
+
+
+def _band(b: dict, rounding) -> dict:
+    return None if b is None else dict(p5=rounding(b["p5"]), p95=rounding(b["p95"]))
+
+
+def _ranges(r: dict) -> dict:
+    """{side: {output: {"p5", "p95"}}}, rounded like the point values."""
+    rounding = dict(cars_removed_day=r1, co2_tons_year=r1, payback_months=r1,
+                    egp_per_rider=egp)
+    return {side: {k: _band(b, rounding[k]) for k, b in bands.items()}
+            for side, bands in r.items()}
+
+
+def _budget(t, p: Params, ranges: dict) -> dict:
+    m = tier_metrics(t, p)
+    wasl, naive = _metrics(m["wasl"]), _metrics(m["naive"])
+    return dict(
+        budget_egp=egp(t.budget_egp),
+        wasl_selected=list(t.wasl_selected), wasl_cost_egp=egp(t.wasl_cost_egp),
+        wasl_unlocked_riders=r1(t.wasl_unlocked_riders),
+        wasl_unlocked_by_persona=_r1_dict(t.wasl_unlocked_by_persona),
+        wasl_scooter_riders=r1(t.wasl_scooter_riders),
+        wasl_objective=_objective(t.wasl_objective),
+        naive_selected=list(t.naive_selected), naive_cost_egp=egp(t.naive_cost_egp),
+        naive_unlocked_riders=r1(t.naive_unlocked_riders),
+        naive_unlocked_by_persona=_r1_dict(t.naive_unlocked_by_persona),
+        naive_objective=_objective(t.naive_objective),
+        synergy_bonus_riders=r1(t.synergy_bonus_riders), vs_naive_pct=r1(t.vs_naive_pct),
+        jaywalk_risk_cut_pct=r1(t.jaywalk_risk_cut_pct),
+        jaywalks_per_trip=r3(t.jaywalks_per_trip),
+        access_15m_pct=_r1_dict(t.access_15m_pct),
+        # WASL's metrics flat (the mock's keys), then both sides in full for comparison.
+        **{k: wasl[k] for k in ("cars_removed_day", "co2_tons_year", "payback_months",
+                                "payback_months_upper", "egp_per_rider")},
+        wasl_metrics=wasl, naive_metrics=naive,
+        metric_ranges=_ranges(ranges),
+        connector_routes_geojson=[_route(f) for f in t.connector_routes_geojson])
+
+
+def _corridor_row(row: dict) -> dict:
+    return dict(row, standalone_riders=r1(row["standalone_riders"]),
+                standalone_J=r1(row["standalone_J"]), swap_J=r1(row["swap_J"]))
+
+
+def _retention(report: dict) -> dict:
+    tiers = {str(t): dict(exact_retention_pct=r1(v["exact_retention_pct"]),
+                          mean_jaccard=r3(v["mean_jaccard"]),
+                          **({"wasl_ge_naive_pct": r1(v["wasl_ge_naive_pct"])}
+                             if "wasl_ge_naive_pct" in v else {}))
+             for t, v in report["tiers"].items()}
+    return dict({k: v for k, v in report.items() if k != "tiers"}, tiers=tiers)
+
+
+def build_results(result, p: Params, station: dict, buildings, candidates: list,
+                  synthetic: bool, runtime_s: float, n_metric_draws: int = None,
+                  seed: int = 0) -> dict:
+    n_metric_draws = p.metric_draws if n_metric_draws is None else n_metric_draws
+    ranges = metric_ranges(result.budgets, p, n_metric_draws, seed)
+    demand = _retention(result.robustness["demand_retention"])
+    cost = _retention(result.robustness["cost_retention"])
+    trio = result.synergy_trio
+    return dict(
+        meta=dict(
+            mock=False, mock_note="Real engine output (not a mock).", synthetic=synthetic,
+            generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
+            search_path=result.search_path, n_feasible=result.n_feasible,
+            n_evaluated=result.n_evaluated, runtime_s=r1(runtime_s),
+            station_name=station["name"], lat=station["lat"], lon=station["lon"],
+            n_buildings=len(buildings), total_commuters=int(buildings["est_commuters"].sum()),
+            calibration_source="Published TOD & HCM parameters (+-25% sensitivity); "
+                               "every assumed number is listed under assumptions"),
+        assumptions=assumptions(p),
+        candidates=candidates,
+        corridor_ranking=[_corridor_row(r) for r in result.corridor_ranking],
+        baseline=dict(riders=r1(result.baseline["riders"]),
+                      access_15m_pct=_r1_dict(result.baseline["access_15m_pct"]),
+                      jaywalk_exposure=r1(result.baseline["jaywalk_exposure"]),
+                      jaywalks_per_trip=r3(result.baseline["jaywalks_per_trip"])),
+        budgets=[_budget(t, p, r) for t, r in zip(result.budgets, ranges)],
+        synergy_trio=dict(ids=list(trio["ids"]), subsets=_r1_dict(trio["subsets"]),
+                          sum_of_standalones=r1(trio["sum_of_standalones"]),
+                          joint=r1(trio["joint"]), synergy=r1(trio["synergy"])),
+        robustness=dict(
+            perturbation="demand: every Params magnitude +-25%, re-routed, costs fixed; "
+                         "cost: each cost_egp x U(0.75, 1.25), demand fixed",
+            n_draws=demand["n_draws"],
+            core_retention_pct=demand["tiers"][str(p.headline_budget)]["exact_retention_pct"],
+            demand_retention=demand, cost_retention=cost,
+            metric_ranges=dict(
+                n_draws=n_metric_draws, percentiles=[5, 95], drawn=list(RANGE_INPUTS),
+                perturbation=f"fare, car shift share, car trip km and gCO2/km each x "
+                             f"U({1 - p.metric_spread:.2f}, {1 + p.metric_spread:.2f}), "
+                             f"riders and costs fixed, no routing; egp_per_rider depends "
+                             f"on none of them, so its band is a single value")),
+        gamma_sensitivity={
+            name: dict(gamma_eq=g["gamma_eq"], gamma_safe=g["gamma_safe"],
+                       tiers={str(t): dict(winner=list(v["winner"]), changed=v["changed"])
+                              for t, v in g["tiers"].items()})
+            for name, g in result.gamma_sensitivity.items()})
+
+
+# --- main ------------------------------------------------------------------------
+
+def default_out(synthetic: bool) -> Path:
+    """Where the JSON goes without --out. Only real data gets the page's main file."""
+    return SYNTHETIC_OUT if synthetic else REAL_OUT
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--synthetic", action="store_true",
+                    help="use the synthetic mini-Narges instead of data/processed")
+    ap.add_argument("--data-dir", type=Path, default=REPO / "data" / "processed",
+                    help="where Teammate 1's contract files are (default: data/processed)")
+    ap.add_argument("--draws", type=int, default=50, help="demand robustness draws")
+    ap.add_argument("--cost-draws", type=int, default=1000, help="cost robustness draws")
+    ap.add_argument("--metric-draws", type=int, default=None,
+                    help="metrics range draws (default: params, 1000)")
+    ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--out", type=Path, default=None,
+                    help="default: web/data/wasl_results.json, or "
+                         "web/data/wasl_results_synthetic.json with --synthetic")
+    args = ap.parse_args(argv)
+    args.out = default_out(args.synthetic) if args.out is None else args.out
+
+    start = time.perf_counter()
+    p = Params()
+    with tempfile.TemporaryDirectory() as tmp:
+        data_dir = args.data_dir
+        if args.synthetic:
+            from wasl.synthetic import build_city, write_contract_files
+            data_dir = Path(tmp)
+            write_contract_files(build_city(), data_dir)
+        net, buildings, candidates, station = load_inputs(data_dir)
+    result = optimize(net, buildings, candidates, p, n_draws=args.draws, seed=args.seed,
+                      n_cost_draws=args.cost_draws)
+    runtime = time.perf_counter() - start
+    out = build_results(result, p, station, buildings, candidates, args.synthetic, runtime,
+                        args.metric_draws, args.seed)
+
+    args.out.parent.mkdir(parents=True, exist_ok=True)
+    with open(args.out, "w", encoding="utf-8") as f:
+        json.dump(out, f, indent=2, ensure_ascii=False, allow_nan=False)
+    print(f"search path: {result.search_path} ({result.n_evaluated} bundles scored)")
+    print(f"runtime: {runtime:.1f} s")
+    print(f"wrote {args.out}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
