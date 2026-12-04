@@ -48,11 +48,16 @@ def footbridge(city, fid, x, end_y=(20, 80)):
                 geometry=LineString([(x0 + dx, y0 + dy) for dx, dy in pts]))
 
 
-def write_city(city, tmp_path, extra_candidates=(), extra_bridges=()):
-    """The synthetic city plus some test candidates/footbridges, as contract files."""
+def write_city(city, tmp_path, extra_candidates=(), extra_bridges=(), entrances="keep"):
+    """The synthetic city plus some test candidates/footbridges, as contract files.
+    entrances: "keep", None (drop the key), or a list of (dx, dy) points."""
     c = copy.copy(city)
     c.candidates = copy.deepcopy(city.candidates)
     c.candidates["candidates"] += list(extra_candidates)
+    if entrances is None:
+        del c.candidates["station"]["entrances"]
+    elif entrances != "keep":
+        c.candidates["station"]["entrances"] = [wgs(city, *e) for e in entrances]
     if extra_bridges:
         rows = city.overpasses.to_dict("records") + list(extra_bridges)
         c.overpasses = gpd.GeoDataFrame(rows, crs=CRS)
@@ -154,3 +159,63 @@ def test_crossing_links_are_never_split(city, tmp_path):
     net = load_network(write_city(city, tmp_path, [dock]))
     assert (net.crossing_type == "jaywalk").sum() == 3
     assert not any(str(i).startswith("split-") for i in net.node_ids)
+
+
+# --- Chunk 2: station entrances -------------------------------------------------
+
+def _north_building(buildings):
+    """Index of the north-grid building at (100, 140): just across the arterial."""
+    return int(np.flatnonzero(buildings["bldg_id"] == "B-008")[0])
+
+
+def test_north_building_is_the_one_across_the_road(net, buildings):
+    c = buildings.geometry.centroid.iloc[_north_building(buildings)]
+    sx, sy = net.xy[net.station]
+    assert (round(c.x - sx), round(c.y - sy)) == (100, 140)
+
+
+def test_entrances_on_both_sides_remove_the_crossing(net, city, tmp_path, buildings):
+    # With the only entrance south of the arterial, a home just north of it must
+    # jaywalk (captive) or walk to a U-turn 900 m away (choice). An entrance on
+    # the north side too means that home needs no crossing at all.
+    i = _north_building(buildings)
+    one = evaluate(CostModel(net), assign_buildings(net, buildings))
+    assert one.jaywalks["captive", "08:00"][i] >= 1
+    assert one.T["choice", "08:00"][i] > 20
+
+    two_sides = load_network(write_city(city, tmp_path, entrances=[(0, 0), (0, 95)]))
+    assert len(two_sides.entrances) == 2 and two_sides.entrance_errors == []
+    north = two_sides.entrances[1]
+    assert np.allclose(two_sides.xy[north] - two_sides.xy[two_sides.station], (0, 95), atol=0.05)
+    both = evaluate(CostModel(two_sides), assign_buildings(two_sides, buildings))
+    assert both.jaywalks["captive", "08:00"][i] == 0
+    assert both.T["choice", "08:00"][i] < 10
+    assert both.riders > one.riders
+
+
+def test_every_entrance_is_a_source_in_both_layers(city, tmp_path, candidates):
+    net = load_network(write_city(city, tmp_path, entrances=[(0, 0), (0, 95)]))
+    model = CostModel(net, candidates=load_candidates(tmp_path))
+    walk = model.route_times("choice", "08:00")
+    assert all(walk.time[e] == 0 for e in net.entrances)
+    scoot = model.route_times("choice", "08:00", model.overrides(["M-01"]))
+    n = net.n_nodes
+    assert all(scoot.time[e] == 0 for e in net.entrances)
+    assert all(scoot.pred[e + n] < 0 for e in net.entrances)       # ride-layer twins: sources
+
+
+def test_no_entrances_falls_back_to_nearest_node_with_a_warning(net, city, tmp_path):
+    d = write_city(city, tmp_path, entrances=None)
+    with pytest.warns(UserWarning, match="no station entrances given"):
+        fallback = load_network(d)
+    assert len(fallback.entrances) == 0 and fallback.sources == [fallback.station]
+    assert np.allclose(fallback.xy[fallback.station], net.xy[net.station])
+
+
+def test_entrance_off_the_streets_is_listed(city, tmp_path):
+    # (-550, 150) is in the middle of a block, 50 m from any street.
+    net = load_network(write_city(city, tmp_path, entrances=[(0, 0), (-550, 150)]))
+    assert len(net.entrances) == 1
+    assert [e["entrance"] for e in net.entrance_errors] == [1]
+    with pytest.warns(UserWarning, match="no station entrance snapped"):
+        load_network(write_city(city, tmp_path, entrances=[(-550, 150)]))

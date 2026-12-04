@@ -62,7 +62,7 @@ class Network:
     node_ids: list               # original graphml ids
     xy: np.ndarray               # (n, 2) meters, EPSG:32636
     is_gate: np.ndarray          # (n,) bool
-    station: int                 # node index of the station
+    station: int                 # node index of the station (its first entrance)
     # Edges (index 0..m-1). Undirected; one pair of nodes may have several parallel links.
     u: np.ndarray
     v: np.ndarray
@@ -91,6 +91,15 @@ class Network:
     # Buildings snap to graph nodes only, so the no-fix baseline doesn't depend on
     # which candidates happen to be in the file.
     n_graph_nodes: int = None
+    # Station entrances (node indices): every route may end at any of them. Empty
+    # = none given in the file, so the station is the single node `station`.
+    entrances: np.ndarray = field(default_factory=lambda: np.array([], dtype=int))
+    entrance_errors: list = field(default_factory=list)
+
+    @property
+    def sources(self) -> list:
+        """Where routes end: every station entrance, or the station node."""
+        return [int(i) for i in self.entrances] if len(self.entrances) else [self.station]
 
     @property
     def n_nodes(self):
@@ -150,10 +159,12 @@ def load_network(data_dir, params: Params = None, include_unverified: bool = Fal
     params = params or Params()
     data_dir = Path(data_dir)
     net = _read_graph(data_dir / "ground_graph.graphml")
-    net = prepare_network(net, load_candidates(data_dir), _read_footbridges(data_dir), params)
+    station = json.loads((data_dir / "audited_candidates.json").read_text())["station"]
+    net = prepare_network(net, load_candidates(data_dir), _read_footbridges(data_dir), params,
+                          entrances=station.get("entrances") or [])
     net.zones = _load_zones(data_dir, include_unverified)
     net.social, net.dogs = safety_scores(net, net.geoms, params)
-    net.station = _find_station(net, data_dir, params)
+    net.station = _find_station(net, station, params)
     return net
 
 
@@ -240,7 +251,7 @@ def candidate_points(c: dict) -> list:
 
 
 def prepare_network(net: Network, candidates: list, footbridges=None,
-                    params: Params = None) -> Network:
+                    params: Params = None, entrances=()) -> Network:
     """A copy of net with streets split where fixes and footbridges touch them.
 
     Real streets run 30-90 m between OSM nodes, so a crossing's curb or a dock
@@ -253,7 +264,9 @@ def prepare_network(net: Network, candidates: list, footbridges=None,
     Done once at load time, so node and edge indices stay fixed for every bundle
     and robustness draw. Existing footbridges are added here too, joined to the
     real points where their stairs land; one whose end is not within snap_tol_m
-    of a street is left out and listed in net.footbridge_errors.
+    of a street is left out and listed in net.footbridge_errors. Station
+    entrances ([lon, lat] each) are snapped the same way into net.entrances;
+    ones that don't snap are listed in net.entrance_errors.
     """
     p = params or Params()
     net = copy.copy(net)
@@ -261,7 +274,18 @@ def prepare_network(net: Network, candidates: list, footbridges=None,
         value = getattr(net, name)
         setattr(net, name, None if value is None else copy.copy(value))
     net.sigma = dict(net.sigma)
-    net.snapped, net.footbridge_errors = {}, []
+    net.snapped, net.footbridge_errors, net.entrance_errors = {}, [], []
+
+    found = []
+    for k, (lon, lat) in enumerate(entrances):
+        node = _snap_to_street(net, _utm(lon, lat), p.snap_tol_m)
+        if node is None:
+            net.entrance_errors.append(dict(
+                entrance=k, lon=lon, lat=lat,
+                reason=f"more than {p.snap_tol_m:.0f} m from any street"))
+        elif node not in found:
+            found.append(node)
+    net.entrances = np.array(found, dtype=int)
 
     for c in candidates:
         if c.get("audit_pass"):
@@ -374,10 +398,18 @@ def safety_scores(net: Network, geoms, params: Params):
     return np.maximum(social, 0), np.maximum(dogs, 0)
 
 
-def _find_station(net: Network, data_dir: Path, params: Params) -> int:
-    station = json.loads((data_dir / "audited_candidates.json").read_text())["station"]
+def _find_station(net: Network, station: dict, params: Params) -> int:
+    """The station's node: its first snapped entrance, else (with a warning) the
+    graph node nearest the station point."""
+    if len(net.entrances):
+        return int(net.entrances[0])
+    given = len(station.get("entrances") or [])
+    warnings.warn("no station entrance snapped to a street" if given else
+                  "no station entrances given: routes end at the single node nearest "
+                  "the station point")
+    n_graph = net.n_graph_nodes if net.n_graph_nodes is not None else net.n_nodes
     point = _TO_UTM.transform(station["lon"], station["lat"])
-    dist, i = net.node_tree.query(point)
+    dist, i = cKDTree(net.xy[:n_graph]).query(point)
     if dist > params.station_warn_m:
         warnings.warn(f"station is {dist:.0f} m from the nearest ground node")
     return int(i)
@@ -563,18 +595,19 @@ class CostModel:
 
         Captive and choice riders may also scoot. We then stack two copies of the
         network: a walk layer (node i) and a ride layer (node i + n). The layers only
-        touch at active docks (1.5 min to unlock), and both start at the station, so
-        one Dijkstra finds, for every home, the better of "walk all the way" and
-        "walk to a dock, then ride". Jaywalks are only counted for captive riders.
+        touch at active docks (1.5 min to unlock), and both start at every station
+        entrance at time 0, so one Dijkstra finds, for every home, the better of
+        "walk all the way" and "walk to a dock, then ride". Jaywalks are only
+        counted for captive riders.
         """
-        n, p, station = self.net.n_nodes, self.p, self.net.station
+        n, p = self.net.n_nodes, self.p
         walk = self.edge_costs(persona, time, fixes)
         k = walk.keep
         parts = [(walk.u[k], walk.v[k], walk.cost[k], walk.jaywalk[k])]
 
         docks = fixes.docks if fixes is not None else _EMPTY()
         two_layer = docks.size > 0 and persona in p.scooter_personas
-        sources = [station]
+        sources = self.net.sources                  # every station entrance, at time 0
         if two_layer:
             ride = self.edge_costs("scooter", time, fixes)
             r = ride.ride                       # quiet streets, signals, connectors only
@@ -584,7 +617,7 @@ class CostModel:
                 (docks, docks + n, np.full(docks.size, p.wait["scooter_unlock"]),
                  no_jay(docks.size)),
             ]
-            sources.append(station + n)         # riders hand the scooter back at the station
+            sources = sources + [s + n for s in sources]   # or hand the scooter back there
         u, v, w, jay = (np.concatenate(col) for col in zip(*parts))
         return shortest_tree(2 * n if two_layer else n, u, v, w, jay, sources, n_walk=n,
                              count_jaywalks=persona in p.jaywalk_count_personas,
@@ -724,7 +757,8 @@ class RouteResult:
 
 def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
                   count_jaywalks: bool = True, epsilon: float = 1e-6) -> RouteResult:
-    """Undirected Dijkstra from `sources` (the station, and its ride-layer twin).
+    """Undirected Dijkstra from `sources` (the station entrances, and their ride-layer
+    twins when the two-layer graph is on).
 
     `via_scooter` comes free from scipy: it tells us which source each node's best
     route started from. Jaywalk counts need a walk over the tree, so they are
@@ -750,7 +784,7 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
     sources = list(sources)
     dist, pred, origin = dijkstra(graph, directed=False, indices=sources,
                                   return_predecessors=True, min_only=True)
-    via_scooter = (origin[:n_walk] >= 0) & (origin[:n_walk] != sources[0])
+    via_scooter = origin[:n_walk] >= n_walk           # started at a ride-layer twin
 
     jaywalks = None
     if count_jaywalks:

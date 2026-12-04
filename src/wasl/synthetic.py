@@ -201,8 +201,10 @@ def build_city() -> City:
                      "1:12 ADA ramps, 2m protected e-scooter crossing strip.")
     funder = "NUCA / Monorail Authority"
     candidates = {
+        # One entrance, on the south side at the station node: the north side has
+        # none, which is what makes the arterial a wall (see the layout above).
         "station": dict(name="Narges Monorail Station", lat=STATION_LAT,
-                        lon=STATION_LON, radius_m=1550),
+                        lon=STATION_LON, radius_m=1550, entrances=[wgs(0, 0)]),
         "candidates": [
             cand("X-01", "crossing", "jaywalk_arterial", "HAWK Refuge Crossing - Station Axis",
                  280000, [(0, 20), (0, 80)], True, "SYNTHETIC: open curbs both sides.",
