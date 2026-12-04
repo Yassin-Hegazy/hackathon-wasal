@@ -3,11 +3,11 @@
     "mock": false,
     "mock_note": "Real engine output (not a mock).",
     "synthetic": true,
-    "generated_at": "2026-12-04T18:58:59+00:00",
+    "generated_at": "2026-12-04T20:21:26+00:00",
     "search_path": "exhaustive",
     "n_feasible": 64,
     "n_evaluated": 64,
-    "runtime_s": 73.5,
+    "runtime_s": 20.6,
     "headline_budget_egp": 750000,
     "station_name": "Narges Monorail Station",
     "lat": 30.025453,
@@ -471,6 +471,7 @@
     {
       "id": "X-01",
       "audit_pass": true,
+      "cost_egp": 280000,
       "standalone_riders": 204.2,
       "standalone_J": 280.5,
       "swap_J": 339.5,
@@ -480,6 +481,7 @@
     {
       "id": "X-02",
       "audit_pass": true,
+      "cost_egp": 280000,
       "standalone_riders": 83.7,
       "standalone_J": 96.1,
       "swap_J": 97.7,
@@ -489,6 +491,7 @@
     {
       "id": "X-03",
       "audit_pass": true,
+      "cost_egp": 280000,
       "standalone_riders": 74.8,
       "standalone_J": 84.3,
       "swap_J": 86.0,
@@ -497,6 +500,7 @@
     },
     {
       "id": "X-04",
+      "cost_egp": null,
       "standalone_riders": null,
       "standalone_J": null,
       "swap_J": null,
@@ -506,6 +510,7 @@
     },
     {
       "id": "X-05",
+      "cost_egp": null,
       "standalone_riders": null,
       "standalone_J": null,
       "swap_J": null,
