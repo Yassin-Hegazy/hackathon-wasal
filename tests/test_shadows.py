@@ -248,3 +248,34 @@ def test_band_names():
     bands = Params().bands
     assert [band_name(s, bands) for s in (10, 8, 7, 5, 4, 2, 1, 0)] == [
         "safe", "safe", "risk", "risk", "danger", "danger", "grave_danger", "grave_danger"]
+
+
+# --- timing ----------------------------------------------------------------------------
+
+from real_size import WALK_GRAPH  # noqa: E402
+
+
+@pytest.mark.skipif(not WALK_GRAPH.exists(), reason="data/processed/walk_graph.graphml missing")
+def test_timing_shadows_real_size(tmp_path, capsys):
+    # The real OSM walk graph with ~7,255 fake 10 x 10 m buildings of random heights.
+    # Shade is computed once per run; a cache is only worth it above ~30 s.
+    import time
+    import warnings
+    from real_size import real_size_city
+    from wasl.graph import load_network
+    from wasl.shadows import compute_shade
+    buildings = real_size_city(tmp_path)
+    buildings["height_m"] = np.random.default_rng(5).uniform(3, 60, len(buildings))
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore")                       # fake data: snap warnings
+        net = load_network(tmp_path)
+    start = time.perf_counter()
+    sigma, shadows, _ = compute_shade(net.geoms, net.highway, buildings,
+                                      STATION_LAT, STATION_LON)
+    seconds = time.perf_counter() - start
+    street = ~net.is_crossing
+    means = ", ".join(f"{t} {s[street].mean():.3f}" for t, s in sigma.items())
+    with capsys.disabled():
+        print(f"\n[timing] shadows real size ({net.n_edges} edges, {len(buildings)} buildings, "
+              f"3 times): {seconds:.1f} s\n  mean street sigma: {means}")
+    assert all(((s >= 0) & (s <= 1)).all() for s in sigma.values())
