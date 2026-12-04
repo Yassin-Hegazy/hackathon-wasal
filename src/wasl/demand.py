@@ -55,6 +55,7 @@ import warnings
 import weakref
 
 import numpy as np
+from scipy.spatial import cKDTree
 from scipy.special import expit
 
 from wasl.graph import CRS, CostModel, Network, RouteResult, clean_id
@@ -110,7 +111,10 @@ def assign_buildings(net: Network, buildings, params: Params = None) -> Assignme
     b = buildings.to_crs(CRS)
     centroid = b.geometry.centroid
     pts = np.column_stack([centroid.x, centroid.y])
-    access_m, node = net.node_tree.query(pts)
+    # Graph nodes only: the split points prepare_network adds for candidates would
+    # otherwise move buildings' exits, and the baseline with them.
+    n_graph = net.n_graph_nodes if net.n_graph_nodes is not None else net.n_nodes
+    access_m, node = cKDTree(net.xy[:n_graph]).query(pts)
     exit_node, exit_m = node[:, None].copy(), access_m[:, None].copy()
 
     if "compound_id" in b.columns:

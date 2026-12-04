@@ -31,6 +31,7 @@ persona*: the jaywalk for a captive rider, the footbridge for a choice rider.
 All the numbers live in params.py.
 """
 
+import copy
 from dataclasses import dataclass, field
 from pathlib import Path
 import json
@@ -42,7 +43,8 @@ import numpy as np
 from pyproj import Transformer
 from scipy.spatial import cKDTree
 from shapely import STRtree, wkt
-from shapely.geometry import LineString
+from shapely.geometry import LineString, Point
+from shapely.ops import substring
 
 from wasl.params import BLOCK, Params
 
@@ -81,6 +83,14 @@ class Network:
     zones: gpd.GeoDataFrame = None   # safety zones in use, to score new edges
     edge_tree: STRtree = field(default=None, repr=False)
     node_tree: cKDTree = field(default=None, repr=False)
+    # Filled by prepare_network: the node each snapped point landed on, keyed by
+    # rounded (lon, lat), and footbridges that could not be placed (with why).
+    snapped: dict = field(default_factory=dict)
+    footbridge_errors: list = field(default_factory=list)
+    # Nodes 0..n_graph_nodes-1 come from the graph file; split nodes follow.
+    # Buildings snap to graph nodes only, so the no-fix baseline doesn't depend on
+    # which candidates happen to be in the file.
+    n_graph_nodes: int = None
 
     @property
     def n_nodes(self):
@@ -131,13 +141,25 @@ def _clean_edge(data: dict) -> dict:
 def load_network(data_dir, params: Params = None, include_unverified: bool = False) -> Network:
     """Read Teammate 1's contract files into a Network.
 
-    Steps: coerce graphml strings to real types, make the graph undirected, add
-    existing footbridges, score every edge for social/dog safety, and find the
-    station node. Parallel links are all kept (see the module docstring).
+    Steps: coerce graphml strings to real types and make the graph undirected
+    (_read_graph); split streets where the audited candidates and the existing
+    footbridges touch them, and add the footbridges (prepare_network); score every
+    edge for social/dog safety; find the station node. Parallel links are all kept
+    (see the module docstring).
     """
     params = params or Params()
     data_dir = Path(data_dir)
-    g = nx.read_graphml(data_dir / "ground_graph.graphml", force_multigraph=True)
+    net = _read_graph(data_dir / "ground_graph.graphml")
+    net = prepare_network(net, load_candidates(data_dir), _read_footbridges(data_dir), params)
+    net.zones = _load_zones(data_dir, include_unverified)
+    net.social, net.dogs = safety_scores(net, net.geoms, params)
+    net.station = _find_station(net, data_dir, params)
+    return net
+
+
+def _read_graph(path: Path) -> Network:
+    """The street graph alone: no footbridges, no safety scores, no station yet."""
+    g = nx.read_graphml(path, force_multigraph=True)
 
     # --- nodes ---------------------------------------------------------------
     node_ids = list(g.nodes)
@@ -153,41 +175,19 @@ def load_network(data_dir, params: Params = None, include_unverified: bool = Fal
     # OSMnx stores a two-way street twice (a->b and b->a). Drop that mirror copy,
     # but keep links that really differ, e.g. a jaywalk under a footbridge.
     edges, seen = [], set()
-
-    def add(d, i, j):
-        twin = (min(i, j), max(i, j), round(d["length"], 1), d["crossing_type"],
-                d["sidewalk_quality"], d["is_stairs"], d["lts"])
-        if twin not in seen:
-            seen.add(twin)
-            edges.append({**d, "u": i, "v": j})
-
     for a, b, data in g.edges(data=True):
         i, j = index[a], index[b]
         if i == j:
             continue                                   # self-loops never help routing
         d = _clean_edge(data)
+        twin = (min(i, j), max(i, j), round(d["length"], 1), d["crossing_type"],
+                d["sidewalk_quality"], d["is_stairs"], d["lts"])
+        if twin in seen:
+            continue
+        seen.add(twin)
         d["geometry"] = (wkt.loads(data["geometry"]) if "geometry" in data
                          else LineString([xy[i], xy[j]]))
-        add(d, i, j)
-
-    # --- existing footbridges become baseline crossing edges -------------------
-    tree = cKDTree(xy)
-    bridges_path = data_dir / "existing_overpasses.gpkg"
-    if bridges_path.exists():
-        for row in gpd.read_file(bridges_path).to_crs(CRS).itertuples():
-            ends = [row.geometry.coords[0], row.geometry.coords[-1]]
-            (d1, i), (d2, j) = (tree.query(p) for p in ends)
-            if max(d1, d2) > params.snap_tol_m:
-                warnings.warn(f"footbridge {row.overpass_id}: an end is "
-                              f"{max(d1, d2):.0f} m from the nearest node")
-            stairs = _to_bool(getattr(row, "is_stairs", True))
-            d = {**_DEFAULTS, "length": row.geometry.length,
-                 "highway": "footway", "lts": 1, "is_arterial": False,
-                 "is_stairs": stairs,
-                 "sidewalk_quality": "stairs_blocked" if stairs else "continuous",
-                 "is_crossing": True, "crossing_type": "footbridge",
-                 "crossing_width_m": row.geometry.length, "geometry": row.geometry}
-            add(d, int(i), int(j))
+        edges.append({**d, "u": i, "v": j})
 
     col = lambda k, dtype=None: np.array([e[k] for e in edges], dtype=dtype)
     length = col("length", float)
@@ -196,9 +196,7 @@ def load_network(data_dir, params: Params = None, include_unverified: bool = Fal
     # Crossing links are walked curb to curb, so use the measured width when we have it.
     walked = np.where(is_crossing & (width > 0), width, length)
     geoms = [e["geometry"] for e in edges]
-
-    zones = _load_zones(data_dir, include_unverified)
-    net = Network(
+    return Network(
         node_ids=node_ids, xy=xy, is_gate=is_gate, station=-1,
         u=col("u", int), v=col("v", int), length=walked, lts=col("lts", int),
         is_arterial=col("is_arterial", bool), is_stairs=col("is_stairs", bool),
@@ -206,12 +204,145 @@ def load_network(data_dir, params: Params = None, include_unverified: bool = Fal
         crossing_type=col("crossing_type", object),
         social=None, dogs=None,
         sigma={t: col(k, float) for t, k in _SIGMA_KEYS.items()},
-        geoms=geoms, gate_compound=gate_compound, zones=zones,
-        edge_tree=STRtree(geoms), node_tree=tree,
+        geoms=geoms, gate_compound=gate_compound,
+        edge_tree=STRtree(geoms), node_tree=cKDTree(xy), n_graph_nodes=len(node_ids),
     )
-    net.social, net.dogs = safety_scores(net, geoms, params)
-    net.station = _find_station(net, data_dir, params)
+
+
+def _read_footbridges(data_dir: Path):
+    path = data_dir / "existing_overpasses.gpkg"
+    return gpd.read_file(path).to_crs(CRS) if path.exists() else None
+
+
+# ---------------------------------------------------------------------------
+# Snapping points to streets: split the street there, once, at load time
+# ---------------------------------------------------------------------------
+
+_EDGE_ARRAYS = ("u", "v", "length", "lts", "is_arterial", "is_stairs", "sidewalk",
+                "is_crossing", "crossing_type")
+_ON_NODE_M = 1.0          # a point this close to an existing node just uses that node
+
+
+def _point_key(lon, lat) -> tuple:
+    return (round(float(lon), 7), round(float(lat), 7))
+
+
+def candidate_points(c: dict) -> list:
+    """[lon, lat] points of a candidate that must land on a street node:
+    crossing ends, a dock and its connector's ends. Lines along a street (shade,
+    sidewalk) are matched to whole edges instead, so they need none."""
+    cat, line = c["category"], c.get("coords_wgs84") or []
+    if cat == "crossing":
+        return [line[0], line[-1]] if line else []
+    if cat == "micromobility":
+        return [[c["lon"], c["lat"]]] + ([line[0], line[-1]] if len(line) >= 2 else [])
+    return []
+
+
+def prepare_network(net: Network, candidates: list, footbridges=None,
+                    params: Params = None) -> Network:
+    """A copy of net with streets split where fixes and footbridges touch them.
+
+    Real streets run 30-90 m between OSM nodes, so a crossing's curb or a dock
+    is usually mid-block: snapping it to the nearest NODE would move it, or miss.
+    Instead each point goes to the nearest street EDGE within snap_tol_m. If that
+    spot is more than 1 m from an existing node, the edge is split there: both
+    halves keep every attribute, with the length shared in proportion. Crossing
+    links are never split (half a jaywalk would count as two).
+
+    Done once at load time, so node and edge indices stay fixed for every bundle
+    and robustness draw. Existing footbridges are added here too, joined to the
+    real points where their stairs land; one whose end is not within snap_tol_m
+    of a street is left out and listed in net.footbridge_errors.
+    """
+    p = params or Params()
+    net = copy.copy(net)
+    for name in _EDGE_ARRAYS + ("xy", "is_gate", "node_ids", "geoms", "gate_compound"):
+        value = getattr(net, name)
+        setattr(net, name, None if value is None else copy.copy(value))
+    net.sigma = dict(net.sigma)
+    net.snapped, net.footbridge_errors = {}, []
+
+    for c in candidates:
+        if c.get("audit_pass"):
+            for lon, lat in candidate_points(c):
+                node = _snap_to_street(net, _utm(lon, lat), p.snap_tol_m)
+                if node is not None:
+                    net.snapped[_point_key(lon, lat)] = node
+    if footbridges is not None:
+        for row in footbridges.itertuples():
+            _add_footbridge(net, row, p)
+
+    net.edge_tree, net.node_tree = STRtree(net.geoms), cKDTree(net.xy)
     return net
+
+
+def _snap_to_street(net: Network, xy, tol: float):
+    """Node index where point xy meets the nearest street, splitting it if needed.
+    None if no street (non-crossing edge) is within tol meters."""
+    street = np.flatnonzero(~net.is_crossing)
+    pt = Point(xy)
+    hit = STRtree([net.geoms[k] for k in street]).query_nearest(pt, max_distance=tol)
+    if len(hit) == 0:
+        return None
+    e = int(street[hit[0]])
+    geom = net.geoms[e]
+    at = geom.project(pt)
+    spot = np.array(geom.interpolate(at).coords[0])
+    dist, near = cKDTree(net.xy).query(spot)
+    if dist <= _ON_NODE_M:
+        return int(near)
+    a, b = int(net.u[e]), int(net.v[e])
+    if np.hypot(*(np.array(geom.coords[0]) - net.xy[a])) > \
+            np.hypot(*(np.array(geom.coords[0]) - net.xy[b])):
+        a, b = b, a                                  # the geometry runs b -> a
+    return _split_edge(net, e, at, spot, a, b)
+
+
+def _split_edge(net: Network, e: int, at: float, spot, a: int, b: int) -> int:
+    """Split edge e (a -> b along its geometry) at `at` meters; return the new node."""
+    k = len(net.node_ids)
+    net.node_ids.append(f"split-{k}")
+    net.xy = np.vstack([net.xy, spot])
+    net.is_gate = np.append(net.is_gate, False)
+    if net.gate_compound is not None:
+        net.gate_compound = np.append(net.gate_compound, "")
+
+    geom, total = net.geoms[e], net.geoms[e].length
+    first, second = substring(geom, 0, at), substring(geom, at, total)
+    full_length = net.length[e]
+    for name in _EDGE_ARRAYS:                        # the second half copies every attribute
+        arr = getattr(net, name)
+        setattr(net, name, np.append(arr, arr[e:e + 1]))
+    net.sigma = {t: np.append(v, v[e]) for t, v in net.sigma.items()}
+    net.u[e], net.v[e], net.length[e] = a, k, full_length * first.length / total
+    net.u[-1], net.v[-1], net.length[-1] = k, b, full_length * second.length / total
+    net.geoms[e] = first
+    net.geoms.append(second)
+    return k
+
+
+def _add_footbridge(net: Network, row, p: Params) -> None:
+    """Add one existing footbridge between the streets its two ends land on."""
+    geom = row.geometry
+    fid = getattr(row, "overpass_id", "?")
+    ends = [_snap_to_street(net, xy, p.snap_tol_m) for xy in (geom.coords[0], geom.coords[-1])]
+    if None in ends:
+        net.footbridge_errors.append(dict(
+            id=fid, reason=f"an end is more than {p.snap_tol_m:.0f} m from any street"))
+        return
+    if ends[0] == ends[1]:
+        net.footbridge_errors.append(dict(id=fid, reason="both ends land on the same node"))
+        return
+    stairs = _to_bool(getattr(row, "is_stairs", True))
+    values = dict(u=ends[0], v=ends[1], length=geom.length, lts=1, is_arterial=False,
+                  is_stairs=stairs, sidewalk="stairs_blocked" if stairs else "continuous",
+                  is_crossing=True, crossing_type="footbridge")
+    for name in _EDGE_ARRAYS:
+        arr = getattr(net, name)
+        setattr(net, name, np.append(arr, np.array([values[name]], dtype=arr.dtype)))
+    net.sigma = {t: np.append(v, 0.0) for t, v in net.sigma.items()}
+    net.geoms.append(geom)
 
 
 def _load_zones(data_dir: Path, include_unverified: bool):
@@ -483,6 +614,10 @@ def _utm(lon, lat):
 
 
 def _snap_node(net: Network, lon, lat, tol):
+    """The node prepare_network put this point on; else the nearest node within tol."""
+    known = net.snapped.get(_point_key(lon, lat))
+    if known is not None:
+        return known
     dist, i = net.node_tree.query(_utm(lon, lat))
     return int(i) if dist <= tol else None
 

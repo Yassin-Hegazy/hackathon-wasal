@@ -46,7 +46,7 @@ Optional edge attributes:
 
 ### 3. `existing_overpasses.gpkg` (`EPSG:32636`)
 All existing pedestrian bridges / Monorail station concourses so Teammate 2 includes them as existing baseline links and never duplicates them.
-Put them **here only, not in the graph**: the loader adds each one as a `footbridge` crossing edge, snapping both ends to the nearest graph nodes.
+Put them **here only, not in the graph**: the loader adds each one as a `footbridge` crossing edge between the points where its two ends meet the street (see *Snapping* below). A footbridge with an end more than `15 m` from any street is left out and reported, never linked to a far-off node.
 Columns: `overpass_id` (`str`), `kind` (`str`), `is_stairs` (`bool`; stairs block wheelchairs), `geometry` (`LineString`, one end on each side).
 
 ### 3b. `safety_zones.gpkg` (`EPSG:32636`)
@@ -94,9 +94,11 @@ Human-verified candidate interventions audited against **Google Satellite + YouT
 Categories: `"crossing"` | `"shade"` | `"sidewalk"` | `"micromobility"`.
 
 Candidate geometry (all coordinates `[lon, lat]`, WGS84):
-- `crossing`: `coords_wgs84` is the curb-to-curb line, one point on each curb. Each end must be within `15 m` of a graph node.
+- `crossing`: `coords_wgs84` is the curb-to-curb line, one point on each curb. Each end must be within `15 m` of a street.
 - `shade` / `sidewalk`: `coords_wgs84` is a line along the improved street. Street edges with most of their length within `15 m` of it are upgraded.
-- `micromobility`: `lat`/`lon` is the dock (within `15 m` of a graph node). `coords_wgs84` is the protected connector line the dock comes with: its two ends must each be within `15 m` of a graph node, and it becomes one new **scooter-only** link (LTS 2, length = the line's length). Existing streets are never upgraded, so it may run along an arterial.
+- `micromobility`: `lat`/`lon` is the dock (within `15 m` of a street). `coords_wgs84` is the protected connector line the dock comes with: its two ends must each be within `15 m` of a street, and it becomes one new **scooter-only** link (LTS 2, length = the line's length). Existing streets are never upgraded, so it may run along an arterial.
+
+**Snapping.** Every point above (crossing ends, docks, connector ends, footbridge ends) goes to the nearest street edge within `15 m`, not the nearest node: real OSM nodes are often 30–90 m apart. If that spot is more than `1 m` from a node, the loader splits the street there (both halves keep every attribute; lengths in proportion). Crossing links are never split. Buildings still join the network at the nearest node of the graph file itself, so the no-fix baseline doesn't depend on the candidates.
 
 Only candidates with `"audit_pass": true` are ever used by the engine.
 Sites with `"audit_pass": false` stay in the file with their rejection reason (`audit_evidence`) so we can transparently show judges what was audited and excluded!
