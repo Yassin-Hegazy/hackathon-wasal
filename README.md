@@ -1,37 +1,83 @@
 # WASL | وصل
+**4D Geospatial Infrastructure & Last-Mile Synergy Optimizer for Greater Cairo**  
+*GIW26 Geospatial Innovation Hackathon — Track 1: Improving Urban Mobility in Greater Cairo*
 
-Budget-constrained urban connectivity optimizer for Greater Cairo (Track 1: Urban Mobility).
+---
 
-WASL searches combinations of small physical interventions (crossings, shade, micro-mobility docks) around a single transit station and finds the bundle that unlocks the most transit access for a given EGP budget. The core claim: because barriers occur in series, joint bundle optimization outperforms ranking interventions independently under the same budget.
+## 1. The Problem
+Egypt has invested billions in Greater Cairo’s transit backbone — Metro Lines 1–4, New Cairo Monorail, LRT, and Ring Road BRT — yet **hundreds of thousands of nearby residents remain cut off in the last 600–2,000 meters**.
 
-## Pipeline
+In real Cairo, this breakdown happens in two ways:
+- **Hard Physical Walls:** Locked compound perimeters, fenced railway tracks, canals, and expressway medians force genuine **1–2 km detours** for stations sitting just 250m away.
+- **Hostile, Discontinuous Streets:** On open arterials, captive commuters risk their lives jaywalking across 80 km/h traffic — while car/Uber owners, families, elderly/wheelchair users, and e-scooter riders refuse to cross at all. Existing sidewalks are broken up by parked cars, shop encroachments, steep garage ramps with fast-exiting vehicles, zero afternoon shade, and unlit night corridors.
 
-| Stage | What it produces | Where |
-|---|---|---|
-| 1. Data | Pedestrian graph (OSM), building heights (GlobalBuildingAtlas), population (WorldPop) clipped to the catchment | `data/`, `scripts/` |
-| 2. Graph | Walk network with edge costs: distance, sun exposure, crossing risk | `src/wasl/` |
-| 3. Interventions | 12–18 candidate fixes, each with a cost and a graph edit | `src/wasl/` |
-| 4. Demand | Mode-shift model: generalized access time → probability of choosing transit | `src/wasl/` |
-| 5. Optimizer | Best bundle per budget tier; baselines (standalone ranking, marginal greedy); ±25% sensitivity | `src/wasl/`, `scripts/` |
-| 6. Demo | Map with budget slider, before/after catchment | `web/` |
+Instead of building another navigation app for a broken city, **WASL optimizes the city itself** — discovering the exact **0.1% last-mile infrastructure bundle** that unlocks the other **99.9%** of Cairo’s transit investment.
 
-## Setup
+---
+
+## 2. City-Wide Vision + Deep Verified Pilot
+WASL is designed as a **repeatable geospatial engine for all of Greater Cairo**, running on standardized city-wide data (**GlobalBuildingAtlas 3D covering Greater Cairo & Giza**, OpenStreetMap, WorldPop, and public transit routes) across all 150+ transit nodes in both urban typologies:
+- **Car-Centric New Towns** *(5th Settlement, Sheikh Zayed, 6th of October)*: wide multi-lane highways, walled compounds, extreme afternoon sun, and unsafe e-bike gaps.
+- **Dense Older Districts** *(Maadi, Nasr City, Heliopolis, Dokki, Shubra)*: blocked/uneven sidewalks, garage-ramp conflicts, and fenced rail walls.
+
+For GIW26, we execute a **deep, ground-truth-audited pilot** around:
+- **Pilot Station:** **Narges Monorail Station** (`30.025453, 31.459884`, South Teseen Street, New Cairo)
+- **Study Radius:** `1.5–1.8 km` (`EPSG:32636` — WGS 84 / UTM Zone 36N)
+
+---
+
+## 3. Four Cairo-Real, Safety-First Intervention Types
+WASL scores every street segment on **walk time, solar exposure, sidewalk continuity, and Level of Traffic Stress (`LTS 1–4`)**, then deploys budget *only* onto high-flow bottleneck links:
+
+1. **Safe Perpendicular Crossings & Hard-Wall Links:** Signalized HAWK refuge crossings, 1:12 ADA ramps, and compound/station pedestrian gates — simultaneously **cutting lethal jaywalking exposure** for captive commuters and **unlocking trapped neighborhoods** for choice riders.
+2. **Smart 3D Shade & Night Lighting:** Using **GlobalBuildingAtlas 3D building heights + Cairo sun angles**, places **drought-tolerant urban trees** (where verge space allows) and **modular umbrellas / solar-powered shade canopies** (on tight station approaches) *only* on high-flow exposed bottlenecks — with canopy solar panels powering **nighttime LED lighting**.
+3. **Continuous Safe Sidewalk Retrofits:** On the top 2–3 station spine streets, deploys **anti-parking bollards**, **continuous level walkways across garage ramps** (acting as raised speed tables forcing exiting cars to slow and yield), and clear shop-frontage setbacks.
+4. **Safe LTS Micro-Mobility Networks (`800m–2.5km`):** Applies **Level of Traffic Stress (`LTS 1–4`)** safety filtering so e-bikes and scooters are **never dumped onto 80 km/h highways**. Routes micro-mobility on quiet internal streets (`LTS 1–2`) and *only* unlocks docks when paired with low-cost **protected pinch-point connectors/delineators and safe crossings**.
+
+---
+
+## 4. Core Technical & Engineering Differentiators
+
+1. **Exhaustive Corridor Audit & Proof of Optimality (Zero Blind Auto-Pins):**
+   - Strictly separates ground-level streets from **elevated Monorail viaducts, existing pedestrian overpasses, and construction zones** so we never propose duplicate or impossible crossings.
+   - Sweeps **every ~150–160m strictly perpendicular (`90°`)** along South Teseen & compound perimeters, verifies every candidate against **Google Satellite + recent YouTube driving videos + Colab street-level depth/heightmap detection**, and ranks **all feasible sites** to prove mathematically there is no better crossing location.
+2. **Intervention Complementarity (`1 + 1 = 3` Proven Live):**
+   - Because Cairo’s barriers act **in series**, joint bundle optimization under a nonlinear **mode-shift + crash-risk** objective beats conventional independent ranking under the exact same EGP budget (verified under `±25%` cost/demand sensitivity).
+3. **4D Time-of-Day Shadows & Inclusive Personas:**
+   - Evaluates real moving 3D shadows & street safety across **`8:00 AM` → `1:30 PM` (peak heat) → `7:30 PM` (night lighting)** and three personas (**`Standard`**, **`Elderly / Wheelchair`**, **`Evening Female`**).
+4. **Pareto Budget "Knee" & Grounded Cairo Business Model:**
+   - Pinpoints optimal spend before diminishing returns, benchmarks **EGP per unlocked daily rider** against new station construction, and pairs every recommended fix with a **Civil Spec, CAPEX, EGP Payback, CO₂ savings, and B2B buyer** (developers/compounds/universities like GUC/GIU, micro-mobility operators like Rabbit/Baddel, and NUCA/transit authorities).
+
+---
+
+## 5. Team Structure & Documentation
+Read these before writing any code:
+- **[`WORK_SPLIT.md`](WORK_SPLIT.md)** — Clean ownership, tasks, and QA pass tests for **3 teammates**
+- **[`ROADMAP.md`](ROADMAP.md)** — Hour-by-hour sprint schedule & sync gates through submission
+- **[`docs/DATA_CONTRACTS.md`](docs/DATA_CONTRACTS.md)** — Exact file schemas connecting Teammate 1 → Teammate 2 → Teammate 3
+- **[`docs/VISUAL_AND_COLAB_GUIDE.md`](docs/VISUAL_AND_COLAB_GUIDE.md)** — Google Colab metric heightmap / 3D splatting guide + architectural Before/After render prompts
+- **[`docs/SURVEY_AND_VIDEO.md`](docs/SURVEY_AND_VIDEO.md)** — 5-question Cairo commuter survey + 10-minute GIW26 video structure
+- **[`data/README.md`](data/README.md)** — Data sources, GlobalBuildingAtlas clipping, manual building entry, and licensing
+
+---
+
+## 6. Setup
 
 ```bash
 python -m venv .venv
-source .venv/bin/activate        # Windows: .venv\Scripts\activate
+source .venv/bin/activate        # Windows PowerShell: .venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 pip install -e .
 ```
 
-Raw and processed data are not committed. See `data/README.md` for sources and licences.
+## 7. Repository Layout
 
-## Repository layout
-
-```
-data/        raw and processed data (git-ignored), sources documented in data/README.md
-src/wasl/    Python package: graph, interventions, demand model, optimizer
-scripts/     entry points: fetch data, build graph, run optimization, export for web
-web/         interactive map (MapLibre GL / deck.gl)
-docs/        pitch material, figures, method notes
+```text
+data/              raw & processed geospatial files (git-ignored); see data/README.md
+src/wasl/          core Python package (graph, 4D shadows, demand, complementarity optimizer)
+scripts/           reproducible CLI entry points for each pipeline stage
+web/               clean interactive showcase (built from Teammate 2's JSON contract)
+colab/             Google Colab notebooks (metric depth/heightmap + optional 3D Gaussian Splat)
+docs/              contracts, survey, visual prompts, video storyboard, exported figures
+tests/             unit & sanity checks for graph cleanliness, optimality, and robustness
 ```

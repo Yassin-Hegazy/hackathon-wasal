@@ -14,7 +14,17 @@ data/processed/*
 *.tif
 *.gpkg
 *.parquet
+*.osm
 *.osm.pbf
+*.shp
+*.shx
+*.dbf
+*.prj
+*.cpg
+*.qmd
+*.zip
+*.mp4
+*.mov
 cache/
 
 # Web
