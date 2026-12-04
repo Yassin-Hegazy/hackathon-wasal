@@ -310,7 +310,8 @@ def test_rejected_sites_without_costs_change_nothing(data, tmp_path, monkeypatch
                         lambda: _city_with({"X-04": None, "X-05": "missing"}))
     out = tmp_path / "r.json"
     assert script.main(["--synthetic", "--draws", "3", "--cost-draws", "50",
-                        "--metric-draws", "200", "--out", str(out)]) == 0
+                        "--metric-draws", "200", "--out", str(out),
+                        "--streets-out", str(tmp_path / "streets.geojson")]) == 0
     got = json.loads(out.read_text(encoding="utf-8"))
     for key in data:
         if key not in ("meta", "candidates"):

@@ -103,7 +103,8 @@ def test_allow_data_gaps_excludes_bad_costs_and_accepts_numeric_strings(tmp_path
     data_dir = write_data(tmp_path / "data", {"X-02": None, "SH-01": "180000"})
     out = tmp_path / "x.json"
     proc = _run("--data-dir", str(data_dir), "--allow-data-gaps", "--draws", "1",
-                "--cost-draws", "20", "--metric-draws", "20", "--out", str(out))
+                "--cost-draws", "20", "--metric-draws", "20", "--out", str(out),
+                "--streets-out", str(tmp_path / "streets.geojson"))
     assert proc.returncode == 0, proc.stderr
     d = json.loads(out.read_text(encoding="utf-8"))
     assert d["snap_failures"] == [dict(id="X-02", category="crossing",
