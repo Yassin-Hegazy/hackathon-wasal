@@ -47,55 +47,60 @@ OSM maps one unsignalised crossing of South 90th. People cross it all along. `02
 
 ## Results (web/data/wasl_results.json)
 
-| Budget | WASL picks | New daily riders | Same as one-at-a-time? |
-|---:|---|---:|---|
-| 1 M | M-02 | 209 | no: one-at-a-time gets 155 (WASL +34 %) |
-| 2 M | M-02, M-04 | 390 | no: one-at-a-time gets 364 (+7 %) |
-| **3 M (knee)** | M-01, M-02, M-04 | **545** | yes |
-| 5 M (headline) | SW-04, M-01–M-04 | 607 | yes |
-| 7.5 M | SW-02, SW-03, M-01–M-04 | 627 | yes |
-| 10 M | SH-02, SW-02, SW-03, M-01–M-04 | 647 | yes |
+| Budget | WASL picks | New daily riders | One-at-a-time gets | WASL edge |
+|---:|---|---:|---:|---:|
+| 1 M | M-02 | 209 | 174 (M-11) | **+20 %** |
+| 2 M | M-02, M-05 | 405 | 327 (M-01, M-11) | **+24 %** |
+| 3 M | M-02, M-04, M-05 | 585 | 536 | +9 % |
+| **5 M (headline)** | M-01, M-02, M-04, M-05, M-11 | **861** | 861 | tie |
+| 7.5 M (knee) | + M-03, M-06, M-10 | 1,046 | 1,046 | tie |
+| 10 M | + SW-04, M-09 | 1,074 | 1,074 | tie |
 
-*Rerun 2026-12-05 evening: the engine now scores each scooter connector along its saved street path
-(`connector_wgs84`), not the straight line between its ends. The straight line cut across blocks and was about half as
-long (M-04: 1.02 km straight vs 1.86 km on the street), so the shipped figures (340 / 910 / 1,040) were too high.
-Same docks win at the knee; 3 M gives ~90 % of the 5 M gain for 54 % of the spend.*
+*Rerun 2026-12-05 evening, two changes:*
+1. *The engine scores each scooter connector along its saved street path (`connector_wgs84`), not the straight line
+   between its ends (a ChatGPT audit found this; regression test `test_dock_connector_is_scored_along_its_street_path`).
+   The straight line was about half as long, so the first figures (340 / 910 / 1,040) were too high.*
+2. *Wider dock search (17:00). Dock sites were the 4 k-means centres of the far homes; now the sweep also runs k = 8
+   and 12 and keeps every centre at least 350 m from the ones already kept: 7 more sites (M-05 to M-11). Each got a
+   satellite crop and an audit note; M-07 (compound gate beside the arterial, 330 m of its connector on arterials) and
+   M-08 (South 90th frontage, likely the next station's catchment) are rejected. 33 of 36 candidates pass. M-01 to
+   M-04 are the shipped sites, kept as they were: the current sweep no longer reproduces them exactly (its inputs
+   changed since), so the new sites are appended to the shipped list rather than re-sweeping everything.*
 
 Baseline: 975 daily riders. 16.9% of commuters reach the station within 15 minutes at 08:00, 8.6% at 13:30, and 0.5% of wheelchair users.
+At 5 M: 37.0% at 08:00, 18.0% at 13:30.
 
 **What this says about Narges:**
 
 1. **The road isn't the barrier here. Distance is.**
    - The station lands on both sides of South 90th, so no one needs to cross it to get in.
    - The best crossing, X-06 under the station (step-free instead of the stairs), unlocks about 15 riders. The other eight unlock none.
-   - Scooter docks with protected connectors reach the homes 1–2 km out: three docks add about 545 riders (+56 % on 975) for EGP 2.62 M.
-2. **Little synergy at Narges.**
-   - Each dock serves its own cluster of homes, so from 3 M up buying the best fix one at a time ties WASL. At 1 M and 2 M WASL wins (+34 %, +7 %): the best rider-per-pound fix isn't the best use of a small budget.
-   - The "WASL beats the simple rule" story from the synthetic city doesn't hold on this station. It needs a station where a crossing and a dock are in series: a dock on the far side of an arterial from every entrance. We should say that plainly.
-3. **The pick is stable.**
-   - Every demand input ±25 %, 50 worlds: the same bundle in 100 % of them at 3 M and 98 % at 5 M.
-   - Every price ±25 %: the exact bundle holds in 93 % of draws at 3 M and 33 % at 5 M. The docks are always in it; the 5th fix swaps.
+   - Scooter docks with protected connectors reach the homes 1–2 km out: five docks add about 861 riders (+88 % on 975) for EGP 4.22 M.
+2. **Docks compete, so the joint search matters at small budgets.**
+   - Neighbouring docks share some homes: the 5 M docks add up to 59 riders fewer together than alone. One-at-a-time
+     ranking by riders per pound picks the cheapest good dock first and then can't fit the best pair; WASL scores
+     whole bundles and wins by 20–24 % at 1–2 M.
+   - From 5 M up there is room for every good dock, and the two methods tie.
+   - The "crossing and dock in series" synergy from the synthetic city doesn't show up here (best pair +16 riders,
+     `docs/TRANSIT_SCENARIO.md`). We say that plainly.
+3. **The 5 M pick is stable.**
+   - Every demand input ±25 %, 50 worlds: the same 5 docks in 100 % of them (62 % at 1 M, 58 % at 3 M; WASL ≥ one-at-a-time in all of them up to 3 M).
+   - Every price ±25 %, 1,000 draws: the exact bundle holds in 99.7 % at 5 M (34.6 % at 3 M, where several docks cost about the same).
 
 ## Business case (bottom-up, each site priced from its own measured bill)
-
-At the 3 M knee:
-
-| Measure | Value |
-|---|---|
-| Capex | EGP 2.62 M |
-| Operator discounted payback | 1.05 years |
-| Social benefit per pound (10 y) | 15.4× |
-| Cost per new daily rider | EGP 4,809 |
-| CO2 avoided | 318 t / year |
-| Monorail's own capital cost per design rider | EGP 408,750 |
 
 At the 5 M headline:
 
 | Measure | Value |
 |---|---|
-| Capex | EGP 4.82 M |
-| Operator payback | 1.0 year |
-| Social benefit per pound (10 y) | 16.2× |
+| Capex | EGP 4.22 M |
+| Operator discounted payback | 1.07 years |
+| Social benefit per pound (10 y) | 15.1× |
+| Cost per new daily rider | EGP 4,904 |
+| CO2 avoided | 502 t / year |
+| Monorail's own capital cost per design rider | EGP 408,750 |
+
+Smaller tiers pay back a little faster (1 M: 0.96 y, 3 M: 1.09 y); 7.5 M takes 1.6 years and 10 M 2.1 years.
 
 **Read these with the main risk in mind.** Nearly all the riders come from the scooter persona: the model's riders who would ride a shared e-scooter on LTS 1–2 streets. It assumes the operator keeps scooters at the dock, the fare is affordable, and people ride daily. None of this is measured at Narges.
 

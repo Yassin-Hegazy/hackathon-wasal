@@ -2,33 +2,33 @@
 
 # WASL headline numbers (Gate 2)
 
-From `web/data/wasl_results.json`, generated 2026-12-05T14:26:00+00:00, 4993 buildings, 17,488 commuters, search local_search (148 bundles scored).
+From `web/data/wasl_results.json`, generated 2026-12-05T14:43:57+00:00, 4993 buildings, 17,488 commuters, search local_search (191 bundles scored).
 
 | Number | Value | 5-95% range |
 |---|---|---|
 | Headline budget | 5,000,000 EGP |  |
-| WASL picks | SW-04, M-01, M-02, M-03, M-04 (4,817,000 EGP) |  |
-| Naive picks (riders per EGP) | SW-04, M-01, M-02, M-03, M-04 (4,817,000 EGP) |  |
-| Unlocked riders, WASL | 606.7 |  |
-| Unlocked riders, naive | 606.7 |  |
+| WASL picks | M-01, M-02, M-04, M-05, M-11 (4,223,000 EGP) |  |
+| Naive picks (riders per EGP) | M-01, M-02, M-04, M-05, M-11 (4,223,000 EGP) |  |
+| Unlocked riders, WASL | 861.1 |  |
+| Unlocked riders, naive | 861.1 |  |
 | WASL vs naive | +0.0% |  |
-| Synergy bonus, headline bundle | -9.6 riders |  |
-| Synergy bonus, trio SW-04 + M-01 + M-04 | -0.2 riders |  |
+| Synergy bonus, headline bundle | -59.2 riders |  |
+| Synergy bonus, trio M-01 + M-04 + M-11 | -2.1 riders |  |
 | Jaywalk risk cut | n/a |  |
-| Jaywalks per trip, today → WASL | 0.000 → 0.019 |  |
-| 15-min access, Standard 8 AM, today → WASL | 16.9% → 29.2% |  |
-| 15-min access, Standard 1:30 PM, today → WASL | 8.6% → 13.7% |  |
+| Jaywalks per trip, today → WASL | 0.000 → 0.012 |  |
+| 15-min access, Standard 8 AM, today → WASL | 16.9% → 37.0% |  |
+| 15-min access, Standard 1:30 PM, today → WASL | 8.6% → 18.0% |  |
 | 15-min access, Women 7:30 PM, today → WASL | 16.9% → 16.9% |  |
 | 15-min access, Wheelchair 1:30 PM, today → WASL | 0.5% → 0.5% |  |
-| EGP per rider, WASL | 7,940 | 7,101 to 8,766 |
-| EGP per rider, naive | 7,940 | 7,101 to 8,766 |
-| Payback months, WASL | 18.0 (9.0 at the full EGP 20 ticket) | 14.3 to 23.4 |
-| Payback months, naive | 18.0 | 14.3 to 23.4 |
-| Cars off the road per day, WASL | 199.9 | 153.5 to 245.0 |
-| CO2 avoided, tonnes per year, WASL | 353.3 | 220.5 to 508.1 |
-| Demand retention (same bundle wins) | 98.0% of 50 draws |  |
-| Cost retention (same bundle wins) | 33.0% of 1,000 draws |  |
-| Pareto knee | 3M EGP (+15.5 riders per extra 100k EGP before it, +3.1 after) |  |
+| EGP per rider, WASL | 4,904 | 4,376 to 5,413 |
+| EGP per rider, naive | 4,904 | 4,376 to 5,413 |
+| Payback months, WASL | 11.1 (5.6 at the full EGP 20 ticket) | 8.8 to 14.4 |
+| Payback months, naive | 11.1 | 8.8 to 14.4 |
+| Cars off the road per day, WASL | 284.0 | 218.1 to 348.2 |
+| CO2 avoided, tonnes per year, WASL | 502.1 | 313.4 to 722.0 |
+| Demand retention (same bundle wins) | 100.0% of 50 draws |  |
+| Cost retention (same bundle wins) | 99.7% of 1,000 draws |  |
+| Pareto knee | 7.5M EGP (+7.4 riders per extra 100k EGP before it, +1.1 after) |  |
 
 ## Known limitations
 

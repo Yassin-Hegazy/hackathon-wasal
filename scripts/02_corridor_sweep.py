@@ -214,7 +214,15 @@ def sweep():
         from scipy.cluster.vq import kmeans2
         rng = np.random.default_rng(0)
         pts = np.repeat(far[:, :2], np.maximum(1, (far[:, 2] / far[:, 2].mean()).round().astype(int)), axis=0)
-        cent, lab = kmeans2(pts, 4, seed=1, minit="++")
+        cent, lab = kmeans2(pts, 4, seed=1, minit="++")          # M-01..M-04: the original four (ids kept)
+        # more sites for the optimizer to choose from (a facility-location candidate set): the centres of finer
+        # demand clusterings, kept if at least 350 m from every site already chosen. Docks that serve the same
+        # homes compete, which a one-at-a-time ranking can't see and a joint search can.
+        for k_ in (8, 12):
+            more, _ = kmeans2(pts, k_, seed=1, minit="++")
+            for m in more:
+                if np.min(np.hypot(*(cent - m).T)) >= 350:
+                    cent = np.vstack([cent, m])
         low = [n for n in G if any(G[n][m]["lts"] <= 2 and not G[n][m]["cross"] for m in G[n])]
         from scipy.spatial import cKDTree
         lt = cKDTree([[G.nodes[n]["x"], G.nodes[n]["y"]] for n in low])

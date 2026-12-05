@@ -578,11 +578,7 @@ function flyTo(eye, tgt, ms = 1600) {
   fly = { t0: performance.now(), ms, e0: camera.position.clone(), t0v: controls.target.clone(), e1: eye, t1: tgt };
 }
 let drive = null;
-function stopDrive() { drive = null; $("b-drive").classList.remove("on"); controls.enabled = true; }
-$("b-drive").onclick = () => {
-  if (drive) return stopDrive();
-  $("b-drive").classList.add("on"); fly = null; controls.enabled = false; drive = { u: 0 };
-};
+function stopDrive() { drive = null; controls.enabled = true; }   // the Drive button was removed; chapters still call this
 
 // ---------- measure (on the ground plane)
 let measuring = false, mpts = [];

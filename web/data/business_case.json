@@ -462,25 +462,74 @@
    "recipe_high": 1754280,
    "spec": "Dock site for a 15-unit operator dock + 1865 m protected connector (delineators every 2.5 m)",
    "ratio_recipe_to_file": 1.0
+  },
+  {
+   "id": "M-05",
+   "category": "micromobility",
+   "subtype": "lts_safe_hub",
+   "cost_egp": 956000,
+   "recipe_low": 630960,
+   "recipe_base": 955680,
+   "recipe_high": 1623600,
+   "spec": "Dock site for a 15-unit operator dock + 1700 m protected connector (delineators every 2.5 m)",
+   "ratio_recipe_to_file": 1.0
+  },
+  {
+   "id": "M-06",
+   "category": "micromobility",
+   "subtype": "lts_safe_hub",
+   "cost_egp": 1318000,
+   "recipe_low": 872520,
+   "recipe_base": 1318020,
+   "recipe_high": 2227500,
+   "spec": "Dock site for a 15-unit operator dock + 2462 m protected connector (delineators every 2.5 m)",
+   "ratio_recipe_to_file": 1.0
+  },
+  {
+   "id": "M-09",
+   "category": "micromobility",
+   "subtype": "lts_safe_hub",
+   "cost_egp": 1161000,
+   "recipe_low": 767976,
+   "recipe_base": 1161204,
+   "recipe_high": 1966140,
+   "spec": "Dock site for a 15-unit operator dock + 2132 m protected connector (delineators every 2.5 m)",
+   "ratio_recipe_to_file": 1.0
+  },
+  {
+   "id": "M-10",
+   "category": "micromobility",
+   "subtype": "lts_safe_hub",
+   "cost_egp": 877000,
+   "recipe_low": 578688,
+   "recipe_base": 877272,
+   "recipe_high": 1492920,
+   "spec": "Dock site for a 15-unit operator dock + 1534 m protected connector (delineators every 2.5 m)",
+   "ratio_recipe_to_file": 1.0
+  },
+  {
+   "id": "M-11",
+   "category": "micromobility",
+   "subtype": "lts_safe_hub",
+   "cost_egp": 646000,
+   "recipe_low": 424248,
+   "recipe_base": 645612,
+   "recipe_high": 1106820,
+   "spec": "Dock site for a 15-unit operator dock + 1047 m protected connector (delineators every 2.5 m)",
+   "ratio_recipe_to_file": 1.0
   }
  ],
  "headline": {
   "budget_egp": 5000000,
   "wasl_recipe": {
    "ids": [
-    "SW-04",
     "M-01",
     "M-02",
-    "M-03",
-    "M-04"
+    "M-04",
+    "M-05",
+    "M-11"
    ],
    "lines": [
-    {
-     "id": "SW-04",
-     "category": "sidewalk",
-     "capex": 1294524,
-     "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-    },
     {
      "id": "M-01",
      "category": "micromobility",
@@ -494,63 +543,63 @@
      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
     },
     {
-     "id": "M-03",
-     "category": "micromobility",
-     "capex": 901032,
-     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-    },
-    {
      "id": "M-04",
      "category": "micromobility",
      "capex": 1034088,
      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+    },
+    {
+     "id": "M-05",
+     "category": "micromobility",
+     "capex": 955680,
+     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+    },
+    {
+     "id": "M-11",
+     "category": "micromobility",
+     "capex": 645612,
+     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
     }
    ],
-   "capex": 4816680,
-   "om_per_year": 131555,
-   "riders": 606.7,
-   "choice_riders": 363.4,
+   "capex": 4222416,
+   "om_per_year": 126672,
+   "riders": 861.1,
+   "choice_riders": 516.4,
    "benefits_per_year": {
-    "fare": 3154840,
-    "fare_from_car_switchers": 1039324,
-    "car_costs_avoided": 5549990,
-    "co2_value": 982192,
-    "social_total": 8647699
+    "fare": 4477720,
+    "fare_from_car_switchers": 1476904,
+    "car_costs_avoided": 7886667,
+    "co2_value": 1395719,
+    "social_total": 12283202
    },
-   "co2_t_per_year": 353.4,
+   "co2_t_per_year": 502.1,
    "operator_view": {
-    "npv": 13760097,
-    "bcr": 3.45,
-    "payback_years": 1.83
+    "npv": 22512887,
+    "bcr": 5.5,
+    "payback_years": 1.07
    },
    "social_view": {
-    "npv": 47511334,
-    "bcr": 9.45,
-    "payback_years": 0.62
+    "npv": 70474195,
+    "bcr": 15.09,
+    "payback_years": 0.38
    },
-   "egp_per_daily_rider": 7939,
+   "egp_per_daily_rider": 4904,
    "monorail_egp_per_daily_rider": 408750,
    "safety_break_even": {
     "vsl_egp": 11773090,
-    "deaths_per_year": 0.052,
-    "serious_injuries_per_year": 0.21
+    "deaths_per_year": 0.047,
+    "serious_injuries_per_year": 0.19
    }
   },
   "wasl_file": {
    "ids": [
-    "SW-04",
     "M-01",
     "M-02",
-    "M-03",
-    "M-04"
+    "M-04",
+    "M-05",
+    "M-11"
    ],
    "lines": [
-    {
-     "id": "SW-04",
-     "category": "sidewalk",
-     "capex": 1295000,
-     "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-    },
     {
      "id": "M-01",
      "category": "micromobility",
@@ -564,63 +613,63 @@
      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
     },
     {
-     "id": "M-03",
-     "category": "micromobility",
-     "capex": 901000,
-     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-    },
-    {
      "id": "M-04",
      "category": "micromobility",
      "capex": 1034000,
      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+    },
+    {
+     "id": "M-05",
+     "category": "micromobility",
+     "capex": 956000,
+     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+    },
+    {
+     "id": "M-11",
+     "category": "micromobility",
+     "capex": 646000,
+     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
     }
    ],
-   "capex": 4817000,
-   "om_per_year": 131560,
-   "riders": 606.7,
-   "choice_riders": 363.4,
+   "capex": 4223000,
+   "om_per_year": 126690,
+   "riders": 861.1,
+   "choice_riders": 516.4,
    "benefits_per_year": {
-    "fare": 3154840,
-    "fare_from_car_switchers": 1039324,
-    "car_costs_avoided": 5549990,
-    "co2_value": 982192,
-    "social_total": 8647699
+    "fare": 4477720,
+    "fare_from_car_switchers": 1476904,
+    "car_costs_avoided": 7886667,
+    "co2_value": 1395719,
+    "social_total": 12283202
    },
-   "co2_t_per_year": 353.4,
+   "co2_t_per_year": 502.1,
    "operator_view": {
-    "npv": 13759747,
-    "bcr": 3.45,
-    "payback_years": 1.83
+    "npv": 22512196,
+    "bcr": 5.5,
+    "payback_years": 1.07
    },
    "social_view": {
-    "npv": 47510985,
-    "bcr": 9.45,
-    "payback_years": 0.62
+    "npv": 70473503,
+    "bcr": 15.09,
+    "payback_years": 0.38
    },
-   "egp_per_daily_rider": 7940,
+   "egp_per_daily_rider": 4904,
    "monorail_egp_per_daily_rider": 408750,
    "safety_break_even": {
     "vsl_egp": 11773090,
-    "deaths_per_year": 0.052,
-    "serious_injuries_per_year": 0.21
+    "deaths_per_year": 0.047,
+    "serious_injuries_per_year": 0.19
    }
   },
   "naive_recipe": {
    "ids": [
-    "SW-04",
     "M-01",
     "M-02",
-    "M-03",
-    "M-04"
+    "M-04",
+    "M-05",
+    "M-11"
    ],
    "lines": [
-    {
-     "id": "SW-04",
-     "category": "sidewalk",
-     "capex": 1294524,
-     "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-    },
     {
      "id": "M-01",
      "category": "micromobility",
@@ -634,63 +683,63 @@
      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
     },
     {
-     "id": "M-03",
-     "category": "micromobility",
-     "capex": 901032,
-     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-    },
-    {
      "id": "M-04",
      "category": "micromobility",
      "capex": 1034088,
      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+    },
+    {
+     "id": "M-05",
+     "category": "micromobility",
+     "capex": 955680,
+     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+    },
+    {
+     "id": "M-11",
+     "category": "micromobility",
+     "capex": 645612,
+     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
     }
    ],
-   "capex": 4816680,
-   "om_per_year": 131555,
-   "riders": 606.7,
-   "choice_riders": 363.4,
+   "capex": 4222416,
+   "om_per_year": 126672,
+   "riders": 861.1,
+   "choice_riders": 516.4,
    "benefits_per_year": {
-    "fare": 3154840,
-    "fare_from_car_switchers": 1039324,
-    "car_costs_avoided": 5549990,
-    "co2_value": 982192,
-    "social_total": 8647699
+    "fare": 4477720,
+    "fare_from_car_switchers": 1476904,
+    "car_costs_avoided": 7886667,
+    "co2_value": 1395719,
+    "social_total": 12283202
    },
-   "co2_t_per_year": 353.4,
+   "co2_t_per_year": 502.1,
    "operator_view": {
-    "npv": 13760097,
-    "bcr": 3.45,
-    "payback_years": 1.83
+    "npv": 22512887,
+    "bcr": 5.5,
+    "payback_years": 1.07
    },
    "social_view": {
-    "npv": 47511334,
-    "bcr": 9.45,
-    "payback_years": 0.62
+    "npv": 70474195,
+    "bcr": 15.09,
+    "payback_years": 0.38
    },
-   "egp_per_daily_rider": 7939,
+   "egp_per_daily_rider": 4904,
    "monorail_egp_per_daily_rider": 408750,
    "safety_break_even": {
     "vsl_egp": 11773090,
-    "deaths_per_year": 0.052,
-    "serious_injuries_per_year": 0.21
+    "deaths_per_year": 0.047,
+    "serious_injuries_per_year": 0.19
    }
   },
   "naive_file": {
    "ids": [
-    "SW-04",
     "M-01",
     "M-02",
-    "M-03",
-    "M-04"
+    "M-04",
+    "M-05",
+    "M-11"
    ],
    "lines": [
-    {
-     "id": "SW-04",
-     "category": "sidewalk",
-     "capex": 1295000,
-     "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-    },
     {
      "id": "M-01",
      "category": "micromobility",
@@ -704,89 +753,95 @@
      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
     },
     {
-     "id": "M-03",
-     "category": "micromobility",
-     "capex": 901000,
-     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-    },
-    {
      "id": "M-04",
      "category": "micromobility",
      "capex": 1034000,
      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+    },
+    {
+     "id": "M-05",
+     "category": "micromobility",
+     "capex": 956000,
+     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+    },
+    {
+     "id": "M-11",
+     "category": "micromobility",
+     "capex": 646000,
+     "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
     }
    ],
-   "capex": 4817000,
-   "om_per_year": 131560,
-   "riders": 606.7,
-   "choice_riders": 363.4,
+   "capex": 4223000,
+   "om_per_year": 126690,
+   "riders": 861.1,
+   "choice_riders": 516.4,
    "benefits_per_year": {
-    "fare": 3154840,
-    "fare_from_car_switchers": 1039324,
-    "car_costs_avoided": 5549990,
-    "co2_value": 982192,
-    "social_total": 8647699
+    "fare": 4477720,
+    "fare_from_car_switchers": 1476904,
+    "car_costs_avoided": 7886667,
+    "co2_value": 1395719,
+    "social_total": 12283202
    },
-   "co2_t_per_year": 353.4,
+   "co2_t_per_year": 502.1,
    "operator_view": {
-    "npv": 13759747,
-    "bcr": 3.45,
-    "payback_years": 1.83
+    "npv": 22512196,
+    "bcr": 5.5,
+    "payback_years": 1.07
    },
    "social_view": {
-    "npv": 47510985,
-    "bcr": 9.45,
-    "payback_years": 0.62
+    "npv": 70473503,
+    "bcr": 15.09,
+    "payback_years": 0.38
    },
-   "egp_per_daily_rider": 7940,
+   "egp_per_daily_rider": 4904,
    "monorail_egp_per_daily_rider": 408750,
    "safety_break_even": {
     "vsl_egp": 11773090,
-    "deaths_per_year": 0.052,
-    "serious_injuries_per_year": 0.21
+    "deaths_per_year": 0.047,
+    "serious_injuries_per_year": 0.19
    }
   },
   "wasl_sensitivity": {
    "unit_costs_low": {
-    "capex": 3130116,
-    "social_bcr": 14.53,
-    "operator_payback_years": 1.13
+    "capex": 2784144,
+    "social_bcr": 22.89,
+    "operator_payback_years": 0.7
    },
    "unit_costs_high": {
-    "capex": 8232444,
-    "social_bcr": 5.53,
-    "operator_payback_years": 3.47
+    "capex": 7191360,
+    "social_bcr": 8.86,
+    "operator_payback_years": 1.94
    },
    "capex_-25pct": {
-    "capex": 3612510,
-    "social_bcr": 12.6,
-    "operator_payback_years": 1.33
+    "capex": 3166812,
+    "social_bcr": 20.12,
+    "operator_payback_years": 0.79
    },
    "capex_+25pct": {
-    "capex": 6020850,
-    "social_bcr": 7.56,
-    "operator_payback_years": 2.37
+    "capex": 5278020,
+    "social_bcr": 12.07,
+    "operator_payback_years": 1.38
    },
    "riders_-25pct": {
-    "social_bcr": 7.08,
-    "operator_payback_years": 2.56
+    "social_bcr": 11.32,
+    "operator_payback_years": 1.48
    },
    "riders_+25pct": {
-    "social_bcr": 11.81,
-    "operator_payback_years": 1.43
+    "social_bcr": 18.87,
+    "operator_payback_years": 0.85
    },
    "worst_case_capex+25_riders-25": {
-    "capex": 6020850,
-    "social_bcr": 5.67,
-    "operator_payback_years": 3.36
+    "capex": 5278020,
+    "social_bcr": 9.06,
+    "operator_payback_years": 1.9
    },
    "discount_6pct": {
-    "social_npv": 57862876,
-    "social_bcr": 11.0
+    "social_npv": 85250699,
+    "social_bcr": 17.54
    },
    "discount_14pct": {
-    "social_npv": 39604509,
-    "social_bcr": 8.2
+    "social_npv": 59187448,
+    "social_bcr": 13.12
    }
   }
  },
@@ -879,39 +934,39 @@
    },
    "naive_recipe": {
     "ids": [
-     "M-01"
+     "M-11"
     ],
     "lines": [
      {
-      "id": "M-01",
+      "id": "M-11",
       "category": "micromobility",
-      "capex": 663432,
+      "capex": 645612,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 663432,
-    "om_per_year": 19903,
-    "riders": 155.4,
-    "choice_riders": 92.8,
+    "capex": 645612,
+    "om_per_year": 19368,
+    "riders": 173.9,
+    "choice_riders": 104.3,
     "benefits_per_year": {
-     "fare": 808080,
-     "fare_from_car_switchers": 265408,
-     "car_costs_avoided": 1417279,
-     "co2_value": 250819,
-     "social_total": 2210769
+     "fare": 904280,
+     "fare_from_car_switchers": 298298,
+     "car_costs_avoided": 1592911,
+     "co2_value": 281901,
+     "social_total": 2480794
     },
-    "co2_t_per_year": 90.2,
+    "co2_t_per_year": 101.4,
     "operator_view": {
-     "npv": 4179575,
-     "bcr": 6.32,
-     "payback_years": 0.93
+     "npv": 4791787,
+     "bcr": 7.27,
+     "payback_years": 0.8
     },
     "social_view": {
-     "npv": 12798493,
-     "bcr": 17.29,
-     "payback_years": 0.33
+     "npv": 14478782,
+     "bcr": 19.94,
+     "payback_years": 0.29
     },
-    "egp_per_daily_rider": 4269,
+    "egp_per_daily_rider": 3713,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -921,39 +976,39 @@
    },
    "naive_file": {
     "ids": [
-     "M-01"
+     "M-11"
     ],
     "lines": [
      {
-      "id": "M-01",
+      "id": "M-11",
       "category": "micromobility",
-      "capex": 663000,
+      "capex": 646000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 663000,
-    "om_per_year": 19890,
-    "riders": 155.4,
-    "choice_riders": 92.8,
+    "capex": 646000,
+    "om_per_year": 19380,
+    "riders": 173.9,
+    "choice_riders": 104.3,
     "benefits_per_year": {
-     "fare": 808080,
-     "fare_from_car_switchers": 265408,
-     "car_costs_avoided": 1417279,
-     "co2_value": 250819,
-     "social_total": 2210769
+     "fare": 904280,
+     "fare_from_car_switchers": 298298,
+     "car_costs_avoided": 1592911,
+     "co2_value": 281901,
+     "social_total": 2480794
     },
-    "co2_t_per_year": 90.2,
+    "co2_t_per_year": 101.4,
     "operator_view": {
-     "npv": 4180086,
-     "bcr": 6.32,
-     "payback_years": 0.93
+     "npv": 4791327,
+     "bcr": 7.26,
+     "payback_years": 0.8
     },
     "social_view": {
-     "npv": 12799005,
-     "bcr": 17.3,
-     "payback_years": 0.33
+     "npv": 14478323,
+     "bcr": 19.92,
+     "payback_years": 0.29
     },
-    "egp_per_daily_rider": 4266,
+    "egp_per_daily_rider": 3715,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -967,7 +1022,7 @@
    "wasl_recipe": {
     "ids": [
      "M-02",
-     "M-04"
+     "M-05"
     ],
     "lines": [
      {
@@ -977,46 +1032,46 @@
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      },
      {
-      "id": "M-04",
+      "id": "M-05",
       "category": "micromobility",
-      "capex": 1034088,
+      "capex": 955680,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 1957692,
-    "om_per_year": 58731,
-    "riders": 389.6,
-    "choice_riders": 233.7,
+    "capex": 1879284,
+    "om_per_year": 56379,
+    "riders": 404.7,
+    "choice_riders": 242.8,
     "benefits_per_year": {
-     "fare": 2025920,
-     "fare_from_car_switchers": 668382,
-     "car_costs_avoided": 3569160,
-     "co2_value": 631641,
-     "social_total": 5558339
+     "fare": 2104440,
+     "fare_from_car_switchers": 694408,
+     "car_costs_avoided": 3708139,
+     "co2_value": 656236,
+     "social_total": 5774407
     },
-    "co2_t_per_year": 227.2,
+    "co2_t_per_year": 236.1,
     "operator_view": {
-     "npv": 10129834,
-     "bcr": 5.37,
-     "payback_years": 1.1
+     "npv": 10705167,
+     "bcr": 5.81,
+     "payback_years": 1.01
     },
     "social_view": {
-     "npv": 31835019,
-     "bcr": 14.73,
-     "payback_years": 0.39
+     "npv": 33255526,
+     "bcr": 15.94,
+     "payback_years": 0.36
     },
-    "egp_per_daily_rider": 5025,
+    "egp_per_daily_rider": 4644,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.022,
-     "serious_injuries_per_year": 0.09
+     "deaths_per_year": 0.021,
+     "serious_injuries_per_year": 0.08
     }
    },
    "wasl_file": {
     "ids": [
      "M-02",
-     "M-04"
+     "M-05"
     ],
     "lines": [
      {
@@ -1026,46 +1081,46 @@
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      },
      {
-      "id": "M-04",
+      "id": "M-05",
       "category": "micromobility",
-      "capex": 1034000,
+      "capex": 956000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 1958000,
-    "om_per_year": 58740,
-    "riders": 389.6,
-    "choice_riders": 233.7,
+    "capex": 1880000,
+    "om_per_year": 56400,
+    "riders": 404.7,
+    "choice_riders": 242.8,
     "benefits_per_year": {
-     "fare": 2025920,
-     "fare_from_car_switchers": 668382,
-     "car_costs_avoided": 3569160,
-     "co2_value": 631641,
-     "social_total": 5558339
+     "fare": 2104440,
+     "fare_from_car_switchers": 694408,
+     "car_costs_avoided": 3708139,
+     "co2_value": 656236,
+     "social_total": 5774407
     },
-    "co2_t_per_year": 227.2,
+    "co2_t_per_year": 236.1,
     "operator_view": {
-     "npv": 10129470,
-     "bcr": 5.37,
-     "payback_years": 1.1
+     "npv": 10704319,
+     "bcr": 5.81,
+     "payback_years": 1.01
     },
     "social_view": {
-     "npv": 31834655,
-     "bcr": 14.73,
-     "payback_years": 0.39
+     "npv": 33254678,
+     "bcr": 15.94,
+     "payback_years": 0.36
     },
-    "egp_per_daily_rider": 5026,
+    "egp_per_daily_rider": 4645,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.022,
-     "serious_injuries_per_year": 0.09
+     "deaths_per_year": 0.021,
+     "serious_injuries_per_year": 0.08
     }
    },
    "naive_recipe": {
     "ids": [
      "M-01",
-     "M-02"
+     "M-11"
     ],
     "lines": [
      {
@@ -1075,46 +1130,46 @@
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      },
      {
-      "id": "M-02",
+      "id": "M-11",
       "category": "micromobility",
-      "capex": 923604,
+      "capex": 645612,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 1587036,
-    "om_per_year": 47611,
-    "riders": 364.4,
-    "choice_riders": 218.2,
+    "capex": 1309044,
+    "om_per_year": 39271,
+    "riders": 327.1,
+    "choice_riders": 195.9,
     "benefits_per_year": {
-     "fare": 1894880,
-     "fare_from_car_switchers": 624052,
-     "car_costs_avoided": 3332438,
-     "co2_value": 589748,
-     "social_total": 5193014
+     "fare": 1700920,
+     "fare_from_car_switchers": 560274,
+     "car_costs_avoided": 2991863,
+     "co2_value": 529476,
+     "social_total": 4661985
     },
-    "co2_t_per_year": 212.2,
+    "co2_t_per_year": 190.5,
     "operator_view": {
-     "npv": 9763632,
-     "bcr": 6.19,
-     "payback_years": 0.95
+     "npv": 8901068,
+     "bcr": 6.74,
+     "payback_years": 0.87
     },
     "social_view": {
-     "npv": 30029235,
-     "bcr": 16.98,
-     "payback_years": 0.34
+     "npv": 27095530,
+     "bcr": 18.48,
+     "payback_years": 0.31
     },
-    "egp_per_daily_rider": 4355,
+    "egp_per_daily_rider": 4002,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.018,
-     "serious_injuries_per_year": 0.07
+     "deaths_per_year": 0.014,
+     "serious_injuries_per_year": 0.06
     }
    },
    "naive_file": {
     "ids": [
      "M-01",
-     "M-02"
+     "M-11"
     ],
     "lines": [
      {
@@ -1124,40 +1179,40 @@
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      },
      {
-      "id": "M-02",
+      "id": "M-11",
       "category": "micromobility",
-      "capex": 924000,
+      "capex": 646000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 1587000,
-    "om_per_year": 47610,
-    "riders": 364.4,
-    "choice_riders": 218.2,
+    "capex": 1309000,
+    "om_per_year": 39270,
+    "riders": 327.1,
+    "choice_riders": 195.9,
     "benefits_per_year": {
-     "fare": 1894880,
-     "fare_from_car_switchers": 624052,
-     "car_costs_avoided": 3332438,
-     "co2_value": 589748,
-     "social_total": 5193014
+     "fare": 1700920,
+     "fare_from_car_switchers": 560274,
+     "car_costs_avoided": 2991863,
+     "co2_value": 529476,
+     "social_total": 4661985
     },
-    "co2_t_per_year": 212.2,
+    "co2_t_per_year": 190.5,
     "operator_view": {
-     "npv": 9763674,
-     "bcr": 6.19,
-     "payback_years": 0.95
+     "npv": 8901120,
+     "bcr": 6.74,
+     "payback_years": 0.87
     },
     "social_view": {
-     "npv": 30029277,
-     "bcr": 16.98,
-     "payback_years": 0.34
+     "npv": 27095582,
+     "bcr": 18.48,
+     "payback_years": 0.31
     },
-    "egp_per_daily_rider": 4355,
+    "egp_per_daily_rider": 4002,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.018,
-     "serious_injuries_per_year": 0.07
+     "deaths_per_year": 0.014,
+     "serious_injuries_per_year": 0.06
     }
    }
   },
@@ -1165,17 +1220,11 @@
    "budget_egp": 3000000,
    "wasl_recipe": {
     "ids": [
-     "M-01",
      "M-02",
-     "M-04"
+     "M-04",
+     "M-05"
     ],
     "lines": [
-     {
-      "id": "M-01",
-      "category": "micromobility",
-      "capex": 663432,
-      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-     },
      {
       "id": "M-02",
       "category": "micromobility",
@@ -1187,51 +1236,51 @@
       "category": "micromobility",
       "capex": 1034088,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 955680,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 2621124,
-    "om_per_year": 78634,
-    "riders": 545.0,
-    "choice_riders": 326.5,
+    "capex": 2913372,
+    "om_per_year": 87401,
+    "riders": 585.3,
+    "choice_riders": 351.2,
     "benefits_per_year": {
-     "fare": 2834000,
-     "fare_from_car_switchers": 933790,
-     "car_costs_avoided": 4986439,
-     "co2_value": 882460,
-     "social_total": 7769108
+     "fare": 3043560,
+     "fare_from_car_switchers": 1004432,
+     "car_costs_avoided": 5363667,
+     "co2_value": 949218,
+     "social_total": 8352013
     },
-    "co2_t_per_year": 317.5,
+    "co2_t_per_year": 341.5,
     "operator_view": {
-     "npv": 14309409,
-     "bcr": 5.61,
-     "payback_years": 1.05
+     "npv": 15250944,
+     "bcr": 5.42,
+     "payback_years": 1.09
     },
     "social_view": {
-     "npv": 44633512,
-     "bcr": 15.38,
-     "payback_years": 0.37
+     "npv": 47869092,
+     "bcr": 14.87,
+     "payback_years": 0.39
     },
-    "egp_per_daily_rider": 4809,
+    "egp_per_daily_rider": 4978,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.029,
-     "serious_injuries_per_year": 0.12
+     "deaths_per_year": 0.032,
+     "serious_injuries_per_year": 0.13
     }
    },
    "wasl_file": {
     "ids": [
-     "M-01",
      "M-02",
-     "M-04"
+     "M-04",
+     "M-05"
     ],
     "lines": [
-     {
-      "id": "M-01",
-      "category": "micromobility",
-      "capex": 663000,
-      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-     },
      {
       "id": "M-02",
       "category": "micromobility",
@@ -1243,43 +1292,49 @@
       "category": "micromobility",
       "capex": 1034000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 956000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 2621000,
-    "om_per_year": 78630,
-    "riders": 545.0,
-    "choice_riders": 326.5,
+    "capex": 2914000,
+    "om_per_year": 87420,
+    "riders": 585.3,
+    "choice_riders": 351.2,
     "benefits_per_year": {
-     "fare": 2834000,
-     "fare_from_car_switchers": 933790,
-     "car_costs_avoided": 4986439,
-     "co2_value": 882460,
-     "social_total": 7769108
+     "fare": 3043560,
+     "fare_from_car_switchers": 1004432,
+     "car_costs_avoided": 5363667,
+     "co2_value": 949218,
+     "social_total": 8352013
     },
-    "co2_t_per_year": 317.5,
+    "co2_t_per_year": 341.5,
     "operator_view": {
-     "npv": 14309556,
-     "bcr": 5.61,
-     "payback_years": 1.05
+     "npv": 15250201,
+     "bcr": 5.42,
+     "payback_years": 1.09
     },
     "social_view": {
-     "npv": 44633659,
-     "bcr": 15.38,
-     "payback_years": 0.37
+     "npv": 47868348,
+     "bcr": 14.87,
+     "payback_years": 0.39
     },
-    "egp_per_daily_rider": 4809,
+    "egp_per_daily_rider": 4979,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.029,
-     "serious_injuries_per_year": 0.12
+     "deaths_per_year": 0.032,
+     "serious_injuries_per_year": 0.13
     }
    },
    "naive_recipe": {
     "ids": [
      "M-01",
      "M-02",
-     "M-04"
+     "M-11"
     ],
     "lines": [
      {
@@ -1295,47 +1350,47 @@
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      },
      {
-      "id": "M-04",
+      "id": "M-11",
       "category": "micromobility",
-      "capex": 1034088,
+      "capex": 645612,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 2621124,
-    "om_per_year": 78634,
-    "riders": 545.0,
-    "choice_riders": 326.5,
+    "capex": 2232648,
+    "om_per_year": 66979,
+    "riders": 536.1,
+    "choice_riders": 321.3,
     "benefits_per_year": {
-     "fare": 2834000,
-     "fare_from_car_switchers": 933790,
-     "car_costs_avoided": 4986439,
-     "co2_value": 882460,
-     "social_total": 7769108
+     "fare": 2787720,
+     "fare_from_car_switchers": 918918,
+     "car_costs_avoided": 4907022,
+     "co2_value": 868405,
+     "social_total": 7644229
     },
-    "co2_t_per_year": 317.5,
+    "co2_t_per_year": 312.4,
     "operator_view": {
-     "npv": 14309409,
-     "bcr": 5.61,
-     "payback_years": 1.05
+     "npv": 14485125,
+     "bcr": 6.48,
+     "payback_years": 0.9
     },
     "social_view": {
-     "npv": 44633512,
-     "bcr": 15.38,
-     "payback_years": 0.37
+     "npv": 44326272,
+     "bcr": 17.76,
+     "payback_years": 0.32
     },
-    "egp_per_daily_rider": 4809,
+    "egp_per_daily_rider": 4165,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.029,
-     "serious_injuries_per_year": 0.12
+     "deaths_per_year": 0.025,
+     "serious_injuries_per_year": 0.1
     }
    },
    "naive_file": {
     "ids": [
      "M-01",
      "M-02",
-     "M-04"
+     "M-11"
     ],
     "lines": [
      {
@@ -1351,40 +1406,40 @@
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      },
      {
-      "id": "M-04",
+      "id": "M-11",
       "category": "micromobility",
-      "capex": 1034000,
+      "capex": 646000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 2621000,
-    "om_per_year": 78630,
-    "riders": 545.0,
-    "choice_riders": 326.5,
+    "capex": 2233000,
+    "om_per_year": 66990,
+    "riders": 536.1,
+    "choice_riders": 321.3,
     "benefits_per_year": {
-     "fare": 2834000,
-     "fare_from_car_switchers": 933790,
-     "car_costs_avoided": 4986439,
-     "co2_value": 882460,
-     "social_total": 7769108
+     "fare": 2787720,
+     "fare_from_car_switchers": 918918,
+     "car_costs_avoided": 4907022,
+     "co2_value": 868405,
+     "social_total": 7644229
     },
-    "co2_t_per_year": 317.5,
+    "co2_t_per_year": 312.4,
     "operator_view": {
-     "npv": 14309556,
-     "bcr": 5.61,
-     "payback_years": 1.05
+     "npv": 14484708,
+     "bcr": 6.48,
+     "payback_years": 0.9
     },
     "social_view": {
-     "npv": 44633659,
-     "bcr": 15.38,
-     "payback_years": 0.37
+     "npv": 44325855,
+     "bcr": 17.76,
+     "payback_years": 0.32
     },
-    "egp_per_daily_rider": 4809,
+    "egp_per_daily_rider": 4165,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.029,
-     "serious_injuries_per_year": 0.12
+     "deaths_per_year": 0.025,
+     "serious_injuries_per_year": 0.1
     }
    }
   },
@@ -1392,19 +1447,13 @@
    "budget_egp": 5000000,
    "wasl_recipe": {
     "ids": [
-     "SW-04",
      "M-01",
      "M-02",
-     "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-11"
     ],
     "lines": [
-     {
-      "id": "SW-04",
-      "category": "sidewalk",
-      "capex": 1294524,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
      {
       "id": "M-01",
       "category": "micromobility",
@@ -1418,63 +1467,63 @@
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      },
      {
-      "id": "M-03",
-      "category": "micromobility",
-      "capex": 901032,
-      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-     },
-     {
       "id": "M-04",
       "category": "micromobility",
       "capex": 1034088,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 955680,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 645612,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 4816680,
-    "om_per_year": 131555,
-    "riders": 606.7,
-    "choice_riders": 363.4,
+    "capex": 4222416,
+    "om_per_year": 126672,
+    "riders": 861.1,
+    "choice_riders": 516.4,
     "benefits_per_year": {
-     "fare": 3154840,
-     "fare_from_car_switchers": 1039324,
-     "car_costs_avoided": 5549990,
-     "co2_value": 982192,
-     "social_total": 8647699
+     "fare": 4477720,
+     "fare_from_car_switchers": 1476904,
+     "car_costs_avoided": 7886667,
+     "co2_value": 1395719,
+     "social_total": 12283202
     },
-    "co2_t_per_year": 353.4,
+    "co2_t_per_year": 502.1,
     "operator_view": {
-     "npv": 13760097,
-     "bcr": 3.45,
-     "payback_years": 1.83
+     "npv": 22512887,
+     "bcr": 5.5,
+     "payback_years": 1.07
     },
     "social_view": {
-     "npv": 47511334,
-     "bcr": 9.45,
-     "payback_years": 0.62
+     "npv": 70474195,
+     "bcr": 15.09,
+     "payback_years": 0.38
     },
-    "egp_per_daily_rider": 7939,
+    "egp_per_daily_rider": 4904,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.052,
-     "serious_injuries_per_year": 0.21
+     "deaths_per_year": 0.047,
+     "serious_injuries_per_year": 0.19
     }
    },
    "wasl_file": {
     "ids": [
-     "SW-04",
      "M-01",
      "M-02",
-     "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-11"
     ],
     "lines": [
-     {
-      "id": "SW-04",
-      "category": "sidewalk",
-      "capex": 1295000,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
      {
       "id": "M-01",
       "category": "micromobility",
@@ -1488,63 +1537,63 @@
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      },
      {
-      "id": "M-03",
-      "category": "micromobility",
-      "capex": 901000,
-      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-     },
-     {
       "id": "M-04",
       "category": "micromobility",
       "capex": 1034000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 956000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 646000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 4817000,
-    "om_per_year": 131560,
-    "riders": 606.7,
-    "choice_riders": 363.4,
+    "capex": 4223000,
+    "om_per_year": 126690,
+    "riders": 861.1,
+    "choice_riders": 516.4,
     "benefits_per_year": {
-     "fare": 3154840,
-     "fare_from_car_switchers": 1039324,
-     "car_costs_avoided": 5549990,
-     "co2_value": 982192,
-     "social_total": 8647699
+     "fare": 4477720,
+     "fare_from_car_switchers": 1476904,
+     "car_costs_avoided": 7886667,
+     "co2_value": 1395719,
+     "social_total": 12283202
     },
-    "co2_t_per_year": 353.4,
+    "co2_t_per_year": 502.1,
     "operator_view": {
-     "npv": 13759747,
-     "bcr": 3.45,
-     "payback_years": 1.83
+     "npv": 22512196,
+     "bcr": 5.5,
+     "payback_years": 1.07
     },
     "social_view": {
-     "npv": 47510985,
-     "bcr": 9.45,
-     "payback_years": 0.62
+     "npv": 70473503,
+     "bcr": 15.09,
+     "payback_years": 0.38
     },
-    "egp_per_daily_rider": 7940,
+    "egp_per_daily_rider": 4904,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.052,
-     "serious_injuries_per_year": 0.21
+     "deaths_per_year": 0.047,
+     "serious_injuries_per_year": 0.19
     }
    },
    "naive_recipe": {
     "ids": [
-     "SW-04",
      "M-01",
      "M-02",
-     "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-11"
     ],
     "lines": [
-     {
-      "id": "SW-04",
-      "category": "sidewalk",
-      "capex": 1294524,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
      {
       "id": "M-01",
       "category": "micromobility",
@@ -1558,63 +1607,63 @@
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      },
      {
-      "id": "M-03",
-      "category": "micromobility",
-      "capex": 901032,
-      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-     },
-     {
       "id": "M-04",
       "category": "micromobility",
       "capex": 1034088,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 955680,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 645612,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 4816680,
-    "om_per_year": 131555,
-    "riders": 606.7,
-    "choice_riders": 363.4,
+    "capex": 4222416,
+    "om_per_year": 126672,
+    "riders": 861.1,
+    "choice_riders": 516.4,
     "benefits_per_year": {
-     "fare": 3154840,
-     "fare_from_car_switchers": 1039324,
-     "car_costs_avoided": 5549990,
-     "co2_value": 982192,
-     "social_total": 8647699
+     "fare": 4477720,
+     "fare_from_car_switchers": 1476904,
+     "car_costs_avoided": 7886667,
+     "co2_value": 1395719,
+     "social_total": 12283202
     },
-    "co2_t_per_year": 353.4,
+    "co2_t_per_year": 502.1,
     "operator_view": {
-     "npv": 13760097,
-     "bcr": 3.45,
-     "payback_years": 1.83
+     "npv": 22512887,
+     "bcr": 5.5,
+     "payback_years": 1.07
     },
     "social_view": {
-     "npv": 47511334,
-     "bcr": 9.45,
-     "payback_years": 0.62
+     "npv": 70474195,
+     "bcr": 15.09,
+     "payback_years": 0.38
     },
-    "egp_per_daily_rider": 7939,
+    "egp_per_daily_rider": 4904,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.052,
-     "serious_injuries_per_year": 0.21
+     "deaths_per_year": 0.047,
+     "serious_injuries_per_year": 0.19
     }
    },
    "naive_file": {
     "ids": [
-     "SW-04",
      "M-01",
      "M-02",
-     "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-11"
     ],
     "lines": [
-     {
-      "id": "SW-04",
-      "category": "sidewalk",
-      "capex": 1295000,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
      {
       "id": "M-01",
       "category": "micromobility",
@@ -1628,89 +1677,95 @@
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      },
      {
-      "id": "M-03",
-      "category": "micromobility",
-      "capex": 901000,
-      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-     },
-     {
       "id": "M-04",
       "category": "micromobility",
       "capex": 1034000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 956000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 646000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 4817000,
-    "om_per_year": 131560,
-    "riders": 606.7,
-    "choice_riders": 363.4,
+    "capex": 4223000,
+    "om_per_year": 126690,
+    "riders": 861.1,
+    "choice_riders": 516.4,
     "benefits_per_year": {
-     "fare": 3154840,
-     "fare_from_car_switchers": 1039324,
-     "car_costs_avoided": 5549990,
-     "co2_value": 982192,
-     "social_total": 8647699
+     "fare": 4477720,
+     "fare_from_car_switchers": 1476904,
+     "car_costs_avoided": 7886667,
+     "co2_value": 1395719,
+     "social_total": 12283202
     },
-    "co2_t_per_year": 353.4,
+    "co2_t_per_year": 502.1,
     "operator_view": {
-     "npv": 13759747,
-     "bcr": 3.45,
-     "payback_years": 1.83
+     "npv": 22512196,
+     "bcr": 5.5,
+     "payback_years": 1.07
     },
     "social_view": {
-     "npv": 47510985,
-     "bcr": 9.45,
-     "payback_years": 0.62
+     "npv": 70473503,
+     "bcr": 15.09,
+     "payback_years": 0.38
     },
-    "egp_per_daily_rider": 7940,
+    "egp_per_daily_rider": 4904,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.052,
-     "serious_injuries_per_year": 0.21
+     "deaths_per_year": 0.047,
+     "serious_injuries_per_year": 0.19
     }
    },
    "wasl_sensitivity": {
     "unit_costs_low": {
-     "capex": 3130116,
-     "social_bcr": 14.53,
-     "operator_payback_years": 1.13
+     "capex": 2784144,
+     "social_bcr": 22.89,
+     "operator_payback_years": 0.7
     },
     "unit_costs_high": {
-     "capex": 8232444,
-     "social_bcr": 5.53,
-     "operator_payback_years": 3.47
+     "capex": 7191360,
+     "social_bcr": 8.86,
+     "operator_payback_years": 1.94
     },
     "capex_-25pct": {
-     "capex": 3612510,
-     "social_bcr": 12.6,
-     "operator_payback_years": 1.33
+     "capex": 3166812,
+     "social_bcr": 20.12,
+     "operator_payback_years": 0.79
     },
     "capex_+25pct": {
-     "capex": 6020850,
-     "social_bcr": 7.56,
-     "operator_payback_years": 2.37
+     "capex": 5278020,
+     "social_bcr": 12.07,
+     "operator_payback_years": 1.38
     },
     "riders_-25pct": {
-     "social_bcr": 7.08,
-     "operator_payback_years": 2.56
+     "social_bcr": 11.32,
+     "operator_payback_years": 1.48
     },
     "riders_+25pct": {
-     "social_bcr": 11.81,
-     "operator_payback_years": 1.43
+     "social_bcr": 18.87,
+     "operator_payback_years": 0.85
     },
     "worst_case_capex+25_riders-25": {
-     "capex": 6020850,
-     "social_bcr": 5.67,
-     "operator_payback_years": 3.36
+     "capex": 5278020,
+     "social_bcr": 9.06,
+     "operator_payback_years": 1.9
     },
     "discount_6pct": {
-     "social_npv": 57862876,
-     "social_bcr": 11.0
+     "social_npv": 85250699,
+     "social_bcr": 17.54
     },
     "discount_14pct": {
-     "social_npv": 39604509,
-     "social_bcr": 8.2
+     "social_npv": 59187448,
+     "social_bcr": 13.12
     }
    }
   },
@@ -1718,26 +1773,16 @@
    "budget_egp": 7500000,
    "wasl_recipe": {
     "ids": [
-     "SW-02",
-     "SW-03",
      "M-01",
      "M-02",
      "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-06",
+     "M-10",
+     "M-11"
     ],
     "lines": [
-     {
-      "id": "SW-02",
-      "category": "sidewalk",
-      "capex": 1729728,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
-     {
-      "id": "SW-03",
-      "category": "sidewalk",
-      "capex": 1678908,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
      {
       "id": "M-01",
       "category": "micromobility",
@@ -1761,60 +1806,74 @@
       "category": "micromobility",
       "capex": 1034088,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 955680,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-06",
+      "category": "micromobility",
+      "capex": 1318020,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-10",
+      "category": "micromobility",
+      "capex": 877272,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 645612,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 6930792,
-    "om_per_year": 173837,
-    "riders": 627.4,
-    "choice_riders": 373.5,
+    "capex": 7318740,
+    "om_per_year": 219562,
+    "riders": 1045.8,
+    "choice_riders": 627.2,
     "benefits_per_year": {
-     "fare": 3262480,
-     "fare_from_car_switchers": 1068210,
-     "car_costs_avoided": 5704241,
-     "co2_value": 1009490,
-     "social_total": 8908002
+     "fare": 5438160,
+     "fare_from_car_switchers": 1793792,
+     "car_costs_avoided": 9578849,
+     "co2_value": 1695187,
+     "social_total": 14918405
     },
-    "co2_t_per_year": 363.2,
+    "co2_t_per_year": 609.9,
     "operator_view": {
-     "npv": 12047580,
-     "bcr": 2.51,
-     "payback_years": 2.68
+     "npv": 24747284,
+     "bcr": 3.86,
+     "payback_years": 1.6
     },
     "social_view": {
-     "npv": 46736868,
-     "bcr": 6.84,
-     "payback_years": 0.87
+     "npv": 82999283,
+     "bcr": 10.58,
+     "payback_years": 0.55
     },
-    "egp_per_daily_rider": 11047,
+    "egp_per_daily_rider": 6998,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.074,
-     "serious_injuries_per_year": 0.29
+     "deaths_per_year": 0.081,
+     "serious_injuries_per_year": 0.32
     }
    },
    "wasl_file": {
     "ids": [
-     "SW-02",
-     "SW-03",
      "M-01",
      "M-02",
      "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-06",
+     "M-10",
+     "M-11"
     ],
     "lines": [
-     {
-      "id": "SW-02",
-      "category": "sidewalk",
-      "capex": 1730000,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
-     {
-      "id": "SW-03",
-      "category": "sidewalk",
-      "capex": 1679000,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
      {
       "id": "M-01",
       "category": "micromobility",
@@ -1838,60 +1897,74 @@
       "category": "micromobility",
       "capex": 1034000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 956000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-06",
+      "category": "micromobility",
+      "capex": 1318000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-10",
+      "category": "micromobility",
+      "capex": 877000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 646000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 6931000,
-    "om_per_year": 173840,
-    "riders": 627.4,
-    "choice_riders": 373.5,
+    "capex": 7319000,
+    "om_per_year": 219570,
+    "riders": 1045.8,
+    "choice_riders": 627.2,
     "benefits_per_year": {
-     "fare": 3262480,
-     "fare_from_car_switchers": 1068210,
-     "car_costs_avoided": 5704241,
-     "co2_value": 1009490,
-     "social_total": 8908002
+     "fare": 5438160,
+     "fare_from_car_switchers": 1793792,
+     "car_costs_avoided": 9578849,
+     "co2_value": 1695187,
+     "social_total": 14918405
     },
-    "co2_t_per_year": 363.2,
+    "co2_t_per_year": 609.9,
     "operator_view": {
-     "npv": 12047356,
-     "bcr": 2.51,
-     "payback_years": 2.68
+     "npv": 24746976,
+     "bcr": 3.85,
+     "payback_years": 1.6
     },
     "social_view": {
-     "npv": 46736644,
-     "bcr": 6.84,
-     "payback_years": 0.87
+     "npv": 82998975,
+     "bcr": 10.58,
+     "payback_years": 0.55
     },
-    "egp_per_daily_rider": 11047,
+    "egp_per_daily_rider": 6998,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.074,
-     "serious_injuries_per_year": 0.29
+     "deaths_per_year": 0.081,
+     "serious_injuries_per_year": 0.32
     }
    },
    "naive_recipe": {
     "ids": [
-     "SW-02",
-     "SW-03",
      "M-01",
      "M-02",
      "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-06",
+     "M-10",
+     "M-11"
     ],
     "lines": [
-     {
-      "id": "SW-02",
-      "category": "sidewalk",
-      "capex": 1729728,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
-     {
-      "id": "SW-03",
-      "category": "sidewalk",
-      "capex": 1678908,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
      {
       "id": "M-01",
       "category": "micromobility",
@@ -1915,60 +1988,74 @@
       "category": "micromobility",
       "capex": 1034088,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 955680,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-06",
+      "category": "micromobility",
+      "capex": 1318020,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-10",
+      "category": "micromobility",
+      "capex": 877272,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 645612,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 6930792,
-    "om_per_year": 173837,
-    "riders": 627.4,
-    "choice_riders": 373.5,
+    "capex": 7318740,
+    "om_per_year": 219562,
+    "riders": 1045.8,
+    "choice_riders": 627.2,
     "benefits_per_year": {
-     "fare": 3262480,
-     "fare_from_car_switchers": 1068210,
-     "car_costs_avoided": 5704241,
-     "co2_value": 1009490,
-     "social_total": 8908002
+     "fare": 5438160,
+     "fare_from_car_switchers": 1793792,
+     "car_costs_avoided": 9578849,
+     "co2_value": 1695187,
+     "social_total": 14918405
     },
-    "co2_t_per_year": 363.2,
+    "co2_t_per_year": 609.9,
     "operator_view": {
-     "npv": 12047580,
-     "bcr": 2.51,
-     "payback_years": 2.68
+     "npv": 24747284,
+     "bcr": 3.86,
+     "payback_years": 1.6
     },
     "social_view": {
-     "npv": 46736868,
-     "bcr": 6.84,
-     "payback_years": 0.87
+     "npv": 82999283,
+     "bcr": 10.58,
+     "payback_years": 0.55
     },
-    "egp_per_daily_rider": 11047,
+    "egp_per_daily_rider": 6998,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.074,
-     "serious_injuries_per_year": 0.29
+     "deaths_per_year": 0.081,
+     "serious_injuries_per_year": 0.32
     }
    },
    "naive_file": {
     "ids": [
-     "SW-02",
-     "SW-03",
      "M-01",
      "M-02",
      "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-06",
+     "M-10",
+     "M-11"
     ],
     "lines": [
-     {
-      "id": "SW-02",
-      "category": "sidewalk",
-      "capex": 1730000,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
-     {
-      "id": "SW-03",
-      "category": "sidewalk",
-      "capex": 1679000,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
      {
       "id": "M-01",
       "category": "micromobility",
@@ -1992,36 +2079,60 @@
       "category": "micromobility",
       "capex": 1034000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 956000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-06",
+      "category": "micromobility",
+      "capex": 1318000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-10",
+      "category": "micromobility",
+      "capex": 877000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 646000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 6931000,
-    "om_per_year": 173840,
-    "riders": 627.4,
-    "choice_riders": 373.5,
+    "capex": 7319000,
+    "om_per_year": 219570,
+    "riders": 1045.8,
+    "choice_riders": 627.2,
     "benefits_per_year": {
-     "fare": 3262480,
-     "fare_from_car_switchers": 1068210,
-     "car_costs_avoided": 5704241,
-     "co2_value": 1009490,
-     "social_total": 8908002
+     "fare": 5438160,
+     "fare_from_car_switchers": 1793792,
+     "car_costs_avoided": 9578849,
+     "co2_value": 1695187,
+     "social_total": 14918405
     },
-    "co2_t_per_year": 363.2,
+    "co2_t_per_year": 609.9,
     "operator_view": {
-     "npv": 12047356,
-     "bcr": 2.51,
-     "payback_years": 2.68
+     "npv": 24746976,
+     "bcr": 3.85,
+     "payback_years": 1.6
     },
     "social_view": {
-     "npv": 46736644,
-     "bcr": 6.84,
-     "payback_years": 0.87
+     "npv": 82998975,
+     "bcr": 10.58,
+     "payback_years": 0.55
     },
-    "egp_per_daily_rider": 11047,
+    "egp_per_daily_rider": 6998,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.074,
-     "serious_injuries_per_year": 0.29
+     "deaths_per_year": 0.081,
+     "serious_injuries_per_year": 0.32
     }
    }
   },
@@ -2029,31 +2140,22 @@
    "budget_egp": 10000000,
    "wasl_recipe": {
     "ids": [
-     "SH-02",
-     "SW-02",
-     "SW-03",
+     "SW-04",
      "M-01",
      "M-02",
      "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-06",
+     "M-09",
+     "M-10",
+     "M-11"
     ],
     "lines": [
      {
-      "id": "SH-02",
-      "category": "shade",
-      "capex": 2389200,
-      "buyer": "Compound developers and universities (GUC / GIU) along the spine as sponsored shade; canopy fascia carries the sponsor's name"
-     },
-     {
-      "id": "SW-02",
+      "id": "SW-04",
       "category": "sidewalk",
-      "capex": 1729728,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
-     {
-      "id": "SW-03",
-      "category": "sidewalk",
-      "capex": 1678908,
+      "capex": 1294524,
       "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
      },
      {
@@ -2079,65 +2181,86 @@
       "category": "micromobility",
       "capex": 1034088,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 955680,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-06",
+      "category": "micromobility",
+      "capex": 1318020,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-09",
+      "category": "micromobility",
+      "capex": 1161204,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-10",
+      "category": "micromobility",
+      "capex": 877272,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 645612,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 9319992,
-    "om_per_year": 269405,
-    "riders": 647.2,
-    "choice_riders": 383.1,
+    "capex": 9774468,
+    "om_per_year": 280289,
+    "riders": 1073.5,
+    "choice_riders": 643.6,
     "benefits_per_year": {
-     "fare": 3365440,
-     "fare_from_car_switchers": 1095666,
-     "car_costs_avoided": 5850856,
-     "co2_value": 1035437,
-     "social_total": 9156068
+     "fare": 5582200,
+     "fare_from_car_switchers": 1840696,
+     "car_costs_avoided": 9829317,
+     "co2_value": 1739513,
+     "social_total": 15310334
     },
-    "co2_t_per_year": 372.5,
+    "co2_t_per_year": 625.8,
     "operator_view": {
-     "npv": 9703800,
-     "bcr": 1.88,
-     "payback_years": 3.77
+     "npv": 22803481,
+     "bcr": 2.98,
+     "payback_years": 2.14
     },
     "social_view": {
-     "npv": 45284701,
-     "bcr": 5.13,
-     "payback_years": 1.17
+     "npv": 82578651,
+     "bcr": 8.18,
+     "payback_years": 0.72
     },
-    "egp_per_daily_rider": 14400,
+    "egp_per_daily_rider": 9105,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.102,
-     "serious_injuries_per_year": 0.41
+     "deaths_per_year": 0.107,
+     "serious_injuries_per_year": 0.43
     }
    },
    "wasl_file": {
     "ids": [
-     "SH-02",
-     "SW-02",
-     "SW-03",
+     "SW-04",
      "M-01",
      "M-02",
      "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-06",
+     "M-09",
+     "M-10",
+     "M-11"
     ],
     "lines": [
      {
-      "id": "SH-02",
-      "category": "shade",
-      "capex": 2389000,
-      "buyer": "Compound developers and universities (GUC / GIU) along the spine as sponsored shade; canopy fascia carries the sponsor's name"
-     },
-     {
-      "id": "SW-02",
+      "id": "SW-04",
       "category": "sidewalk",
-      "capex": 1730000,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
-     {
-      "id": "SW-03",
-      "category": "sidewalk",
-      "capex": 1679000,
+      "capex": 1295000,
       "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
      },
      {
@@ -2163,65 +2286,86 @@
       "category": "micromobility",
       "capex": 1034000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 956000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-06",
+      "category": "micromobility",
+      "capex": 1318000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-09",
+      "category": "micromobility",
+      "capex": 1161000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-10",
+      "category": "micromobility",
+      "capex": 877000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 646000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 9320000,
-    "om_per_year": 269400,
-    "riders": 647.2,
-    "choice_riders": 383.1,
+    "capex": 9775000,
+    "om_per_year": 280300,
+    "riders": 1073.5,
+    "choice_riders": 643.6,
     "benefits_per_year": {
-     "fare": 3365440,
-     "fare_from_car_switchers": 1095666,
-     "car_costs_avoided": 5850856,
-     "co2_value": 1035437,
-     "social_total": 9156068
+     "fare": 5582200,
+     "fare_from_car_switchers": 1840696,
+     "car_costs_avoided": 9829317,
+     "co2_value": 1739513,
+     "social_total": 15310334
     },
-    "co2_t_per_year": 372.5,
+    "co2_t_per_year": 625.8,
     "operator_view": {
-     "npv": 9703826,
-     "bcr": 1.88,
-     "payback_years": 3.77
+     "npv": 22802880,
+     "bcr": 2.98,
+     "payback_years": 2.14
     },
     "social_view": {
-     "npv": 45284726,
-     "bcr": 5.13,
-     "payback_years": 1.17
+     "npv": 82578050,
+     "bcr": 8.18,
+     "payback_years": 0.72
     },
-    "egp_per_daily_rider": 14400,
+    "egp_per_daily_rider": 9106,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.102,
-     "serious_injuries_per_year": 0.41
+     "deaths_per_year": 0.107,
+     "serious_injuries_per_year": 0.43
     }
    },
    "naive_recipe": {
     "ids": [
-     "SH-02",
-     "SW-02",
-     "SW-03",
+     "SW-04",
      "M-01",
      "M-02",
      "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-06",
+     "M-09",
+     "M-10",
+     "M-11"
     ],
     "lines": [
      {
-      "id": "SH-02",
-      "category": "shade",
-      "capex": 2389200,
-      "buyer": "Compound developers and universities (GUC / GIU) along the spine as sponsored shade; canopy fascia carries the sponsor's name"
-     },
-     {
-      "id": "SW-02",
+      "id": "SW-04",
       "category": "sidewalk",
-      "capex": 1729728,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
-     {
-      "id": "SW-03",
-      "category": "sidewalk",
-      "capex": 1678908,
+      "capex": 1294524,
       "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
      },
      {
@@ -2247,65 +2391,86 @@
       "category": "micromobility",
       "capex": 1034088,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 955680,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-06",
+      "category": "micromobility",
+      "capex": 1318020,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-09",
+      "category": "micromobility",
+      "capex": 1161204,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-10",
+      "category": "micromobility",
+      "capex": 877272,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 645612,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 9319992,
-    "om_per_year": 269405,
-    "riders": 647.2,
-    "choice_riders": 383.1,
+    "capex": 9774468,
+    "om_per_year": 280289,
+    "riders": 1073.5,
+    "choice_riders": 643.6,
     "benefits_per_year": {
-     "fare": 3365440,
-     "fare_from_car_switchers": 1095666,
-     "car_costs_avoided": 5850856,
-     "co2_value": 1035437,
-     "social_total": 9156068
+     "fare": 5582200,
+     "fare_from_car_switchers": 1840696,
+     "car_costs_avoided": 9829317,
+     "co2_value": 1739513,
+     "social_total": 15310334
     },
-    "co2_t_per_year": 372.5,
+    "co2_t_per_year": 625.8,
     "operator_view": {
-     "npv": 9703800,
-     "bcr": 1.88,
-     "payback_years": 3.77
+     "npv": 22803481,
+     "bcr": 2.98,
+     "payback_years": 2.14
     },
     "social_view": {
-     "npv": 45284701,
-     "bcr": 5.13,
-     "payback_years": 1.17
+     "npv": 82578651,
+     "bcr": 8.18,
+     "payback_years": 0.72
     },
-    "egp_per_daily_rider": 14400,
+    "egp_per_daily_rider": 9105,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.102,
-     "serious_injuries_per_year": 0.41
+     "deaths_per_year": 0.107,
+     "serious_injuries_per_year": 0.43
     }
    },
    "naive_file": {
     "ids": [
-     "SH-02",
-     "SW-02",
-     "SW-03",
+     "SW-04",
      "M-01",
      "M-02",
      "M-03",
-     "M-04"
+     "M-04",
+     "M-05",
+     "M-06",
+     "M-09",
+     "M-10",
+     "M-11"
     ],
     "lines": [
      {
-      "id": "SH-02",
-      "category": "shade",
-      "capex": 2389000,
-      "buyer": "Compound developers and universities (GUC / GIU) along the spine as sponsored shade; canopy fascia carries the sponsor's name"
-     },
-     {
-      "id": "SW-02",
+      "id": "SW-04",
       "category": "sidewalk",
-      "capex": 1730000,
-      "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
-     },
-     {
-      "id": "SW-03",
-      "category": "sidewalk",
-      "capex": 1679000,
+      "capex": 1295000,
       "buyer": "NUCA street works budget; frontage owners whose garage ramps get levelled"
      },
      {
@@ -2331,36 +2496,66 @@
       "category": "micromobility",
       "capex": 1034000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-05",
+      "category": "micromobility",
+      "capex": 956000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-06",
+      "category": "micromobility",
+      "capex": 1318000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-09",
+      "category": "micromobility",
+      "capex": 1161000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-10",
+      "category": "micromobility",
+      "capex": 877000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
+     {
+      "id": "M-11",
+      "category": "micromobility",
+      "capex": 646000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 9320000,
-    "om_per_year": 269400,
-    "riders": 647.2,
-    "choice_riders": 383.1,
+    "capex": 9775000,
+    "om_per_year": 280300,
+    "riders": 1073.5,
+    "choice_riders": 643.6,
     "benefits_per_year": {
-     "fare": 3365440,
-     "fare_from_car_switchers": 1095666,
-     "car_costs_avoided": 5850856,
-     "co2_value": 1035437,
-     "social_total": 9156068
+     "fare": 5582200,
+     "fare_from_car_switchers": 1840696,
+     "car_costs_avoided": 9829317,
+     "co2_value": 1739513,
+     "social_total": 15310334
     },
-    "co2_t_per_year": 372.5,
+    "co2_t_per_year": 625.8,
     "operator_view": {
-     "npv": 9703826,
-     "bcr": 1.88,
-     "payback_years": 3.77
+     "npv": 22802880,
+     "bcr": 2.98,
+     "payback_years": 2.14
     },
     "social_view": {
-     "npv": 45284726,
-     "bcr": 5.13,
-     "payback_years": 1.17
+     "npv": 82578050,
+     "bcr": 8.18,
+     "payback_years": 0.72
     },
-    "egp_per_daily_rider": 14400,
+    "egp_per_daily_rider": 9106,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.102,
-     "serious_injuries_per_year": 0.41
+     "deaths_per_year": 0.107,
+     "serious_injuries_per_year": 0.43
     }
    }
   }

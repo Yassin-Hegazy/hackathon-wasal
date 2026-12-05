@@ -34,6 +34,11 @@ Generated from `wasl_results.json`. Method and every number's source: `src/wasl/
 | M-02 (micromobility) | 924,000 | 609,576 | **923,604** | 1,570,140 | 1.0x |
 | M-03 (micromobility) | 901,000 | 594,528 | **901,032** | 1,532,520 | 1.0x |
 | M-04 (micromobility) | 1,034,000 | 683,232 | **1,034,088** | 1,754,280 | 1.0x |
+| M-05 (micromobility) | 956,000 | 630,960 | **955,680** | 1,623,600 | 1.0x |
+| M-06 (micromobility) | 1,318,000 | 872,520 | **1,318,020** | 2,227,500 | 1.0x |
+| M-09 (micromobility) | 1,161,000 | 767,976 | **1,161,204** | 1,966,140 | 1.0x |
+| M-10 (micromobility) | 877,000 | 578,688 | **877,272** | 1,492,920 | 1.0x |
+| M-11 (micromobility) | 646,000 | 424,248 | **645,612** | 1,106,820 | 1.0x |
 
 Recipes (bill of quantities per fix):
 
@@ -48,41 +53,41 @@ Real discount rate 10%, life 10 years, upkeep per year crossing 5%, shade 4%, si
 
 | | WASL (recipe costs) | Naive (recipe costs) | WASL (file costs) |
 |---|---:|---:|---:|
-| Fixes | SW-04 + M-01 + M-02 + M-03 + M-04 | SW-04 + M-01 + M-02 + M-03 + M-04 | SW-04 + M-01 + M-02 + M-03 + M-04 |
-| Capital cost (EGP) | 4,816,680 | 4,816,680 | 4,817,000 |
-| Upkeep / year | 131,555 | 131,555 | 131,560 |
-| Unlocked daily riders | 607 | 607 | 607 |
-| Fare money / year (operator) | 3,154,840 | 3,154,840 | 3,154,840 |
-| Car costs avoided / year (riders) | 5,549,990 | 5,549,990 | 5,549,990 |
-| CO2 avoided (t / year) | 353 | 353 | 353 |
-| CO2 value / year (society) | 982,192 | 982,192 | 982,192 |
-| of which car switchers' fares (transfer, counted once) | 1,039,324 | 1,039,324 | 1,039,324 |
-| Social benefit / year | 8,647,699 | 8,647,699 | 8,647,699 |
-| Operator payback (years, discounted) | 1.83 | 1.83 | 1.83 |
-| Operator NPV | 13,760,097 | 13,760,097 | 13,759,747 |
-| Social benefit-cost ratio | 9.45 | 9.45 | 9.45 |
-| Social NPV | 47,511,334 | 47,511,334 | 47,510,985 |
-| EGP per unlocked daily rider | 7,939 | 7,939 | 7,940 |
+| Fixes | M-01 + M-02 + M-04 + M-05 + M-11 | M-01 + M-02 + M-04 + M-05 + M-11 | M-01 + M-02 + M-04 + M-05 + M-11 |
+| Capital cost (EGP) | 4,222,416 | 4,222,416 | 4,223,000 |
+| Upkeep / year | 126,672 | 126,672 | 126,690 |
+| Unlocked daily riders | 861 | 861 | 861 |
+| Fare money / year (operator) | 4,477,720 | 4,477,720 | 4,477,720 |
+| Car costs avoided / year (riders) | 7,886,667 | 7,886,667 | 7,886,667 |
+| CO2 avoided (t / year) | 502 | 502 | 502 |
+| CO2 value / year (society) | 1,395,719 | 1,395,719 | 1,395,719 |
+| of which car switchers' fares (transfer, counted once) | 1,476,904 | 1,476,904 | 1,476,904 |
+| Social benefit / year | 12,283,202 | 12,283,202 | 12,283,202 |
+| Operator payback (years, discounted) | 1.07 | 1.07 | 1.07 |
+| Operator NPV | 22,512,887 | 22,512,887 | 22,512,196 |
+| Social benefit-cost ratio | 15.09 | 15.09 | 15.09 |
+| Social NPV | 70,474,195 | 70,474,195 | 70,473,503 |
+| EGP per unlocked daily rider | 4,904 | 4,904 | 4,904 |
 
-For scale: the two monorail lines cost about EGP 408,750 per design daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP 7,939 per rider it adds.
+For scale: the two monorail lines cost about EGP 408,750 per design daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP 4,904 per rider it adds.
 
 ## 3. Safety, as a break-even
 
-Value of a statistical life (iRAP: 70 x GDP per capita) = EGP 11,773,090. The WASL bundle pays for itself on safety alone if it prevents **0.052 deaths a year** (one every 19.23 years) or **0.21 serious injuries a year**. The engine counts jaywalking exposure, not crashes, so this is a threshold for a road-safety authority to judge, not a claim.
+Value of a statistical life (iRAP: 70 x GDP per capita) = EGP 11,773,090. The WASL bundle pays for itself on safety alone if it prevents **0.047 deaths a year** (one every 21.28 years) or **0.19 serious injuries a year**. The engine counts jaywalking exposure, not crashes, so this is a threshold for a road-safety authority to judge, not a claim.
 
 ## 4. Sensitivity (WASL bundle)
 
 | Case | Result |
 |---|---|
-| unit_costs_low | capex 3,130,116, social_bcr 14.53, operator_payback_years 1.13 |
-| unit_costs_high | capex 8,232,444, social_bcr 5.53, operator_payback_years 3.47 |
-| capex_-25pct | capex 3,612,510, social_bcr 12.60, operator_payback_years 1.33 |
-| capex_+25pct | capex 6,020,850, social_bcr 7.56, operator_payback_years 2.37 |
-| riders_-25pct | social_bcr 7.08, operator_payback_years 2.56 |
-| riders_+25pct | social_bcr 11.81, operator_payback_years 1.43 |
-| worst_case_capex+25_riders-25 | capex 6,020,850, social_bcr 5.67, operator_payback_years 3.36 |
-| discount_6pct | social_npv 57,862,876, social_bcr 11.00 |
-| discount_14pct | social_npv 39,604,509, social_bcr 8.20 |
+| unit_costs_low | capex 2,784,144, social_bcr 22.89, operator_payback_years 0.70 |
+| unit_costs_high | capex 7,191,360, social_bcr 8.86, operator_payback_years 1.94 |
+| capex_-25pct | capex 3,166,812, social_bcr 20.12, operator_payback_years 0.79 |
+| capex_+25pct | capex 5,278,020, social_bcr 12.07, operator_payback_years 1.38 |
+| riders_-25pct | social_bcr 11.32, operator_payback_years 1.48 |
+| riders_+25pct | social_bcr 18.87, operator_payback_years 0.85 |
+| worst_case_capex+25_riders-25 | capex 5,278,020, social_bcr 9.06, operator_payback_years 1.90 |
+| discount_6pct | social_npv 85,250,699, social_bcr 17.54 |
+| discount_14pct | social_npv 59,187,448, social_bcr 13.12 |
 
 ## 5. Who pays
 

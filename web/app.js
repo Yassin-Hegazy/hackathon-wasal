@@ -204,7 +204,7 @@ function render() {
   $("verdict").innerHTML = !tier.wasl_selected.length ? "No useful fix fits this budget."
     : v > 0 ? `Same money, <b>${num(v, 1)}% more riders</b> than buying the best fixes one at a time.` +
               (tier.wasl_metrics && tier.wasl_metrics.cars_removed_day ? ` About ${num(tier.wasl_metrics.cars_removed_day)} cars a day off the road.` : "")
-    : "Here buying the best fixes one at a time does just as well.";
+    : "Here buying the best fixes one at a time does just as well: the budget has room for every good fix.";
   drawCandidates(tier);
   renderAccess(tier);
   post3d();
@@ -233,7 +233,7 @@ function renderSynergy() {
     : "Riders each fix unlocks on its own, and all three together.";
   $("synergy").innerHTML = bars(rows, max) + (adds
     ? `<p class="note">Together: <b>+${num(s.synergy, 1)} riders</b> more than the parts added up.</p>`
-    : `<p class="note">Here they simply add up (${s.synergy >= 0 ? "+" : ""}${num(s.synergy, 1)} riders): each fix serves different homes, so buying them one at a time loses nothing.</p>`);
+    : `<p class="note">Here they simply add up (${s.synergy >= 0 ? "+" : ""}${num(s.synergy, 1)} riders): these serve mostly different homes. Where WASL beats one-at-a-time on small budgets, it wins by fitting the best set into the money and not counting shared homes twice.</p>`);
 }
 
 // Share of each persona's commuters within a 15-minute trip, today vs with this tier's fixes (idea from teammate 1)

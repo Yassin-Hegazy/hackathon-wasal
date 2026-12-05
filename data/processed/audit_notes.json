@@ -114,5 +114,33 @@
  "M-04": {
   "pass": true,
   "evidence": "Esri World Imagery check (2026-12-05) + OSM: dock on a residential street node; connector 1865 m, of which 77 m on arterials (crossings only)"
+ },
+ "M-05": {
+  "pass": true,
+  "evidence": "Esri World Imagery check, zoom 19 (2026-12-05 evening) + OSM: dock on a residential street beside a small park and roundabout; connector 1700 m, of which 119 m on arterials (crossings only)"
+ },
+ "M-06": {
+  "pass": true,
+  "evidence": "Esri World Imagery check, zoom 19 (2026-12-05 evening) + OSM: dock on a dense residential street (cars parked both sides: the dock needs a kerb build-out); connector 2462 m, of which 41 m on arterials (crossings only)"
+ },
+ "M-09": {
+  "pass": true,
+  "evidence": "Esri World Imagery check, zoom 19 (2026-12-05 evening) + OSM: dock on a residential street, apartment blocks both sides; connector 2132 m, of which 205 m on arterials (crossings only)"
+ },
+ "M-10": {
+  "pass": true,
+  "evidence": "Esri World Imagery check, zoom 19 (2026-12-05 evening) + OSM: dock on the villa side of the service road, off the main carriageway; connector 1534 m, of which 26 m on arterials (crossings only)"
+ },
+ "M-11": {
+  "pass": true,
+  "evidence": "Esri World Imagery check, zoom 19 (2026-12-05 evening) + OSM: dock on a residential street next to a park; connector 1047 m, of which 119 m on arterials (crossings only)"
+ },
+ "M-07": {
+  "pass": false,
+  "evidence": "Esri World Imagery check, zoom 19 (2026-12-05 evening) + OSM: REJECTED: lands at a gated compound entrance beside the arterial, and 330 m of its connector runs on arterials; connector 1965 m, of which 330 m on arterials (crossings only)"
+ },
+ "M-08": {
+  "pass": false,
+  "evidence": "Esri World Imagery check, zoom 19 (2026-12-05 evening) + OSM: REJECTED: on the South 90th frontage along the monorail line, about 1.6 km from Narges: likely closer to the neighbouring station, so not this station's catchment; connector 1616 m, of which 119 m on arterials (crossings only)"
  }
 }
