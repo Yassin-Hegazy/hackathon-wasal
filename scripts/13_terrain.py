@@ -27,7 +27,7 @@ sys.path.insert(0, str(REPO / "src"))
 from wasl.demand import assign_buildings  # noqa: E402
 from wasl.graph import CostModel  # noqa: E402
 from wasl.optimizer import Optimizer  # noqa: E402
-from wasl.params import Params  # noqa: E402
+from wasl.params import REAL_SCOOTER_WILLING, Params  # noqa: E402
 from wasl.terrain import DEM_FILE, edge_grades, ground_heights  # noqa: E402
 
 TIERS = (1_000_000, 2_000_000, 3_000_000, 5_000_000)
@@ -52,7 +52,7 @@ def row(opt, ids):
 def main():
     spec = importlib.util.spec_from_file_location("run03", REPO / "scripts" / "03_run_optimization.py")
     run03 = importlib.util.module_from_spec(spec); spec.loader.exec_module(run03)
-    p0 = Params(budget_tiers=TIERS, headline_budget=5_000_000)
+    p0 = Params(budget_tiers=TIERS, headline_budget=5_000_000, scooter_willing=REAL_SCOOTER_WILLING)   # as the real run
     p1 = dataclasses.replace(p0, terrain=True)
     net0, buildings, candidates, _ = run03.load_inputs(REPO / "data" / "processed", p0, True)
     net1, _, _, _ = run03.load_inputs(REPO / "data" / "processed", p1, True)
@@ -117,8 +117,8 @@ def main():
     lines += ["", f"The slope term is live: it slows {slowed} street segments for wheelchair users and closes {closed}. "
               + ("Some results move (table above)." if moved else
                  "No pick and no reported number moves: almost every street (98 %) is under 5 %, and the steep few are "
-                 "not on the routes that decide a wheelchair trip. The plan holds on the real ground, and the "
-                 "wheelchair gains come from the shuttle's boarding bay, not from avoiding hills.")]
+                 "not on the routes that decide a wheelchair trip. The plan holds on the real ground: its wheelchair "
+                 "gains come from the shuttles' level boarding and the ramp kit, not from avoiding hills.")]
     lines += ["", "Limits: a 30 m model cannot see kerbs, short ramps or a single steep driveway; the 3x3 minimum "
               "filter can under-read a street that runs between tall blocks. Grades here are corridor slopes, a "
               "screening layer for the site audit, not a survey."]

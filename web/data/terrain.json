@@ -58,31 +58,31 @@
     "selected": [
      "M-02"
     ],
-    "riders": 1183.5,
-    "unlocked": 209.0,
+    "riders": 1047.7,
+    "unlocked": 73.1,
     "wheelchair_unlocked": 0.0,
     "whl_13_access_pct": 0.5,
-    "std_08_access_pct": 21.2
+    "std_08_access_pct": 18.4
    },
    "frozen_plan_with_slopes": {
     "selected": [
      "M-02"
     ],
-    "riders": 1183.5,
-    "unlocked": 209.0,
+    "riders": 1047.7,
+    "unlocked": 73.1,
     "wheelchair_unlocked": 0.0,
     "whl_13_access_pct": 0.5,
-    "std_08_access_pct": 21.2
+    "std_08_access_pct": 18.4
    },
    "repicked_with_slopes": {
     "selected": [
      "M-02"
     ],
-    "riders": 1183.5,
-    "unlocked": 209.0,
+    "riders": 1047.7,
+    "unlocked": 73.1,
     "wheelchair_unlocked": 0.0,
     "whl_13_access_pct": 0.5,
-    "std_08_access_pct": 21.2
+    "std_08_access_pct": 18.4
    }
   },
   {
@@ -122,87 +122,78 @@
    "budget_egp": 3000000,
    "flat": {
     "selected": [
-     "M-01",
      "M-02",
-     "M-05",
-     "M-11"
+     "EV-01"
     ],
-    "riders": 1655.1,
-    "unlocked": 680.5,
-    "wheelchair_unlocked": 0.0,
-    "whl_13_access_pct": 0.5,
-    "std_08_access_pct": 33.4
+    "riders": 1431.1,
+    "unlocked": 456.5,
+    "wheelchair_unlocked": 13.4,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 27.2
    },
    "frozen_plan_with_slopes": {
     "selected": [
-     "M-01",
      "M-02",
-     "M-05",
-     "M-11"
+     "EV-01"
     ],
-    "riders": 1655.1,
-    "unlocked": 680.5,
-    "wheelchair_unlocked": 0.0,
-    "whl_13_access_pct": 0.5,
-    "std_08_access_pct": 33.4
+    "riders": 1431.1,
+    "unlocked": 456.5,
+    "wheelchair_unlocked": 13.4,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 27.2
    },
    "repicked_with_slopes": {
     "selected": [
-     "M-01",
      "M-02",
-     "M-05",
-     "M-11"
+     "EV-01"
     ],
-    "riders": 1655.1,
-    "unlocked": 680.5,
-    "wheelchair_unlocked": 0.0,
-    "whl_13_access_pct": 0.5,
-    "std_08_access_pct": 33.4
+    "riders": 1431.1,
+    "unlocked": 456.5,
+    "wheelchair_unlocked": 13.4,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 27.2
    }
   },
   {
    "budget_egp": 5000000,
    "flat": {
     "selected": [
-     "M-01",
-     "M-02",
      "M-05",
-     "M-11",
-     "EV-01"
+     "ADA-02-1",
+     "EV-01",
+     "EV-03"
     ],
-    "riders": 2032.4,
-    "unlocked": 1057.8,
-    "wheelchair_unlocked": 13.4,
-    "whl_13_access_pct": 3.7,
-    "std_08_access_pct": 42.2
+    "riders": 1793.5,
+    "unlocked": 818.9,
+    "wheelchair_unlocked": 31.0,
+    "whl_13_access_pct": 7.6,
+    "std_08_access_pct": 34.7
    },
    "frozen_plan_with_slopes": {
     "selected": [
-     "M-01",
-     "M-02",
      "M-05",
-     "M-11",
-     "EV-01"
+     "ADA-02-1",
+     "EV-01",
+     "EV-03"
     ],
-    "riders": 2032.4,
-    "unlocked": 1057.8,
-    "wheelchair_unlocked": 13.4,
-    "whl_13_access_pct": 3.7,
-    "std_08_access_pct": 42.2
+    "riders": 1793.5,
+    "unlocked": 818.9,
+    "wheelchair_unlocked": 31.0,
+    "whl_13_access_pct": 7.6,
+    "std_08_access_pct": 34.7
    },
    "repicked_with_slopes": {
     "selected": [
-     "M-01",
-     "M-02",
      "M-05",
-     "M-11",
-     "EV-01"
+     "ADA-02-1",
+     "EV-01",
+     "EV-03"
     ],
-    "riders": 2032.4,
-    "unlocked": 1057.8,
-    "wheelchair_unlocked": 13.4,
-    "whl_13_access_pct": 3.7,
-    "std_08_access_pct": 42.2
+    "riders": 1793.5,
+    "unlocked": 818.9,
+    "wheelchair_unlocked": 31.0,
+    "whl_13_access_pct": 7.6,
+    "std_08_access_pct": 34.7
    }
   }
  ]

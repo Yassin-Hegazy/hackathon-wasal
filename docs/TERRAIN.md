@@ -18,11 +18,11 @@ Wheelchair access to the station within 15 min at 13:30 (whl_13):
 
 | Budget | Flat map (headline) | Same plan, slopes on | Re-picked with slopes |
 |---|---|---|---|
-| EGP 1M | +209 (0.0 wheelchair), M-02; whl_13 0.5 % | +209 (0.0 wheelchair), M-02; whl_13 0.5 % | +209 (0.0 wheelchair), M-02; whl_13 0.5 % |
+| EGP 1M | +73 (0.0 wheelchair), M-02; whl_13 0.5 % | +73 (0.0 wheelchair), M-02; whl_13 0.5 % | +73 (0.0 wheelchair), M-02; whl_13 0.5 % |
 | EGP 2M | +387 (13.4 wheelchair), EV-01; whl_13 3.7 % | +387 (13.4 wheelchair), EV-01; whl_13 3.7 % | +387 (13.4 wheelchair), EV-01; whl_13 3.7 % |
-| EGP 3M | +680 (0.0 wheelchair), M-01, M-02, M-05, M-11; whl_13 0.5 % | +680 (0.0 wheelchair), M-01, M-02, M-05, M-11; whl_13 0.5 % | +680 (0.0 wheelchair), M-01, M-02, M-05, M-11; whl_13 0.5 % |
-| EGP 5M | +1,058 (13.4 wheelchair), M-01, M-02, M-05, M-11, EV-01; whl_13 3.7 % | +1,058 (13.4 wheelchair), M-01, M-02, M-05, M-11, EV-01; whl_13 3.7 % | +1,058 (13.4 wheelchair), M-01, M-02, M-05, M-11, EV-01; whl_13 3.7 % |
+| EGP 3M | +456 (13.4 wheelchair), M-02, EV-01; whl_13 3.7 % | +456 (13.4 wheelchair), M-02, EV-01; whl_13 3.7 % | +456 (13.4 wheelchair), M-02, EV-01; whl_13 3.7 % |
+| EGP 5M | +819 (31.0 wheelchair), M-05, ADA-02-1, EV-01, EV-03; whl_13 7.6 % | +819 (31.0 wheelchair), M-05, ADA-02-1, EV-01, EV-03; whl_13 7.6 % | +819 (31.0 wheelchair), M-05, ADA-02-1, EV-01, EV-03; whl_13 7.6 % |
 
-The slope term is live: it slows 87 street segments for wheelchair users and closes 2. No pick and no reported number moves: almost every street (98 %) is under 5 %, and the steep few are not on the routes that decide a wheelchair trip. The plan holds on the real ground, and the wheelchair gains come from the shuttle's boarding bay, not from avoiding hills.
+The slope term is live: it slows 87 street segments for wheelchair users and closes 2. No pick and no reported number moves: almost every street (98 %) is under 5 %, and the steep few are not on the routes that decide a wheelchair trip. The plan holds on the real ground: its wheelchair gains come from the shuttles' level boarding and the ramp kit, not from avoiding hills.
 
 Limits: a 30 m model cannot see kerbs, short ramps or a single steep driveway; the 3x3 minimum filter can under-read a street that runs between tall blocks. Grades here are corridor slopes, a screening layer for the site audit, not a survey.
