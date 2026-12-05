@@ -206,6 +206,7 @@ function render() {
               (tier.wasl_metrics && tier.wasl_metrics.cars_removed_day ? ` About ${num(tier.wasl_metrics.cars_removed_day)} cars a day off the road.` : "")
     : "Here buying the best fixes one at a time does just as well.";
   drawCandidates(tier);
+  renderAccess(tier);
   post3d();
   renderSynergy();
   renderMoney(tier);
@@ -233,6 +234,18 @@ function renderSynergy() {
   $("synergy").innerHTML = bars(rows, max) + (adds
     ? `<p class="note">Together: <b>+${num(s.synergy, 1)} riders</b> more than the parts added up.</p>`
     : `<p class="note">Here they simply add up (${s.synergy >= 0 ? "+" : ""}${num(s.synergy, 1)} riders): each fix serves different homes, so buying them one at a time loses nothing.</p>`);
+}
+
+// Share of each persona's commuters within a 15-minute trip, today vs with this tier's fixes (idea from teammate 1)
+function renderAccess(tier) {
+  const box = $("access"), a0 = R.baseline.access_15m_pct || {}, a1 = tier.access_15m_pct || {};
+  const rows = [["std_08", "Commuter, 08:00"], ["std_13", "Commuter, 13:30 heat"], ["fem_19", "Woman, after dark"], ["whl_13", "Wheelchair user"]]
+    .filter(([k]) => k in a0 && k in a1);
+  box.innerHTML = rows.length ? `<dl class="kv">${rows.map(([k, lab]) =>
+    `<dt>${lab}</dt><dd>${num(a0[k], 1)}% → <b>${num(a1[k], 1)}%</b></dd>`).join("")}</dl>
+    <p class="note">Modelled. Scooter docks help commuters most; wheelchair access barely moves without lifts and level
+      crossings, which these budgets don't buy.</p>` : "";
+  $("access-block").hidden = !rows.length;
 }
 
 function renderMoney(tier) {

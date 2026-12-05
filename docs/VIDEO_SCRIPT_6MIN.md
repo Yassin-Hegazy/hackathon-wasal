@@ -31,6 +31,7 @@ scene. About 750 spoken words at a calm 135 words a minute, leaving room for the
 | EGP 1 M tier | dock M-02, EGP 0.92 M, **+209** riders/day; best-one-at-a-time gets **+155** (WASL +34 %) | rerun with street-following routes |
 | EGP 3 M tier (headline) | docks M-01, M-02, M-04, EGP 2.62 M, **+545** riders/day | same |
 | EGP 5 M tier | **+607** riders/day | same |
+| Within a 15-min trip at 08:00, 3 M tier | 16.9 % → **28.3 %** of commuters (13:30: 8.6 → 13.7 %) | app block "Who can reach the station in 15 minutes" |
 | 3 M tier vs 5 M tier | ~90 % of the gain for ~54 % of the spend | same |
 | Crossing X-06 under the station | +15 (monorail only) → **+73** with the far-side bus stop | `docs/TRANSIT_SCENARIO.md` |
 | Best crossing + dock pair, extra from combining | **+16** riders | same |
@@ -117,13 +118,14 @@ scene. About 750 spoken words at a calm 135 words a minute, leaving room for the
 **Screen:**
 1. **Money block (~25 s):** the app's money block at the 3 M tier.
 2. **Impact card (~25 s), animated in four lines:**
-   - **+545 riders a day for EGP 2.62 M**
+   - **+545 riders a day for EGP 2.62 M** · **15-min reach 17 % → 28 % of commuters**
    - **~EGP 4,800 per new rider vs ~409,000 for the monorail**
    - **payback ≈ 1 year**
    - **~320 t CO2 a year**
 3. **Pilot card (~20 s):** **Pilot: 1 dock (M-02), EGP 0.92 M, measure for 3 months**.
 
-> V2: "Three docks and their lanes cost two point six million pounds. That's about forty-eight hundred pounds for each
+> V2: "Three docks and their lanes cost two point six million pounds, and the share of commuters who can reach the
+> station in fifteen minutes goes from seventeen to twenty-eight percent. That's about forty-eight hundred pounds for each
 > new daily rider. The monorail itself cost around four hundred thousand per rider it was designed for. New fares
 > pay the operator back in about a year, and the cars left at home save around three hundred tonnes of CO2 a year.
 > The big unknown is how many people really switch to scooters, so we wouldn't build all three at once. Start with

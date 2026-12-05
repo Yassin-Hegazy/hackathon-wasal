@@ -59,13 +59,13 @@
         <div class="side wasl">
           <h3>WASL picks</h3>
           <div class="big" id="wasl-riders">–</div>
-          <div class="unit">new daily riders</div>
+          <div class="unit">modelled new daily riders</div>
           <ul class="fixes" id="wasl-fixes"></ul>
         </div>
         <div class="side naive">
           <h3 title="Buys fixes by riders per pound, one at a time, ignoring how they work together">Best one at a time</h3>
           <div class="big" id="naive-riders">–</div>
-          <div class="unit">new daily riders</div>
+          <div class="unit">modelled new daily riders</div>
           <ul class="fixes" id="naive-fixes"></ul>
         </div>
       </div>
@@ -85,6 +85,11 @@
         direction. Bus riders counted at half each way (ASSUMED ratio 1).</p>
       <table class="tbl" id="transit"></table>
       <p class="note" id="transit-pair"></p>
+    </section>
+
+    <section class="block" id="access-block">
+      <h2>Who can reach the station in 15 minutes</h2>
+      <div id="access"></div>
     </section>
 
     <section class="block" id="money-block">
@@ -137,6 +142,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=10"></script>
+<script src="app.js?v=11"></script>
 </body>
 </html>
