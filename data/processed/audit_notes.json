@@ -1,0 +1,118 @@
+{
+ "X-01": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 750 m west of the station, 66.7 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; the two dark structures beside it are roadside billboards, not a bridge."
+ },
+ "X-02": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 600 m west of the station, 65.1 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m."
+ },
+ "X-03": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 450 m west of the station, 60.8 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m."
+ },
+ "X-04": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 300 m west of the station, 63.9 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; lands at a side-street junction on both sides, so the signal can share the junction."
+ },
+ "X-05": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 150 m west of the station, 62.4 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m."
+ },
+ "X-06": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th at the station, 68.1 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; runs under the station box between its stair towers: a step-free alternative to the ~100 m stairs-and-concourse route."
+ },
+ "X-07": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 150 m east of the station, 67.1 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; parked cars line the north frontage road here, so the curb ramps need bollards."
+ },
+ "X-08": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 450 m east of the station, 63.3 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; parked cars line the north frontage road here, so the curb ramps need bollards."
+ },
+ "X-09": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 600 m east of the station, 65.0 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; parked cars line the north frontage road here, so the curb ramps need bollards."
+ },
+ "SH-01": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: 332 m walking spine with no continuous tree cover or canopy on the imagery"
+ },
+ "SW-01": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+ },
+ "SH-02": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: 360 m walking spine with no continuous tree cover or canopy on the imagery"
+ },
+ "SW-02": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+ },
+ "SH-03": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: 343 m walking spine with no continuous tree cover or canopy on the imagery"
+ },
+ "SW-03": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+ },
+ "SH-04": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: 263 m walking spine with no continuous tree cover or canopy on the imagery"
+ },
+ "SW-04": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+ },
+ "SH-05": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: 270 m walking spine with no continuous tree cover or canopy on the imagery"
+ },
+ "SW-05": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+ },
+ "SH-06": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: 276 m walking spine with no continuous tree cover or canopy on the imagery"
+ },
+ "SW-06": {
+  "pass": false,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: about half of the spine runs past empty desert plots with no sidewalk at all; that needs a new-build sidewalk, which the bollard-and-ramp bill does not price"
+ },
+ "SH-07": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: 295 m walking spine with no continuous tree cover or canopy on the imagery"
+ },
+ "SW-07": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+ },
+ "SH-08": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: 303 m walking spine with no continuous tree cover or canopy on the imagery; it crosses a divided road on mapped crosswalks, where it gets no canopy"
+ },
+ "SW-08": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+ },
+ "M-01": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: dock on a residential street node; connector 1083 m, of which 26 m on arterials (crossings only)"
+ },
+ "M-02": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: dock on a residential street node; connector 1632 m, of which 41 m on arterials (crossings only)"
+ },
+ "M-03": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: dock on a residential street node; connector 1584 m, of which 180 m on arterials (crossings only)"
+ },
+ "M-04": {
+  "pass": true,
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: dock on a residential street node; connector 1865 m, of which 77 m on arterials (crossings only)"
+ }
+}

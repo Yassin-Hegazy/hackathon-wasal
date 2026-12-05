@@ -11,6 +11,7 @@ data/raw/*
 data/processed/*
 !data/raw/.gitkeep
 !data/processed/.gitkeep
+!data/processed/audit_notes.json
 *.tif
 *.gpkg
 *.parquet
@@ -43,3 +44,14 @@ MAPS CAIRO 3D*/
 *.qgz
 .pytest_cache/
 scratch/
+
+# Colab street-depth outputs (large npz/mp4)
+colab/out/
+colab/out4d/
+
+# Showcase media: the web page's own clips and the 3D street are committed (~23 MB); other renders stay out
+web/media/*
+!web/media/street3d/
+!web/media/concept_3d_ar.mp4
+!web/media/concept_3d_ar_poster.jpg
+!web/media/street_raised_ai_enhanced.mp4

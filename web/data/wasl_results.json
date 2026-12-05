@@ -2,18 +2,18 @@
   "meta": {
     "mock": false,
     "mock_note": "Real engine output (not a mock).",
-    "synthetic": true,
-    "generated_at": "2026-12-04T20:27:31+00:00",
-    "search_path": "exhaustive",
-    "n_feasible": 64,
-    "n_evaluated": 64,
-    "runtime_s": 21.8,
-    "headline_budget_egp": 750000,
+    "synthetic": false,
+    "generated_at": "2026-12-05T12:00:10+00:00",
+    "search_path": "local_search",
+    "n_feasible": null,
+    "n_evaluated": 145,
+    "runtime_s": 102.4,
+    "headline_budget_egp": 5000000,
     "station_name": "Narges Monorail Station",
     "lat": 30.025453,
     "lon": 31.459884,
-    "n_buildings": 30,
-    "total_commuters": 1596,
+    "n_buildings": 4993,
+    "total_commuters": 17488,
     "calibration_source": "Published TOD & HCM parameters (+-25% sensitivity); every assumed number is listed under assumptions"
   },
   "assumptions": {
@@ -307,185 +307,2599 @@
       "id": "X-01",
       "category": "crossing",
       "subtype": "jaywalk_arterial",
-      "title": "HAWK Refuge Crossing - Station Axis",
-      "cost_egp": 280000,
-      "lat": 30.0261747,
-      "lon": 31.4598728,
+      "title": "Signalised refuge crossing, South 90th, 750 m west of the station",
+      "offset_m": -750,
+      "width_m": 66.7,
+      "cost_egp": 4099000,
+      "bill": {
+        "ped_signal_set": 4,
+        "zebra_thermoplastic_m2": 267,
+        "refuge_island_m2": 72,
+        "ada_ramp": 8,
+        "tactile_m2": 16,
+        "solar_led_pole": 2,
+        "delineator_post": 20
+      },
+      "civil_spec": "4-stage signalised crossing over 67 m curb to curb: HAWK on each stage, 4 m zebra, 3 refuge island(s), ramps + tactile at every curb, 2 solar lights, delineated scooter strip",
+      "lat": 30.0226719,
+      "lon": 31.4530891,
       "coords_wgs84": [
         [
-          31.4598812,
-          30.0256334
+          31.4528554,
+          30.0228936
         ],
         [
-          31.4598728,
-          30.0261747
+          31.4533228,
+          30.0224502
         ]
       ],
+      "target_funder": "NUCA / National Authority for Tunnels (monorail) + adjacent commercial hubs",
       "audit_pass": true,
-      "audit_evidence": "SYNTHETIC: open curbs both sides.",
-      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
-      "target_funder": "NUCA / Monorail Authority"
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 750 m west of the station, 66.7 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; the two dark structures beside it are roadside billboards, not a bridge."
     },
     {
       "id": "X-02",
       "category": "crossing",
       "subtype": "jaywalk_arterial",
-      "title": "HAWK Refuge Crossing - East",
-      "cost_egp": 280000,
-      "lat": 30.0262111,
-      "lon": 31.462983,
+      "title": "Signalised refuge crossing, South 90th, 600 m west of the station",
+      "offset_m": -600,
+      "width_m": 65.1,
+      "cost_egp": 4093000,
+      "bill": {
+        "ped_signal_set": 4,
+        "zebra_thermoplastic_m2": 260,
+        "refuge_island_m2": 72,
+        "ada_ramp": 8,
+        "tactile_m2": 16,
+        "solar_led_pole": 2,
+        "delineator_post": 20
+      },
+      "civil_spec": "4-stage signalised crossing over 65 m curb to curb: HAWK on each stage, 4 m zebra, 3 refuge island(s), ramps + tactile at every curb, 2 solar lights, delineated scooter strip",
+      "lat": 30.023632,
+      "lon": 31.4541735,
       "coords_wgs84": [
         [
-          31.4629914,
-          30.0256698
+          31.4539352,
+          30.0238401
         ],
         [
-          31.462983,
-          30.0262111
+          31.4544118,
+          30.0234239
         ]
       ],
+      "target_funder": "NUCA / National Authority for Tunnels (monorail) + adjacent commercial hubs",
       "audit_pass": true,
-      "audit_evidence": "SYNTHETIC: open curbs both sides.",
-      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
-      "target_funder": "NUCA / Monorail Authority"
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 600 m west of the station, 65.1 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m."
     },
     {
       "id": "X-03",
       "category": "crossing",
       "subtype": "jaywalk_arterial",
-      "title": "HAWK Refuge Crossing - West",
-      "cost_egp": 280000,
-      "lat": 30.0261383,
-      "lon": 31.4567627,
+      "title": "Signalised refuge crossing, South 90th, 450 m west of the station",
+      "offset_m": -450,
+      "width_m": 60.8,
+      "cost_egp": 4078000,
+      "bill": {
+        "ped_signal_set": 4,
+        "zebra_thermoplastic_m2": 243,
+        "refuge_island_m2": 72,
+        "ada_ramp": 8,
+        "tactile_m2": 16,
+        "solar_led_pole": 2,
+        "delineator_post": 20
+      },
+      "civil_spec": "4-stage signalised crossing over 61 m curb to curb: HAWK on each stage, 4 m zebra, 3 refuge island(s), ramps + tactile at every curb, 2 solar lights, delineated scooter strip",
+      "lat": 30.0245716,
+      "lon": 31.4553276,
       "coords_wgs84": [
         [
-          31.456771,
-          30.025597
+          31.4551406,
+          30.0247926
         ],
         [
-          31.4567627,
-          30.0261383
+          31.4555146,
+          30.0243507
         ]
       ],
+      "target_funder": "NUCA / National Authority for Tunnels (monorail) + adjacent commercial hubs",
       "audit_pass": true,
-      "audit_evidence": "SYNTHETIC: open curbs both sides.",
-      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
-      "target_funder": "NUCA / Monorail Authority"
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 450 m west of the station, 60.8 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m."
     },
     {
       "id": "X-04",
       "category": "crossing",
       "subtype": "jaywalk_arterial",
-      "title": "HAWK Refuge Crossing - Far East",
-      "cost_egp": 280000,
-      "lat": 30.0262474,
-      "lon": 31.4660932,
+      "title": "Signalised refuge crossing, South 90th, 300 m west of the station",
+      "offset_m": -300,
+      "width_m": 63.9,
+      "cost_egp": 4089000,
+      "bill": {
+        "ped_signal_set": 4,
+        "zebra_thermoplastic_m2": 255,
+        "refuge_island_m2": 72,
+        "ada_ramp": 8,
+        "tactile_m2": 16,
+        "solar_led_pole": 2,
+        "delineator_post": 20
+      },
+      "civil_spec": "4-stage signalised crossing over 64 m curb to curb: HAWK on each stage, 4 m zebra, 3 refuge island(s), ramps + tactile at every curb, 2 solar lights, delineated scooter strip",
+      "lat": 30.02525,
+      "lon": 31.4567378,
       "coords_wgs84": [
         [
-          31.4661016,
-          30.0257061
+          31.4566318,
+          30.0255229
         ],
         [
-          31.4660932,
-          30.0262474
+          31.4568438,
+          30.0249771
         ]
       ],
-      "audit_pass": false,
-      "audit_evidence": "SYNTHETIC: rejected, monorail pillar in the median.",
-      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
-      "target_funder": "NUCA / Monorail Authority"
+      "target_funder": "NUCA / National Authority for Tunnels (monorail) + adjacent commercial hubs",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 300 m west of the station, 63.9 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; lands at a side-street junction on both sides, so the signal can share the junction."
     },
     {
       "id": "X-05",
       "category": "crossing",
       "subtype": "jaywalk_arterial",
-      "title": "HAWK Refuge Crossing - Far West",
-      "cost_egp": 280000,
-      "lat": 30.0260834,
-      "lon": 31.4520974,
+      "title": "Signalised refuge crossing, South 90th, 150 m west of the station",
+      "offset_m": -150,
+      "width_m": 62.4,
+      "cost_egp": 4084000,
+      "bill": {
+        "ped_signal_set": 4,
+        "zebra_thermoplastic_m2": 250,
+        "refuge_island_m2": 72,
+        "ada_ramp": 8,
+        "tactile_m2": 16,
+        "solar_led_pole": 2,
+        "delineator_post": 20
+      },
+      "civil_spec": "4-stage signalised crossing over 62 m curb to curb: HAWK on each stage, 4 m zebra, 3 refuge island(s), ramps + tactile at every curb, 2 solar lights, delineated scooter strip",
+      "lat": 30.0254916,
+      "lon": 31.4583287,
       "coords_wgs84": [
         [
-          31.4521058,
-          30.0255422
+          31.4583285,
+          30.0257733
         ],
         [
-          31.4520974,
-          30.0260834
+          31.458329,
+          30.0252099
         ]
       ],
-      "audit_pass": false,
-      "audit_evidence": "SYNTHETIC: rejected, 50 m from existing footbridge FB-01 (<110 m).",
-      "civil_spec": "Perpendicular raised HAWK refuge crossing, 2.5m median island, 1:12 ADA ramps, 2m protected e-scooter crossing strip.",
-      "target_funder": "NUCA / Monorail Authority"
+      "target_funder": "NUCA / National Authority for Tunnels (monorail) + adjacent commercial hubs",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 150 m west of the station, 62.4 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m."
+    },
+    {
+      "id": "X-06",
+      "category": "crossing",
+      "subtype": "jaywalk_arterial",
+      "title": "Signalised refuge crossing, South 90th, at the station",
+      "offset_m": 0,
+      "width_m": 68.1,
+      "cost_egp": 4103000,
+      "bill": {
+        "ped_signal_set": 4,
+        "zebra_thermoplastic_m2": 272,
+        "refuge_island_m2": 72,
+        "ada_ramp": 8,
+        "tactile_m2": 16,
+        "solar_led_pole": 2,
+        "delineator_post": 20
+      },
+      "civil_spec": "4-stage signalised crossing over 68 m curb to curb: HAWK on each stage, 4 m zebra, 3 refuge island(s), ramps + tactile at every curb, 2 solar lights, delineated scooter strip",
+      "lat": 30.025498,
+      "lon": 31.459884,
+      "coords_wgs84": [
+        [
+          31.4598837,
+          30.025805
+        ],
+        [
+          31.4598843,
+          30.025191
+        ]
+      ],
+      "target_funder": "NUCA / National Authority for Tunnels (monorail) + adjacent commercial hubs",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th at the station, 68.1 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; runs under the station box between its stair towers: a step-free alternative to the ~100 m stairs-and-concourse route."
+    },
+    {
+      "id": "X-07",
+      "category": "crossing",
+      "subtype": "jaywalk_arterial",
+      "title": "Signalised refuge crossing, South 90th, 150 m east of the station",
+      "offset_m": 150,
+      "width_m": 67.1,
+      "cost_egp": 4101000,
+      "bill": {
+        "ped_signal_set": 4,
+        "zebra_thermoplastic_m2": 269,
+        "refuge_island_m2": 72,
+        "ada_ramp": 8,
+        "tactile_m2": 16,
+        "solar_led_pole": 2,
+        "delineator_post": 20
+      },
+      "civil_spec": "4-stage signalised crossing over 67 m curb to curb: HAWK on each stage, 4 m zebra, 3 refuge island(s), ramps + tactile at every curb, 2 solar lights, delineated scooter strip",
+      "lat": 30.0254915,
+      "lon": 31.4614408,
+      "coords_wgs84": [
+        [
+          31.4614433,
+          30.0257943
+        ],
+        [
+          31.4614384,
+          30.0251886
+        ]
+      ],
+      "target_funder": "NUCA / National Authority for Tunnels (monorail) + adjacent commercial hubs",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 150 m east of the station, 67.1 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; parked cars line the north frontage road here, so the curb ramps need bollards."
+    },
+    {
+      "id": "X-08",
+      "category": "crossing",
+      "subtype": "jaywalk_arterial",
+      "title": "Signalised refuge crossing, South 90th, 450 m east of the station",
+      "offset_m": 450,
+      "width_m": 63.3,
+      "cost_egp": 4087000,
+      "bill": {
+        "ped_signal_set": 4,
+        "zebra_thermoplastic_m2": 253,
+        "refuge_island_m2": 72,
+        "ada_ramp": 8,
+        "tactile_m2": 16,
+        "solar_led_pole": 2,
+        "delineator_post": 20
+      },
+      "civil_spec": "4-stage signalised crossing over 63 m curb to curb: HAWK on each stage, 4 m zebra, 3 refuge island(s), ramps + tactile at every curb, 2 solar lights, delineated scooter strip",
+      "lat": 30.0254711,
+      "lon": 31.4645512,
+      "coords_wgs84": [
+        [
+          31.4645542,
+          30.0257565
+        ],
+        [
+          31.4645482,
+          30.0251857
+        ]
+      ],
+      "target_funder": "NUCA / National Authority for Tunnels (monorail) + adjacent commercial hubs",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 450 m east of the station, 63.3 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; parked cars line the north frontage road here, so the curb ramps need bollards."
+    },
+    {
+      "id": "X-09",
+      "category": "crossing",
+      "subtype": "jaywalk_arterial",
+      "title": "Signalised refuge crossing, South 90th, 600 m east of the station",
+      "offset_m": 600,
+      "width_m": 65.0,
+      "cost_egp": 4093000,
+      "bill": {
+        "ped_signal_set": 4,
+        "zebra_thermoplastic_m2": 260,
+        "refuge_island_m2": 72,
+        "ada_ramp": 8,
+        "tactile_m2": 16,
+        "solar_led_pole": 2,
+        "delineator_post": 20
+      },
+      "civil_spec": "4-stage signalised crossing over 65 m curb to curb: HAWK on each stage, 4 m zebra, 3 refuge island(s), ramps + tactile at every curb, 2 solar lights, delineated scooter strip",
+      "lat": 30.0254505,
+      "lon": 31.4661082,
+      "coords_wgs84": [
+        [
+          31.4661151,
+          30.0257438
+        ],
+        [
+          31.4661013,
+          30.0251572
+        ]
+      ],
+      "target_funder": "NUCA / National Authority for Tunnels (monorail) + adjacent commercial hubs",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th 600 m east of the station, 65.0 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; parked cars line the north frontage road here, so the curb ramps need bollards."
     },
     {
       "id": "SH-01",
       "category": "shade",
       "subtype": "tree_canopy",
-      "title": "Shade Corridor - North Spine",
-      "cost_egp": 180000,
-      "lat": 30.0299637,
-      "lon": 31.4598143,
+      "title": "Shade corridor 1: 332 m on a walking spine (6427 commuters/day)",
+      "length_m": 332,
+      "walkers": 6427,
+      "cost_egp": 2363000,
+      "bill": {
+        "solar_canopy_m": 60,
+        "shade_tree": 46,
+        "solar_led_pole": 9
+      },
+      "civil_spec": "332 m shade corridor: 60 m PV canopy at the station end, trees every 6 m on the rest",
+      "lat": 30.0262261,
+      "lon": 31.4600256,
       "coords_wgs84": [
         [
-          31.4598728,
-          30.0261747
+          31.4608674,
+          30.0257295
         ],
         [
-          31.4598143,
-          30.0299637
+          31.4608746,
+          30.0256363
+        ],
+        [
+          31.4609493,
+          30.025635
+        ],
+        [
+          31.4609491,
+          30.0258002
+        ],
+        [
+          31.4605667,
+          30.0258096
+        ],
+        [
+          31.4605529,
+          30.0258426
+        ],
+        [
+          31.4605369,
+          30.0258714
+        ],
+        [
+          31.46051,
+          30.0259018
+        ],
+        [
+          31.460476,
+          30.0259264
+        ],
+        [
+          31.4603275,
+          30.0260392
+        ],
+        [
+          31.4602545,
+          30.0259826
+        ],
+        [
+          31.4602352,
+          30.0259686
+        ],
+        [
+          31.460213,
+          30.0259584
+        ],
+        [
+          31.4601888,
+          30.0259524
+        ],
+        [
+          31.4601575,
+          30.0259512
+        ],
+        [
+          31.4601268,
+          30.025957
+        ],
+        [
+          31.460099,
+          30.0259694
+        ],
+        [
+          31.4600757,
+          30.0259877
+        ],
+        [
+          31.4600553,
+          30.0260105
+        ],
+        [
+          31.4599943,
+          30.0260937
+        ],
+        [
+          31.4600161,
+          30.0261499
+        ],
+        [
+          31.4600254,
+          30.0262086
+        ],
+        [
+          31.4600281,
+          30.0264044
+        ],
+        [
+          31.4600288,
+          30.0264582
+        ],
+        [
+          31.4600351,
+          30.0269114
+        ],
+        [
+          31.4600494,
+          30.026985
+        ],
+        [
+          31.4592205,
+          30.0271291
         ]
       ],
+      "target_funder": "Frontage developers / universities as sponsored shade",
       "audit_pass": true,
-      "audit_evidence": "SYNTHETIC: 3m verge available.",
-      "civil_spec": "Drought-tolerant trees + solar shade canopy.",
-      "target_funder": "Adjacent compounds"
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: 332 m walking spine with no continuous tree cover or canopy on the imagery"
     },
     {
       "id": "SW-01",
       "category": "sidewalk",
       "subtype": "bollard_level_ramps",
-      "title": "Continuous Sidewalk - South Spine",
-      "cost_egp": 220000,
-      "lat": 30.0218445,
-      "lon": 31.4599398,
+      "title": "Continuous sidewalk 1: 332 m, bollards + level driveways",
+      "length_m": 332,
+      "walkers": 6427,
+      "cost_egp": 1575000,
+      "bill": {
+        "steel_bollard": 166,
+        "raised_driveway_crossing": 8,
+        "interlock_paving_m2": 199
+      },
+      "civil_spec": "332 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved",
+      "lat": 30.0262261,
+      "lon": 31.4600256,
       "coords_wgs84": [
         [
-          31.459884,
-          30.025453
+          31.4608674,
+          30.0257295
         ],
         [
-          31.4599398,
-          30.0218445
+          31.4608746,
+          30.0256363
+        ],
+        [
+          31.4609493,
+          30.025635
+        ],
+        [
+          31.4609491,
+          30.0258002
+        ],
+        [
+          31.4605667,
+          30.0258096
+        ],
+        [
+          31.4605529,
+          30.0258426
+        ],
+        [
+          31.4605369,
+          30.0258714
+        ],
+        [
+          31.46051,
+          30.0259018
+        ],
+        [
+          31.460476,
+          30.0259264
+        ],
+        [
+          31.4603275,
+          30.0260392
+        ],
+        [
+          31.4602545,
+          30.0259826
+        ],
+        [
+          31.4602352,
+          30.0259686
+        ],
+        [
+          31.460213,
+          30.0259584
+        ],
+        [
+          31.4601888,
+          30.0259524
+        ],
+        [
+          31.4601575,
+          30.0259512
+        ],
+        [
+          31.4601268,
+          30.025957
+        ],
+        [
+          31.460099,
+          30.0259694
+        ],
+        [
+          31.4600757,
+          30.0259877
+        ],
+        [
+          31.4600553,
+          30.0260105
+        ],
+        [
+          31.4599943,
+          30.0260937
+        ],
+        [
+          31.4600161,
+          30.0261499
+        ],
+        [
+          31.4600254,
+          30.0262086
+        ],
+        [
+          31.4600281,
+          30.0264044
+        ],
+        [
+          31.4600288,
+          30.0264582
+        ],
+        [
+          31.4600351,
+          30.0269114
+        ],
+        [
+          31.4600494,
+          30.026985
+        ],
+        [
+          31.4592205,
+          30.0271291
         ]
       ],
+      "target_funder": "NUCA street works + frontage owners",
       "audit_pass": true,
-      "audit_evidence": "SYNTHETIC: 4 garage ramps, cars on curb.",
-      "civil_spec": "Anti-parking bollards + level walkway across garage ramps.",
-      "target_funder": "Developers"
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+    },
+    {
+      "id": "SH-02",
+      "category": "shade",
+      "subtype": "tree_canopy",
+      "title": "Shade corridor 2: 360 m on a walking spine (5010 commuters/day)",
+      "length_m": 360,
+      "walkers": 5010,
+      "cost_egp": 2389000,
+      "bill": {
+        "solar_canopy_m": 60,
+        "shade_tree": 50,
+        "solar_led_pole": 9
+      },
+      "civil_spec": "360 m shade corridor: 60 m PV canopy at the station end, trees every 6 m on the rest",
+      "lat": 30.0253116,
+      "lon": 31.4625199,
+      "coords_wgs84": [
+        [
+          31.4607591,
+          30.0252229
+        ],
+        [
+          31.4607555,
+          30.0253101
+        ],
+        [
+          31.4616236,
+          30.0253048
+        ],
+        [
+          31.4629338,
+          30.0253148
+        ],
+        [
+          31.4631405,
+          30.0253159
+        ],
+        [
+          31.4633564,
+          30.025185
+        ],
+        [
+          31.4635124,
+          30.02509
+        ],
+        [
+          31.4636666,
+          30.0249766
+        ],
+        [
+          31.4638066,
+          30.0248638
+        ],
+        [
+          31.4639351,
+          30.0247445
+        ],
+        [
+          31.4640779,
+          30.0246105
+        ]
+      ],
+      "target_funder": "Frontage developers / universities as sponsored shade",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: 360 m walking spine with no continuous tree cover or canopy on the imagery"
+    },
+    {
+      "id": "SW-02",
+      "category": "sidewalk",
+      "subtype": "bollard_level_ramps",
+      "title": "Continuous sidewalk 2: 360 m, bollards + level driveways",
+      "length_m": 360,
+      "walkers": 5010,
+      "cost_egp": 1730000,
+      "bill": {
+        "steel_bollard": 180,
+        "raised_driveway_crossing": 9,
+        "interlock_paving_m2": 216
+      },
+      "civil_spec": "360 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved",
+      "lat": 30.0253116,
+      "lon": 31.4625199,
+      "coords_wgs84": [
+        [
+          31.4607591,
+          30.0252229
+        ],
+        [
+          31.4607555,
+          30.0253101
+        ],
+        [
+          31.4616236,
+          30.0253048
+        ],
+        [
+          31.4629338,
+          30.0253148
+        ],
+        [
+          31.4631405,
+          30.0253159
+        ],
+        [
+          31.4633564,
+          30.025185
+        ],
+        [
+          31.4635124,
+          30.02509
+        ],
+        [
+          31.4636666,
+          30.0249766
+        ],
+        [
+          31.4638066,
+          30.0248638
+        ],
+        [
+          31.4639351,
+          30.0247445
+        ],
+        [
+          31.4640779,
+          30.0246105
+        ]
+      ],
+      "target_funder": "NUCA street works + frontage owners",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+    },
+    {
+      "id": "SH-03",
+      "category": "shade",
+      "subtype": "tree_canopy",
+      "title": "Shade corridor 3: 343 m on a walking spine (3810 commuters/day)",
+      "length_m": 343,
+      "walkers": 3810,
+      "cost_egp": 2376000,
+      "bill": {
+        "solar_canopy_m": 60,
+        "shade_tree": 48,
+        "solar_led_pole": 9
+      },
+      "civil_spec": "343 m shade corridor: 60 m PV canopy at the station end, trees every 6 m on the rest",
+      "lat": 30.0253082,
+      "lon": 31.4584501,
+      "coords_wgs84": [
+        [
+          31.4601296,
+          30.0252229
+        ],
+        [
+          31.4601308,
+          30.0253095
+        ],
+        [
+          31.4581328,
+          30.025308
+        ],
+        [
+          31.4578203,
+          30.0252867
+        ],
+        [
+          31.4579991,
+          30.0251993
+        ],
+        [
+          31.4577324,
+          30.0251725
+        ],
+        [
+          31.4575186,
+          30.0251408
+        ],
+        [
+          31.4573417,
+          30.0251079
+        ],
+        [
+          31.4571664,
+          30.0250691
+        ],
+        [
+          31.4570731,
+          30.0250452
+        ]
+      ],
+      "target_funder": "Frontage developers / universities as sponsored shade",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: 343 m walking spine with no continuous tree cover or canopy on the imagery"
+    },
+    {
+      "id": "SW-03",
+      "category": "sidewalk",
+      "subtype": "bollard_level_ramps",
+      "title": "Continuous sidewalk 3: 343 m, bollards + level driveways",
+      "length_m": 343,
+      "walkers": 3810,
+      "cost_egp": 1679000,
+      "bill": {
+        "steel_bollard": 172,
+        "raised_driveway_crossing": 9,
+        "interlock_paving_m2": 206
+      },
+      "civil_spec": "343 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved",
+      "lat": 30.0253082,
+      "lon": 31.4584501,
+      "coords_wgs84": [
+        [
+          31.4601296,
+          30.0252229
+        ],
+        [
+          31.4601308,
+          30.0253095
+        ],
+        [
+          31.4581328,
+          30.025308
+        ],
+        [
+          31.4578203,
+          30.0252867
+        ],
+        [
+          31.4579991,
+          30.0251993
+        ],
+        [
+          31.4577324,
+          30.0251725
+        ],
+        [
+          31.4575186,
+          30.0251408
+        ],
+        [
+          31.4573417,
+          30.0251079
+        ],
+        [
+          31.4571664,
+          30.0250691
+        ],
+        [
+          31.4570731,
+          30.0250452
+        ]
+      ],
+      "target_funder": "NUCA street works + frontage owners",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+    },
+    {
+      "id": "SH-04",
+      "category": "shade",
+      "subtype": "tree_canopy",
+      "title": "Shade corridor 4: 263 m on a walking spine (2553 commuters/day)",
+      "length_m": 263,
+      "walkers": 2553,
+      "cost_egp": 2178000,
+      "bill": {
+        "solar_canopy_m": 60,
+        "shade_tree": 34,
+        "solar_led_pole": 7
+      },
+      "civil_spec": "263 m shade corridor: 60 m PV canopy at the station end, trees every 6 m on the rest",
+      "lat": 30.025784,
+      "lon": 31.4623143,
+      "coords_wgs84": [
+        [
+          31.4609491,
+          30.0258002
+        ],
+        [
+          31.4636796,
+          30.0257678
+        ]
+      ],
+      "target_funder": "Frontage developers / universities as sponsored shade",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: 263 m walking spine with no continuous tree cover or canopy on the imagery"
+    },
+    {
+      "id": "SW-04",
+      "category": "sidewalk",
+      "subtype": "bollard_level_ramps",
+      "title": "Continuous sidewalk 4: 263 m, bollards + level driveways",
+      "length_m": 263,
+      "walkers": 2553,
+      "cost_egp": 1295000,
+      "bill": {
+        "steel_bollard": 132,
+        "raised_driveway_crossing": 7,
+        "interlock_paving_m2": 158
+      },
+      "civil_spec": "263 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved",
+      "lat": 30.025784,
+      "lon": 31.4623143,
+      "coords_wgs84": [
+        [
+          31.4609491,
+          30.0258002
+        ],
+        [
+          31.4636796,
+          30.0257678
+        ]
+      ],
+      "target_funder": "NUCA street works + frontage owners",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+    },
+    {
+      "id": "SH-05",
+      "category": "shade",
+      "subtype": "tree_canopy",
+      "title": "Shade corridor 5: 270 m on a walking spine (2553 commuters/day)",
+      "length_m": 270,
+      "walkers": 2553,
+      "cost_egp": 2191000,
+      "bill": {
+        "solar_canopy_m": 60,
+        "shade_tree": 36,
+        "solar_led_pole": 7
+      },
+      "civil_spec": "270 m shade corridor: 60 m PV canopy at the station end, trees every 6 m on the rest",
+      "lat": 30.0266821,
+      "lon": 31.4640499,
+      "coords_wgs84": [
+        [
+          31.4636796,
+          30.0257678
+        ],
+        [
+          31.4636795,
+          30.0261609
+        ],
+        [
+          31.4636941,
+          30.0261662
+        ],
+        [
+          31.4637043,
+          30.0261766
+        ],
+        [
+          31.4637078,
+          30.0261899
+        ],
+        [
+          31.4637043,
+          30.0263241
+        ],
+        [
+          31.4638396,
+          30.0263324
+        ],
+        [
+          31.4638342,
+          30.0264175
+        ],
+        [
+          31.4640692,
+          30.0264419
+        ],
+        [
+          31.4640134,
+          30.0271353
+        ],
+        [
+          31.4644455,
+          30.0271823
+        ],
+        [
+          31.4648815,
+          30.0272483
+        ]
+      ],
+      "target_funder": "Frontage developers / universities as sponsored shade",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: 270 m walking spine with no continuous tree cover or canopy on the imagery"
+    },
+    {
+      "id": "SW-05",
+      "category": "sidewalk",
+      "subtype": "bollard_level_ramps",
+      "title": "Continuous sidewalk 5: 270 m, bollards + level driveways",
+      "length_m": 270,
+      "walkers": 2553,
+      "cost_egp": 1319000,
+      "bill": {
+        "steel_bollard": 136,
+        "raised_driveway_crossing": 7,
+        "interlock_paving_m2": 162
+      },
+      "civil_spec": "270 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved",
+      "lat": 30.0266821,
+      "lon": 31.4640499,
+      "coords_wgs84": [
+        [
+          31.4636796,
+          30.0257678
+        ],
+        [
+          31.4636795,
+          30.0261609
+        ],
+        [
+          31.4636941,
+          30.0261662
+        ],
+        [
+          31.4637043,
+          30.0261766
+        ],
+        [
+          31.4637078,
+          30.0261899
+        ],
+        [
+          31.4637043,
+          30.0263241
+        ],
+        [
+          31.4638396,
+          30.0263324
+        ],
+        [
+          31.4638342,
+          30.0264175
+        ],
+        [
+          31.4640692,
+          30.0264419
+        ],
+        [
+          31.4640134,
+          30.0271353
+        ],
+        [
+          31.4644455,
+          30.0271823
+        ],
+        [
+          31.4648815,
+          30.0272483
+        ]
+      ],
+      "target_funder": "NUCA street works + frontage owners",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+    },
+    {
+      "id": "SH-06",
+      "category": "shade",
+      "subtype": "tree_canopy",
+      "title": "Shade corridor 6: 276 m on a walking spine (2390 commuters/day)",
+      "length_m": 276,
+      "walkers": 2390,
+      "cost_egp": 2191000,
+      "bill": {
+        "solar_canopy_m": 60,
+        "shade_tree": 36,
+        "solar_led_pole": 7
+      },
+      "civil_spec": "276 m shade corridor: 60 m PV canopy at the station end, trees every 6 m on the rest",
+      "lat": 30.0281997,
+      "lon": 31.4593501,
+      "coords_wgs84": [
+        [
+          31.4592205,
+          30.0271291
+        ],
+        [
+          31.4592345,
+          30.0271666
+        ],
+        [
+          31.459248,
+          30.0272233
+        ],
+        [
+          31.4592545,
+          30.0272961
+        ],
+        [
+          31.459269,
+          30.027368
+        ],
+        [
+          31.4592914,
+          30.0274384
+        ],
+        [
+          31.4593216,
+          30.0275067
+        ],
+        [
+          31.4593598,
+          30.0275731
+        ],
+        [
+          31.4594044,
+          30.0276364
+        ],
+        [
+          31.4594551,
+          30.0276963
+        ],
+        [
+          31.4595115,
+          30.0277521
+        ],
+        [
+          31.4594683,
+          30.0282039
+        ],
+        [
+          31.4593358,
+          30.0281992
+        ],
+        [
+          31.459198,
+          30.028185
+        ],
+        [
+          31.4591427,
+          30.0288979
+        ],
+        [
+          31.4592348,
+          30.0288925
+        ],
+        [
+          31.4593582,
+          30.0288893
+        ],
+        [
+          31.4595967,
+          30.0288825
+        ]
+      ],
+      "target_funder": "Frontage developers / universities as sponsored shade",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: 276 m walking spine with no continuous tree cover or canopy on the imagery"
+    },
+    {
+      "id": "SW-06",
+      "category": "sidewalk",
+      "subtype": "bollard_level_ramps",
+      "title": "Continuous sidewalk 6: 276 m, bollards + level driveways",
+      "length_m": 276,
+      "walkers": 2390,
+      "cost_egp": null,
+      "bill": {
+        "steel_bollard": 138,
+        "raised_driveway_crossing": 7,
+        "interlock_paving_m2": 165
+      },
+      "civil_spec": "276 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved",
+      "lat": 30.0281997,
+      "lon": 31.4593501,
+      "coords_wgs84": [
+        [
+          31.4592205,
+          30.0271291
+        ],
+        [
+          31.4592345,
+          30.0271666
+        ],
+        [
+          31.459248,
+          30.0272233
+        ],
+        [
+          31.4592545,
+          30.0272961
+        ],
+        [
+          31.459269,
+          30.027368
+        ],
+        [
+          31.4592914,
+          30.0274384
+        ],
+        [
+          31.4593216,
+          30.0275067
+        ],
+        [
+          31.4593598,
+          30.0275731
+        ],
+        [
+          31.4594044,
+          30.0276364
+        ],
+        [
+          31.4594551,
+          30.0276963
+        ],
+        [
+          31.4595115,
+          30.0277521
+        ],
+        [
+          31.4594683,
+          30.0282039
+        ],
+        [
+          31.4593358,
+          30.0281992
+        ],
+        [
+          31.459198,
+          30.028185
+        ],
+        [
+          31.4591427,
+          30.0288979
+        ],
+        [
+          31.4592348,
+          30.0288925
+        ],
+        [
+          31.4593582,
+          30.0288893
+        ],
+        [
+          31.4595967,
+          30.0288825
+        ]
+      ],
+      "target_funder": "NUCA street works + frontage owners",
+      "audit_pass": false,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: about half of the spine runs past empty desert plots with no sidewalk at all; that needs a new-build sidewalk, which the bollard-and-ramp bill does not price"
+    },
+    {
+      "id": "SH-07",
+      "category": "shade",
+      "subtype": "tree_canopy",
+      "title": "Shade corridor 7: 295 m on a walking spine (2390 commuters/day)",
+      "length_m": 295,
+      "walkers": 2390,
+      "cost_egp": 2270000,
+      "bill": {
+        "solar_canopy_m": 60,
+        "shade_tree": 40,
+        "solar_led_pole": 8
+      },
+      "civil_spec": "295 m shade corridor: 60 m PV canopy at the station end, trees every 6 m on the rest",
+      "lat": 30.0296652,
+      "lon": 31.458947,
+      "coords_wgs84": [
+        [
+          31.4595967,
+          30.0288825
+        ],
+        [
+          31.4596268,
+          30.0289204
+        ],
+        [
+          31.4596393,
+          30.0289653
+        ],
+        [
+          31.4596323,
+          30.029011
+        ],
+        [
+          31.4596068,
+          30.0290514
+        ],
+        [
+          31.4592418,
+          30.0290664
+        ],
+        [
+          31.4591065,
+          30.0290699
+        ],
+        [
+          31.4589776,
+          30.0290669
+        ],
+        [
+          31.4589385,
+          30.0298312
+        ],
+        [
+          31.4584099,
+          30.029816
+        ],
+        [
+          31.4584006,
+          30.0298998
+        ],
+        [
+          31.4591134,
+          30.0299255
+        ]
+      ],
+      "target_funder": "Frontage developers / universities as sponsored shade",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: 295 m walking spine with no continuous tree cover or canopy on the imagery"
+    },
+    {
+      "id": "SW-07",
+      "category": "sidewalk",
+      "subtype": "bollard_level_ramps",
+      "title": "Continuous sidewalk 7: 295 m, bollards + level driveways",
+      "length_m": 295,
+      "walkers": 2390,
+      "cost_egp": 1395000,
+      "bill": {
+        "steel_bollard": 148,
+        "raised_driveway_crossing": 7,
+        "interlock_paving_m2": 177
+      },
+      "civil_spec": "295 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved",
+      "lat": 30.0296652,
+      "lon": 31.458947,
+      "coords_wgs84": [
+        [
+          31.4595967,
+          30.0288825
+        ],
+        [
+          31.4596268,
+          30.0289204
+        ],
+        [
+          31.4596393,
+          30.0289653
+        ],
+        [
+          31.4596323,
+          30.029011
+        ],
+        [
+          31.4596068,
+          30.0290514
+        ],
+        [
+          31.4592418,
+          30.0290664
+        ],
+        [
+          31.4591065,
+          30.0290699
+        ],
+        [
+          31.4589776,
+          30.0290669
+        ],
+        [
+          31.4589385,
+          30.0298312
+        ],
+        [
+          31.4584099,
+          30.029816
+        ],
+        [
+          31.4584006,
+          30.0298998
+        ],
+        [
+          31.4591134,
+          30.0299255
+        ]
+      ],
+      "target_funder": "NUCA street works + frontage owners",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
+    },
+    {
+      "id": "SH-08",
+      "category": "shade",
+      "subtype": "tree_canopy",
+      "title": "Shade corridor 8: 303 m on a walking spine (2390 commuters/day)",
+      "length_m": 303,
+      "walkers": 2390,
+      "cost_egp": 2277000,
+      "bill": {
+        "solar_canopy_m": 60,
+        "shade_tree": 41,
+        "solar_led_pole": 8
+      },
+      "civil_spec": "303 m shade corridor: 60 m PV canopy at the station end, trees every 6 m on the rest",
+      "lat": 30.0305403,
+      "lon": 31.4582555,
+      "coords_wgs84": [
+        [
+          31.4591134,
+          30.0299255
+        ],
+        [
+          31.459109,
+          30.030389
+        ],
+        [
+          31.4583747,
+          30.0303796
+        ],
+        [
+          31.4583738,
+          30.0305389
+        ],
+        [
+          31.4582348,
+          30.0305406
+        ],
+        [
+          31.4582415,
+          30.0308633
+        ],
+        [
+          31.4581489,
+          30.0308635
+        ],
+        [
+          31.4581521,
+          30.0309711
+        ],
+        [
+          31.4571916,
+          30.0309668
+        ]
+      ],
+      "target_funder": "Frontage developers / universities as sponsored shade",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: 303 m walking spine with no continuous tree cover or canopy on the imagery; it crosses a divided road on mapped crosswalks, where it gets no canopy"
+    },
+    {
+      "id": "SW-08",
+      "category": "sidewalk",
+      "subtype": "bollard_level_ramps",
+      "title": "Continuous sidewalk 8: 303 m, bollards + level driveways",
+      "length_m": 303,
+      "walkers": 2390,
+      "cost_egp": 1487000,
+      "bill": {
+        "steel_bollard": 152,
+        "raised_driveway_crossing": 8,
+        "interlock_paving_m2": 182
+      },
+      "civil_spec": "303 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved",
+      "lat": 30.0305403,
+      "lon": 31.4582555,
+      "coords_wgs84": [
+        [
+          31.4591134,
+          30.0299255
+        ],
+        [
+          31.459109,
+          30.030389
+        ],
+        [
+          31.4583747,
+          30.0303796
+        ],
+        [
+          31.4583738,
+          30.0305389
+        ],
+        [
+          31.4582348,
+          30.0305406
+        ],
+        [
+          31.4582415,
+          30.0308633
+        ],
+        [
+          31.4581489,
+          30.0308635
+        ],
+        [
+          31.4581521,
+          30.0309711
+        ],
+        [
+          31.4571916,
+          30.0309668
+        ]
+      ],
+      "target_funder": "NUCA street works + frontage owners",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: villa and office frontage with driveways every plot; dashcam clips C, G, H show garage ramps and cars on the sidewalk on these internal streets"
     },
     {
       "id": "M-01",
       "category": "micromobility",
       "subtype": "lts_safe_hub",
-      "title": "E-Scooter Dock - Far North",
-      "cost_egp": 150000,
-      "lat": 30.0344743,
-      "lon": 31.4597445,
+      "title": "E-scooter dock 1 + 1083 m protected connector to the station",
+      "length_m": 1083,
+      "lts4_m": 26,
+      "far_commuters": 3089,
+      "cost_egp": 663000,
+      "bill": {
+        "dock_site_prep": 1,
+        "delineator_post": 434,
+        "signage": 4
+      },
+      "civil_spec": "Dock site for a 15-unit operator dock + 1083 m protected connector (delineators every 2.5 m)",
+      "lat": 30.0220461,
+      "lon": 31.4517061,
       "coords_wgs84": [
         [
-          31.4597445,
-          30.0344743
+          31.4517061,
+          30.0220461
         ],
         [
-          31.4598143,
-          30.0299637
+          31.4608674,
+          30.0257295
         ]
       ],
+      "connector_wgs84": [
+        [
+          31.4517061,
+          30.0220461
+        ],
+        [
+          31.4517921,
+          30.0219708
+        ],
+        [
+          31.4518829,
+          30.0220466
+        ],
+        [
+          31.4520594,
+          30.0221967
+        ],
+        [
+          31.4521741,
+          30.0222973
+        ],
+        [
+          31.4536961,
+          30.0236293
+        ],
+        [
+          31.4540776,
+          30.0239656
+        ],
+        [
+          31.4542494,
+          30.0241186
+        ],
+        [
+          31.4542913,
+          30.0241533
+        ],
+        [
+          31.4544295,
+          30.0242727
+        ],
+        [
+          31.4546374,
+          30.0244411
+        ],
+        [
+          31.4548482,
+          30.024593
+        ],
+        [
+          31.4549241,
+          30.0246479
+        ],
+        [
+          31.4550587,
+          30.0247394
+        ],
+        [
+          31.455263,
+          30.0248721
+        ],
+        [
+          31.4554164,
+          30.0249649
+        ],
+        [
+          31.4555779,
+          30.0250598
+        ],
+        [
+          31.4557995,
+          30.0251753
+        ],
+        [
+          31.4559433,
+          30.0252397
+        ],
+        [
+          31.4561997,
+          30.0253544
+        ],
+        [
+          31.4563785,
+          30.0254349
+        ],
+        [
+          31.456655,
+          30.0255309
+        ],
+        [
+          31.4568551,
+          30.0255863
+        ],
+        [
+          31.4572672,
+          30.0256799
+        ],
+        [
+          31.4576989,
+          30.0257341
+        ],
+        [
+          31.4579315,
+          30.0257516
+        ],
+        [
+          31.4581813,
+          30.0257704
+        ],
+        [
+          31.4583971,
+          30.0257747
+        ],
+        [
+          31.4587111,
+          30.0257763
+        ],
+        [
+          31.458941,
+          30.0257798
+        ],
+        [
+          31.4591816,
+          30.0257828
+        ],
+        [
+          31.4596553,
+          30.0258035
+        ],
+        [
+          31.4605667,
+          30.0258096
+        ],
+        [
+          31.4609491,
+          30.0258002
+        ],
+        [
+          31.4609493,
+          30.025635
+        ],
+        [
+          31.4608746,
+          30.0256363
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "target_funder": "Scooter operators (Rabbit / Baddel) + NUCA for the connector",
       "audit_pass": true,
-      "audit_evidence": "SYNTHETIC: quiet street at dock, LTS 3 collector needs delineators.",
-      "civil_spec": "15-unit solar e-scooter dock + protected connector along the collector.",
-      "target_funder": "Rabbit / Baddel"
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: dock on a residential street node; connector 1083 m, of which 26 m on arterials (crossings only)"
+    },
+    {
+      "id": "M-02",
+      "category": "micromobility",
+      "subtype": "lts_safe_hub",
+      "title": "E-scooter dock 2 + 1632 m protected connector to the station",
+      "length_m": 1632,
+      "lts4_m": 41,
+      "far_commuters": 3222,
+      "cost_egp": 924000,
+      "bill": {
+        "dock_site_prep": 1,
+        "delineator_post": 653,
+        "signage": 4
+      },
+      "civil_spec": "Dock site for a 15-unit operator dock + 1632 m protected connector (delineators every 2.5 m)",
+      "lat": 30.0331265,
+      "lon": 31.4688311,
+      "coords_wgs84": [
+        [
+          31.4688311,
+          30.0331265
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "connector_wgs84": [
+        [
+          31.4688311,
+          30.0331265
+        ],
+        [
+          31.4688308,
+          30.0327974
+        ],
+        [
+          31.4688298,
+          30.0319843
+        ],
+        [
+          31.4688451,
+          30.0306093
+        ],
+        [
+          31.4688353,
+          30.0304827
+        ],
+        [
+          31.4688056,
+          30.0303587
+        ],
+        [
+          31.4687475,
+          30.0302425
+        ],
+        [
+          31.4686635,
+          30.0301388
+        ],
+        [
+          31.4685569,
+          30.030052
+        ],
+        [
+          31.4687182,
+          30.029993
+        ],
+        [
+          31.4688387,
+          30.0299446
+        ],
+        [
+          31.4689567,
+          30.0298919
+        ],
+        [
+          31.4690723,
+          30.0298351
+        ],
+        [
+          31.4693294,
+          30.0296849
+        ],
+        [
+          31.4694298,
+          30.0296262
+        ],
+        [
+          31.4693727,
+          30.0295164
+        ],
+        [
+          31.4692909,
+          30.0293591
+        ],
+        [
+          31.4692672,
+          30.0293044
+        ],
+        [
+          31.4691977,
+          30.0291442
+        ],
+        [
+          31.4690509,
+          30.0292017
+        ],
+        [
+          31.4689931,
+          30.0291501
+        ],
+        [
+          31.4689581,
+          30.0291277
+        ],
+        [
+          31.4689013,
+          30.0291281
+        ],
+        [
+          31.468801,
+          30.029142
+        ],
+        [
+          31.4687122,
+          30.029153
+        ],
+        [
+          31.4686137,
+          30.0291367
+        ],
+        [
+          31.4685137,
+          30.0291064
+        ],
+        [
+          31.4683816,
+          30.0290501
+        ],
+        [
+          31.4683209,
+          30.0290147
+        ],
+        [
+          31.4682671,
+          30.0289753
+        ],
+        [
+          31.4682307,
+          30.0289316
+        ],
+        [
+          31.4682027,
+          30.0288944
+        ],
+        [
+          31.468177,
+          30.0288552
+        ],
+        [
+          31.4681476,
+          30.0287963
+        ],
+        [
+          31.4681251,
+          30.0287397
+        ],
+        [
+          31.4680932,
+          30.0285754
+        ],
+        [
+          31.4680812,
+          30.0284627
+        ],
+        [
+          31.4680493,
+          30.0280807
+        ],
+        [
+          31.4680491,
+          30.0279608
+        ],
+        [
+          31.4680459,
+          30.0277079
+        ],
+        [
+          31.4679552,
+          30.0277104
+        ],
+        [
+          31.4675243,
+          30.0277337
+        ],
+        [
+          31.4672604,
+          30.0277231
+        ],
+        [
+          31.4671428,
+          30.0276762
+        ],
+        [
+          31.4669472,
+          30.027706
+        ],
+        [
+          31.4667238,
+          30.027721
+        ],
+        [
+          31.4664779,
+          30.0276901
+        ],
+        [
+          31.4662567,
+          30.0275959
+        ],
+        [
+          31.4658024,
+          30.0274697
+        ],
+        [
+          31.465315,
+          30.0273344
+        ],
+        [
+          31.4648815,
+          30.0272483
+        ],
+        [
+          31.4644455,
+          30.0271823
+        ],
+        [
+          31.4640134,
+          30.0271353
+        ],
+        [
+          31.4640692,
+          30.0264419
+        ],
+        [
+          31.4638342,
+          30.0264175
+        ],
+        [
+          31.4638396,
+          30.0263324
+        ],
+        [
+          31.4637043,
+          30.0263241
+        ],
+        [
+          31.4637078,
+          30.0261899
+        ],
+        [
+          31.4637043,
+          30.0261766
+        ],
+        [
+          31.4636941,
+          30.0261662
+        ],
+        [
+          31.4636795,
+          30.0261609
+        ],
+        [
+          31.4636796,
+          30.0257678
+        ],
+        [
+          31.4609491,
+          30.0258002
+        ],
+        [
+          31.4609493,
+          30.025635
+        ],
+        [
+          31.4608746,
+          30.0256363
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "target_funder": "Scooter operators (Rabbit / Baddel) + NUCA for the connector",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: dock on a residential street node; connector 1632 m, of which 41 m on arterials (crossings only)"
+    },
+    {
+      "id": "M-03",
+      "category": "micromobility",
+      "subtype": "lts_safe_hub",
+      "title": "E-scooter dock 3 + 1584 m protected connector to the station",
+      "length_m": 1584,
+      "lts4_m": 180,
+      "far_commuters": 4049,
+      "cost_egp": 901000,
+      "bill": {
+        "dock_site_prep": 1,
+        "delineator_post": 634,
+        "signage": 4
+      },
+      "civil_spec": "Dock site for a 15-unit operator dock + 1584 m protected connector (delineators every 2.5 m)",
+      "lat": 30.0163088,
+      "lon": 31.4626202,
+      "coords_wgs84": [
+        [
+          31.4626202,
+          30.0163088
+        ],
+        [
+          31.4607591,
+          30.0252229
+        ]
+      ],
+      "connector_wgs84": [
+        [
+          31.4626202,
+          30.0163088
+        ],
+        [
+          31.4624082,
+          30.0161419
+        ],
+        [
+          31.4624164,
+          30.0161247
+        ],
+        [
+          31.4624151,
+          30.0161061
+        ],
+        [
+          31.4624047,
+          30.0160898
+        ],
+        [
+          31.4624435,
+          30.016057
+        ],
+        [
+          31.4625089,
+          30.0160018
+        ],
+        [
+          31.4628638,
+          30.0163026
+        ],
+        [
+          31.4622575,
+          30.0168482
+        ],
+        [
+          31.4622258,
+          30.0169158
+        ],
+        [
+          31.4622078,
+          30.0169872
+        ],
+        [
+          31.462204,
+          30.0170601
+        ],
+        [
+          31.4622155,
+          30.0171691
+        ],
+        [
+          31.4621421,
+          30.0171868
+        ],
+        [
+          31.4620751,
+          30.0172184
+        ],
+        [
+          31.4615644,
+          30.0176547
+        ],
+        [
+          31.4614646,
+          30.0175672
+        ],
+        [
+          31.4607959,
+          30.0181016
+        ],
+        [
+          31.4608473,
+          30.0181475
+        ],
+        [
+          31.4609189,
+          30.0182087
+        ],
+        [
+          31.4613849,
+          30.0186068
+        ],
+        [
+          31.4619617,
+          30.0190995
+        ],
+        [
+          31.4620535,
+          30.019178
+        ],
+        [
+          31.4627664,
+          30.019814
+        ],
+        [
+          31.4628912,
+          30.0199248
+        ],
+        [
+          31.4630149,
+          30.0200537
+        ],
+        [
+          31.4631552,
+          30.0202503
+        ],
+        [
+          31.4631953,
+          30.0203251
+        ],
+        [
+          31.463237,
+          30.0204119
+        ],
+        [
+          31.463296,
+          30.020613
+        ],
+        [
+          31.4633109,
+          30.0208201
+        ],
+        [
+          31.4633199,
+          30.0212496
+        ],
+        [
+          31.4633313,
+          30.021794
+        ],
+        [
+          31.4633469,
+          30.0224831
+        ],
+        [
+          31.4633499,
+          30.0226798
+        ],
+        [
+          31.4633517,
+          30.0227672
+        ],
+        [
+          31.4633502,
+          30.0229926
+        ],
+        [
+          31.463347,
+          30.0234798
+        ],
+        [
+          31.4633406,
+          30.0240409
+        ],
+        [
+          31.4633383,
+          30.0241036
+        ],
+        [
+          31.4633228,
+          30.0241648
+        ],
+        [
+          31.4632947,
+          30.0242226
+        ],
+        [
+          31.4632549,
+          30.0242749
+        ],
+        [
+          31.4632189,
+          30.0243091
+        ],
+        [
+          31.4631779,
+          30.0243387
+        ],
+        [
+          31.4631327,
+          30.0243633
+        ],
+        [
+          31.4630814,
+          30.0243832
+        ],
+        [
+          31.4630275,
+          30.0243966
+        ],
+        [
+          31.4625357,
+          30.0244023
+        ],
+        [
+          31.4624647,
+          30.0244569
+        ],
+        [
+          31.4623982,
+          30.0245155
+        ],
+        [
+          31.4623365,
+          30.0245779
+        ],
+        [
+          31.4622799,
+          30.0246438
+        ],
+        [
+          31.4622812,
+          30.025005
+        ],
+        [
+          31.462287,
+          30.025051
+        ],
+        [
+          31.4622986,
+          30.0250984
+        ],
+        [
+          31.4623182,
+          30.0251438
+        ],
+        [
+          31.4623456,
+          30.0251861
+        ],
+        [
+          31.4621395,
+          30.0251902
+        ],
+        [
+          31.4612842,
+          30.0251883
+        ],
+        [
+          31.4616236,
+          30.0253048
+        ],
+        [
+          31.4607555,
+          30.0253101
+        ],
+        [
+          31.4607591,
+          30.0252229
+        ]
+      ],
+      "target_funder": "Scooter operators (Rabbit / Baddel) + NUCA for the connector",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: dock on a residential street node; connector 1584 m, of which 180 m on arterials (crossings only)"
+    },
+    {
+      "id": "M-04",
+      "category": "micromobility",
+      "subtype": "lts_safe_hub",
+      "title": "E-scooter dock 4 + 1865 m protected connector to the station",
+      "length_m": 1865,
+      "lts4_m": 77,
+      "far_commuters": 4268,
+      "cost_egp": 1034000,
+      "bill": {
+        "dock_site_prep": 1,
+        "delineator_post": 746,
+        "signage": 4
+      },
+      "civil_spec": "Dock site for a 15-unit operator dock + 1865 m protected connector (delineators every 2.5 m)",
+      "lat": 30.0341284,
+      "lon": 31.4565647,
+      "coords_wgs84": [
+        [
+          31.4565647,
+          30.0341284
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "connector_wgs84": [
+        [
+          31.4565647,
+          30.0341284
+        ],
+        [
+          31.4584426,
+          30.03412
+        ],
+        [
+          31.4584419,
+          30.0340001
+        ],
+        [
+          31.4584302,
+          30.0333019
+        ],
+        [
+          31.4584292,
+          30.0328839
+        ],
+        [
+          31.4584275,
+          30.0325771
+        ],
+        [
+          31.4584198,
+          30.0321707
+        ],
+        [
+          31.4583917,
+          30.0320445
+        ],
+        [
+          31.4583428,
+          30.0319382
+        ],
+        [
+          31.4582781,
+          30.0318521
+        ],
+        [
+          31.4581829,
+          30.0317809
+        ],
+        [
+          31.4580738,
+          30.0317438
+        ],
+        [
+          31.4579834,
+          30.0317334
+        ],
+        [
+          31.4569788,
+          30.0317405
+        ],
+        [
+          31.4569726,
+          30.0311634
+        ],
+        [
+          31.4569897,
+          30.0311258
+        ],
+        [
+          31.4570123,
+          30.0310905
+        ],
+        [
+          31.45704,
+          30.031058
+        ],
+        [
+          31.4570724,
+          30.031029
+        ],
+        [
+          31.4571089,
+          30.0310038
+        ],
+        [
+          31.4571489,
+          30.030983
+        ],
+        [
+          31.4571916,
+          30.0309668
+        ],
+        [
+          31.4581521,
+          30.0309711
+        ],
+        [
+          31.4581489,
+          30.0308635
+        ],
+        [
+          31.4582415,
+          30.0308633
+        ],
+        [
+          31.4582348,
+          30.0305406
+        ],
+        [
+          31.4583738,
+          30.0305389
+        ],
+        [
+          31.4583747,
+          30.0303796
+        ],
+        [
+          31.459109,
+          30.030389
+        ],
+        [
+          31.4591134,
+          30.0299255
+        ],
+        [
+          31.4584006,
+          30.0298998
+        ],
+        [
+          31.4584099,
+          30.029816
+        ],
+        [
+          31.4589385,
+          30.0298312
+        ],
+        [
+          31.4589776,
+          30.0290669
+        ],
+        [
+          31.4591065,
+          30.0290699
+        ],
+        [
+          31.4592418,
+          30.0290664
+        ],
+        [
+          31.4596068,
+          30.0290514
+        ],
+        [
+          31.4596323,
+          30.029011
+        ],
+        [
+          31.4596393,
+          30.0289653
+        ],
+        [
+          31.4596268,
+          30.0289204
+        ],
+        [
+          31.4595967,
+          30.0288825
+        ],
+        [
+          31.4593582,
+          30.0288893
+        ],
+        [
+          31.4592348,
+          30.0288925
+        ],
+        [
+          31.4591427,
+          30.0288979
+        ],
+        [
+          31.459198,
+          30.028185
+        ],
+        [
+          31.4593358,
+          30.0281992
+        ],
+        [
+          31.4594683,
+          30.0282039
+        ],
+        [
+          31.4595115,
+          30.0277521
+        ],
+        [
+          31.4594551,
+          30.0276963
+        ],
+        [
+          31.4594044,
+          30.0276364
+        ],
+        [
+          31.4593598,
+          30.0275731
+        ],
+        [
+          31.4593216,
+          30.0275067
+        ],
+        [
+          31.4592914,
+          30.0274384
+        ],
+        [
+          31.459269,
+          30.027368
+        ],
+        [
+          31.4592545,
+          30.0272961
+        ],
+        [
+          31.459248,
+          30.0272233
+        ],
+        [
+          31.4592345,
+          30.0271666
+        ],
+        [
+          31.4592205,
+          30.0271291
+        ],
+        [
+          31.4600494,
+          30.026985
+        ],
+        [
+          31.4600351,
+          30.0269114
+        ],
+        [
+          31.4600288,
+          30.0264582
+        ],
+        [
+          31.4600281,
+          30.0264044
+        ],
+        [
+          31.4600254,
+          30.0262086
+        ],
+        [
+          31.4600161,
+          30.0261499
+        ],
+        [
+          31.4599943,
+          30.0260937
+        ],
+        [
+          31.4600553,
+          30.0260105
+        ],
+        [
+          31.4600757,
+          30.0259877
+        ],
+        [
+          31.460099,
+          30.0259694
+        ],
+        [
+          31.4601268,
+          30.025957
+        ],
+        [
+          31.4601575,
+          30.0259512
+        ],
+        [
+          31.4601888,
+          30.0259524
+        ],
+        [
+          31.460213,
+          30.0259584
+        ],
+        [
+          31.4602352,
+          30.0259686
+        ],
+        [
+          31.4602545,
+          30.0259826
+        ],
+        [
+          31.4603275,
+          30.0260392
+        ],
+        [
+          31.460476,
+          30.0259264
+        ],
+        [
+          31.46051,
+          30.0259018
+        ],
+        [
+          31.4605369,
+          30.0258714
+        ],
+        [
+          31.4605529,
+          30.0258426
+        ],
+        [
+          31.4605667,
+          30.0258096
+        ],
+        [
+          31.4609491,
+          30.0258002
+        ],
+        [
+          31.4609493,
+          30.025635
+        ],
+        [
+          31.4608746,
+          30.0256363
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "target_funder": "Scooter operators (Rabbit / Baddel) + NUCA for the connector",
+      "audit_pass": true,
+      "audit_evidence": "Esri World Imagery check (2026-12-05) + OSM: dock on a residential street node; connector 1865 m, of which 77 m on arterials (crossings only)"
     }
   ],
   "snap_failures": [],
@@ -503,722 +2917,224 @@
       "13:30": {
         "elevation_deg": 79.1,
         "azimuth_deg": 219.9,
-        "mean_street_sigma": 0.001
+        "mean_street_sigma": 0.023
       },
       "19:30": {
         "elevation_deg": 4.7,
         "azimuth_deg": 292.2,
-        "mean_street_sigma": 0.448
+        "mean_street_sigma": 0.454
       }
     }
   },
   "corridor_ranking": [
     {
+      "id": "X-06",
+      "audit_pass": true,
+      "cost_egp": 4103000,
+      "standalone_riders": 14.9,
+      "standalone_J": 15.9,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "headline bundle has no crossing to swap"
+    },
+    {
       "id": "X-01",
       "audit_pass": true,
-      "cost_egp": 280000,
-      "standalone_riders": 204.2,
-      "standalone_J": 280.5,
-      "swap_J": 339.5,
-      "bundle_rank": 1,
-      "note": "best of 3 audited sites"
+      "cost_egp": 4099000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "headline bundle has no crossing to swap"
     },
     {
       "id": "X-02",
       "audit_pass": true,
-      "cost_egp": 280000,
-      "standalone_riders": 83.7,
-      "standalone_J": 96.1,
-      "swap_J": 97.7,
-      "bundle_rank": 2,
-      "note": "rank 2 of 3 audited sites"
+      "cost_egp": 4093000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "headline bundle has no crossing to swap"
     },
     {
       "id": "X-03",
       "audit_pass": true,
-      "cost_egp": 280000,
-      "standalone_riders": 74.8,
-      "standalone_J": 84.3,
-      "swap_J": 86.0,
-      "bundle_rank": 3,
-      "note": "rank 3 of 3 audited sites"
+      "cost_egp": 4078000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "headline bundle has no crossing to swap"
     },
     {
       "id": "X-04",
-      "cost_egp": null,
-      "standalone_riders": null,
-      "standalone_J": null,
+      "audit_pass": true,
+      "cost_egp": 4089000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
       "swap_J": null,
       "bundle_rank": null,
-      "audit_pass": false,
-      "note": "SYNTHETIC: rejected, monorail pillar in the median."
+      "note": "headline bundle has no crossing to swap"
     },
     {
       "id": "X-05",
-      "cost_egp": null,
-      "standalone_riders": null,
-      "standalone_J": null,
+      "audit_pass": true,
+      "cost_egp": 4084000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
       "swap_J": null,
       "bundle_rank": null,
-      "audit_pass": false,
-      "note": "SYNTHETIC: rejected, 50 m from existing footbridge FB-01 (<110 m)."
+      "note": "headline bundle has no crossing to swap"
+    },
+    {
+      "id": "X-07",
+      "audit_pass": true,
+      "cost_egp": 4101000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "headline bundle has no crossing to swap"
+    },
+    {
+      "id": "X-08",
+      "audit_pass": true,
+      "cost_egp": 4087000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "headline bundle has no crossing to swap"
+    },
+    {
+      "id": "X-09",
+      "audit_pass": true,
+      "cost_egp": 4093000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "headline bundle has no crossing to swap"
     }
   ],
   "baseline": {
-    "riders": 224.6,
+    "riders": 974.6,
     "access_15m_pct": {
-      "std_08": 40.5,
-      "std_13": 33.8,
-      "fem_19": 23.3,
-      "whl_13": 0.0
+      "std_08": 16.9,
+      "std_13": 8.6,
+      "fem_19": 16.9,
+      "whl_13": 0.5
     },
-    "jaywalk_exposure": 101.7,
-    "jaywalks_per_trip": 0.702
+    "jaywalk_exposure": 0.0,
+    "jaywalks_per_trip": 0.0
   },
   "budgets": [
     {
-      "budget_egp": 150000,
-      "wasl_selected": [],
-      "wasl_cost_egp": 0,
-      "wasl_unlocked_riders": 0.0,
-      "wasl_unlocked_by_persona": {
-        "captive": 0.0,
-        "choice": 0.0,
-        "wheelchair": 0.0,
-        "evening_female": 0.0
-      },
-      "wasl_scooter_riders": 0.0,
-      "wasl_objective": {
-        "unlocked": 0.0,
-        "equity": 0.0,
-        "safety": 0.0,
-        "J": 0.0
-      },
-      "naive_selected": [
-        "M-01"
-      ],
-      "naive_cost_egp": 150000,
-      "naive_unlocked_riders": 0.0,
-      "naive_unlocked_by_persona": {
-        "captive": 0.0,
-        "choice": 0.0,
-        "wheelchair": 0.0,
-        "evening_female": 0.0
-      },
-      "naive_objective": {
-        "unlocked": 0.0,
-        "equity": 0.0,
-        "safety": 0.0,
-        "J": 0.0
-      },
-      "synergy_bonus_riders": 0.0,
-      "vs_naive_pct": null,
-      "jaywalk_risk_cut_pct": 0.0,
-      "jaywalks_per_trip": 0.702,
-      "access_15m_pct": {
-        "std_08": 40.5,
-        "std_13": 33.8,
-        "fem_19": 23.3,
-        "whl_13": 0.0
-      },
-      "cars_removed_day": 0.0,
-      "co2_tons_year": 0.0,
-      "payback_months": null,
-      "payback_months_upper": null,
-      "egp_per_rider": null,
-      "wasl_metrics": {
-        "cars_removed_day": 0.0,
-        "car_trips_avoided_day": 0.0,
-        "co2_tons_year": 0.0,
-        "monthly_fare_revenue_egp": 0,
-        "payback_months": null,
-        "payback_months_upper": null,
-        "egp_per_rider": null
-      },
-      "naive_metrics": {
-        "cars_removed_day": 0.0,
-        "car_trips_avoided_day": 0.0,
-        "co2_tons_year": 0.0,
-        "monthly_fare_revenue_egp": 0,
-        "payback_months": null,
-        "payback_months_upper": null,
-        "egp_per_rider": null
-      },
-      "metric_ranges": {
-        "wasl": {
-          "cars_removed_day": {
-            "p5": 0.0,
-            "p95": 0.0
-          },
-          "co2_tons_year": {
-            "p5": 0.0,
-            "p95": 0.0
-          },
-          "payback_months": null,
-          "egp_per_rider": null
-        },
-        "naive": {
-          "cars_removed_day": {
-            "p5": 0.0,
-            "p95": 0.0
-          },
-          "co2_tons_year": {
-            "p5": 0.0,
-            "p95": 0.0
-          },
-          "payback_months": null,
-          "egp_per_rider": null
-        }
-      },
-      "connector_routes_geojson": []
-    },
-    {
-      "budget_egp": 300000,
-      "wasl_selected": [
-        "X-01"
-      ],
-      "wasl_cost_egp": 280000,
-      "wasl_unlocked_riders": 204.2,
-      "wasl_unlocked_by_persona": {
-        "captive": 11.9,
-        "choice": 166.9,
-        "wheelchair": 6.8,
-        "evening_female": 18.7
-      },
-      "wasl_scooter_riders": 0.0,
-      "wasl_objective": {
-        "unlocked": 204.2,
-        "equity": 25.5,
-        "safety": 101.7,
-        "J": 280.5
-      },
-      "naive_selected": [
-        "X-01"
-      ],
-      "naive_cost_egp": 280000,
-      "naive_unlocked_riders": 204.2,
-      "naive_unlocked_by_persona": {
-        "captive": 11.9,
-        "choice": 166.9,
-        "wheelchair": 6.8,
-        "evening_female": 18.7
-      },
-      "naive_objective": {
-        "unlocked": 204.2,
-        "equity": 25.5,
-        "safety": 101.7,
-        "J": 280.5
-      },
-      "synergy_bonus_riders": 0.0,
-      "vs_naive_pct": 0.0,
-      "jaywalk_risk_cut_pct": 100.0,
-      "jaywalks_per_trip": 0.0,
-      "access_15m_pct": {
-        "std_08": 72.9,
-        "std_13": 63.9,
-        "fem_19": 72.9,
-        "whl_13": 10.5
-      },
-      "cars_removed_day": 91.8,
-      "co2_tons_year": 162.3,
-      "payback_months": 3.1,
-      "payback_months_upper": 1.6,
-      "egp_per_rider": 1371,
-      "wasl_metrics": {
-        "cars_removed_day": 91.8,
-        "car_trips_avoided_day": 183.6,
-        "co2_tons_year": 162.3,
-        "monthly_fare_revenue_egp": 89860,
-        "payback_months": 3.1,
-        "payback_months_upper": 1.6,
-        "egp_per_rider": 1371
-      },
-      "naive_metrics": {
-        "cars_removed_day": 91.8,
-        "car_trips_avoided_day": 183.6,
-        "co2_tons_year": 162.3,
-        "monthly_fare_revenue_egp": 89860,
-        "payback_months": 3.1,
-        "payback_months_upper": 1.6,
-        "egp_per_rider": 1371
-      },
-      "metric_ranges": {
-        "wasl": {
-          "cars_removed_day": {
-            "p5": 70.5,
-            "p95": 112.5
-          },
-          "co2_tons_year": {
-            "p5": 101.3,
-            "p95": 233.3
-          },
-          "payback_months": {
-            "p5": 2.2,
-            "p95": 4.3
-          },
-          "egp_per_rider": {
-            "p5": 1058,
-            "p95": 1673
-          }
-        },
-        "naive": {
-          "cars_removed_day": {
-            "p5": 70.5,
-            "p95": 112.5
-          },
-          "co2_tons_year": {
-            "p5": 101.3,
-            "p95": 233.3
-          },
-          "payback_months": {
-            "p5": 2.2,
-            "p95": 4.3
-          },
-          "egp_per_rider": {
-            "p5": 1058,
-            "p95": 1673
-          }
-        }
-      },
-      "connector_routes_geojson": []
-    },
-    {
-      "budget_egp": 500000,
-      "wasl_selected": [
-        "X-01",
-        "M-01"
-      ],
-      "wasl_cost_egp": 430000,
-      "wasl_unlocked_riders": 246.8,
-      "wasl_unlocked_by_persona": {
-        "captive": 28.9,
-        "choice": 192.4,
-        "wheelchair": 6.8,
-        "evening_female": 18.7
-      },
-      "wasl_scooter_riders": 54.1,
-      "wasl_objective": {
-        "unlocked": 246.8,
-        "equity": 25.5,
-        "safety": 101.7,
-        "J": 323.1
-      },
-      "naive_selected": [
-        "X-01",
-        "SW-01"
-      ],
-      "naive_cost_egp": 500000,
-      "naive_unlocked_riders": 209.6,
-      "naive_unlocked_by_persona": {
-        "captive": 12.2,
-        "choice": 167.3,
-        "wheelchair": 11.3,
-        "evening_female": 18.7
-      },
-      "naive_objective": {
-        "unlocked": 209.6,
-        "equity": 30.0,
-        "safety": 101.7,
-        "J": 290.4
-      },
-      "synergy_bonus_riders": 42.6,
-      "vs_naive_pct": 17.8,
-      "jaywalk_risk_cut_pct": 100.0,
-      "jaywalks_per_trip": 0.0,
-      "access_15m_pct": {
-        "std_08": 86.5,
-        "std_13": 77.4,
-        "fem_19": 72.9,
-        "whl_13": 10.5
-      },
-      "cars_removed_day": 105.8,
-      "co2_tons_year": 187.1,
-      "payback_months": 4.0,
-      "payback_months_upper": 2.0,
-      "egp_per_rider": 1742,
-      "wasl_metrics": {
-        "cars_removed_day": 105.8,
-        "car_trips_avoided_day": 211.7,
-        "co2_tons_year": 187.1,
-        "monthly_fare_revenue_egp": 108599,
-        "payback_months": 4.0,
-        "payback_months_upper": 2.0,
-        "egp_per_rider": 1742
-      },
-      "naive_metrics": {
-        "cars_removed_day": 92.0,
-        "car_trips_avoided_day": 184.1,
-        "co2_tons_year": 162.7,
-        "monthly_fare_revenue_egp": 92214,
-        "payback_months": 5.4,
-        "payback_months_upper": 2.7,
-        "egp_per_rider": 2386
-      },
-      "metric_ranges": {
-        "wasl": {
-          "cars_removed_day": {
-            "p5": 81.3,
-            "p95": 129.8
-          },
-          "co2_tons_year": {
-            "p5": 116.8,
-            "p95": 269.0
-          },
-          "payback_months": {
-            "p5": 3.0,
-            "p95": 5.4
-          },
-          "egp_per_rider": {
-            "p5": 1429,
-            "p95": 2057
-          }
-        },
-        "naive": {
-          "cars_removed_day": {
-            "p5": 70.7,
-            "p95": 112.8
-          },
-          "co2_tons_year": {
-            "p5": 101.6,
-            "p95": 234.0
-          },
-          "payback_months": {
-            "p5": 4.0,
-            "p95": 7.2
-          },
-          "egp_per_rider": {
-            "p5": 1966,
-            "p95": 2797
-          }
-        }
-      },
-      "connector_routes_geojson": [
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.4597445,
-                30.0344743
-              ],
-              [
-                31.4598143,
-                30.0299637
-              ],
-              [
-                31.4598282,
-                30.0290615
-              ],
-              [
-                31.4598422,
-                30.0281594
-              ],
-              [
-                31.4598561,
-                30.0272573
-              ],
-              [
-                31.4598728,
-                30.0261747
-              ],
-              [
-                31.4598812,
-                30.0256334
-              ],
-              [
-                31.459884,
-                30.025453
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-01",
-            "via": "X-01",
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 6.2,
-            "id": "M-01",
-            "via_scooter": true
-          }
-        }
-      ]
-    },
-    {
-      "budget_egp": 750000,
-      "wasl_selected": [
-        "X-01",
-        "SH-01",
-        "M-01"
-      ],
-      "wasl_cost_egp": 610000,
-      "wasl_unlocked_riders": 259.0,
-      "wasl_unlocked_by_persona": {
-        "captive": 32.1,
-        "choice": 197.2,
-        "wheelchair": 11.0,
-        "evening_female": 18.7
-      },
-      "wasl_scooter_riders": 54.6,
-      "wasl_objective": {
-        "unlocked": 259.0,
-        "equity": 29.6,
-        "safety": 101.7,
-        "J": 339.5
-      },
-      "naive_selected": [
-        "X-01",
-        "X-02",
-        "SH-01"
-      ],
-      "naive_cost_egp": 740000,
-      "naive_unlocked_riders": 216.3,
-      "naive_unlocked_by_persona": {
-        "captive": 15.1,
-        "choice": 171.6,
-        "wheelchair": 11.0,
-        "evening_female": 18.7
-      },
-      "naive_objective": {
-        "unlocked": 216.3,
-        "equity": 29.6,
-        "safety": 101.7,
-        "J": 296.8
-      },
-      "synergy_bonus_riders": 51.7,
-      "vs_naive_pct": 19.7,
-      "jaywalk_risk_cut_pct": 100.0,
-      "jaywalks_per_trip": 0.0,
-      "access_15m_pct": {
-        "std_08": 86.5,
-        "std_13": 86.5,
-        "fem_19": 72.9,
-        "whl_13": 18.0
-      },
-      "cars_removed_day": 108.5,
-      "co2_tons_year": 191.8,
-      "payback_months": 5.4,
-      "payback_months_upper": 2.7,
-      "egp_per_rider": 2355,
-      "wasl_metrics": {
-        "cars_removed_day": 108.5,
-        "car_trips_avoided_day": 216.9,
-        "co2_tons_year": 191.8,
-        "monthly_fare_revenue_egp": 113949,
-        "payback_months": 5.4,
-        "payback_months_upper": 2.7,
-        "egp_per_rider": 2355
-      },
-      "naive_metrics": {
-        "cars_removed_day": 94.4,
-        "car_trips_avoided_day": 188.8,
-        "co2_tons_year": 166.9,
-        "monthly_fare_revenue_egp": 95167,
-        "payback_months": 7.8,
-        "payback_months_upper": 3.9,
-        "egp_per_rider": 3421
-      },
-      "metric_ranges": {
-        "wasl": {
-          "cars_removed_day": {
-            "p5": 83.3,
-            "p95": 133.0
-          },
-          "co2_tons_year": {
-            "p5": 119.7,
-            "p95": 275.7
-          },
-          "payback_months": {
-            "p5": 4.1,
-            "p95": 7.1
-          },
-          "egp_per_rider": {
-            "p5": 2000,
-            "p95": 2682
-          }
-        },
-        "naive": {
-          "cars_removed_day": {
-            "p5": 72.5,
-            "p95": 115.7
-          },
-          "co2_tons_year": {
-            "p5": 104.1,
-            "p95": 239.9
-          },
-          "payback_months": {
-            "p5": 6.0,
-            "p95": 10.3
-          },
-          "egp_per_rider": {
-            "p5": 2941,
-            "p95": 3888
-          }
-        }
-      },
-      "connector_routes_geojson": [
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.4597445,
-                30.0344743
-              ],
-              [
-                31.4598143,
-                30.0299637
-              ],
-              [
-                31.4598282,
-                30.0290615
-              ],
-              [
-                31.4598422,
-                30.0281594
-              ],
-              [
-                31.4598561,
-                30.0272573
-              ],
-              [
-                31.4598728,
-                30.0261747
-              ],
-              [
-                31.4598812,
-                30.0256334
-              ],
-              [
-                31.459884,
-                30.025453
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-01",
-            "via": "X-01",
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 6.2,
-            "id": "M-01",
-            "via_scooter": true
-          }
-        }
-      ]
-    },
-    {
       "budget_egp": 1000000,
       "wasl_selected": [
-        "X-01",
-        "SH-01",
-        "SW-01",
-        "M-01"
+        "M-02"
       ],
-      "wasl_cost_egp": 830000,
-      "wasl_unlocked_riders": 264.3,
+      "wasl_cost_egp": 924000,
+      "wasl_unlocked_riders": 339.7,
       "wasl_unlocked_by_persona": {
-        "captive": 32.5,
-        "choice": 197.7,
-        "wheelchair": 15.4,
-        "evening_female": 18.7
+        "captive": 135.9,
+        "choice": 203.8,
+        "wheelchair": 0.0,
+        "evening_female": 0.0
       },
-      "wasl_scooter_riders": 54.6,
+      "wasl_scooter_riders": 370.7,
       "wasl_objective": {
-        "unlocked": 264.3,
-        "equity": 34.2,
-        "safety": 101.7,
-        "J": 349.4
+        "unlocked": 339.7,
+        "equity": 0.0,
+        "safety": 0.0,
+        "J": 339.7
       },
       "naive_selected": [
-        "X-01",
-        "X-02",
-        "X-03",
-        "M-01"
+        "M-02"
       ],
-      "naive_cost_egp": 990000,
-      "naive_unlocked_riders": 246.8,
+      "naive_cost_egp": 924000,
+      "naive_unlocked_riders": 339.7,
       "naive_unlocked_by_persona": {
-        "captive": 28.9,
-        "choice": 192.4,
-        "wheelchair": 6.8,
-        "evening_female": 18.7
+        "captive": 135.9,
+        "choice": 203.8,
+        "wheelchair": 0.0,
+        "evening_female": 0.0
       },
       "naive_objective": {
-        "unlocked": 246.8,
-        "equity": 25.5,
-        "safety": 101.7,
-        "J": 323.1
+        "unlocked": 339.7,
+        "equity": 0.0,
+        "safety": 0.0,
+        "J": 339.7
       },
-      "synergy_bonus_riders": 51.7,
-      "vs_naive_pct": 7.1,
-      "jaywalk_risk_cut_pct": 100.0,
+      "synergy_bonus_riders": 0.0,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
       "jaywalks_per_trip": 0.0,
       "access_15m_pct": {
-        "std_08": 86.5,
-        "std_13": 86.5,
-        "fem_19": 72.9,
-        "whl_13": 24.8
+        "std_08": 25.2,
+        "std_13": 11.6,
+        "fem_19": 16.9,
+        "whl_13": 0.5
       },
-      "cars_removed_day": 108.7,
-      "co2_tons_year": 192.2,
-      "payback_months": 7.1,
-      "payback_months_upper": 3.6,
-      "egp_per_rider": 3140,
+      "cars_removed_day": 112.1,
+      "co2_tons_year": 198.2,
+      "payback_months": 6.2,
+      "payback_months_upper": 3.1,
+      "egp_per_rider": 2720,
       "wasl_metrics": {
-        "cars_removed_day": 108.7,
-        "car_trips_avoided_day": 217.5,
-        "co2_tons_year": 192.2,
-        "monthly_fare_revenue_egp": 116302,
-        "payback_months": 7.1,
-        "payback_months_upper": 3.6,
-        "egp_per_rider": 3140
+        "cars_removed_day": 112.1,
+        "car_trips_avoided_day": 224.2,
+        "co2_tons_year": 198.2,
+        "monthly_fare_revenue_egp": 149484,
+        "payback_months": 6.2,
+        "payback_months_upper": 3.1,
+        "egp_per_rider": 2720
       },
       "naive_metrics": {
-        "cars_removed_day": 105.8,
-        "car_trips_avoided_day": 211.7,
-        "co2_tons_year": 187.1,
-        "monthly_fare_revenue_egp": 108599,
-        "payback_months": 9.1,
-        "payback_months_upper": 4.6,
-        "egp_per_rider": 4011
+        "cars_removed_day": 112.1,
+        "car_trips_avoided_day": 224.2,
+        "co2_tons_year": 198.2,
+        "monthly_fare_revenue_egp": 149484,
+        "payback_months": 6.2,
+        "payback_months_upper": 3.1,
+        "egp_per_rider": 2720
       },
       "metric_ranges": {
         "wasl": {
           "cars_removed_day": {
-            "p5": 83.5,
-            "p95": 133.3
+            "p5": 86.1,
+            "p95": 137.5
           },
           "co2_tons_year": {
-            "p5": 120.0,
-            "p95": 276.4
+            "p5": 123.7,
+            "p95": 285.0
           },
           "payback_months": {
-            "p5": 5.6,
-            "p95": 9.4
+            "p5": 4.3,
+            "p95": 8.7
           },
           "egp_per_rider": {
-            "p5": 2759,
-            "p95": 3518
+            "p5": 2111,
+            "p95": 3304
           }
         },
         "naive": {
           "cars_removed_day": {
-            "p5": 81.3,
-            "p95": 129.8
+            "p5": 86.1,
+            "p95": 137.5
           },
           "co2_tons_year": {
-            "p5": 116.8,
-            "p95": 269.0
+            "p5": 123.7,
+            "p95": 285.0
           },
           "payback_months": {
-            "p5": 7.1,
-            "p95": 11.9
+            "p5": 4.3,
+            "p95": 8.7
           },
           "egp_per_rider": {
-            "p5": 3506,
-            "p95": 4521
+            "p5": 2111,
+            "p95": 3304
           }
         }
       },
@@ -1229,164 +3145,134 @@
             "type": "LineString",
             "coordinates": [
               [
-                31.4597445,
-                30.0344743
+                31.4688311,
+                30.0331265
               ],
               [
-                31.4598143,
-                30.0299637
-              ],
-              [
-                31.4598282,
-                30.0290615
-              ],
-              [
-                31.4598422,
-                30.0281594
-              ],
-              [
-                31.4598561,
-                30.0272573
-              ],
-              [
-                31.4598728,
-                30.0261747
-              ],
-              [
-                31.4598812,
-                30.0256334
-              ],
-              [
-                31.459884,
-                30.025453
+                31.4608674,
+                30.0257295
               ]
             ]
           },
           "properties": {
-            "from": "M-01",
-            "via": "X-01",
+            "from": "M-02",
+            "via": null,
             "to": "station",
             "mode": "e-scooter",
-            "minutes": 6.2,
-            "id": "M-01",
+            "minutes": 6.3,
+            "id": "M-02",
             "via_scooter": true
           }
         }
       ]
     },
     {
-      "budget_egp": 1500000,
+      "budget_egp": 2000000,
       "wasl_selected": [
-        "X-01",
-        "SH-01",
-        "SW-01",
-        "M-01"
+        "M-02",
+        "M-04"
       ],
-      "wasl_cost_egp": 830000,
-      "wasl_unlocked_riders": 264.3,
+      "wasl_cost_egp": 1958000,
+      "wasl_unlocked_riders": 736.7,
       "wasl_unlocked_by_persona": {
-        "captive": 32.5,
-        "choice": 197.7,
-        "wheelchair": 15.4,
-        "evening_female": 18.7
+        "captive": 294.7,
+        "choice": 442.0,
+        "wheelchair": 0.0,
+        "evening_female": 0.0
       },
-      "wasl_scooter_riders": 54.6,
+      "wasl_scooter_riders": 788.2,
       "wasl_objective": {
-        "unlocked": 264.3,
-        "equity": 34.2,
-        "safety": 101.7,
-        "J": 349.4
+        "unlocked": 736.7,
+        "equity": 0.0,
+        "safety": 0.0,
+        "J": 736.7
       },
       "naive_selected": [
-        "X-01",
-        "X-02",
-        "X-03",
-        "SH-01",
-        "SW-01",
-        "M-01"
+        "M-02",
+        "M-04"
       ],
-      "naive_cost_egp": 1390000,
-      "naive_unlocked_riders": 264.3,
+      "naive_cost_egp": 1958000,
+      "naive_unlocked_riders": 736.7,
       "naive_unlocked_by_persona": {
-        "captive": 32.5,
-        "choice": 197.7,
-        "wheelchair": 15.4,
-        "evening_female": 18.7
+        "captive": 294.7,
+        "choice": 442.0,
+        "wheelchair": 0.0,
+        "evening_female": 0.0
       },
       "naive_objective": {
-        "unlocked": 264.3,
-        "equity": 34.2,
-        "safety": 101.7,
-        "J": 349.4
+        "unlocked": 736.7,
+        "equity": 0.0,
+        "safety": 0.0,
+        "J": 736.7
       },
-      "synergy_bonus_riders": 51.7,
+      "synergy_bonus_riders": -19.2,
       "vs_naive_pct": 0.0,
-      "jaywalk_risk_cut_pct": 100.0,
+      "jaywalk_risk_cut_pct": null,
       "jaywalks_per_trip": 0.0,
       "access_15m_pct": {
-        "std_08": 86.5,
-        "std_13": 86.5,
-        "fem_19": 72.9,
-        "whl_13": 24.8
+        "std_08": 35.6,
+        "std_13": 15.4,
+        "fem_19": 16.9,
+        "whl_13": 0.5
       },
-      "cars_removed_day": 108.7,
-      "co2_tons_year": 192.2,
-      "payback_months": 7.1,
-      "payback_months_upper": 3.6,
-      "egp_per_rider": 3140,
+      "cars_removed_day": 243.1,
+      "co2_tons_year": 429.8,
+      "payback_months": 6.0,
+      "payback_months_upper": 3.0,
+      "egp_per_rider": 2658,
       "wasl_metrics": {
-        "cars_removed_day": 108.7,
-        "car_trips_avoided_day": 217.5,
-        "co2_tons_year": 192.2,
-        "monthly_fare_revenue_egp": 116302,
-        "payback_months": 7.1,
-        "payback_months_upper": 3.6,
-        "egp_per_rider": 3140
+        "cars_removed_day": 243.1,
+        "car_trips_avoided_day": 486.2,
+        "co2_tons_year": 429.8,
+        "monthly_fare_revenue_egp": 324139,
+        "payback_months": 6.0,
+        "payback_months_upper": 3.0,
+        "egp_per_rider": 2658
       },
       "naive_metrics": {
-        "cars_removed_day": 108.7,
-        "car_trips_avoided_day": 217.5,
-        "co2_tons_year": 192.2,
-        "monthly_fare_revenue_egp": 116302,
-        "payback_months": 12.0,
-        "payback_months_upper": 6.0,
-        "egp_per_rider": 5259
+        "cars_removed_day": 243.1,
+        "car_trips_avoided_day": 486.2,
+        "co2_tons_year": 429.8,
+        "monthly_fare_revenue_egp": 324139,
+        "payback_months": 6.0,
+        "payback_months_upper": 3.0,
+        "egp_per_rider": 2658
       },
       "metric_ranges": {
         "wasl": {
           "cars_removed_day": {
-            "p5": 83.5,
-            "p95": 133.3
+            "p5": 186.7,
+            "p95": 298.1
           },
           "co2_tons_year": {
-            "p5": 120.0,
-            "p95": 276.4
+            "p5": 268.3,
+            "p95": 618.0
           },
           "payback_months": {
-            "p5": 5.6,
-            "p95": 9.4
+            "p5": 4.5,
+            "p95": 8.0
           },
           "egp_per_rider": {
-            "p5": 2759,
-            "p95": 3518
+            "p5": 2188,
+            "p95": 3099
           }
         },
         "naive": {
           "cars_removed_day": {
-            "p5": 83.5,
-            "p95": 133.3
+            "p5": 186.7,
+            "p95": 298.1
           },
           "co2_tons_year": {
-            "p5": 120.0,
-            "p95": 276.4
+            "p5": 268.3,
+            "p95": 618.0
           },
           "payback_months": {
-            "p5": 9.5,
-            "p95": 15.6
+            "p5": 4.5,
+            "p95": 8.0
           },
           "egp_per_rider": {
-            "p5": 4748,
-            "p95": 5773
+            "p5": 2188,
+            "p95": 3099
           }
         }
       },
@@ -1397,46 +3283,900 @@
             "type": "LineString",
             "coordinates": [
               [
-                31.4597445,
-                30.0344743
+                31.4688311,
+                30.0331265
               ],
               [
-                31.4598143,
-                30.0299637
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-02",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 6.3,
+            "id": "M-02",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4565647,
+                30.0341284
               ],
               [
-                31.4598282,
-                30.0290615
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-04",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.9,
+            "id": "M-04",
+            "via_scooter": true
+          }
+        }
+      ]
+    },
+    {
+      "budget_egp": 3000000,
+      "wasl_selected": [
+        "M-01",
+        "M-02",
+        "M-04"
+      ],
+      "wasl_cost_egp": 2621000,
+      "wasl_unlocked_riders": 910.2,
+      "wasl_unlocked_by_persona": {
+        "captive": 365.0,
+        "choice": 545.2,
+        "wheelchair": 0.0,
+        "evening_female": 0.0
+      },
+      "wasl_scooter_riders": 1013.4,
+      "wasl_objective": {
+        "unlocked": 910.2,
+        "equity": 0.0,
+        "safety": -9.0,
+        "J": 905.7
+      },
+      "naive_selected": [
+        "M-01",
+        "M-02",
+        "M-04"
+      ],
+      "naive_cost_egp": 2621000,
+      "naive_unlocked_riders": 910.2,
+      "naive_unlocked_by_persona": {
+        "captive": 365.0,
+        "choice": 545.2,
+        "wheelchair": 0.0,
+        "evening_female": 0.0
+      },
+      "naive_objective": {
+        "unlocked": 910.2,
+        "equity": 0.0,
+        "safety": -9.0,
+        "J": 905.7
+      },
+      "synergy_bonus_riders": -19.2,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.02,
+      "access_15m_pct": {
+        "std_08": 39.5,
+        "std_13": 18.8,
+        "fem_19": 16.9,
+        "whl_13": 0.5
+      },
+      "cars_removed_day": 299.9,
+      "co2_tons_year": 530.2,
+      "payback_months": 6.5,
+      "payback_months_upper": 3.3,
+      "egp_per_rider": 2880,
+      "wasl_metrics": {
+        "cars_removed_day": 299.9,
+        "car_trips_avoided_day": 599.8,
+        "co2_tons_year": 530.2,
+        "monthly_fare_revenue_egp": 400497,
+        "payback_months": 6.5,
+        "payback_months_upper": 3.3,
+        "egp_per_rider": 2880
+      },
+      "naive_metrics": {
+        "cars_removed_day": 299.9,
+        "car_trips_avoided_day": 599.8,
+        "co2_tons_year": 530.2,
+        "monthly_fare_revenue_egp": 400497,
+        "payback_months": 6.5,
+        "payback_months_upper": 3.3,
+        "egp_per_rider": 2880
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 230.3,
+            "p95": 367.7
+          },
+          "co2_tons_year": {
+            "p5": 330.9,
+            "p95": 762.4
+          },
+          "payback_months": {
+            "p5": 5.0,
+            "p95": 8.6
+          },
+          "egp_per_rider": {
+            "p5": 2482,
+            "p95": 3272
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 230.3,
+            "p95": 367.7
+          },
+          "co2_tons_year": {
+            "p5": 330.9,
+            "p95": 762.4
+          },
+          "payback_months": {
+            "p5": 5.0,
+            "p95": 8.6
+          },
+          "egp_per_rider": {
+            "p5": 2482,
+            "p95": 3272
+          }
+        }
+      },
+      "connector_routes_geojson": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4517061,
+                30.0220461
               ],
               [
-                31.4598422,
-                30.0281594
-              ],
-              [
-                31.4598561,
-                30.0272573
-              ],
-              [
-                31.4598728,
-                30.0261747
-              ],
-              [
-                31.4598812,
-                30.0256334
-              ],
-              [
-                31.459884,
-                30.025453
+                31.4608674,
+                30.0257295
               ]
             ]
           },
           "properties": {
             "from": "M-01",
-            "via": "X-01",
+            "via": null,
             "to": "station",
             "mode": "e-scooter",
-            "minutes": 6.2,
+            "minutes": 5.7,
             "id": "M-01",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4688311,
+                30.0331265
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-02",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 6.3,
+            "id": "M-02",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4565647,
+                30.0341284
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-04",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.9,
+            "id": "M-04",
+            "via_scooter": true
+          }
+        }
+      ]
+    },
+    {
+      "budget_egp": 5000000,
+      "wasl_selected": [
+        "SW-04",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "wasl_cost_egp": 4817000,
+      "wasl_unlocked_riders": 1039.6,
+      "wasl_unlocked_by_persona": {
+        "captive": 416.6,
+        "choice": 622.7,
+        "wheelchair": 0.0,
+        "evening_female": 0.3
+      },
+      "wasl_scooter_riders": 1175.4,
+      "wasl_objective": {
+        "unlocked": 1039.6,
+        "equity": 0.3,
+        "safety": -9.0,
+        "J": 1035.4
+      },
+      "naive_selected": [
+        "SW-04",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "naive_cost_egp": 4817000,
+      "naive_unlocked_riders": 1039.6,
+      "naive_unlocked_by_persona": {
+        "captive": 416.6,
+        "choice": 622.7,
+        "wheelchair": 0.0,
+        "evening_female": 0.3
+      },
+      "naive_objective": {
+        "unlocked": 1039.6,
+        "equity": 0.3,
+        "safety": -9.0,
+        "J": 1035.4
+      },
+      "synergy_bonus_riders": -24.2,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.02,
+      "access_15m_pct": {
+        "std_08": 43.5,
+        "std_13": 19.2,
+        "fem_19": 16.9,
+        "whl_13": 0.5
+      },
+      "cars_removed_day": 342.5,
+      "co2_tons_year": 605.5,
+      "payback_months": 10.5,
+      "payback_months_upper": 5.3,
+      "egp_per_rider": 4634,
+      "wasl_metrics": {
+        "cars_removed_day": 342.5,
+        "car_trips_avoided_day": 685.0,
+        "co2_tons_year": 605.5,
+        "monthly_fare_revenue_egp": 457424,
+        "payback_months": 10.5,
+        "payback_months_upper": 5.3,
+        "egp_per_rider": 4634
+      },
+      "naive_metrics": {
+        "cars_removed_day": 342.5,
+        "car_trips_avoided_day": 685.0,
+        "co2_tons_year": 605.5,
+        "monthly_fare_revenue_egp": 457424,
+        "payback_months": 10.5,
+        "payback_months_upper": 5.3,
+        "egp_per_rider": 4634
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 263.0,
+            "p95": 419.9
+          },
+          "co2_tons_year": {
+            "p5": 377.9,
+            "p95": 870.6
+          },
+          "payback_months": {
+            "p5": 8.4,
+            "p95": 13.7
+          },
+          "egp_per_rider": {
+            "p5": 4144,
+            "p95": 5116
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 263.0,
+            "p95": 419.9
+          },
+          "co2_tons_year": {
+            "p5": 377.9,
+            "p95": 870.6
+          },
+          "payback_months": {
+            "p5": 8.4,
+            "p95": 13.7
+          },
+          "egp_per_rider": {
+            "p5": 4144,
+            "p95": 5116
+          }
+        }
+      },
+      "connector_routes_geojson": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4517061,
+                30.0220461
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-01",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.7,
+            "id": "M-01",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4688311,
+                30.0331265
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-02",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 6.3,
+            "id": "M-02",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4626202,
+                30.0163088
+              ],
+              [
+                31.4607591,
+                30.0252229
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-03",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.8,
+            "id": "M-03",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4565647,
+                30.0341284
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-04",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.9,
+            "id": "M-04",
+            "via_scooter": true
+          }
+        }
+      ]
+    },
+    {
+      "budget_egp": 7500000,
+      "wasl_selected": [
+        "SW-02",
+        "SW-03",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "wasl_cost_egp": 6931000,
+      "wasl_unlocked_riders": 1059.8,
+      "wasl_unlocked_by_persona": {
+        "captive": 423.0,
+        "choice": 632.5,
+        "wheelchair": 2.8,
+        "evening_female": 1.6
+      },
+      "wasl_scooter_riders": 1174.6,
+      "wasl_objective": {
+        "unlocked": 1059.8,
+        "equity": 4.3,
+        "safety": -8.7,
+        "J": 1059.7
+      },
+      "naive_selected": [
+        "SW-02",
+        "SW-03",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "naive_cost_egp": 6931000,
+      "naive_unlocked_riders": 1059.8,
+      "naive_unlocked_by_persona": {
+        "captive": 423.0,
+        "choice": 632.5,
+        "wheelchair": 2.8,
+        "evening_female": 1.6
+      },
+      "naive_objective": {
+        "unlocked": 1059.8,
+        "equity": 4.3,
+        "safety": -8.7,
+        "J": 1059.7
+      },
+      "synergy_bonus_riders": -23.8,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.019,
+      "access_15m_pct": {
+        "std_08": 43.7,
+        "std_13": 19.4,
+        "fem_19": 17.2,
+        "whl_13": 1.0
+      },
+      "cars_removed_day": 347.9,
+      "co2_tons_year": 615.0,
+      "payback_months": 14.9,
+      "payback_months_upper": 7.4,
+      "egp_per_rider": 6540,
+      "wasl_metrics": {
+        "cars_removed_day": 347.9,
+        "car_trips_avoided_day": 695.7,
+        "co2_tons_year": 615.0,
+        "monthly_fare_revenue_egp": 466295,
+        "payback_months": 14.9,
+        "payback_months_upper": 7.4,
+        "egp_per_rider": 6540
+      },
+      "naive_metrics": {
+        "cars_removed_day": 347.9,
+        "car_trips_avoided_day": 695.7,
+        "co2_tons_year": 615.0,
+        "monthly_fare_revenue_egp": 466295,
+        "payback_months": 14.9,
+        "payback_months_upper": 7.4,
+        "egp_per_rider": 6540
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 267.1,
+            "p95": 426.5
+          },
+          "co2_tons_year": {
+            "p5": 383.9,
+            "p95": 884.4
+          },
+          "payback_months": {
+            "p5": 11.7,
+            "p95": 19.3
+          },
+          "egp_per_rider": {
+            "p5": 5828,
+            "p95": 7201
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 267.1,
+            "p95": 426.5
+          },
+          "co2_tons_year": {
+            "p5": 383.9,
+            "p95": 884.4
+          },
+          "payback_months": {
+            "p5": 11.7,
+            "p95": 19.3
+          },
+          "egp_per_rider": {
+            "p5": 5828,
+            "p95": 7201
+          }
+        }
+      },
+      "connector_routes_geojson": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4517061,
+                30.0220461
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-01",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.7,
+            "id": "M-01",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4688311,
+                30.0331265
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-02",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 6.3,
+            "id": "M-02",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4626202,
+                30.0163088
+              ],
+              [
+                31.4607591,
+                30.0252229
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-03",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.8,
+            "id": "M-03",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4565647,
+                30.0341284
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-04",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.9,
+            "id": "M-04",
+            "via_scooter": true
+          }
+        }
+      ]
+    },
+    {
+      "budget_egp": 10000000,
+      "wasl_selected": [
+        "SH-02",
+        "SW-02",
+        "SW-03",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "wasl_cost_egp": 9320000,
+      "wasl_unlocked_riders": 1079.4,
+      "wasl_unlocked_by_persona": {
+        "captive": 429.3,
+        "choice": 642.0,
+        "wheelchair": 6.5,
+        "evening_female": 1.6
+      },
+      "wasl_scooter_riders": 1174.0,
+      "wasl_objective": {
+        "unlocked": 1079.4,
+        "equity": 8.1,
+        "safety": -8.7,
+        "J": 1083.2
+      },
+      "naive_selected": [
+        "SH-02",
+        "SW-02",
+        "SW-03",
+        "M-01",
+        "M-02",
+        "M-03",
+        "M-04"
+      ],
+      "naive_cost_egp": 9320000,
+      "naive_unlocked_riders": 1079.4,
+      "naive_unlocked_by_persona": {
+        "captive": 429.3,
+        "choice": 642.0,
+        "wheelchair": 6.5,
+        "evening_female": 1.6
+      },
+      "naive_objective": {
+        "unlocked": 1079.4,
+        "equity": 8.1,
+        "safety": -8.7,
+        "J": 1083.2
+      },
+      "synergy_bonus_riders": -23.1,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.019,
+      "access_15m_pct": {
+        "std_08": 43.7,
+        "std_13": 20.1,
+        "fem_19": 17.2,
+        "whl_13": 2.0
+      },
+      "cars_removed_day": 353.1,
+      "co2_tons_year": 624.3,
+      "payback_months": 19.6,
+      "payback_months_upper": 9.8,
+      "egp_per_rider": 8634,
+      "wasl_metrics": {
+        "cars_removed_day": 353.1,
+        "car_trips_avoided_day": 706.2,
+        "co2_tons_year": 624.3,
+        "monthly_fare_revenue_egp": 474946,
+        "payback_months": 19.6,
+        "payback_months_upper": 9.8,
+        "egp_per_rider": 8634
+      },
+      "naive_metrics": {
+        "cars_removed_day": 353.1,
+        "car_trips_avoided_day": 706.2,
+        "co2_tons_year": 624.3,
+        "monthly_fare_revenue_egp": 474946,
+        "payback_months": 19.6,
+        "payback_months_upper": 9.8,
+        "egp_per_rider": 8634
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 271.2,
+            "p95": 432.9
+          },
+          "co2_tons_year": {
+            "p5": 389.7,
+            "p95": 897.7
+          },
+          "payback_months": {
+            "p5": 15.6,
+            "p95": 25.4
+          },
+          "egp_per_rider": {
+            "p5": 7760,
+            "p95": 9468
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 271.2,
+            "p95": 432.9
+          },
+          "co2_tons_year": {
+            "p5": 389.7,
+            "p95": 897.7
+          },
+          "payback_months": {
+            "p5": 15.6,
+            "p95": 25.4
+          },
+          "egp_per_rider": {
+            "p5": 7760,
+            "p95": 9468
+          }
+        }
+      },
+      "connector_routes_geojson": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4517061,
+                30.0220461
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-01",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.7,
+            "id": "M-01",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4688311,
+                30.0331265
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-02",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 6.3,
+            "id": "M-02",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4626202,
+                30.0163088
+              ],
+              [
+                31.4607591,
+                30.0252229
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-03",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.8,
+            "id": "M-03",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4565647,
+                30.0341284
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-04",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 5.9,
+            "id": "M-04",
             "via_scooter": true
           }
         }
@@ -1444,29 +4184,29 @@
     }
   ],
   "pareto_knee": {
-    "budget_egp": 300000,
-    "marginal_before": 136.1,
-    "marginal_after": 21.3
+    "budget_egp": 3000000,
+    "marginal_before": 17.4,
+    "marginal_after": 6.5
   },
   "synergy_trio": {
     "ids": [
-      "X-01",
-      "SH-01",
-      "M-01"
+      "SW-04",
+      "M-01",
+      "M-04"
     ],
     "subsets": {
       "none": 0.0,
-      "M-01": 0.0,
-      "SH-01": 3.0,
-      "SH-01+M-01": 3.0,
-      "X-01": 204.2,
-      "X-01+M-01": 246.8,
-      "X-01+SH-01": 216.3,
-      "X-01+SH-01+M-01": 259.0
+      "M-04": 416.1,
+      "M-01": 173.5,
+      "M-01+M-04": 589.7,
+      "SW-04": 3.6,
+      "SW-04+M-04": 419.1,
+      "SW-04+M-01": 177.1,
+      "SW-04+M-01+M-04": 592.6
     },
-    "sum_of_standalones": 207.2,
-    "joint": 259.0,
-    "synergy": 51.7
+    "sum_of_standalones": 593.2,
+    "joint": 592.6,
+    "synergy": -0.6
   },
   "robustness": {
     "perturbation": "demand: every Params magnitude +-25%, re-routed, costs fixed; cost: each cost_egp x U(0.75, 1.25), demand fixed",
@@ -1476,34 +4216,34 @@
       "perturbation": "every Params magnitude +-25%, costs fixed (re-routed)",
       "n_draws": 50,
       "seed": 0,
-      "shortlist_size": 49,
+      "shortlist_size": 78,
       "tiers": {
-        "150000": {
-          "exact_retention_pct": 100.0,
-          "mean_jaccard": 1.0,
-          "wasl_ge_naive_pct": 100.0
-        },
-        "300000": {
-          "exact_retention_pct": 100.0,
-          "mean_jaccard": 1.0,
-          "wasl_ge_naive_pct": 100.0
-        },
-        "500000": {
-          "exact_retention_pct": 100.0,
-          "mean_jaccard": 1.0,
-          "wasl_ge_naive_pct": 100.0
-        },
-        "750000": {
-          "exact_retention_pct": 100.0,
-          "mean_jaccard": 1.0,
-          "wasl_ge_naive_pct": 100.0
-        },
         "1000000": {
           "exact_retention_pct": 100.0,
           "mean_jaccard": 1.0,
           "wasl_ge_naive_pct": 100.0
         },
-        "1500000": {
+        "2000000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 100.0
+        },
+        "3000000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 100.0
+        },
+        "5000000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 100.0
+        },
+        "7500000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 78.0
+        },
+        "10000000": {
           "exact_retention_pct": 100.0,
           "mean_jaccard": 1.0,
           "wasl_ge_naive_pct": 100.0
@@ -1514,31 +4254,31 @@
       "perturbation": "each cost_egp x U(0.75, 1.25), demand fixed (no routing)",
       "n_draws": 1000,
       "seed": 0,
-      "pool_size": 64,
+      "pool_size": 151,
       "tiers": {
-        "150000": {
-          "exact_retention_pct": 83.9,
-          "mean_jaccard": 0.839
-        },
-        "300000": {
-          "exact_retention_pct": 65.0,
-          "mean_jaccard": 0.65
-        },
-        "500000": {
-          "exact_retention_pct": 91.2,
-          "mean_jaccard": 0.956
-        },
-        "750000": {
-          "exact_retention_pct": 89.3,
-          "mean_jaccard": 0.973
-        },
         "1000000": {
-          "exact_retention_pct": 99.7,
-          "mean_jaccard": 0.999
+          "exact_retention_pct": 36.2,
+          "mean_jaccard": 0.362
         },
-        "1500000": {
-          "exact_retention_pct": 100.0,
-          "mean_jaccard": 1.0
+        "2000000": {
+          "exact_retention_pct": 57.1,
+          "mean_jaccard": 0.714
+        },
+        "3000000": {
+          "exact_retention_pct": 93.2,
+          "mean_jaccard": 0.978
+        },
+        "5000000": {
+          "exact_retention_pct": 33.0,
+          "mean_jaccard": 0.797
+        },
+        "7500000": {
+          "exact_retention_pct": 38.3,
+          "mean_jaccard": 0.825
+        },
+        "10000000": {
+          "exact_retention_pct": 87.6,
+          "mean_jaccard": 0.969
         }
       }
     },
@@ -1563,46 +4303,57 @@
       "gamma_eq": 0.0,
       "gamma_safe": 0.0,
       "tiers": {
-        "150000": {
-          "winner": [],
-          "changed": false
-        },
-        "300000": {
-          "winner": [
-            "X-01"
-          ],
-          "changed": false
-        },
-        "500000": {
-          "winner": [
-            "X-01",
-            "M-01"
-          ],
-          "changed": false
-        },
-        "750000": {
-          "winner": [
-            "X-01",
-            "SH-01",
-            "M-01"
-          ],
-          "changed": false
-        },
         "1000000": {
           "winner": [
-            "X-01",
-            "SH-01",
-            "SW-01",
-            "M-01"
+            "M-02"
           ],
           "changed": false
         },
-        "1500000": {
+        "2000000": {
           "winner": [
-            "X-01",
-            "SH-01",
-            "SW-01",
-            "M-01"
+            "M-02",
+            "M-04"
+          ],
+          "changed": false
+        },
+        "3000000": {
+          "winner": [
+            "M-01",
+            "M-02",
+            "M-04"
+          ],
+          "changed": false
+        },
+        "5000000": {
+          "winner": [
+            "SW-04",
+            "M-01",
+            "M-02",
+            "M-03",
+            "M-04"
+          ],
+          "changed": false
+        },
+        "7500000": {
+          "winner": [
+            "SW-02",
+            "SW-03",
+            "M-01",
+            "M-02",
+            "M-03",
+            "M-04"
+          ],
+          "changed": false
+        },
+        "10000000": {
+          "winner": [
+            "SH-02",
+            "SW-02",
+            "SW-03",
+            "M-01",
+            "M-02",
+            "M-03",
+            "M-04"
           ],
           "changed": false
         }
@@ -1612,46 +4363,57 @@
       "gamma_eq": 2.0,
       "gamma_safe": 1.0,
       "tiers": {
-        "150000": {
-          "winner": [],
-          "changed": false
-        },
-        "300000": {
-          "winner": [
-            "X-01"
-          ],
-          "changed": false
-        },
-        "500000": {
-          "winner": [
-            "X-01",
-            "M-01"
-          ],
-          "changed": false
-        },
-        "750000": {
-          "winner": [
-            "X-01",
-            "SH-01",
-            "M-01"
-          ],
-          "changed": false
-        },
         "1000000": {
           "winner": [
-            "X-01",
-            "SH-01",
-            "SW-01",
-            "M-01"
+            "M-02"
           ],
           "changed": false
         },
-        "1500000": {
+        "2000000": {
           "winner": [
-            "X-01",
-            "SH-01",
-            "SW-01",
-            "M-01"
+            "M-02",
+            "M-04"
+          ],
+          "changed": false
+        },
+        "3000000": {
+          "winner": [
+            "M-01",
+            "M-02",
+            "M-04"
+          ],
+          "changed": false
+        },
+        "5000000": {
+          "winner": [
+            "SW-04",
+            "M-01",
+            "M-02",
+            "M-03",
+            "M-04"
+          ],
+          "changed": false
+        },
+        "7500000": {
+          "winner": [
+            "SW-02",
+            "SW-03",
+            "M-01",
+            "M-02",
+            "M-03",
+            "M-04"
+          ],
+          "changed": false
+        },
+        "10000000": {
+          "winner": [
+            "SH-02",
+            "SW-02",
+            "SW-03",
+            "M-01",
+            "M-02",
+            "M-03",
+            "M-04"
           ],
           "changed": false
         }

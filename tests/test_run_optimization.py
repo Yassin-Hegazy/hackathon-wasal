@@ -20,6 +20,11 @@ MOCK = REPO / "tests" / "data" / "mock_wasl_results.json"
 
 
 def _run(*args):
+    # The synthetic city through the real-data path (--data-dir) keeps the synthetic tiers: real data
+    # defaults to REAL_TIERS (EGP 1-10 M), which this small city's fixes don't need.
+    if "--data-dir" in args and "--budget-tiers" not in args:
+        args = (*args, "--budget-tiers", ",".join(str(t) for t in Params().budget_tiers),
+                "--headline", str(Params().headline_budget))
     return subprocess.run([sys.executable, str(SCRIPT), *args], capture_output=True,
                           text=True, cwd=REPO)
 

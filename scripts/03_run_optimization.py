@@ -296,6 +296,13 @@ def write_map_layers(net, p: Params, streets_out: Path, shadows_dir) -> list:
     return written
 
 
+# Real Narges sites are priced bottom-up (scripts/02_corridor_sweep.py): a signalised crossing of South 90th's
+# ~65 m is ~EGP 4 M, a shade corridor ~2.3 M, a scooter dock + connector ~0.7-1 M. The synthetic city's
+# 150k-1.5M tiers would buy almost nothing here, so real data gets its own tiers.
+REAL_TIERS = (1_000_000, 2_000_000, 3_000_000, 5_000_000, 7_500_000, 10_000_000)
+REAL_HEADLINE = 5_000_000
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--synthetic", action="store_true",
@@ -317,6 +324,10 @@ def main(argv=None) -> int:
     ap.add_argument("--shadows-dir", type=Path, default=None,
                     help="where shadows_0800/1330/1930.geojson go (default: the data dir, "
                          "data/processed; with --synthetic none are written unless given)")
+    ap.add_argument("--budget-tiers", type=str, default=None,
+                    help="comma-separated EGP tiers "
+                         "(default: Params' tiers for --synthetic, REAL_TIERS for real data)")
+    ap.add_argument("--headline", type=int, default=None, help="headline tier in EGP (must be one of the tiers)")
     ap.add_argument("--seed", type=int, default=0)
     ap.add_argument("--out", type=Path, default=None,
                     help="default: web/data/wasl_results.json, or "
@@ -329,7 +340,15 @@ def main(argv=None) -> int:
         args.shadows_dir = args.data_dir        # Teammate 1's QGIS reads data/processed
 
     start = time.perf_counter()
-    p = Params(use_shadows=not args.no_shadows)
+    tiers = (tuple(int(float(x)) for x in args.budget_tiers.split(",")) if args.budget_tiers
+             else None if args.synthetic else REAL_TIERS)
+    extra = {}
+    if tiers:
+        extra = dict(budget_tiers=tiers, headline_budget=args.headline or (
+            REAL_HEADLINE if tiers == REAL_TIERS else tiers[len(tiers) // 2]))
+    elif args.headline:
+        extra = dict(headline_budget=args.headline)
+    p = Params(use_shadows=not args.no_shadows, **extra)
     with tempfile.TemporaryDirectory() as tmp:
         data_dir = args.data_dir
         if args.synthetic:
