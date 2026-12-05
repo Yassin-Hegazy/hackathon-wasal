@@ -1,0 +1,20 @@
+{
+ "A": {
+  "title": "Refuge crossing + protected scooter lane, at the station",
+  "fix": "X-06 · signalised crossing with a refuge island",
+  "before": "concepts/A_before.jpg",
+  "after": "concepts/A_after.jpg"
+ },
+ "B": {
+  "title": "Continuous sidewalk: bollards, level driveways, shade",
+  "fix": "Sidewalk fix (SW type) · continuous sidewalk with bollards and level driveways, plus shade trees",
+  "before": "concepts/B_before.jpg",
+  "after": "concepts/B_after.jpg"
+ },
+ "C": {
+  "title": "Evening: lit shade canopy + scooter dock under the station",
+  "fix": "Shade + scooter fixes (SH, M types) · lit shade canopy and a scooter dock, at 19:30",
+  "before": "concepts/C_before.jpg",
+  "after": "concepts/C_after.jpg"
+ }
+}

@@ -1,0 +1,136 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WASL · Narges station access</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
+<link rel="stylesheet" href="style.css?v=8">
+</head>
+<body>
+<header class="top">
+  <div class="brand">
+    <span class="mark" aria-hidden="true"></span>
+    <div>
+      <h1>WASL</h1>
+      <p class="sub">Which street fixes get the most people to <b id="station-name">Narges station</b>, per pound</p>
+    </div>
+  </div>
+  <div id="synthetic-banner" class="banner" hidden>
+    Synthetic city: 30 made-up buildings stand in for real Narges until the real data lands. Method and prices are real.
+  </div>
+</header>
+
+<main class="layout">
+  <section class="mapwrap" aria-label="Map">
+    <div id="map"></div>
+    <div class="map-controls">
+      <div class="seg" role="group" aria-label="Basemap">
+        <button data-base="light" class="on">Map</button>
+        <button data-base="sat">Satellite</button>
+      </div>
+      <label class="lens">Street colour
+        <select id="lens">
+          <option value="sigma_08">Shade at 08:00</option>
+          <option value="sigma_13">Shade at 13:30</option>
+          <option value="sigma_19" selected>Shade at 19:30</option>
+          <option value="lts">Scooter stress (LTS)</option>
+        </select>
+      </label>
+    </div>
+    <div class="legend" id="legend"></div>
+  </section>
+
+  <aside class="panel">
+    <section class="block">
+      <h2>Budget</h2>
+      <div class="seg tiers" id="tiers" role="group" aria-label="Budget tier"></div>
+      <p class="note" id="tier-note"></p>
+    </section>
+
+    <section class="block">
+      <div class="duel">
+        <div class="side wasl">
+          <h3>WASL picks</h3>
+          <div class="big" id="wasl-riders">–</div>
+          <div class="unit">new daily riders</div>
+          <ul class="fixes" id="wasl-fixes"></ul>
+        </div>
+        <div class="side naive">
+          <h3 title="Buys fixes by riders per pound, one at a time, ignoring how they work together">Best one at a time</h3>
+          <div class="big" id="naive-riders">–</div>
+          <div class="unit">new daily riders</div>
+          <ul class="fixes" id="naive-fixes"></ul>
+        </div>
+      </div>
+      <p class="verdict" id="verdict"></p>
+    </section>
+
+    <section class="block" id="synergy-block">
+      <h2 id="synergy-title">Why these go together</h2>
+      <p class="note" id="synergy-note"></p>
+      <div id="synergy"></div>
+    </section>
+
+    <section class="block" id="transit-block" hidden>
+      <h2>Count the buses too</h2>
+      <p class="note">The monorail has entrances on both sides of South 90th, but the station's bus stops (OSM: Tolip Plaza /
+        Narges Monorail Station) are one per direction, on opposite sides. Same engine, destination = the bus stop for your
+        direction. Bus riders counted at half each way (ASSUMED ratio 1).</p>
+      <table class="tbl" id="transit"></table>
+      <p class="note" id="transit-pair"></p>
+    </section>
+
+    <section class="block" id="money-block">
+      <h2>Money</h2>
+      <div id="money"></div>
+    </section>
+
+    <section class="block">
+      <h2>How sure</h2>
+      <div id="robust"></div>
+    </section>
+
+    <section class="block" id="concepts-block" hidden>
+      <h2>What it could look like</h2>
+      <video id="concept-3d" controls muted playsinline loop preload="metadata"
+             poster="media/concept_3d_ar_poster.jpg" src="media/concept_3d_ar.mp4"></video>
+      <p class="note" id="concept-3d-cap">In 3D, on our own dashcam footage of South 90th: a signalised refuge crossing
+        (X-06 type) and a protected scooter lane, built as 3D objects in the reconstructed street and seen from the
+        car's real camera path. <i>Proposed Civil Concept · 3D mock-up.</i> Moving traffic removed by AI inpainting.
+        At Narges the engine ranks this crossing low (about 15 riders: the station already has stairs on both sides);
+        it is the step-free option. The protected lane is the kind of connector the scooter docks rely on.</p>
+      <div class="concept-bar">
+        <div class="seg" id="concept-pick" role="group" aria-label="Concept"></div>
+        <div class="seg" id="concept-when" role="group" aria-label="Before or after">
+          <button data-when="before">Today</button>
+          <button data-when="after" class="on">Proposed</button>
+        </div>
+      </div>
+      <img id="concept-img" alt="">
+      <p class="note" id="concept-cap"></p>
+    </section>
+
+    <section class="block" id="street-block">
+      <h2>The street, in 3D</h2>
+      <p><a href="street3d.html" style="font-weight:600">Walk South 90th in 3D →</a> the reconstructed street, today vs
+        proposed, with a tape measure.</p>
+      <p class="note">Gaussian splat of South 90th from one dashcam pass, depth from Depth Anything 3. Frames marked
+        <i>AI-enhanced</i> went through NVIDIA Difix.</p>
+      <video id="street-video" controls muted playsinline preload="metadata"></video>
+      <p class="note" id="street-missing" hidden>Put the renders in <code>web/media/</code> (see README) to show them here.</p>
+    </section>
+
+    <details class="block">
+      <summary>Every assumption</summary>
+      <dl id="assumptions"></dl>
+    </details>
+  </aside>
+</main>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+<script src="app.js?v=8"></script>
+</body>
+</html>
