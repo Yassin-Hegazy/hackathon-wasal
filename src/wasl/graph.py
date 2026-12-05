@@ -641,6 +641,13 @@ class CostModel:
             ]
             sources = sources + [s + n for s in sources]   # or hand the scooter back there
             edge_of_row += [np.flatnonzero(r), np.full(docks.size, -1)]
+            # Optional scooter hubs (e.g. the monorail station's dock when the destination is a bus stop):
+            # a rider may also hand the scooter back there and walk on. Off unless net.scooter_hubs is set.
+            hubs = getattr(self.net, "scooter_hubs", None)
+            hubs = np.asarray([] if hubs is None else hubs, dtype=int)
+            if hubs.size:
+                parts.append((hubs, hubs + n, np.full(hubs.size, p.wait["scooter_unlock"]), no_jay(hubs.size)))
+                edge_of_row.append(np.full(hubs.size, -1))
         u, v, w, jay = (np.concatenate(col) for col in zip(*parts))
         result = shortest_tree(2 * n if two_layer else n, u, v, w, jay, sources, n_walk=n,
                                count_jaywalks=persona in p.jaywalk_count_personas,
