@@ -1,0 +1,17 @@
+{
+  "tool": "Built-in ImageGen",
+  "edits": [
+    {
+      "asset": "web/concepts/A_after.jpg",
+      "prompt": "Precise photo inpaint for the WASL proposed civil concept. Edit only the conflicting lights and stray tactile paint. Give the two overhead pedestrian heads serving the same visible zebra the same lit green walking figure, with their other apertures dark. The separate vehicle-facing lamp on the right should be steady red only. Remove the yellow U-shaped paving completely from the dark asphalt between the Jersey barriers; restore clean continuous matching dark asphalt and preserve the real white lane stripes. Retain small rectangular yellow tactile pads on raised sidewalk/refuge landings only. Preserve this exact Narges station, street perspective, architecture, people, zebra, barriers, green protected lane, daylight, colors and wide crop. Keep the exact existing white footer and its two lines verbatim: “Proposed Civil Concept · AI-generated” and “X-06 · signalised crossing with a refuge island”. No new signs or objects."
+    },
+    {
+      "asset": "web/concepts/B_after.jpg",
+      "prompt": "Precise photo inpaint for the WASL proposed civil concept. Remove only the dark sedan parked behind the right-hand bollards, directly behind the pedestrian in the black hoodie near the center-right. Continue the existing level light-gray pavement behind them, with credible perspective and normal daylight shadows, and reconstruct the small occluded part of the existing wall and gate. Preserve both pedestrians, all bollards and trees, the actual street, buildings, parked vehicles on the LEFT, dashboard edge, wide photo framing, colors, and the exact footer. Footer text: “Proposed Civil Concept · AI-generated” and “Sidewalk fix (SW type) · continuous sidewalk with bollards and level driveways, plus shade trees”. Add nothing else."
+    },
+    {
+      "asset": "web/media/concept_3d_ar_poster.jpg",
+      "prompt": "Precise inpaint of this very wide 1600-by-454 side-by-side WASL video poster. Preserve the exact two equal panels, same full-width composition, original horizon, camera alignment, street, monorail structure, and all content in the left panel except its caption attribution. In the right panel remove the blurry brown/gray inpainting smear ONLY along the right curb behind the orange/white delineators. Reconstruct a plausible crisp curb, asphalt shoulder and the existing low wall in that small strip. Add natural subtle contact shadows under the existing black signal poles and the existing yellow-edged pedestrian refuge, matching the original daytime light. Preserve the painted zebra, scooter lane, all delineators, building details and road geometry. Keep the small black caption cards in place. Left text line one “Today”; line two “South 90th near Narges station · public dashcam footage”. Right text line one “Proposed Civil Concept · 3D mock-up”; line two “Moving traffic removed by AI inpainting; crossing, refuge, signals and scooter lane added in 3D”. Match the source aspect ratio and crop; if padding is necessary, add it only ABOVE and BELOW the entire intact wide poster."
+    }
+  ]
+}

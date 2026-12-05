@@ -26,6 +26,13 @@ def _blocks(net, centers, size=10):
 
 # --- Chunk 2: the S-curve and buildings -> nodes ------------------------------
 
+def test_dock_without_walk_changes_reuses_wheelchair_route(model):
+    fixes = model.overrides(["M-01"])
+    assert fixes.docks.size
+    assert model.demand_route("wheelchair", "13:30", fixes) is model.demand_route("wheelchair", "13:30", None)
+    assert model.demand_route("choice", "13:30", fixes) is not model.demand_route("choice", "13:30", None)
+
+
 def test_logit_shape():
     p = Params()
     t0, p_max = p.logit["t0"], p.logit["p_max"]

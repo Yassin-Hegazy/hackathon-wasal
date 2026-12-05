@@ -2,38 +2,38 @@
 
 # WASL headline numbers (Gate 2)
 
-From `web/data/wasl_results.json`, generated 2026-12-05T14:43:57+00:00, 4993 buildings, 17,488 commuters, search local_search (191 bundles scored).
+From `web/data/wasl_results.json`, generated 2026-12-05T15:19:02+00:00, 4993 buildings, 17,488 commuters, search local_search (655 bundles scored).
 
 | Number | Value | 5-95% range |
 |---|---|---|
 | Headline budget | 5,000,000 EGP |  |
-| WASL picks | M-01, M-02, M-04, M-05, M-11 (4,223,000 EGP) |  |
-| Naive picks (riders per EGP) | M-01, M-02, M-04, M-05, M-11 (4,223,000 EGP) |  |
-| Unlocked riders, WASL | 861.1 |  |
-| Unlocked riders, naive | 861.1 |  |
+| WASL picks | M-01, M-02, M-04, M-05, M-10, M-11 (4,700,860 EGP) |  |
+| Naive picks (riders per EGP) | M-01, M-02, M-04, M-05, M-10, M-11 (4,700,860 EGP) |  |
+| Unlocked riders, WASL | 966.5 |  |
+| Unlocked riders, naive | 966.5 |  |
 | WASL vs naive | +0.0% |  |
-| Synergy bonus, headline bundle | -59.2 riders |  |
-| Synergy bonus, trio M-01 + M-04 + M-11 | -2.1 riders |  |
+| Synergy bonus, headline bundle | -69.4 riders |  |
+| Synergy bonus, trio M-01 + M-02 + M-10 | -0.0 riders |  |
 | Jaywalk risk cut | n/a |  |
 | Jaywalks per trip, today → WASL | 0.000 → 0.012 |  |
-| 15-min access, Standard 8 AM, today → WASL | 16.9% → 37.0% |  |
-| 15-min access, Standard 1:30 PM, today → WASL | 8.6% → 18.0% |  |
-| 15-min access, Women 7:30 PM, today → WASL | 16.9% → 16.9% |  |
+| 15-min access, Standard 8 AM, today → WASL | 16.6% → 39.0% |  |
+| 15-min access, Standard 1:30 PM, today → WASL | 8.5% → 19.9% |  |
+| 15-min access, Women 7:30 PM, today → WASL | 15.3% → 15.3% |  |
 | 15-min access, Wheelchair 1:30 PM, today → WASL | 0.5% → 0.5% |  |
-| EGP per rider, WASL | 4,904 | 4,376 to 5,413 |
-| EGP per rider, naive | 4,904 | 4,376 to 5,413 |
-| Payback months, WASL | 11.1 (5.6 at the full EGP 20 ticket) | 8.8 to 14.4 |
-| Payback months, naive | 11.1 | 8.8 to 14.4 |
-| Cars off the road per day, WASL | 284.0 | 218.1 to 348.2 |
-| CO2 avoided, tonnes per year, WASL | 502.1 | 313.4 to 722.0 |
-| Demand retention (same bundle wins) | 100.0% of 50 draws |  |
-| Cost retention (same bundle wins) | 99.7% of 1,000 draws |  |
-| Pareto knee | 7.5M EGP (+7.4 riders per extra 100k EGP before it, +1.1 after) |  |
+| EGP per rider, WASL | 4,864 | 4,355 to 5,333 |
+| EGP per rider, naive | 4,864 | 4,355 to 5,333 |
+| Payback months, WASL | 11.1 (5.5 at the full EGP 20 ticket) | 8.7 to 14.4 |
+| Payback months, naive | 11.1 | 8.7 to 14.4 |
+| Cars off the road per day, WASL | 318.7 | 244.8 to 390.8 |
+| CO2 avoided, tonnes per year, WASL | 563.5 | 351.7 to 810.3 |
+| Demand retention (same bundle wins) | 100.0% of 12 draws |  |
+| Cost retention (same bundle wins) | 49.5% of 1,000 draws |  |
+| Pareto knee | 5M EGP (+14.0 riders per extra 100k EGP before it, +5.0 after) |  |
 
 ## Known limitations
 
 - Cost robustness only re-picks among bundles that fit the top budget at base prices (the ones the search scored): a bundle that would only fit once costs fall is never considered.
-- Demand robustness re-scores a shortlist (the top 20 bundles per tier) in each draw, not every feasible bundle.
+- Demand robustness re-scores a shortlist (the top 10 bundles per tier) in each draw, not every feasible bundle.
 - Behavioral parameters (S-curve, persona shares and sensitivities, time weights) come from the literature and team assumptions; they are not calibrated to observed Narges ridership.
 - Only buildings cast shade: street trees and the monorail viaduct are not modeled. This errs toward more heat, so today's walks look worse than they are; where trees or the viaduct already shade a street, a shade fix is worth less than the model says.
 
@@ -83,3 +83,4 @@ From `web/data/wasl_results.json`, generated 2026-12-05T14:43:57+00:00, 4993 bui
 | `metrics.car_trip_km_one_way` | 20 | Conservative; the crowdsourced Numbeo Cairo car commute average is 29.7 km |
 | `metrics.car_gco2_per_km` | 170 | EU JRC in-use fleet estimate (166 petrol / 170 diesel) |
 | `monorail_marginal_gco2` | 0 | ASSUMED 0: the trains run on the same timetable either way |
+| `lighting_scenario` | On proposed lighting links with no verified safety zones, the evening model assumes a baseline social score of 6/10 and 8/10 after installation. Severe recorded blocks are retained. | Planning sensitivity, not a measured lighting or safety effect |

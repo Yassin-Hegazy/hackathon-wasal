@@ -33,6 +33,7 @@ All the numbers live in params.py.
 
 import copy
 from dataclasses import dataclass, field
+from functools import lru_cache
 from pathlib import Path
 import json
 import math
@@ -103,6 +104,8 @@ class Network:
     # and {time: shadows.Sun}, for the exports. None when shadows are off.
     shadows: dict = field(default=None, repr=False)
     suns: dict = None
+    transit_stops: tuple = ()
+    scooter_hubs: tuple = ()
 
     @property
     def sources(self) -> list:
@@ -156,7 +159,7 @@ def _clean_edge(data: dict) -> dict:
 
 
 def load_network(data_dir, params: Params = None, include_unverified: bool = False,
-                 buildings=None) -> Network:
+                 buildings=None, candidates=None, transit_stops=()) -> Network:
     """Read Teammate 1's contract files into a Network.
 
     Steps: coerce graphml strings to real types and make the graph undirected
@@ -174,8 +177,14 @@ def load_network(data_dir, params: Params = None, include_unverified: bool = Fal
     data_dir = Path(data_dir)
     net = _read_graph(data_dir / "ground_graph.graphml")
     station = json.loads((data_dir / "audited_candidates.json").read_text())["station"]
-    net = prepare_network(net, load_candidates(data_dir), _read_footbridges(data_dir), params,
-                          entrances=station.get("entrances") or [])
+    entrances = station.get("entrances") or []
+    net = prepare_network(net, load_candidates(data_dir) if candidates is None else candidates,
+                          _read_footbridges(data_dir), params, entrances=[*entrances, *transit_stops])
+    if transit_stops:
+        if len(net.entrances) != len(entrances) + len(transit_stops):
+            raise ValueError("The station entrances and bus stops must snap to distinct street nodes")
+        net.transit_stops = tuple(int(node) for node in net.entrances[len(entrances):])
+        net.entrances = net.entrances[:len(entrances)]
     if buildings is not None and params.use_shadows:
         from wasl.shadows import compute_shade      # pvlib is only needed here
         net.sigma, net.shadows, net.suns = compute_shade(
@@ -261,7 +270,7 @@ def candidate_points(c: dict) -> list:
     crossing ends, a dock and its connector's ends, a new compound gate. Lines
     along a street (shade, sidewalk) are matched to whole edges instead."""
     cat, line = c["category"], c.get("coords_wgs84") or []
-    if cat == "crossing":
+    if cat == "crossing" or c.get("parent_id"):
         return [line[0], line[-1]] if line else []
     if cat == "gate":
         return [[c["lon"], c["lat"]]]
@@ -478,15 +487,35 @@ class CostModel:
         self.p = params or Params()
         # {id: Overrides}; candidates that don't snap fully are left out and listed.
         self.fixes, self.snap_failures = snap_candidates(net, candidates or [], self.p)
+        social = net.social.copy()
+        if net.zones is None:
+            # Planning assumption for the explicitly costed lighting proposals only.
+            for fix in self.fixes.values():
+                social[fix.lighting] = np.minimum(social[fix.lighting], 6)
         self.table = self._table(
             length=net.length, sigma=net.sigma, sidewalk=net.sidewalk,
             is_stairs=net.is_stairs, crossing_type=net.crossing_type, lts=net.lts,
-            social=net.social, dogs=net.dogs)
+            social=social, dogs=net.dogs)
         self._base = {}
+        self._demand_routes = lru_cache(maxsize=192)(self._route_with_ids)
 
     def overrides(self, active_ids) -> "Overrides":
         """The snapped fixes for these candidate ids (unknown/rejected ids are ignored)."""
         return combine_fixes(self.fixes, active_ids)
+
+    def demand_route(self, persona, time, fixes):
+        """Reuse a routed layer when its active street attributes are identical."""
+        relevant = []
+        for cid in fixes.used if fixes is not None else ():
+            fix = self.fixes[cid]
+            if (fix.crossings or fix.sidewalk.size or (fix.shade.size and self.p.heat_on[time])
+                    or (fix.lighting.size and time == "19:30")
+                    or (fix.docks.size and persona in self.p.scooter_personas)):
+                relevant.append(cid)
+        return self._demand_routes(persona, time, tuple(sorted(relevant)))
+
+    def _route_with_ids(self, persona, time, ids):
+        return self.route_times(persona, time, self.overrides(ids) if ids else None)
 
     def _table(self, **cols) -> dict:
         cols["phi"] = np.array([self.p.phi[s] for s in cols["sidewalk"]], dtype=float)
@@ -549,9 +578,10 @@ class CostModel:
             self._base[key] = self._ride_mask(self.table, self.base("scooter", time)[1])
         return self._base[key]
 
-    def _fixed_rows(self, fixes: "Overrides"):
+    def _fixed_rows(self, fixes: "Overrides", time: str = "13:30"):
         """Edge indices touched by fixes, and their attribute rows after the fix."""
-        changed = np.unique(np.concatenate([fixes.shade, fixes.sidewalk]))
+        lit = fixes.lighting if time == "19:30" else _EMPTY()
+        changed = np.unique(np.concatenate([fixes.shade, fixes.sidewalk, lit]))
         rows = _take(self.table, changed)
         shaded = np.isin(changed, fixes.shade)
         paved = np.isin(changed, fixes.sidewalk)
@@ -561,6 +591,10 @@ class CostModel:
         rows["sidewalk"] = np.where(paved, "continuous", rows["sidewalk"]).astype(object)
         rows["phi"] = np.where(paved, self.p.phi["continuous"], rows["phi"])
         rows["is_stairs"] = rows["is_stairs"] & ~paved
+        # The lighting scenario changes perceived evening impedance; it does not
+        # remove recorded severe safety blocks or change a street's dog score.
+        covered = np.isin(changed, lit) & (rows["social"] >= 2)
+        rows["social"] = np.where(covered, np.maximum(rows["social"], 8), rows["social"])
         return changed, rows
 
     def _new_rows(self, links: list, crossing_type: str, lts: int) -> dict:
@@ -590,7 +624,7 @@ class CostModel:
         if fixes is None:
             return EdgeCosts(u, v, cost, keep, jay, ride)
 
-        changed, rows = self._fixed_rows(fixes)
+        changed, rows = self._fixed_rows(fixes, time)
         if changed.size:
             cost[changed], keep[changed] = self._cost_and_keep(persona, time, rows)
             _, scooter_keep = self._cost_and_keep("scooter", time, rows)
@@ -677,6 +711,7 @@ class Overrides:
     """What a set of active fixes changes. The Network itself is never edited."""
     shade: np.ndarray = field(default_factory=_EMPTY)       # edges -> 13:30 shade >= 0.9
     sidewalk: np.ndarray = field(default_factory=_EMPTY)    # edges -> continuous, no stairs
+    lighting: np.ndarray = field(default_factory=_EMPTY)    # assumed evening lighting coverage
     crossings: list = field(default_factory=list)           # new signalized links (dicts)
     connectors: list = field(default_factory=list)          # new ride-only links (dicts)
     docks: np.ndarray = field(default_factory=_EMPTY)       # nodes with an active dock
@@ -746,6 +781,8 @@ def _snap_one(net: Network, c: dict, params: Params):
         if edges.size == 0:
             reason = f"no street runs along its line (within {tol:.0f} m)"
         setattr(fx, cat, edges)
+        if c.get("lighting_scenario") and c.get("bill", {}).get("solar_led_pole"):
+            fx.lighting = edges
     elif cat == "micromobility":
         dock = _snap_node(net, c["lon"], c["lat"], tol)
         line = c.get("coords_wgs84") or []
@@ -849,7 +886,7 @@ def combine_fixes(snapped: dict, active_ids) -> Overrides:
     active = [snapped[i] for i in active_ids if i in snapped]
     cat = lambda name: np.unique(np.concatenate([_EMPTY()] + [getattr(f, name) for f in active]))
     return Overrides(
-        shade=cat("shade"), sidewalk=cat("sidewalk"),
+        shade=cat("shade"), sidewalk=cat("sidewalk"), lighting=cat("lighting"),
         crossings=[c for f in active for c in f.crossings],
         connectors=[c for f in active for c in f.connectors], docks=cat("docks"),
         gates=[g for f in active for g in f.gates], used=[i for f in active for i in f.used])

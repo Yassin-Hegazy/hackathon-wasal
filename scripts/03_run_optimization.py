@@ -20,6 +20,8 @@ data/processed/shadows_0800/1330/1930.geojson (the shadow polygons).
 import argparse
 from datetime import datetime, timezone
 import json
+import logging
+from math import ceil
 from pathlib import Path
 import sys
 import tempfile
@@ -29,14 +31,17 @@ REPO = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(REPO / "src"))          # run straight from a checkout, no install
 
 import geopandas as gpd                                          # noqa: E402
+import numpy as np                                               # noqa: E402
+from shapely import simplify                                     # noqa: E402
 
-from wasl.demand import compound_gaps                            # noqa: E402
-from wasl.graph import (candidate_cost, load_candidates, load_network,  # noqa: E402
+from wasl.demand import assign_buildings, compound_gaps, evaluate  # noqa: E402
+from wasl.graph import (CostModel, candidate_cost, load_candidates, load_network,  # noqa: E402
                         snap_candidates)
 from wasl.metrics import RANGE_INPUTS, knee, metric_ranges, tier_metrics   # noqa: E402
 from wasl.optimizer import optimize                              # noqa: E402
 from wasl.params import Params, assumptions                      # noqa: E402
-from wasl.shadows import shadows_geojson, streets_geojson         # noqa: E402
+from wasl.planning import BUS_RATIO, NARGES_BUS_STOPS, modular_candidates  # noqa: E402
+from wasl.shadows import shadows_geojson, streets_geojson, sun_positions   # noqa: E402
 
 WEB_DATA = REPO / "web" / "data"
 REAL_OUT = WEB_DATA / "wasl_results.json"
@@ -95,14 +100,20 @@ def find_data_gaps(net, buildings, candidates: list, p: Params) -> tuple:
     return failures, gaps + compound_gaps(net, buildings)
 
 
-def load_inputs(data_dir: Path, p: Params):
+def load_inputs(data_dir: Path, p: Params, showcase: bool = False):
     """(net, buildings, candidates, station). With p.use_shadows the buildings cast
     shadows on the streets as the network loads (shadows.py)."""
     check_files(data_dir)
-    candidates_file = json.loads((data_dir / "audited_candidates.json").read_text())
+    station = json.loads((data_dir / "audited_candidates.json").read_text())["station"]
     buildings = gpd.read_file(data_dir / "buildings_3d.gpkg")
-    return (load_network(data_dir, p, buildings=buildings), buildings,
-            load_candidates(data_dir), candidates_file["station"])
+    candidates = load_candidates(data_dir)
+    if showcase:
+        if "narges" not in station["name"].lower():
+            raise ValueError("The showcase bus-stop coordinates and planning modules are specific to Narges")
+        candidates = modular_candidates(candidates, station)
+    net = load_network(data_dir, p, buildings=buildings, candidates=candidates,
+                       transit_stops=tuple(NARGES_BUS_STOPS.values()) if showcase else ())
+    return net, buildings, candidates, station
 
 
 def shade_summary(net, p: Params) -> dict:
@@ -159,6 +170,7 @@ def _budget(t, p: Params, ranges: dict) -> dict:
     return dict(
         budget_egp=egp(t.budget_egp),
         wasl_selected=list(t.wasl_selected), wasl_cost_egp=egp(t.wasl_cost_egp),
+        wasl_shared_savings_egp=egp(t.wasl_shared_savings_egp),
         wasl_unlocked_riders=r1(t.wasl_unlocked_riders),
         wasl_unlocked_by_persona=_r1_dict(t.wasl_unlocked_by_persona),
         wasl_scooter_riders=r1(t.wasl_scooter_riders),
@@ -296,6 +308,37 @@ def write_map_layers(net, p: Params, streets_out: Path, shadows_dir) -> list:
     return written
 
 
+def write_showcase_layers(net, buildings, candidates, p, station, searches, out_dir, generated_at):
+    """Per-building times use the same assignment and routing as the optimized bundles."""
+    model = CostModel(net, p, candidates)
+    assignment = assign_buildings(net, buildings, p)
+    times = ("08:00", "13:30", "19:30")
+
+    def minutes(ids):
+        result = evaluate(model, assignment, sorted(ids))
+        return [[ceil(t * 10 - 1e-9) if np.isfinite(t) else None for t in result.T["choice", time]]
+                for time in times]
+
+    centres = buildings.geometry.centroid.to_crs(4326)
+    threshold_min = int(round(p.access_minutes * 10))
+    day = [f"{minute // 60:02d}:{minute % 60:02d}" for minute in range(7 * 60, 20 * 60 + 1, 15)]
+    solar = sun_positions(station["lat"], station["lon"], p, day)
+    data = dict(
+        generated_at=generated_at, times=times, threshold=threshold_min,
+        buildings=[[round(point.x, 7), round(point.y, 7), int(people)]
+                   for point, people in zip(centres, assignment.commuters)],
+        scene_rows=[i for i, geometry in enumerate(buildings.geometry) for _ in getattr(geometry, "geoms", [geometry])],
+        base=minutes(()),
+        modes={mode: {str(budget): minutes(ids) for budget, ids in search.winners.items()}
+               for mode, search in searches.items()},
+        solar=[[t, round(sun.azimuth, 2), round(sun.elevation, 2)] for t, sun in solar.items()])
+    _write_json(data, out_dir / "catchment.json")
+    if net.shadows:
+        for t, polygons in net.shadows.items():
+            layer = shadows_geojson(simplify(polygons, 1.5, preserve_topology=True), t)
+            _write_json(layer, out_dir / f"shadows_{t.replace(':', '')}.geojson")
+
+
 # Real Narges sites are priced bottom-up (scripts/02_corridor_sweep.py): a signalised crossing of South 90th's
 # ~65 m is ~EGP 4 M, a shade corridor ~2.3 M, a scooter dock + connector ~0.7-1 M. The synthetic city's
 # 150k-1.5M tiers would buy almost nothing here, so real data gets its own tiers.
@@ -307,6 +350,8 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--synthetic", action="store_true",
                     help="use the synthetic mini-Narges instead of data/processed")
+    ap.add_argument("--showcase", action="store_true",
+                    help="real Narges: modular interventions, bus-hub comparison and map layers")
     ap.add_argument("--data-dir", type=Path, default=REPO / "data" / "processed",
                     help="where Teammate 1's contract files are (default: data/processed)")
     ap.add_argument("--draws", type=int, default=50, help="demand robustness draws")
@@ -333,6 +378,8 @@ def main(argv=None) -> int:
                     help="default: web/data/wasl_results.json, or "
                          "web/data/wasl_results_synthetic.json with --synthetic")
     args = ap.parse_args(argv)
+    if args.synthetic and args.showcase:
+        ap.error("--showcase needs the real Narges data")
     args.out = default_out(args.synthetic) if args.out is None else args.out
     if args.streets_out is None:
         args.streets_out = default_streets_out(args.synthetic)
@@ -348,6 +395,9 @@ def main(argv=None) -> int:
             REAL_HEADLINE if tiers == REAL_TIERS else tiers[len(tiers) // 2]))
     elif args.headline:
         extra = dict(headline_budget=args.headline)
+    if args.showcase:
+        extra["robustness_top_k"] = 10
+        logging.basicConfig(level=logging.INFO, format="%(message)s")
     p = Params(use_shadows=not args.no_shadows, **extra)
     with tempfile.TemporaryDirectory() as tmp:
         data_dir = args.data_dir
@@ -355,7 +405,7 @@ def main(argv=None) -> int:
             from wasl.synthetic import build_city, write_contract_files
             data_dir = Path(tmp)
             write_contract_files(build_city(), data_dir)
-        net, buildings, candidates, station = load_inputs(data_dir, p)
+        net, buildings, candidates, station = load_inputs(data_dir, p, args.showcase)
     snap_failures, gaps = find_data_gaps(net, buildings, candidates, p)
     if gaps and not args.synthetic and not args.allow_data_gaps:
         sys.exit(f"error: the data in {data_dir} has gaps that would change the answer:\n"
@@ -365,11 +415,29 @@ def main(argv=None) -> int:
     for g in gaps:
         print(f"warning: data gap: {g}")
     shade = shade_summary(net, p)
+    if args.showcase:
+        print(f"Narges inputs loaded: {len(buildings)} buildings and {len(candidates)} options", flush=True)
     result = optimize(net, buildings, candidates, p, n_draws=args.draws, seed=args.seed,
                       n_cost_draws=args.cost_draws)
     runtime = time.perf_counter() - start
     out = build_results(result, p, station, buildings, candidates, args.synthetic, runtime,
                         args.metric_draws, args.seed, snap_failures, gaps, shade)
+    if args.showcase:
+        print(f"Monorail search and sensitivity finished in {runtime:.1f} s; scoring both bus directions", flush=True)
+        hub = optimize(net, buildings, candidates, p, n_draws=0, seed=args.seed,
+                       n_cost_draws=args.cost_draws, hub=True)
+        hub_out = build_results(hub, p, station, buildings, candidates, False, time.perf_counter() - start,
+                                0, args.seed, snap_failures, gaps, shade)
+        for mode, data in (("monorail", out), ("hub", hub_out)):
+            data["meta"].update(generated_at=out["meta"]["generated_at"], scenario=mode, modular=True)
+            data["assumptions"]["lighting_scenario"] = dict(
+                value="On proposed lighting links with no verified safety zones, the evening model assumes a baseline "
+                      "social score of 6/10 and 8/10 after installation. Severe recorded blocks are retained.",
+                source="Planning sensitivity, not a measured lighting or safety effect")
+        hub_out["meta"].update(bus_ratio=BUS_RATIO, stops=NARGES_BUS_STOPS)
+        write_showcase_layers(net, buildings, candidates, p, station, {"monorail": result, "hub": hub},
+                              args.out.parent, out["meta"]["generated_at"])
+        _write_json(hub_out, args.out.with_name("wasl_hub.json"))
 
     args.out.parent.mkdir(parents=True, exist_ok=True)
     with open(args.out, "w", encoding="utf-8") as f:

@@ -15,21 +15,46 @@ Generated from `wasl_results.json`. Method and every number's source: `src/wasl/
 | X-07 (crossing) | 4,101,000 | 1,927,002 | **4,100,514** | 8,355,006 | 1.0x |
 | X-08 (crossing) | 4,087,000 | 1,917,498 | **4,086,786** | 8,334,942 | 1.0x |
 | X-09 (crossing) | 4,093,000 | 1,921,656 | **4,092,792** | 8,343,720 | 1.0x |
-| SH-01 (shade) | 2,363,000 | 1,429,560 | **2,362,800** | 4,210,800 | 1.0x |
-| SW-01 (sidewalk) | 1,575,000 | 982,806 | **1,575,222** | 2,720,652 | 1.0x |
-| SH-02 (shade) | 2,389,000 | 1,445,400 | **2,389,200** | 4,263,600 | 1.0x |
-| SW-02 (sidewalk) | 1,730,000 | 1,078,704 | **1,729,728** | 2,989,008 | 1.0x |
-| SH-03 (shade) | 2,376,000 | 1,437,480 | **2,376,000** | 4,237,200 | 1.0x |
-| SW-03 (sidewalk) | 1,679,000 | 1,046,364 | **1,678,908** | 2,903,208 | 1.0x |
-| SH-04 (shade) | 2,178,000 | 1,316,040 | **2,178,000** | 3,867,600 | 1.0x |
-| SW-04 (sidewalk) | 1,295,000 | 806,652 | **1,294,524** | 2,238,984 | 1.0x |
-| SH-05 (shade) | 2,191,000 | 1,323,960 | **2,191,200** | 3,894,000 | 1.0x |
-| SW-05 (sidewalk) | 1,319,000 | 822,228 | **1,319,076** | 2,280,696 | 1.0x |
-| SH-06 (shade) | 2,191,000 | 1,323,960 | **2,191,200** | 3,894,000 | 1.0x |
-| SH-07 (shade) | 2,270,000 | 1,372,800 | **2,270,400** | 4,039,200 | 1.0x |
-| SW-07 (sidewalk) | 1,395,000 | 870,738 | **1,395,306** | 2,409,396 | 1.0x |
-| SH-08 (shade) | 2,277,000 | 1,376,760 | **2,277,000** | 4,052,400 | 1.0x |
-| SW-08 (sidewalk) | 1,487,000 | 926,508 | **1,486,716** | 2,571,096 | 1.0x |
+| SH-01-1 (shade) | 1,399,000 | 843,480 | **1,399,200** | 2,468,400 | 1.0x |
+| SH-01-2 (shade) | 1,399,000 | 843,480 | **1,399,200** | 2,468,400 | 1.0x |
+| SH-01-3 (shade) | 1,399,000 | 843,480 | **1,399,200** | 2,468,400 | 1.0x |
+| SW-01-1 (sidewalk) | 622,000 | 386,628 | **622,116** | 1,065,768 | 1.0x |
+| SW-01-2 (sidewalk) | 550,000 | 342,804 | **550,308** | 952,248 | 1.0x |
+| SW-01-3 (sidewalk) | 550,000 | 342,804 | **550,308** | 952,248 | 1.0x |
+| SH-02-1 (shade) | 1,505,000 | 906,840 | **1,504,800** | 2,653,200 | 1.0x |
+| SH-02-2 (shade) | 1,505,000 | 906,840 | **1,504,800** | 2,653,200 | 1.0x |
+| SH-02-3 (shade) | 1,505,000 | 906,840 | **1,504,800** | 2,653,200 | 1.0x |
+| SW-02-1 (sidewalk) | 648,000 | 403,392 | **648,384** | 1,109,856 | 1.0x |
+| SW-02-2 (sidewalk) | 577,000 | 359,568 | **576,576** | 996,336 | 1.0x |
+| SW-02-3 (sidewalk) | 577,000 | 359,568 | **576,576** | 996,336 | 1.0x |
+| SH-03-1 (shade) | 1,452,000 | 875,160 | **1,452,000** | 2,560,800 | 1.0x |
+| SH-03-2 (shade) | 1,452,000 | 875,160 | **1,452,000** | 2,560,800 | 1.0x |
+| SH-03-3 (shade) | 1,452,000 | 875,160 | **1,452,000** | 2,560,800 | 1.0x |
+| SW-03-1 (sidewalk) | 635,000 | 395,010 | **635,250** | 1,087,812 | 1.0x |
+| SW-03-2 (sidewalk) | 563,000 | 351,186 | **563,442** | 974,292 | 1.0x |
+| SW-03-3 (sidewalk) | 563,000 | 351,186 | **563,442** | 974,292 | 1.0x |
+| SH-04-1 (shade) | 1,703,000 | 1,026,960 | **1,702,800** | 3,003,000 | 1.0x |
+| SH-04-2 (shade) | 1,703,000 | 1,026,960 | **1,702,800** | 3,003,000 | 1.0x |
+| SW-04-1 (sidewalk) | 686,000 | 427,350 | **686,070** | 1,173,612 | 1.0x |
+| SW-04-2 (sidewalk) | 614,000 | 383,526 | **614,262** | 1,060,092 | 1.0x |
+| SH-05-1 (shade) | 1,729,000 | 1,042,800 | **1,729,200** | 3,049,200 | 1.0x |
+| SH-05-2 (shade) | 1,729,000 | 1,042,800 | **1,729,200** | 3,049,200 | 1.0x |
+| SW-05-1 (sidewalk) | 698,000 | 435,138 | **698,346** | 1,194,468 | 1.0x |
+| SW-05-2 (sidewalk) | 627,000 | 391,314 | **626,538** | 1,080,948 | 1.0x |
+| SH-06-1 (shade) | 1,756,000 | 1,058,640 | **1,755,600** | 3,095,400 | 1.0x |
+| SH-06-2 (shade) | 1,756,000 | 1,058,640 | **1,755,600** | 3,095,400 | 1.0x |
+| SH-07-1 (shade) | 1,254,000 | 756,360 | **1,254,000** | 2,211,000 | 1.0x |
+| SH-07-2 (shade) | 1,254,000 | 756,360 | **1,254,000** | 2,211,000 | 1.0x |
+| SH-07-3 (shade) | 1,254,000 | 756,360 | **1,254,000** | 2,211,000 | 1.0x |
+| SW-07-1 (sidewalk) | 518,000 | 323,070 | **518,430** | 883,212 | 1.0x |
+| SW-07-2 (sidewalk) | 447,000 | 279,246 | **446,622** | 769,692 | 1.0x |
+| SW-07-3 (sidewalk) | 447,000 | 279,246 | **446,622** | 769,692 | 1.0x |
+| SH-08-1 (shade) | 1,287,000 | 776,160 | **1,287,000** | 2,270,400 | 1.0x |
+| SH-08-2 (shade) | 1,287,000 | 776,160 | **1,287,000** | 2,270,400 | 1.0x |
+| SH-08-3 (shade) | 1,287,000 | 776,160 | **1,287,000** | 2,270,400 | 1.0x |
+| SW-08-1 (sidewalk) | 591,000 | 367,158 | **591,426** | 1,013,628 | 1.0x |
+| SW-08-2 (sidewalk) | 520,000 | 323,334 | **519,618** | 900,108 | 1.0x |
+| SW-08-3 (sidewalk) | 520,000 | 323,334 | **519,618** | 900,108 | 1.0x |
 | M-01 (micromobility) | 663,000 | 436,128 | **663,432** | 1,136,520 | 1.0x |
 | M-02 (micromobility) | 924,000 | 609,576 | **923,604** | 1,570,140 | 1.0x |
 | M-03 (micromobility) | 901,000 | 594,528 | **901,032** | 1,532,520 | 1.0x |
@@ -53,41 +78,41 @@ Real discount rate 10%, life 10 years, upkeep per year crossing 5%, shade 4%, si
 
 | | WASL (recipe costs) | Naive (recipe costs) | WASL (file costs) |
 |---|---:|---:|---:|
-| Fixes | M-01 + M-02 + M-04 + M-05 + M-11 | M-01 + M-02 + M-04 + M-05 + M-11 | M-01 + M-02 + M-04 + M-05 + M-11 |
-| Capital cost (EGP) | 4,222,416 | 4,222,416 | 4,223,000 |
-| Upkeep / year | 126,672 | 126,672 | 126,690 |
-| Unlocked daily riders | 861 | 861 | 861 |
-| Fare money / year (operator) | 4,477,720 | 4,477,720 | 4,477,720 |
-| Car costs avoided / year (riders) | 7,886,667 | 7,886,667 | 7,886,667 |
-| CO2 avoided (t / year) | 502 | 502 | 502 |
-| CO2 value / year (society) | 1,395,719 | 1,395,719 | 1,395,719 |
-| of which car switchers' fares (transfer, counted once) | 1,476,904 | 1,476,904 | 1,476,904 |
-| Social benefit / year | 12,283,202 | 12,283,202 | 12,283,202 |
-| Operator payback (years, discounted) | 1.07 | 1.07 | 1.07 |
-| Operator NPV | 22,512,887 | 22,512,887 | 22,512,196 |
-| Social benefit-cost ratio | 15.09 | 15.09 | 15.09 |
-| Social NPV | 70,474,195 | 70,474,195 | 70,473,503 |
-| EGP per unlocked daily rider | 4,904 | 4,904 | 4,904 |
+| Fixes | M-01 + M-02 + M-04 + M-05 + M-10 + M-11 | M-01 + M-02 + M-04 + M-05 + M-10 + M-11 | M-01 + M-02 + M-04 + M-05 + M-10 + M-11 |
+| Capital cost (EGP) | 4,700,548 | 4,700,548 | 4,700,860 |
+| Upkeep / year | 141,016 | 141,016 | 141,026 |
+| Unlocked daily riders | 966 | 966 | 966 |
+| Fare money / year (operator) | 5,025,800 | 5,025,800 | 5,025,800 |
+| Car costs avoided / year (riders) | 8,850,356 | 8,850,356 | 8,850,356 |
+| CO2 avoided (t / year) | 564 | 564 | 564 |
+| CO2 value / year (society) | 1,566,264 | 1,566,264 | 1,566,264 |
+| of which car switchers' fares (transfer, counted once) | 1,657,370 | 1,657,370 | 1,657,370 |
+| Social benefit / year | 13,785,050 | 13,785,050 | 13,785,050 |
+| Operator payback (years, discounted) | 1.06 | 1.06 | 1.06 |
+| Operator NPV | 25,314,333 | 25,314,333 | 25,313,963 |
+| Social benefit-cost ratio | 15.22 | 15.22 | 15.21 |
+| Social NPV | 79,136,133 | 79,136,133 | 79,135,764 |
+| EGP per unlocked daily rider | 4,863 | 4,863 | 4,864 |
 
-For scale: the two monorail lines cost about EGP 408,750 per design daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP 4,904 per rider it adds.
+For scale: the two monorail lines cost about EGP 408,750 per design daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP 4,863 per rider it adds.
 
 ## 3. Safety, as a break-even
 
-Value of a statistical life (iRAP: 70 x GDP per capita) = EGP 11,773,090. The WASL bundle pays for itself on safety alone if it prevents **0.047 deaths a year** (one every 21.28 years) or **0.19 serious injuries a year**. The engine counts jaywalking exposure, not crashes, so this is a threshold for a road-safety authority to judge, not a claim.
+Value of a statistical life (iRAP: 70 x GDP per capita) = EGP 11,773,090. The WASL bundle pays for itself on safety alone if it prevents **0.052 deaths a year** (one every 19.23 years) or **0.21 serious injuries a year**. The engine counts jaywalking exposure, not crashes, so this is a threshold for a road-safety authority to judge, not a claim.
 
 ## 4. Sensitivity (WASL bundle)
 
 | Case | Result |
 |---|---|
-| unit_costs_low | capex 2,784,144, social_bcr 22.89, operator_payback_years 0.70 |
-| unit_costs_high | capex 7,191,360, social_bcr 8.86, operator_payback_years 1.94 |
-| capex_-25pct | capex 3,166,812, social_bcr 20.12, operator_payback_years 0.79 |
-| capex_+25pct | capex 5,278,020, social_bcr 12.07, operator_payback_years 1.38 |
-| riders_-25pct | social_bcr 11.32, operator_payback_years 1.48 |
-| riders_+25pct | social_bcr 18.87, operator_payback_years 0.85 |
-| worst_case_capex+25_riders-25 | capex 5,278,020, social_bcr 9.06, operator_payback_years 1.90 |
-| discount_6pct | social_npv 85,250,699, social_bcr 17.54 |
-| discount_14pct | social_npv 59,187,448, social_bcr 13.12 |
+| unit_costs_low | capex 3,096,739, social_bcr 23.10, operator_payback_years 0.69 |
+| unit_costs_high | capex 8,019,046, social_bcr 8.92, operator_payback_years 1.93 |
+| capex_-25pct | capex 3,525,411, social_bcr 20.29, operator_payback_years 0.79 |
+| capex_+25pct | capex 5,875,685, social_bcr 12.17, operator_payback_years 1.37 |
+| riders_-25pct | social_bcr 11.41, operator_payback_years 1.47 |
+| riders_+25pct | social_bcr 19.02, operator_payback_years 0.84 |
+| worst_case_capex+25_riders-25 | capex 5,875,685, social_bcr 9.13, operator_payback_years 1.88 |
+| discount_6pct | social_npv 95,720,728, social_bcr 17.68 |
+| discount_14pct | social_npv 66,468,310, social_bcr 13.23 |
 
 ## 5. Who pays
 

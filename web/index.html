@@ -6,7 +6,7 @@
 <title>WASL · Narges station access</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="style.css?v=10">
+<link rel="stylesheet" href="style.css?v=11">
 </head>
 <body>
 <header class="top">
@@ -38,11 +38,20 @@
       <label class="lens">Street colour
         <select id="lens">
           <option value="sigma_08">Shade at 08:00</option>
-          <option value="sigma_13">Shade at 13:30</option>
-          <option value="sigma_19" selected>Shade at 19:30</option>
+          <option value="sigma_13" selected>Shade at 13:30</option>
+          <option value="sigma_19">Shade at 19:30</option>
           <option value="lts">Scooter stress (LTS)</option>
         </select>
       </label>
+    </div>
+    <div class="map-analysis" id="map-analysis" hidden>
+      <label class="map-time">Time <input id="map-time" type="range" min="0" max="2" step="1" value="1">
+        <output id="map-time-label" for="map-time">13:30</output></label>
+      <div class="seg" role="group" aria-label="Map overlays">
+        <button id="map-play" type="button" aria-pressed="false">Play sweep</button>
+        <button id="show-shadows" type="button" aria-pressed="false">Shadows</button>
+        <button id="show-catchment" type="button" aria-pressed="false">15-min reach</button>
+      </div>
     </div>
     <div class="legend" id="legend"></div>
   </section>
@@ -50,8 +59,14 @@
   <aside class="panel">
     <section class="block">
       <h2>Budget</h2>
+      <div class="seg scenario" id="scenario" role="group" aria-label="Transit destinations" hidden>
+        <button type="button" class="on" data-scenario="monorail" aria-pressed="true">Monorail</button>
+        <button type="button" data-scenario="hub" aria-pressed="false">Monorail + bus</button>
+      </div>
+      <p class="note" id="scenario-note" hidden></p>
       <div class="seg tiers" id="tiers" role="group" aria-label="Budget tier"></div>
-      <p class="note" id="tier-note"></p>
+      <div id="budget-curve" class="budget-curve" aria-label="Budget curve"></div>
+      <p class="note" id="tier-note" aria-live="polite"></p>
     </section>
 
     <section class="block">
@@ -88,7 +103,7 @@
     </section>
 
     <section class="block" id="access-block">
-      <h2>Who can reach the station in 15 minutes</h2>
+      <h2>Who can reach the monorail in 15 minutes</h2>
       <div id="access"></div>
     </section>
 
@@ -113,12 +128,15 @@
         it is the step-free option. The protected lane is the kind of connector the scooter docks rely on.</p>
       <div class="concept-bar">
         <div class="seg" id="concept-pick" role="group" aria-label="Concept"></div>
-        <div class="seg" id="concept-when" role="group" aria-label="Before or after">
-          <button data-when="before">Today</button>
-          <button data-when="after" class="on">Proposed</button>
-        </div>
       </div>
-      <img id="concept-img" alt="">
+      <div class="concept-compare">
+        <img id="concept-before" alt="" width="1280" height="778" loading="lazy">
+        <img id="concept-img" alt="" width="1280" height="778" loading="lazy">
+        <span class="compare-side before" aria-hidden="true">Today</span>
+        <span class="compare-side after" aria-hidden="true">Proposed</span>
+        <span class="compare-divider" aria-hidden="true"></span>
+        <input id="concept-split" type="range" min="0" max="100" value="50" aria-label="Proposed image revealed">
+      </div>
       <p class="note" id="concept-cap"></p>
     </section>
 
@@ -126,7 +144,7 @@
       <h2>The street, in 3D</h2>
       <p><button class="link3d" data-open3d="street">See South 90th in 3D</button> the street rebuilt from a real drive,
         placed among the real buildings: today vs the proposed crossing, with a tape measure.
-        <a href="scene.html">Full screen →</a> · <a href="street3d.html">raw splat viewer</a></p>
+        <a href="scene.html">Full screen →</a></p>
       <p class="note">Gaussian splat of South 90th from one dashcam pass, depth from Depth Anything 3. Frames marked
         <i>AI-enhanced</i> went through NVIDIA Difix.</p>
       <video id="street-video" controls muted playsinline preload="metadata"></video>
@@ -142,6 +160,6 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=12"></script>
+<script src="app.js?v=13"></script>
 </body>
 </html>

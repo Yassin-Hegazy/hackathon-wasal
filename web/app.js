@@ -19,12 +19,22 @@ async function getJSON(path) {
   return r.json();
 }
 
-const state = { tier: null, lens: "sigma_19", base: "light" };
-let R, BC, STREETS, map, layers = {};
+const TIMES = ["08:00", "13:30", "19:30"];
+const SHADE_LENSES = ["sigma_08", "sigma_13", "sigma_19"];
+const state = { tier: null, lens: "sigma_13", base: "light", scenario: "monorail", time: 1,
+                catchment: false, shadows: false };
+const shadowFiles = new Map();
+let R, MONORAIL, HUB, ACCESS, BC, STREETS, map, layers = {}, sweep = null;
 
 async function main() {
-  [R, STREETS] = await Promise.all([getJSON("data/wasl_results.json"), getJSON("data/streets.geojson")]);
-  BC = await getJSON("data/business_case.json").catch(() => null);
+  const optional = (path) => getJSON(path).catch(() => null);
+  [MONORAIL, STREETS, BC, HUB, ACCESS] = await Promise.all([
+    getJSON("data/wasl_results.json"), getJSON("data/streets.geojson"), optional("data/business_case.json"),
+    optional("data/wasl_hub.json"), optional("data/catchment.json")
+  ]);
+  R = MONORAIL;
+  if (HUB?.meta.generated_at !== R.meta.generated_at) HUB = null;
+  if (ACCESS?.generated_at !== R.meta.generated_at) ACCESS = null;
   if (R.meta.synthetic) $("synthetic-banner").hidden = false;
   $("station-name").textContent = R.meta.station_name || "the station";
   state.tier = R.meta.headline_budget_egp || R.budgets[Math.floor(R.budgets.length / 2)].budget_egp;
@@ -33,6 +43,7 @@ async function main() {
     $("map").innerHTML = `<p class="note" style="padding:16px">The map couldn't load (no connection to the map library). The numbers on the right still work.</p>`;
   }
   initTiers();
+  initScenario();
   initAssumptions();
   initVideo();
   initConcepts();
@@ -42,13 +53,19 @@ async function main() {
 
 // ---------------------------------------------------------------- map
 function initMap() {
-  map = L.map("map", { zoomControl: false, attributionControl: true }).setView([R.meta.lat, R.meta.lon], 16);
+  map = L.map("map", { zoomControl: false, attributionControl: true, zoomSnap: 0.5 }).setView([R.meta.lat, R.meta.lon], 16);
   L.control.zoom({ position: window.innerWidth < 900 ? "bottomright" : "topleft" }).addTo(map);
   layers.light = L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
     maxZoom: 19, className: "calm-tiles", attribution: "© OpenStreetMap contributors" }).addTo(map);
   layers.sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" });
   layers.streets = L.layerGroup().addTo(map);
+  map.createPane("wasl-shadows").style.zIndex = 350;
+  map.createPane("wasl-catchment").style.zIndex = 390;
+  layers.shadowCanvas = L.canvas({ pane: "wasl-shadows" });
+  layers.catchmentCanvas = L.canvas({ pane: "wasl-catchment" });
+  layers.shadows = L.layerGroup().addTo(map);
+  layers.catchment = L.layerGroup().addTo(map);
   layers.cands = L.layerGroup().addTo(map);
   layers.route = L.layerGroup().addTo(map);
   L.circleMarker([R.meta.lat, R.meta.lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#1b2230", fillOpacity: 1 })
@@ -61,10 +78,95 @@ function initMap() {
     else { map.removeLayer(layers.sat); layers.light.addTo(map); }
     layers.sat.bringToBack(); layers.light.bringToBack();
   }));
-  $("lens").addEventListener("change", (e) => { state.lens = e.target.value; drawStreets(); });
+  $("lens").addEventListener("change", (e) => {
+    state.lens = e.target.value;
+    const index = SHADE_LENSES.indexOf(state.lens);
+    if (index >= 0) setMapTime(index);
+    else drawStreets();
+  });
+  if (ACCESS) initMapAnalysis();
   drawStreets();
-  const b = L.geoJSON(STREETS).getBounds();
-  if (b.isValid()) map.fitBounds(b.pad(0.05));
+  const b = ACCESS ? L.latLngBounds(ACCESS.buildings.map(([lon, lat]) => [lat, lon])) : L.geoJSON(STREETS).getBounds();
+  if (b.isValid()) map.fitBounds(b.pad(0.08));
+}
+
+function initMapAnalysis() {
+  $("map-analysis").hidden = false;
+  $("map-time").addEventListener("input", (e) => setMapTime(Number(e.target.value)));
+  $("show-shadows").disabled = !R.shadows?.computed;
+  for (const [id, key, draw] of [["show-shadows", "shadows", drawShadows], ["show-catchment", "catchment", drawCatchment]]) {
+    $(id).addEventListener("click", () => {
+      state[key] = !state[key];
+      $(id).classList.toggle("on", state[key]);
+      $(id).setAttribute("aria-pressed", String(state[key]));
+      draw();
+      if (key === "catchment") drawStreets();
+      drawLegend();
+    });
+  }
+  $("map-play").addEventListener("click", () => {
+    if (sweep !== null) { stopSweep(); return; }
+    if (!state.shadows && !$("show-shadows").disabled) $("show-shadows").click();
+    setMapTime(0);
+    $("map-play").textContent = "Pause sweep";
+    $("map-play").setAttribute("aria-pressed", "true");
+    sweep = setInterval(() => {
+      if (state.time === TIMES.length - 1) stopSweep();
+      else setMapTime(state.time + 1);
+    }, 1550);
+  });
+}
+
+function stopSweep() {
+  clearInterval(sweep);
+  sweep = null;
+  $("map-play").textContent = "Play sweep";
+  $("map-play").setAttribute("aria-pressed", "false");
+}
+
+function setMapTime(index) {
+  state.time = index;
+  state.lens = SHADE_LENSES[index];
+  $("lens").value = state.lens;
+  $("map-time").value = index;
+  $("map-time").setAttribute("aria-valuetext", TIMES[index]);
+  $("map-time-label").value = TIMES[index];
+  drawStreets();
+  drawShadows();
+  drawCatchment();
+  post3d(undefined, TIMES[index]);
+}
+
+async function drawShadows() {
+  if (!map) return;
+  layers.shadows.clearLayers();
+  if (!state.shadows) return;
+  const frame = state.time;
+  if (!shadowFiles.has(frame)) {
+    shadowFiles.set(frame, getJSON(`data/shadows_${TIMES[frame].replace(":", "")}.geojson`).catch(() => null));
+  }
+  const layer = await shadowFiles.get(frame);
+  if (layer && state.shadows && frame === state.time && !layers.shadows.getLayers().length) {
+    L.geoJSON(layer, { renderer: layers.shadowCanvas, pane: "wasl-shadows", interactive: false,
+      style: { stroke: false, fillColor: "#394867", fillOpacity: 0.13 } }).addTo(layers.shadows);
+  }
+}
+
+function drawCatchment() {
+  if (!map) return;
+  layers.catchment.clearLayers();
+  if (!ACCESS || !state.catchment) return;
+  const base = ACCESS.base[state.time];
+  const times = ACCESS.modes[state.scenario]?.[state.tier]?.[state.time];
+  if (!times) return;
+  ACCESS.buildings.forEach(([lon, lat, residents], i) => {
+    const reached = residents > 0 && times[i] != null && times[i] <= ACCESS.threshold;
+    const unlocked = reached && (base[i] == null || base[i] > ACCESS.threshold);
+    L.circleMarker([lat, lon], { radius: unlocked ? 4 : residents ? 2.1 : 1.6, stroke: false,
+      fillColor: unlocked ? "#008c73" : reached ? "#52727c" : "#657383",
+      fillOpacity: unlocked ? 0.9 : reached ? 0.55 : 0.28, interactive: false,
+      renderer: layers.catchmentCanvas, pane: "wasl-catchment" }).addTo(layers.catchment);
+  });
 }
 
 function shadeColor(s) {           // 0 = full sun (warm) -> 1 = fully shaded (cool)
@@ -82,7 +184,8 @@ function drawStreets() {
     style: (f) => {
       const p = f.properties;
       const major = p.lts >= 4;
-      return { color: lens === "lts" ? LTS[p.lts] || "#999" : shadeColor(p[lens]), weight: major ? 5 : 3, opacity: 0.9,
+      return { color: lens === "lts" ? LTS[p.lts] || "#999" : shadeColor(p[lens]),
+               weight: state.catchment ? (major ? 3 : 2) : (major ? 5 : 3), opacity: state.catchment ? 0.53 : 0.9,
                dashArray: p.crossing_type === "jaywalk" ? "2 6" : null, lineCap: "round" };
     },
     onEachFeature: (f, l) => {
@@ -108,10 +211,13 @@ function drawLegend() {
       <div class="ramp" style="background:linear-gradient(90deg, ${shadeColor(0)}, ${shadeColor(1)})"></div>
       <div class="row" style="justify-content:space-between"><span>full sun</span><span>shaded</span></div>`;
   }
+  if (state.catchment) h += `<div class="reach-key"><b>15-min monorail reach · ${TIMES[state.time]}</b>
+    <div class="row"><span class="dot" style="background:#008c73"></span>Newly within reach</div>
+    <div class="row"><span class="dot" style="background:#52727c"></span>Already within reach</div></div>`;
   h += `<div class="lg-fixes"><div style="margin-top:6px"><b>Fixes</b></div>` + Object.values(CAT).map((c) =>
     `<div class="row"><span class="dot" style="background:${c.hex}"></span>${c.name}</div>`).join("") +
     `<div class="row"><span class="sw" style="background:${ROUTE}"></span>Scooter route to the station</div>` +
-    `<div class="row"><span class="sw" style="background:repeating-linear-gradient(90deg,#999 0 4px,transparent 4px 7px)"></span>Rejected on site</div></div>`;
+    `<div class="row"><span class="sw" style="background:repeating-linear-gradient(90deg,#999 0 4px,transparent 4px 7px)"></span>Excluded in site review</div></div>`;
   $("legend").innerHTML = h;
 }
 
@@ -133,7 +239,7 @@ function drawCandidates(tier) {
     const color = rej ? "#9aa1ab" : cat.hex;
     const rc = recipe.get(c.id);
     const pop = `<h4>${c.id} · ${c.title}</h4>
-      ${rej ? `<div class="rej">Rejected on site</div>` : ""}
+      ${rej ? `<div class="rej">Excluded in site review</div>` : ""}
       <div>${c.civil_spec || ""}</div>
       <div style="margin-top:4px;color:var(--ink-2)">${c.audit_evidence || ""}</div>
       <div style="margin-top:6px">Engine cost ${egp(c.cost_egp)}${rc && rc.recipe_base ? ` · bottom-up ${egp(rc.recipe_base)}` : ""}</div>
@@ -165,6 +271,7 @@ function drawCandidates(tier) {
 // ---------------------------------------------------------------- panel
 function initTiers() {
   const box = $("tiers");
+  box.replaceChildren();
   for (const t of R.budgets) {
     const b = document.createElement("button");
     b.textContent = egpShort(t.budget_egp);
@@ -173,6 +280,64 @@ function initTiers() {
     b.addEventListener("click", () => { state.tier = t.budget_egp; render(); });
     box.appendChild(b);
   }
+}
+
+function initScenario() {
+  if (!HUB) return;
+  const box = $("scenario");
+  box.hidden = false;
+  box.addEventListener("click", (event) => {
+    const scenario = event.target.closest("[data-scenario]")?.dataset.scenario;
+    if (!scenario || scenario === state.scenario) return;
+    state.scenario = scenario;
+    R = scenario === "hub" ? HUB : MONORAIL;
+    box.querySelectorAll("button").forEach((b) => {
+      const active = b.dataset.scenario === scenario;
+      b.classList.toggle("on", active);
+      b.setAttribute("aria-pressed", String(active));
+    });
+    $("scenario-note").hidden = scenario !== "hub";
+    $("scenario-note").textContent = "Bus demand is assumed equal to monorail demand, split between the two directions.";
+    document.querySelectorAll(".duel .unit").forEach((el) => {
+      el.textContent = scenario === "hub" ? "modelled new daily transit trips" : "modelled new daily riders";
+    });
+    initAssumptions();
+    render();
+  });
+}
+
+function renderBudgetCurve() {
+  const curve = $("budget-curve");
+  const tiers = R.budgets;
+  if (curve.dataset.scenario !== state.scenario) {
+    curve.dataset.scenario = state.scenario;
+    const low = tiers[0].budget_egp, high = tiers[tiers.length - 1].budget_egp;
+    const peak = Math.max(1, ...tiers.map((tier) => tier.wasl_unlocked_riders));
+    const points = tiers.map((tier) => [5 + 90 * (tier.budget_egp - low) / Math.max(1, high - low),
+      82 - 63 * tier.wasl_unlocked_riders / peak]);
+    curve.innerHTML = `<svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+      <path d="M5 82 H95" class="budget-axis"/>
+      <polyline points="${points.map((p) => p.join(",")).join(" ")}" class="budget-line"/></svg>`;
+    tiers.forEach((tier, i) => {
+      const b = document.createElement("button");
+      const label = `${egpShort(tier.budget_egp)} · +${num(tier.wasl_unlocked_riders)}`;
+      b.type = "button";
+      b.className = "budget-point";
+      b.dataset.tier = tier.budget_egp;
+      b.style.left = `${points[i][0]}%`;
+      b.style.top = `${points[i][1]}%`;
+      b.title = label;
+      b.setAttribute("aria-label", label + (R.pareto_knee?.budget_egp === tier.budget_egp ? " · budget knee" : ""));
+      b.classList.toggle("knee", R.pareto_knee?.budget_egp === tier.budget_egp);
+      b.addEventListener("click", () => { state.tier = tier.budget_egp; render(); });
+      curve.appendChild(b);
+    });
+  }
+  curve.querySelectorAll("button").forEach((b) => {
+    const active = Number(b.dataset.tier) === state.tier;
+    b.classList.toggle("on", active);
+    b.setAttribute("aria-pressed", String(active));
+  });
 }
 
 function fixList(el, ids) {
@@ -194,22 +359,28 @@ function fixList(el, ids) {
 function render() {
   const tier = R.budgets.find((t) => t.budget_egp === state.tier);
   document.querySelectorAll("#tiers button").forEach((b) => b.classList.toggle("on", +b.dataset.tier === state.tier));
-  $("tier-note").textContent = `${egp(tier.budget_egp)} to spend. WASL spends ${egp(tier.wasl_cost_egp)}` +
-    (R.pareto_knee && R.pareto_knee.budget_egp === tier.budget_egp ? ". This is the knee: past it each extra pound buys far fewer riders." : ".");
+  renderBudgetCurve();
+  $("tier-note").textContent = `${egp(tier.budget_egp)} to spend. WASL spends ${egp(tier.wasl_cost_egp)}.` +
+    (tier.wasl_shared_savings_egp ? ` Shared connector savings: ${egp(tier.wasl_shared_savings_egp)}.` : "") +
+    (R.pareto_knee?.budget_egp === tier.budget_egp ? " Further spending adds fewer riders per pound." : "");
   $("wasl-riders").textContent = num(tier.wasl_unlocked_riders);
   $("naive-riders").textContent = num(tier.naive_unlocked_riders);
   fixList($("wasl-fixes"), tier.wasl_selected);
-  fixList($("naive-fixes"), tier.naive_selected);
+  const sameFixes = tier.wasl_selected.length && tier.wasl_selected.join("|") === tier.naive_selected.join("|");
+  if (sameFixes) $("naive-fixes").innerHTML = '<li class="empty">Same selection</li>';
+  else fixList($("naive-fixes"), tier.naive_selected);
   const v = tier.vs_naive_pct;
   $("verdict").innerHTML = !tier.wasl_selected.length ? "No useful fix fits this budget."
-    : v > 0 ? `Same money, <b>${num(v, 1)}% more riders</b> than buying the best fixes one at a time.` +
-              (tier.wasl_metrics && tier.wasl_metrics.cars_removed_day ? ` About ${num(tier.wasl_metrics.cars_removed_day)} cars a day off the road.` : "")
-    : "Here buying the best fixes one at a time does just as well: the budget has room for every good fix.";
+    : v > 0 ? `At this budget cap, WASL projects <b>${num(v, 1)}% more ${state.scenario === "hub" ? "trips" : "riders"}</b> than the one-at-a-time rule.`
+    : v < 0 ? "WASL trades some ridership for the equity and safety terms in its objective."
+    : "Both methods project the same gain at this budget.";
   drawCandidates(tier);
+  drawCatchment();
   renderAccess(tier);
   post3d();
-  renderSynergy();
-  renderMoney(tier);
+  renderSynergy(tier);
+  $("money-block").hidden = state.scenario === "hub";
+  if (state.scenario === "monorail") renderMoney(tier);
   renderRobust(tier);
 }
 
@@ -219,21 +390,18 @@ function bars(rows, max) {
     <span class="val">${num(r.v)}</span></div>`).join("")}</div>`;
 }
 
-function renderSynergy() {
-  const s = R.synergy_trio;
-  if (!s) { $("synergy-block").hidden = true; return; }
-  const rows = s.ids.map((id) => ({ lab: `${id} alone`, v: s.subsets[id] || 0 }));
-  rows.push({ lab: "Sum of the three alone", v: s.sum_of_standalones, cls: "sum" });
-  rows.push({ lab: s.ids.join(" + "), v: s.joint, cls: "joint" });
+function renderSynergy(tier) {
+  const joint = tier.wasl_unlocked_riders;
+  const difference = tier.synergy_bonus_riders || 0;
+  const rows = [{ lab: "Fixes scored alone", v: joint - difference, cls: "sum" },
+    { lab: "Bundle scored jointly", v: joint, cls: "joint" }];
   const max = Math.max(...rows.map((r) => r.v));
-  const adds = s.synergy > 1;
-  $("synergy-title").textContent = adds ? "Why these go together" : "Do they work together?";
-  $("synergy-note").textContent = adds
-    ? "Riders each subset unlocks on its own. The crossing makes the dock reachable; the dock makes the crossing worth more."
-    : "Riders each fix unlocks on its own, and all three together.";
-  $("synergy").innerHTML = bars(rows, max) + (adds
-    ? `<p class="note">Together: <b>+${num(s.synergy, 1)} riders</b> more than the parts added up.</p>`
-    : `<p class="note">Here they simply add up (${s.synergy >= 0 ? "+" : ""}${num(s.synergy, 1)} riders): these serve mostly different homes. Where WASL beats one-at-a-time on small budgets, it wins by fitting the best set into the money and not counting shared homes twice.</p>`);
+  const unit = state.scenario === "hub" ? "daily trips" : "daily riders";
+  $("synergy-title").textContent = "How the selected fixes interact";
+  $("synergy-note").textContent = `Modeled new ${unit}`;
+  $("synergy").innerHTML = bars(rows, max) + (difference < 0
+    ? `<p class="note">The selected fixes serve overlapping areas. Joint gain is ${num(-difference, 1)} fewer ${unit} than the standalone gains added up.</p>`
+    : `<p class="note">Joint gain adds ${num(difference, 1)} ${unit} beyond the standalone gains.</p>`);
 }
 
 // Share of each persona's commuters within a 15-minute trip, today vs with this tier's fixes (idea from teammate 1)
@@ -243,8 +411,7 @@ function renderAccess(tier) {
     .filter(([k]) => k in a0 && k in a1);
   box.innerHTML = rows.length ? `<dl class="kv">${rows.map(([k, lab]) =>
     `<dt>${lab}</dt><dd>${num(a0[k], 1)}% → <b>${num(a1[k], 1)}%</b></dd>`).join("")}</dl>
-    <p class="note">Modelled. Scooter docks help commuters most; wheelchair access barely moves without lifts and level
-      crossings, which these budgets don't buy.</p>` : "";
+    <p class="note">The 15-minute threshold uses modeled travel time. The effect of proposed evening lighting is a planning assumption.</p>` : "";
   $("access-block").hidden = !rows.length;
 }
 
@@ -264,9 +431,9 @@ function renderMoney(tier) {
     <dt>Capital cost (bottom-up)</dt><dd>${egp(w.capex)}</dd>
     <dt>Upkeep per year</dt><dd>${egp(w.om_per_year)}</dd>
     <dt>New fare money per year</dt><dd>${egp(w.benefits_per_year.fare)}</dd>
-    <dt>Monorail operator pays back in</dt><dd class="hl">${pb == null ? "over 10 years" : num(pb, 1) + " years"}</dd>
+    <dt>Estimated operator payback</dt><dd class="hl">${pb == null ? "over 10 years" : num(pb, 1) + " years"}</dd>
     <dt>Benefit to society per pound (10 y)</dt><dd class="hl">${num(w.social_view.bcr, 1)}×</dd>
-    <dt>CO₂ avoided</dt><dd>${num(w.co2_t_per_year)} t / year</dd>
+    <dt>Modeled CO₂ avoided</dt><dd>${num(w.co2_t_per_year)} t / year</dd>
     <dt>Cost per new daily rider</dt><dd>${egp(w.egp_per_daily_rider)}</dd>
     <dt>…the monorail itself, per rider</dt><dd>${egp(w.monorail_egp_per_daily_rider)}</dd>
     <dt>Pays for itself on safety if it saves</dt><dd>1 life every ${num(1 / w.safety_break_even.deaths_per_year, 0)} years</dd>
@@ -278,8 +445,8 @@ function sensitivityTable(row) {
   if (!s) return `<p class="note">Sensitivity is computed for the headline budget (${egp(BC.headline.budget_egp)}).</p>`;
   const label = { "capex_-25pct": "Costs −25%", "capex_+25pct": "Costs +25%", "riders_-25pct": "Riders −25%",
     "riders_+25pct": "Riders +25%", "worst_case_capex+25_riders-25": "Costs +25%, riders −25%",
-    discount_6pct: "Discount rate 6%", discount_14pct: "Discount rate 14%", unit_costs_low: "Cheapest quotes",
-    unit_costs_high: "Dearest quotes" };
+    discount_6pct: "Discount rate 6%", discount_14pct: "Discount rate 14%", unit_costs_low: "Low unit-cost estimates",
+    unit_costs_high: "High unit-cost estimates" };
   const rows = Object.entries(s).map(([k, v]) => `<tr><td>${label[k] || k}</td><td>${num(v.social_bcr, 1)}×</td>
     <td>${"operator_payback_years" in v ? (v.operator_payback_years == null ? "&gt;10 y" : num(v.operator_payback_years, 1) + " y") : "–"}</td></tr>`).join("");
   return `<table class="mini"><thead><tr><th>If…</th><th>Society per pound</th><th>Operator payback</th></tr></thead><tbody>${rows}</tbody></table>`;
@@ -289,7 +456,7 @@ function renderRobust(tier) {
   const rb = R.robustness;
   if (!rb) { $("robust").innerHTML = ""; return; }
   const k = String(tier.budget_egp);
-  const d = rb.demand_retention && rb.demand_retention.tiers[k];
+  const d = rb.demand_retention?.n_draws > 0 && rb.demand_retention.tiers[k];
   const c = rb.cost_retention && rb.cost_retention.tiers[k];
   const mr = tier.metric_ranges && tier.metric_ranges.wasl;
   $("robust").innerHTML = `<dl class="kv">
@@ -302,6 +469,7 @@ function renderRobust(tier) {
 
 function initAssumptions() {
   const dl = $("assumptions");
+  dl.replaceChildren();
   for (const [k, v] of Object.entries(R.assumptions || {})) {
     const val = typeof v.value === "object" ? JSON.stringify(v.value) : v.value;
     dl.insertAdjacentHTML("beforeend", `<dt>${k.replace(/_/g, " ")}: ${val}</dt><dd>${v.source || ""}</dd>`);
@@ -314,20 +482,27 @@ async function initConcepts() {
   try { C = await getJSON("data/concepts.json"); } catch { return; }
   const ids = Object.keys(C);
   if (!ids.length) return;
-  let cur = ids[0], when = "after";
-  const img = $("concept-img"), pick = $("concept-pick"), whenSeg = $("concept-when");
+  let cur = ids[0];
+  const after = $("concept-img"), before = $("concept-before"), pick = $("concept-pick"), split = $("concept-split");
   const show = () => {
     const c = C[cur];
-    img.src = c[when];
-    img.alt = when === "after" ? `Proposed civil concept, AI-generated: ${c.title}` : `Dashcam frame today: ${c.title}`;
+    before.src = c.before;
+    before.alt = `Dashcam frame today: ${c.title}`;
+    after.src = c.after;
+    after.alt = `Proposed civil concept, AI-generated: ${c.title}`;
     const credit = { A: "خروجة 5roga", B: "Gawla / جولة", C: "Explore with sami" }[cur];
     $("concept-cap").textContent = `${c.title}. ${c.fix}.` + (credit ? ` Before: frame from a public YouTube drive (${credit}).` : "");
-    pick.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === cur));
-    whenSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.when === when));
+    pick.querySelectorAll("button").forEach((b) => {
+      b.classList.toggle("on", b.dataset.id === cur);
+      b.setAttribute("aria-pressed", String(b.dataset.id === cur));
+    });
   };
   ids.forEach((id) => pick.insertAdjacentHTML("beforeend", `<button data-id="${id}" title="${C[id].title}">${id}</button>`));
   pick.addEventListener("click", (e) => { if (e.target.dataset.id) { cur = e.target.dataset.id; show(); } });
-  whenSeg.addEventListener("click", (e) => { if (e.target.dataset.when) { when = e.target.dataset.when; show(); } });
+  split.addEventListener("input", () => {
+    split.parentElement.style.setProperty("--split", `${100 - Number(split.value)}%`);
+    split.setAttribute("aria-valuetext", `${split.value}% proposed`);
+  });
   show();
   $("concepts-block").hidden = false;
 }
@@ -366,15 +541,16 @@ main().catch((e) => {
 });
 
 // ---------- Map | 3D: the 3D view (scene.html, embedded) follows the budget tier chosen here
-function post3d(chapter) {
+function post3d(chapter, time) {
   const f = $("scene3d");
-  if (f && f.contentWindow && f.src) f.contentWindow.postMessage({ wasl_tier: state.tier, wasl_chapter: chapter }, "*");
+  if (f?.contentWindow && f.src) f.contentWindow.postMessage({ wasl_tier: state.tier, wasl_chapter: chapter,
+    wasl_scenario: state.scenario, wasl_time: time }, location.origin);
 }
 function setView(v, chapter) {
   const wrap = document.querySelector(".mapwrap"), f = $("scene3d"), is3d = v === "3d";
   document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
   wrap.classList.toggle("is3d", is3d); f.hidden = !is3d; $("map").style.visibility = is3d ? "hidden" : "";
-  if (is3d && !f.src) f.src = `scene.html?embed=1&tier=${state.tier}${chapter ? "&ch=" + chapter : ""}`;
+  if (is3d && !f.src) f.src = `scene.html?embed=1&tier=${state.tier}&scenario=${state.scenario}&time=${TIMES[state.time]}${chapter ? "&ch=" + chapter : ""}`;
   else if (is3d) post3d(chapter);
   if (!is3d && map) map.invalidateSize();
 }

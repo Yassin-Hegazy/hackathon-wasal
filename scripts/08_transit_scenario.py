@@ -15,6 +15,7 @@ ASSUMED (bus trips per monorail-access trip); we report 0.5 / 1 / 2.
 
     python scripts/08_transit_scenario.py            # -> data/processed/transit_scenario.json, docs/TRANSIT_SCENARIO.md
 """
+import argparse
 import json
 import shutil
 import sys
@@ -37,9 +38,10 @@ from wasl.demand import assign_buildings  # noqa: E402
 from wasl.graph import CostModel  # noqa: E402
 from wasl.optimizer import Optimizer  # noqa: E402
 from wasl.params import Params  # noqa: E402
+from wasl.planning import NARGES_BUS_STOPS, bus_networks  # noqa: E402
 
 # OSM node 13922646260 (north) / 13922646266 (south): [lon, lat]
-STOPS = {"bus_north": [31.460875, 30.025636], "bus_south": [31.460756, 30.025310]}
+STOPS = NARGES_BUS_STOPS
 RATIOS = (0.5, 1.0, 2.0)
 
 
@@ -63,17 +65,30 @@ def world(src: Path, entrances, p, n_dest=None):
     return Optimizer(CostModel(net, p, candidates), assign_buildings(net, buildings, p), candidates, p)
 
 
-def main():
+def main(argv=None):
+    parser = argparse.ArgumentParser(description="Score crossings and docks at the Narges bus stops")
+    parser.add_argument("--showcase", action="store_true", help="use the same planning inputs as 03 --showcase")
+    parser.add_argument("--no-hubs", action="store_true")
+    parser.add_argument("--out", type=Path, default=REPO / "web/data/transit_scenario.json")
+    parser.add_argument("--md", type=Path, default=REPO / "docs/TRANSIT_SCENARIO.md")
+    args = parser.parse_args(argv)
     t0 = time.perf_counter()
     p = Params(budget_tiers=run03.REAL_TIERS, headline_budget=run03.REAL_HEADLINE)
     src = REPO / "data" / "processed"
     mono = json.loads((src / "audited_candidates.json").read_text())["station"]["entrances"]
-    hubs = "--no-hubs" not in sys.argv
-    W = {"monorail": world(src, None, p)}
-    for k in ("bus_north", "bus_south"):
-        W[k] = world(src, [STOPS[k]] + (mono if hubs else []), p, n_dest=1 if hubs else None)
-        print(k, "destination node", W[k].model.net.entrances.tolist(), "scooter hubs",
-              getattr(W[k].model.net, "scooter_hubs", None), flush=True)
+    hubs = not args.no_hubs
+    if args.showcase:
+        net, buildings, candidates, _ = run03.load_inputs(src, p, showcase=True)
+        assignment = assign_buildings(net, buildings, p)
+        W = {"monorail": Optimizer(CostModel(net, p, candidates), assignment, candidates, p)}
+        for key, destination in zip(STOPS, bus_networks(net)):
+            if not hubs:
+                destination.scooter_hubs = ()
+            W[key] = Optimizer(CostModel(destination, p, candidates), assignment, candidates, p)
+    else:
+        W = {"monorail": world(src, None, p)}
+        for k in STOPS:
+            W[k] = world(src, [STOPS[k]] + (mono if hubs else []), p, n_dest=1 if hubs else None)
     o = W["monorail"]
     X = [i for i in o.audited if o.category[i] == "crossing"]
     M = [i for i in o.audited if o.category[i] == "micromobility"]
@@ -105,8 +120,9 @@ def main():
     out = dict(scooter_hubs=hubs, stops=STOPS, ratios=RATIOS, baseline={k: R[k][()] for k in R}, singles=singles, pairs=rows,
                costs={i: o.cost[i] for i in X + M},
                note="bus riders = ratio x mean(north, south) riders from the same logit; ratio ASSUMED")
-    (src / "transit_scenario.json").write_text(json.dumps(out, indent=1))
-    (REPO / "web" / "data" / "transit_scenario.json").write_text(json.dumps(out))
+    if args.out == REPO / "web/data/transit_scenario.json":
+        (src / "transit_scenario.json").write_text(json.dumps(out, indent=1), encoding="utf-8")
+    args.out.write_text(json.dumps(out), encoding="utf-8")
 
     f1 = lambda v: f"{v:+.1f}"
     L = ["# Transit scenario: crossings also serve the bus stops", "",
@@ -133,7 +149,7 @@ def main():
         b = max(rows, key=lambda r: r[f"total_synergy_r{rr}"])
         L.append(f"- ratio {rr}: {b['crossing']} + {b['dock']}, synergy {f1(b[f'total_synergy_r{rr}'])} riders, "
                  f"together {f1(b[f'total_gain_r{rr}'])}")
-    (REPO / "docs" / "TRANSIT_SCENARIO.md").write_text("\n".join(L) + "\n", encoding="utf-8")
+    args.md.write_text("\n".join(L) + "\n", encoding="utf-8")
     print("\n".join(L))
     print(f"done in {time.perf_counter() - t0:.0f} s")
 

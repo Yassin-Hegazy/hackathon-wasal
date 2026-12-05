@@ -653,6 +653,9 @@ def render_all(data: dict, out: Path) -> list:
             for ext in ("png", "svg"):
                 path = out / f"{name}.{ext}"
                 fig.savefig(path)        # no bbox_inches="tight": keep exactly 1920x1080
+                if ext == "svg":
+                    lines = path.read_text(encoding="utf-8").splitlines()
+                    path.write_text("\n".join(line.rstrip() for line in lines) + "\n", encoding="utf-8")
                 paths.append(path)
         plt.close(fig)
     return paths

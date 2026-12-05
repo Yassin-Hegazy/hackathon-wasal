@@ -1,170 +1,77 @@
-# WASL | وصل · final video, 6:00, voice-over only
+# WASL | وصل · Six-minute submission voice-over
 
-Due **today, 7 PM**. No faces: one narrator (or two voices, marked **V1** / **V2**) over real footage, the app and the 3D
-scene. About 750 spoken words at a calm 135 words a minute, leaving room for the footage to breathe.
+One narrator in Egyptian Arabic and English, over the credited footage and app capture. Leave the last eight seconds for credits. Start in Monorail mode and use the same exported app for all recordings.
 
-**Recording order (so you don't wait on anything):**
-1. Screen recordings and footage cuts (list at the bottom): start now.
-2. Voice-over: the numbers below are CONFIRMED (engine rerun with street-following routes and the wider dock search, 2026-12-05 17:00).
-3. Edit to the voice-over, add captions and the credits card.
+| Live figure | Captured value |
+| --- | --- |
+| Narges catchment | 4,993 buildings, 17,488 modeled commuters |
+| Monorail baseline | 945 modeled daily riders, 16.6% morning 15-minute access |
+| EGP 1M cap | M-02 for EGP 924,000. +211 modeled daily riders, compared with +178 one at a time. |
+| EGP 3M cap | Four docks, EGP 2.96M, +687 riders/day |
+| EGP 5M cap | Six docks, EGP 4.70M, +967 riders/day for both methods |
+| Shared connector savings at EGP 5M | EGP 399,140 in estimated delineator work |
+| X-06 model estimate | +17 daily monorail riders, +78 modeled daily transit trips in the assumed hub scenario |
+| Morning access at EGP 5M | 16.6% to 39.0% |
+| Monorail business case at EGP 5M | Discounted payback 1.06 years, 563.5 t CO₂/year modeled avoided |
 
-**Rules for every frame**
-- Footage is not ours: put its credit line in a corner caption whenever it's on screen (table at the bottom). Never
-  say "our dashcam" or "we drove it".
-- AI images carry *"Proposed Civil Concept · AI-generated"*; the 3D street carries *"3D mock-up · rebuilt from a
-  public dashcam video"*.
-- Rider numbers are **modelled**, not counted: say "our model estimates", never "today 975 people ride".
-- Guidelines ask for "team members explaining in real time". With no faces, the voices must be **the team's own
-  voices**, not text-to-speech; say the team name and track in the first card.
+## 0:00–0:25 · South 90th
 
-## Numbers ⟦status: CONFIRMED 2026-12-05 17:00, wider dock search⟧
+Show a pedestrian at the median, then the neighborhood clip with people walking beside parked cars. Credit each public clip.
 
-| Key | Value | Where it's from |
-|---|---|---|
-| Buildings in the catchment | 4,993 (within 1.55 km) | GlobalBuildingAtlas |
-| Commuters | 17,488 (modelled from building volume) | `docs/REAL_DATA_RUN.md` |
-| Within a 15-min walk at 08:00 | 16.9 % | engine baseline |
-| Riders a day today (model) | 975 | engine baseline |
-| Carriageway | 16–20 m, 5 lanes, 80 km/h | depth from video + satellite |
-| Mapped crossings of South 90th near the station | 1, unsignalised | OpenStreetMap |
-| Candidate fixes / passed satellite check | 36 / 33 (11 dock sites, 2 rejected) | `02_corridor_sweep.py` + audit |
-| EGP 1 M tier | dock M-02, EGP 0.92 M, **+209** riders/day; one-at-a-time gets **+174** (WASL **+20 %**) | `web/data/wasl_results.json` |
-| EGP 2 M tier | docks M-02 + M-05, **+405**; one-at-a-time gets **+327** (WASL **+24 %**) | same |
-| EGP 3 M tier | 3 docks, **+585**; one-at-a-time **+536** (WASL +9 %) | same |
-| EGP 5 M tier (headline) | 5 docks (M-01, M-02, M-04, M-05, M-11), EGP 4.22 M, **+861** riders/day (+88 % on 975) | same |
-| Within a 15-min trip at 08:00, 5 M tier | 16.9 % → **37 %** of commuters (13:30: 8.6 → 18 %) | app block "Who can reach the station in 15 minutes" |
-| Robustness, 5 M tier | same 5 docks in **100 %** of 50 demand worlds (±25 %) and **99.7 %** of 1,000 cost worlds (±25 %) | same |
-| Past 5 M | 7.5 M adds 185 riders for 3.1 M more; payback goes from 1.1 to 1.6 years | same |
-| Crossing X-06 under the station | +15 (monorail only) → **+73** with the far-side bus stop | `docs/TRANSIT_SCENARIO.md` |
-| Best crossing + dock pair, extra from combining | **+16** riders | same |
-| Operator payback, 5 M tier | **~1 year** (1.07, discounted); society gets ~15 pounds back per pound (15.1) | `docs/BUSINESS_CASE.md` |
-| CO2 avoided, 5 M tier | **~500 t/year** (502) | same |
-| Cost per added daily rider, 5 M tier | **~EGP 4,900** (4,904) vs ~EGP 409,000 per design rider for the monorail itself | same |
+> شايفين الشخص اللي واقف في نص الطريق؟ ده شارع التسعين الجنوبي، جنب محطة مونوريل النرجس في القاهرة الجديدة. اللي عايز يعدّي هنا بيستنى فرصة بين العربيات. وفي الشوارع السكنية اللي حوالين المحطة، بنشوف ناس بتنزل تمشي في الشارع لما الرصيف يبقى مشغول بالركن. ده المشوار اللي بنسميه the last mile، من باب البيت لحد المحطة.
 
----
+## 0:25–1:05 · Baseline
 
-## 0:00–0:25 · Cold open: people in the road (V1)
+Show Catchment in 3D, followed by the current 15-minute access panel in Monorail mode.
 
-**Screen:**
-- `data/raw/footage/cuts/A2_median_pedestrian_0950-1002.mp4` ~0:04–0:08: a pedestrian stranded at the median.
-- Hard cut to `cuts/F_arterial_eastbound_2026-09_0840-0910.mp4` 0:02–0:05: someone standing in the road at the median.
-- Hard cut to `cuts/H_aziz_masry_pedestrians_in_road_0005-0030.mp4` ~0:03–0:12: people walking in the carriageway between parked cars.
+> في نطاق حوالي كيلو ونص حوالين النرجس، النموذج بتاعنا بيقدّر إن فيه حوالي سبعتاشر ألف ونص شخص عندهم مشاوير يومية. الساعة تمانية الصبح، حوالي سبعتاشر في المية منهم يقدروا يوصلوا المحطة في ربع ساعة مشي. وعلى شبكة الشوارع الحالية، النموذج بيقدّر حوالي تسعمية خمسة وأربعين راكب في اليوم.
+>
+> عشان كده عملنا وَصْل. With a fixed budget, which street improvements would help the most people reach the station?
 
-**On screen, small:** each clip's credit line.
+## 1:05–2:05 · How WASL reads the street
 
-> V1: "This is South 90th Street, New Cairo, beside the new Narges monorail station. Five lanes, eighty kilometres an
-> hour, and people crossing it on foot. One street in, the sidewalks are parked over, so people walk in the road."
-> *(42 words)*
+Show the 13:30 map, turn on Shadows, play the sweep, and turn on 15-min reach. Open a candidate and the imagery-review note.
 
-## 0:25–1:05 · The problem in numbers (V1)
+> بدأنا بخريطة فيها حوالي خمس تلاف مبنى بارتفاعاتها من GlobalBuildingAtlas، وشبكة الشوارع من OpenStreetMap. على الخريطة بنغيّر وقت اليوم ونشوف الظل بيتحرّك إزاي. ومع Scooter Stress، بنشوف أنهي شوارع مناسبة للسكوتر وفين محتاجين مسار محمي.
+>
+> النموذج بيحسب وقت المشوار لمستخدمين مختلفين. والألوان اللي على المباني بتورّي البيوت اللي الحزمة المختارة بتخلّيها توصل للمونوريل في ربع ساعة. الاقتراحات بتشمل معابر وتحسينات للأرصفة ومناطق ظل ومحطات سكوتر. راجعنا المواقع على صور الأقمار الصناعية. ولو جزء من الشارع محتاج رصيف جديد، زي الموقع المستبعد هنا، بنسجل السبب على الخريطة.
 
-**Screen:**
-- App (`index.html`), Map view zoomed on the station. The street colour is set to *Shade at 13:30*.
-- Then click **3D** → *Catchment* chip: the camera flies over the 4,993 buildings.
-- Text cards pop in, one at a time, while the narrator says them: **17,488 commuters · 16.9 % within a 15-min walk · 975 riders a day (model)**.
+## 2:05–3:15 · The budget decision
 
-> V1: "Cairo is spending around four and a half billion dollars on its monorail. But a station only works for people
-> who can reach it. Around Narges, our model counts about seventeen and a half thousand commuters. Only seventeen
-> percent of them live within a fifteen-minute walk at eight in the morning. Our model estimates fewer than a
-> thousand ride each day. And the station's two bus stops sit on opposite sides of the road: half of all bus riders
-> have to cross it." *(80 words)*
+Click 1M, 3M and 5M on the curve. At 5M highlight shared connector savings. Show Monorail + bus and the X-06 row, then return to Monorail before switching to 3D.
 
-## 1:05–2:05 · WASL: from real data to candidate fixes (V2)
+> خلّينا نجرّب ميزانية مليون جنيه. وَصْل بيختار محطة سكوتر واحدة، M zero two، ومعاها المسار المحمي. التكلفة تسعمية وأربعة وعشرين ألف جنيه، والزيادة المتوقعة ميتين وحداشر راكب في اليوم. At the same budget cap, ranking the fixes one at a time gets about one hundred and seventy-eight.
+>
+> عند تلاتة مليون، نقدر نختار أربع محطات، والزيادة المتوقعة حوالي ستمية سبعة وتمانين راكب في اليوم. عند خمسة مليون، الحزمة بتوصل لست محطات وحوالي تسعمية سبعة وستين راكب زيادة. عند الميزانية دي الطريقتين اختاروا نفس الحزمة. ولما أكتر من محطة تستخدم نفس الجزء من المسار المحمي، بنحسب تجهيز الجزء المشترك مرة واحدة. التوفير هنا حوالي أربعمية ألف جنيه.
+>
+> ولو ضفنا الباصات في الـ hub scenario، المعبر تحت المحطة بيوصل لحوالي تمنية وسبعين رحلة زيادة، مقارنة بسبعتاشر للمونوريل لوحده. الرقم ده مبني على افتراض إن الطلب على الباص قد الطلب على المونوريل.
 
-**Screen, in order:**
-1. **Buildings (~10 s):** the QGIS 3D buildings, if T1 recorded them. Otherwise the 3D view, *What WASL buys* chip.
-2. **Map lenses (~15 s):** in the app, switch *Street colour* through Shade 08:00 → 13:30 → 19:30, then *Scooter stress (LTS)*.
-3. **Satellite check (~15 s):** flick through `data/raw/sat/cand_*_osm.jpg`, about 1 s each. Show the rejected one with its reason.
-4. **Candidates (~10 s):** the map's Satellite basemap with all the candidates on it.
+## 3:15–4:20 · The scene and the intervention
 
-> V2: "WASL, Arabic for 'connect', starts from the real place. Every building and its height from the Global
-> Building Atlas. The walking network from OpenStreetMap. Real building shadows at three times of day, because
-> walking at noon in Cairo is not walking at eight. Each traveller type gets its own cost: a commuter, a wheelchair
-> user, a woman going home after dark, a scooter rider. The engine then sweeps the real network for fixes:
-> crossings, shaded routes, sidewalks, and scooter docks with protected lanes. We checked every site on satellite.
-> Thirty-three of thirty-six pass, and each is priced bottom-up from its own measured length." *(100 words)*
+Show modeled sun and 15-min reach in the 3D tab. Switch to Proposed crossing. Cut to the cleaned 3D cover, the credited AR clip and the before/after slider for A, B and C. Keep the concept labels visible.
 
-## 2:05–3:15 · The app: what a budget buys (V2)
+> هنا بنحرّك الشمس على مشهد النرجس في 3D. نقدر نشوف ظل المباني بيتغيّر ونلوّن البيوت اللي قربت من المحطة بالحزمة المختارة. وعلى مستوى الشارع، أعدنا بناء المشهد من فيديو dashcam منشور.
+>
+> This is the proposed crossing. العبور على مرحلتين، بجزيرة انتظار في النص وإشارة للمشاة. والمسار الأخضر هو المسار المحمي للسكوتر. وفي الـ Before and After، بنشوف أعمدة قصيرة تمنع الركن فوق الرصيف، ورصيف مكمل على نفس المستوى عند مداخل الجراجات، وأماكن انتظار فيها ظل. دي AI-generated concepts بتوضح التعديلات المقترحة في مكانها.
 
-**Screen (one continuous screen recording of `index.html`, mouse slow):**
-1. **Budget 1M:** the fix list shows M-02 and +209.
-2. **Budget 2M:** pause on the WASL vs *Best one at a time* duel (+405 vs +327) and the purple connector routes on the map.
-3. **Budget 5M:** +861, then scroll to the *Who can reach the station in 15 minutes* block (16.9 → 37 %).
-4. Click a dock on the map to open its popup.
-5. **"Count the buses too" table:** scroll to it and highlight the X-06 row.
+## 4:20–5:30 · Impact and pilot
 
-> V2: "Pick a budget and WASL picks the bundle. Docks compete for the same homes, so ranking them one at a time
-> double-counts riders and wastes budget. WASL scores every bundle together: with two million pounds it gets
-> about four hundred riders a day, a quarter more than the best one-at-a-time list. At five million, five docks:
-> about eight hundred and sixty more riders a day, close to double today's. Past that, each pound buys far less,
-> so that's where we'd stop. The surprise: the eight-lane road isn't the main barrier. Distance is. Most homes are one to two
-> kilometres out, too far to walk in the heat. But count the buses too, and a crossing under the station goes from
-> fifteen extra riders to seventy-three, because bus riders on the far side cross on foot today." *(122 words)*
+Show 5M in Monorail mode, the 15-minute access rows and Money. Highlight the three-month M-02 pilot at the end.
 
-## 3:15–4:20 · What it looks like (V1)
+> عند حزمة الخمسة مليون، تكلفة التنفيذ حوالي أربعة مليون وسبعمية ألف جنيه. الساعة تمانية الصبح، النموذج بيقدّر إن نسبة الناس اللي تقدر توصل المونوريل في ربع ساعة بتزيد من حوالي سبعتاشر لتسعة وتلاتين في المية. ومع افتراضاتنا عن الاستخدام والأجرة، فترة استرداد التكلفة المقدّرة لمشغّل المونوريل حوالي سنة، والتوفير المقدّر حوالي خمسمية أربعة وستين طن من ثاني أكسيد الكربون في السنة.
+>
+> The next step is a three-month pilot. نبدأ بمحطة واحدة، M zero two، بتكلفة أقل من مليون جنيه. نشتغل مع مشغّل للسكوتر والجهة المسؤولة عن الطريق، ونقيس كام حد استخدم السكوتر، كام واحد كمّل رحلته بالمونوريل، وهل السكوتر كان متاح وقت الذروة. النتايج دي تساعدنا نقرر نوسّع فين.
 
-**Screen:**
-1. **3D, today (~15 s):** live screen recording of the app's **3D** tab, *South 90th today* chip. Drag the view slowly; keep the camera looking forward along the street.
-2. **3D, proposed (~15 s):** the *Proposed crossing* chip shows the zebra, refuge, HAWK signals and green scooter lane. Then press **Measure** and click across the road.
-3. **3D concept on the real drive (~9 s):** `web/media/concept_3d_ar.mp4`.
-4. **Before/after concepts (~25 s):** `docs/concepts/A_pair.jpg`, `B_pair.jpg`, `C_pair.jpg`, about 8 s each with a slow push-in, each captioned *AI-generated*.
+## 5:30–6:00 · Close
 
-> V1: "This is South 90th rebuilt in 3D from a public dashcam video, placed among the real buildings at real
-> scale. You can measure it: about nineteen metres kerb to kerb. Here is the proposal at the station: a crossing in
-> two stages with a refuge in the median, signals that stay dark until someone presses, and a protected scooter lane
-> to the dock. And around the neighbourhood: bollards so the sidewalk stays a sidewalk, level driveways, shade.
-> These are concepts, not engineering drawings; the bill of quantities behind each one is in our repository."
-> *(90 words)*
+Show the catchment again, then the credits card.
 
-## 4:20–5:30 · Impact and money (V2)
+> في النرجس، وصلنا لاقتراح محدد نقدر نجرّبه ونقيس نتيجته. ونفس الطريقة تنفع عشان نختار تحسينات الشوارع حوالين محطات تانية في القاهرة. We’re Team WASL, and this is our submission for Track One, Improving Urban Mobility in Greater Cairo.
 
-**Screen:**
-1. **Money block (~25 s):** the app's money block at the 5 M tier.
-2. **Impact card (~25 s), animated in four lines:**
-   - **+861 riders a day for EGP 4.2 M** · **15-min reach 17 % → 37 % of commuters**
-   - **~EGP 4,900 per new rider vs ~409,000 for the monorail**
-   - **payback ≈ 1 year** · same 5 docks in 100 % of demand scenarios
-   - **~500 t CO2 a year**
-3. **Pilot card (~20 s):** **Pilot: 1 dock (M-02), EGP 0.92 M, measure for 3 months**.
+## Capture assets and credits
 
-> V2: "Five docks and their lanes cost four point two million pounds, and the share of commuters who can reach the
-> station in fifteen minutes goes from seventeen to thirty-seven percent. That's about forty-nine hundred pounds for each
-> new daily rider. The monorail itself cost around four hundred thousand per rider it was designed for. New fares
-> pay the operator back in about a year, and the cars left at home save around five hundred tonnes of CO2 a year.
-> We shook every assumption by a quarter, fifty times: WASL picked the same five docks every time.
-> The big unknown is how many people really switch to scooters, so we wouldn't build all five at once. Start with
-> one dock, M-02, for under a million pounds, and measure the riders for three months. The scooter operator funds
-> the dock and fleet, the city funds the lanes. If the pilot holds, build the other four." *(135 words)*
-
-## 5:30–6:00 · Close + credits (V1, then text)
-
-**Screen:** the 3D view, *Catchment* chip, slowly rotating. Then the credits card (about 8 s, no voice).
-
-> V1: "Cairo has already built the stations. WASL finds the few street fixes that let people reach them: checked on
-> the real street, priced from the ground up, and cheap enough to pilot this year." *(35 words)*
-
-**Credits card:**
-- Footage: خروجة 5roga · يوميات مصري مغترب · Gawla / جولة (YouTube)
-- Data: GlobalBuildingAtlas · OpenStreetMap contributors · Esri World Imagery (Esri, Maxar, Earthstar Geographics)
-- AI: Depth Anything 3 (street 3D) · Qwen-Image-Edit (concept images, labelled AI-generated)
-- Team WASL | وصل · GIW26 Track 1
-
----
-
-## Shot list to record now
-
-| # | What | How |
-|---|---|---|
-| S1 | Footage cuts for 0:00–0:25 | From `data/raw/footage/cuts/` (A2, F, H). Scrub to the moment the person is in the road. |
-| S2 | App, map lenses | `python -m http.server 8765 -d web`, Chrome full screen at 1920×1080, open `http://localhost:8765/`. Run Shade 08:00 → 13:30 → 19:30 → LTS, ~4 s each. |
-| S3 | App, budget walk | 1M → 2M (duel and routes) → 5M (access block) → dock popup → bus table. Pull the latest `main` first (corrected numbers, street-following scooter routes). |
-| S4 | App, 3D tab | Click **3D**. Record each chip: Catchment, What WASL buys, South 90th today, Proposed crossing (plus Measure across the road), Bus stops. Keep the camera looking forward on the street: looking back switches to the drawn street on purpose. |
-| S5 | Satellite audit flick | `data/raw/sat/cand_*_osm.jpg` |
-| S6 | Concepts | `docs/concepts/A_pair.jpg`, `B_pair.jpg`, `C_pair.jpg`, `web/media/concept_3d_ar.mp4` |
-| S7 | Cards | Numbers cards (0:25), impact and pilot cards (4:20), credits card |
-| S8 | QGIS 3D buildings (optional) | T1's project, if already done; skip otherwise |
-
-Footage credits for corner captions (from `data/raw/footage/CREDITS.md`):
-- **A2:** يوميات مصري مغترب في مصر و الخارج (YouTube)
-- **F:** خروجة 5roga (YouTube)
-- **H:** Gawla / جولة (YouTube)
+- Median clips A2 and F from `data/raw/footage/cuts/`. Credit يوميات مصري مغترب في مصر و الخارج and خروجة 5roga respectively.
+- Neighborhood clip H. Credit Gawla / جولة.
+- Open the app from `web/` over HTTP. Screen record the 2D and 3D views at the same budget.
+- Concept stills `docs/concepts/A_pair.jpg`, `B_pair.jpg` and `C_pair.jpg`. The AR clip is `web/media/concept_3d_ar.mp4`. Keep `Proposed Civil Concept · AI-generated` on the stills and `3D mock-up` on the AR clip.
+- Final credits include GlobalBuildingAtlas, OpenStreetMap contributors, Esri World Imagery and the footage channels. Street reconstruction uses Depth Anything 3. Concept imagery uses Qwen-Image-Edit with ImageGen refinements.

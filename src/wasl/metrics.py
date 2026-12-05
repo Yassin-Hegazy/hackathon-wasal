@@ -28,6 +28,7 @@ knee() finds the Pareto knee of the budget curve: the tier after which an extra
 
 import numpy as np
 
+from wasl.business import SharedConnectorCosts
 from wasl.graph import candidate_cost
 from wasl.params import Params
 
@@ -136,12 +137,17 @@ def metric_ranges(tiers, candidates: list, params: Params = None, n_draws: int =
     bundle's drawn cost; egp_per_rider with the drawn cost only."""
     m = draw_metric_inputs(params, n_draws, seed)
     costs = draw_fix_costs(candidates, params, n_draws, seed)
+    base_costs = {c["id"]: candidate_cost(c) for c in candidates if c["id"] in costs}
+    shared = SharedConnectorCosts(c for c in candidates if c["id"] in costs)
     n = len(m[RANGE_INPUTS[0]])
     out = []
     for tier in tiers:
         row = {}
         for side, (riders, choice, _) in _sides(tier).items():
-            cost = _bundle_cost(getattr(tier, f"{side}_selected"), costs, n)
+            ids = getattr(tier, f"{side}_selected")
+            cost = _bundle_cost(ids, costs, n)
+            for cid, saving in shared.savings(ids).items():
+                cost -= saving * costs[cid] / base_costs[cid]
             raw = _compute(riders, choice, cost, m)
             row[side] = {k: _band(raw[k], n) for k in RANGE_OUTPUTS}
         out.append(row)

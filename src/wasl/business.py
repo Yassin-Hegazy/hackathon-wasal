@@ -22,7 +22,10 @@ All money in EGP at 2026 prices. Plain numbers; no routing.
 """
 
 import math
+from collections import Counter
 from dataclasses import dataclass, field
+
+from pyproj import Transformer
 
 # --- Facts with a source --------------------------------------------------------------------------------------------
 FACTS = {
@@ -84,6 +87,35 @@ UNIT_COSTS = {
                           "small canopy. PLANNING ESTIMATE"),
 }
 SOFT_COST = dict(design_engineering=0.12, contingency=0.20)   # on the hard cost; NCHRP PHB estimates use 10-50% + 20%
+
+
+class SharedConnectorCosts:
+    """Charge one set of delineators where two planned connectors use the same street segment."""
+
+    def __init__(self, candidates):
+        paths = {}
+        for c in candidates:
+            if c.get("category") != "micromobility" or not c.get("bill", {}).get("delineator_post"):
+                continue
+            coords = [tuple(round(value, 7) for value in point) for point in c.get("connector_wgs84", ())]
+            paths[c["id"]] = {tuple(sorted((a, b))) for a, b in zip(coords, coords[1:]) if a != b}
+        counts = Counter(segment for segments in paths.values() for segment in segments)
+        common = {segment for segment, count in counts.items() if count > 1}
+        transform = Transformer.from_crs(4326, 32636, always_xy=True).transform if common else None
+        self.length = {segment: math.dist(*(transform(*point) for point in segment)) for segment in common}
+        self.paths = {cid: segments & common for cid, segments in paths.items() if segments & common}
+
+    def savings(self, ids, level="base"):
+        """Allocate each overlapping segment to the first selected dock that uses it."""
+        rate = UNIT_COSTS["delineator_post"][{"low": 0, "base": 1, "high": 2}[level]]
+        rate *= (1 + sum(SOFT_COST.values())) / 2.5
+        seen, savings = set(), {}
+        for cid in ids:
+            segments = self.paths.get(cid)
+            if segments:
+                savings[cid] = rate * sum(self.length[segment] for segment in sorted(seen & segments))
+                seen.update(segments)
+        return savings
 
 # --- Bills of quantities, one per fix type (South 90th: two carriageways ~18 m each, median ~8 m) -------------------
 RECIPES = {
@@ -267,11 +299,12 @@ def vsl_egp() -> float:
 def bundle_case(bundle: Bundle, candidates: list, m: dict, use_recipe: bool = True) -> dict:
     """The full business case for one bundle (recipe costs by default; the file's cost_egp otherwise)."""
     by_id = {c["id"]: c for c in candidates}
+    savings = SharedConnectorCosts(by_id[i] for i in bundle.ids).savings(bundle.ids)
     capex, om, lines = 0.0, 0.0, []
     for i in bundle.ids:
         c = by_id[i]
         rc = bottom_up(c) if use_recipe else None
-        cost = rc["total"] if rc else float(c["cost_egp"])
+        cost = (rc["total"] if rc else float(c["cost_egp"])) - savings.get(i, 0.0)
         capex += cost
         om += cost * OM_SHARE.get(c["category"], 0.03)
         lines.append(dict(id=i, category=c["category"], capex=round(cost), buyer=BUYERS.get(c["category"])))
@@ -287,6 +320,7 @@ def bundle_case(bundle: Bundle, candidates: list, m: dict, use_recipe: bool = Tr
     monorail_per_rider = fact("monorail_capex_usd") * fact("egp_per_usd") / fact("monorail_daily_riders_design")
     return dict(
         ids=bundle.ids, lines=lines, capex=round(capex), om_per_year=round(om),
+        shared_connector_savings_egp=round(sum(savings.values())),
         riders=bundle.riders, choice_riders=bundle.choice_riders,
         benefits_per_year={k: round(v_) for k, v_ in b.items() if k not in ("co2_t", "voc_egp_per_km")},
         co2_t_per_year=round(b["co2_t"], 1),

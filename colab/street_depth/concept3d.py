@@ -299,7 +299,7 @@ def label(im, title, sub, colour):
     return np.asarray(im)
 
 
-TODAY = ("Today", "South 90th before Narges station (3D reconstruction from our dashcam)")
+TODAY = ("Today", "South 90th at Narges station (3D reconstruction from public dashcam footage)")
 PROP = ("Proposed Civil Concept · 3D mock-up", "Refuge crossing + protected scooter lane, placed in the AI-reconstructed street")
 PATHS = {
     "drive": lambda u: pose_at(u),
@@ -348,7 +348,7 @@ if a.ar:
 
     ks = [k for k in range(len(pp)) if a.u_from <= k / 2 <= a.u_to]
     wr = iio.get_writer(f"{OUT}/concept_ar.mp4", fps=10, quality=9, macro_block_size=4)
-    TODAY_AR = ("Today", "South 90th before Narges station, our dashcam")
+    TODAY_AR = ("Today", "South 90th near Narges station - public dashcam footage")
     PROP_AR = ("Proposed Civil Concept · 3D mock-up",
                "Moving traffic removed by AI inpainting; crossing, refuge, signals, scooter lane added in 3D")
     with torch.no_grad():

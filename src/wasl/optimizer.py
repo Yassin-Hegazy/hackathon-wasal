@@ -49,6 +49,7 @@ robustness, in two separate checks:
 """
 
 from dataclasses import dataclass, field
+from functools import lru_cache
 from itertools import combinations, product
 import logging
 
@@ -56,9 +57,11 @@ import numpy as np
 from pyproj import Transformer
 from shapely.geometry import LineString, Point
 
+from wasl.business import SharedConnectorCosts
 from wasl.demand import Assignment, DemandResult, assign_buildings, evaluate
 from wasl.graph import CRS, CostModel, candidate_cost
 from wasl.params import Params
+from wasl.planning import BUS_RATIO, bus_networks
 
 log = logging.getLogger(__name__)
 _TO_UTM = Transformer.from_crs("EPSG:4326", CRS, always_xy=True)
@@ -118,7 +121,7 @@ class Optimizer:
     """One world (a CostModel, its Params, and the candidates' costs)."""
 
     def __init__(self, model: CostModel, assignment: Assignment, candidates: list,
-                 params: Params = None, costs: dict = None):
+                 params: Params = None, costs: dict = None, hub: bool = False):
         self.model, self.assignment = model, assignment
         self.p = params or model.p
         self.candidates = candidates
@@ -132,13 +135,33 @@ class Optimizer:
                               if c["id"] in self.audited}
         self.too_close = _crossings_too_close(candidates, self.p.min_crossing_spacing_m)
         self.cache = {}                       # frozenset of ids -> Score
+        self.shared = SharedConnectorCosts(c for c in candidates if c["id"] in self.cost)
+        self._shared_cost = lru_cache(maxsize=40_000)(self._cost_with_shared)
+        self.hub = hub
+        self.bus_models = [CostModel(net, self.p, candidates) for net in bus_networks(model.net)] if hub else []
+        if hub and len(self.bus_models) != 2:
+            raise ValueError("The hub scenario needs both bus-stop directions")
+        self.multi_move = any(c.get("parent_id") for c in candidates)
 
     # --- scoring ------------------------------------------------------------------
     def score(self, ids) -> Score:
         key = frozenset(ids)
         if key not in self.cache:
-            self.cache[key] = Score.of(evaluate(self.model, self.assignment, self.sorted(key),
-                                                self.p))
+            active = self.sorted(key)
+            main = Score.of(evaluate(self.model, self.assignment, active, self.p))
+            if self.bus_models:
+                buses = [Score.of(evaluate(m, self.assignment, active, self.p)) for m in self.bus_models]
+                weight = BUS_RATIO / len(buses)
+                val = lambda name: getattr(main, name) + weight * sum(getattr(bus, name) for bus in buses)
+                exposure = val("exposure")
+                base_exposure = self.score(()).exposure if key else exposure
+                main = Score(val("riders"), val("unlocked"),
+                             {k: v + weight * sum(b.unlocked_by_persona[k] for b in buses)
+                              for k, v in main.unlocked_by_persona.items()},
+                             exposure, 100 * (1 - exposure / base_exposure) if base_exposure else None,
+                             val("jaywalks_per_trip") / (1 + BUS_RATIO), main.access_15m_pct,
+                             val("scooter_riders"))
+            self.cache[key] = main
         return self.cache[key]
 
     def parts(self, ids, gamma: tuple = None) -> dict:
@@ -161,7 +184,16 @@ class Optimizer:
         return sorted(ids, key=lambda i: self.order[i])
 
     def bundle_cost(self, ids) -> float:
+        if self.shared.paths:
+            return self._shared_cost(frozenset(ids))
         return float(sum(self.cost[i] for i in ids))
+
+    def _cost_with_shared(self, ids) -> float:
+        return float(sum(self.allocated_costs(ids).values()))
+
+    def allocated_costs(self, ids) -> dict:
+        savings = self.shared.savings(self.sorted(ids))
+        return {i: self.cost[i] - savings.get(i, 0) for i in ids}
 
     def spaced(self, ids) -> bool:
         return not any(frozenset(pair) in self.too_close for pair in combinations(ids, 2))
@@ -182,10 +214,14 @@ class Optimizer:
                 raise _TooMany
             for k in range(start, len(ids)):
                 c = ids[k]
-                if spent + self.cost[c] > budget + 1e-6:
+                addition = chosen + [c]
+                cost = self.bundle_cost(addition) if self.shared.paths else spent + self.cost[c]
+                if cost > budget + 1e-6:
+                    if self.shared.paths:
+                        continue                       # a later candidate may share more infrastructure
                     break                              # the rest cost even more
-                if self.spaced(chosen + [c]):
-                    grow(k + 1, chosen + [c], spent + self.cost[c])
+                if self.spaced(addition):
+                    grow(k + 1, addition, cost)
 
         try:
             grow(0, [], 0.0)
@@ -215,25 +251,65 @@ class Optimizer:
             winners = {t: self.best([b for b in bundles if self.fits(b, t)]) for t in tiers}
             return winners, "exhaustive", len(bundles)
 
-        log.info("optimizer: more than %d bundles, greedy + 1-swap local search from naive",
-                 self.p.max_exhaustive)
+        log.info("optimizer: more than %d feasible bundles; bounded local search", self.p.max_exhaustive)
         winners, previous = {}, frozenset()
         for t in tiers:                       # previous winner still fits: keeps tiers nested
-            winners[t] = previous = self.local_search(t, self.best([self.naive(t), previous]))
+            naive = self.naive(t)
+            starts = [self.best([naive, previous])]
+            if self.multi_move:
+                starts.extend(start for start in (naive, previous) if start != starts[0] and start)
+            winners[t] = previous = self.best(
+                self.local_search(t, start, passes=(5 if index == 0 else 2) if self.multi_move else None)
+                for index, start in enumerate(dict.fromkeys(starts)))
+            log.info("tier %s: %s; %d bundles scored so far", t, ", ".join(self.sorted(previous)), len(self.cache))
         return winners, "local_search", None
 
-    def local_search(self, budget: float, start: frozenset) -> frozenset:
-        """Best single add, drop or swap, repeated while J improves."""
+    def local_search(self, budget: float, start: frozenset, passes: int = None) -> frozenset:
+        """Improve through single moves, then probe promising pairs at a local plateau."""
         current = frozenset(start)
-        while True:
+        pair_rounds = 2 if self.multi_move else 0
+        while passes is None or passes > 0:
             outside = [i for i in self.audited if i not in current]
             moves = ([current | {i} for i in outside] + [current - {i} for i in current]
                      + [(current - {o}) | {i} for o in current for i in outside])
-            better = [m for m in moves if self.fits(m, budget)
-                      and self.rank_key(m) < self.rank_key(current)]
+            moves = [m for m in moves if self.fits(m, budget)]
+            if self.multi_move:
+                moves = self.shortlist_moves(moves, 26)
+            better = [m for m in moves if self.rank_key(m) < self.rank_key(current)]
+            if not better and pair_rounds:
+                pair_rounds -= 1
+                better = self.pair_moves(current, outside, budget)
             if not better:
                 return current
             current = self.best(better)
+            if passes is not None:
+                passes -= 1
+        return current
+
+    def shortlist_moves(self, moves, limit):
+        """Reuse scored options and prioritize untested moves by standalone contribution."""
+        known, untested = [], []
+        for move in dict.fromkeys(moves):
+            (known if move in self.cache else untested).append(move)
+        priority = lambda move: (-sum(self.J({i}) for i in self.sorted(move)), self.bundle_cost(move), self.sorted(move))
+        return known + sorted(untested, key=priority)[:limit]
+
+    def pair_moves(self, current, outside, budget):
+        """Test a bounded set of two-add, one-for-two and two-for-two moves."""
+        singles = {i: self.J({i}) for i in self.audited}
+        ordered = sorted(outside, key=lambda i: (-singles[i] / self.cost[i], self.order[i]))
+        pool = set(ordered[:7])
+        for category in set(self.category.values()):
+            candidate = next((i for i in ordered if self.category[i] == category), None)
+            if candidate is not None:
+                pool.add(candidate)
+        removed = sorted(current, key=lambda i: (singles[i] / self.cost[i], self.order[i]))[:4]
+        drops = [(), *combinations(removed, 1), *combinations(removed, 2)]
+        feasible = {current.difference(drop).union(pair) for pair in combinations(self.sorted(pool), 2)
+                    for drop in drops}
+        feasible = [move for move in feasible if self.fits(move, budget)]
+        best = self.shortlist_moves(feasible, 18)
+        return [move for move in best if self.rank_key(move) < self.rank_key(current)]
 
     # --- outputs ----------------------------------------------------------------------
     def tier(self, budget: float, wasl: frozenset) -> "TierResult":
@@ -252,7 +328,8 @@ class Optimizer:
             vs_naive_pct=100 * (s.unlocked - n.unlocked) / n.unlocked if n.unlocked else None,
             jaywalk_risk_cut_pct=s.jaywalk_risk_cut_pct, jaywalks_per_trip=s.jaywalks_per_trip,
             access_15m_pct=s.access_15m_pct,
-            connector_routes_geojson=connector_routes(self.model, self.sorted(wasl)))
+            connector_routes_geojson=connector_routes(self.model, self.sorted(wasl)),
+            wasl_shared_savings_egp=sum(self.shared.savings(self.sorted(wasl)).values()))
 
     def corridor_ranking(self, headline: frozenset) -> list:
         """Every crossing alone, and swapped into the headline bundle (see module docstring)."""
@@ -416,7 +493,7 @@ def demand_retention(opt: Optimizer, winners: dict, net, buildings, n_draws: int
     for _ in range(n_draws):
         pd = p.perturbed(rng)
         world = Optimizer(CostModel(net, pd, opt.candidates),
-                          assign_buildings(net, buildings, pd), opt.candidates, pd, opt.cost)
+                          assign_buildings(net, buildings, pd), opt.candidates, pd, opt.cost, hub=opt.hub)
         for t, base_win in winners.items():
             win = world.best([b for b in shortlist if world.fits(b, t)])
             kept[t] += win == base_win
@@ -441,15 +518,15 @@ def cost_retention(opt: Optimizer, winners: dict, n_draws: int = None, seed: int
     n_draws = p.cost_draws if n_draws is None else n_draws
     bundles = list(opt.cache)
     ids = opt.sorted(set().union(*bundles))
-    member = np.array([[i in b for i in ids] for b in bundles], dtype=float)
+    allocations = [opt.allocated_costs(b) for b in bundles]
+    member = np.array([[a.get(i, 0) for i in ids] for a in allocations], dtype=float)
     J = np.array([round(opt.J(b), 9) for b in bundles])
-    base_cost = np.array([opt.cost[i] for i in ids])
     spaced = np.array([opt.spaced(b) for b in bundles])
 
     rng = np.random.default_rng(seed)
     kept, overlap = dict.fromkeys(winners, 0.0), dict.fromkeys(winners, 0.0)
     for _ in range(n_draws):
-        cost = member @ (base_cost * rng.uniform(1 - p.cost_spread, 1 + p.cost_spread, len(ids)))
+        cost = member @ rng.uniform(1 - p.cost_spread, 1 + p.cost_spread, len(ids))
         for t, base_win in winners.items():
             ok = np.flatnonzero(spaced & (cost <= t + 1e-6))
             tied = ok[J[ok] == J[ok].max()]                  # same tie-break as the search
@@ -490,6 +567,7 @@ class TierResult:
     jaywalks_per_trip: float
     access_15m_pct: dict
     connector_routes_geojson: list
+    wasl_shared_savings_egp: float = 0.0
 
 
 @dataclass
@@ -508,13 +586,13 @@ class OptimizerResult:
 
 
 def optimize(net, buildings, candidates: list, params: Params = None, n_draws: int = None,
-             seed: int = 0, top_k: int = None, n_cost_draws: int = None) -> OptimizerResult:
+             seed: int = 0, top_k: int = None, n_cost_draws: int = None, hub: bool = False) -> OptimizerResult:
     """Search, then every output. n_draws / n_cost_draws default to params (50 / 1,000)."""
     p = params or Params()
     if p.headline_budget not in p.budget_tiers:
         raise ValueError("headline_budget must be one of budget_tiers")
     opt = Optimizer(CostModel(net, p, candidates), assign_buildings(net, buildings, p),
-                    candidates, p)
+                    candidates, p, hub=hub)
     winners, path, n_feasible = opt.search()
     base = opt.score(())
     return OptimizerResult(

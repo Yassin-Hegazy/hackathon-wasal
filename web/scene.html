@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WASL | وصل · Narges in 3D</title>
-<link rel="stylesheet" href="scene.css?v=2">
+<link rel="stylesheet" href="scene.css?v=3">
 <script type="importmap">
 { "imports": {
   "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
@@ -30,6 +30,15 @@
   <svg id="meas"></svg>
   <div class="tag" id="tag">Today</div>
   <div class="seg chips" id="chips"></div>
+  <div class="scene-analysis">
+    <label class="sun-control">Cairo sun <input id="scene-sun" type="range" min="0" max="2" value="1" step="1">
+      <output for="scene-sun" id="scene-time">13:30</output></label>
+    <label class="building-control">Buildings <select id="building-mode">
+      <option value="architecture">Architecture</option>
+      <option value="reach">15-min monorail reach</option>
+    </select></label>
+    <small id="scene-reach-key" hidden>Teal · newly within 15 min</small>
+  </div>
   <div id="load">Loading Narges…</div>
   <div class="bar">
     <span class="seg"><button id="b-today" class="on">Today</button><button id="b-prop">Proposed</button></span>
@@ -38,6 +47,6 @@
     <span class="hint">drag: orbit · right-drag: pan · wheel: zoom</span>
   </div>
 </main>
-<script type="module" src="scene.js?v=14"></script>
+<script type="module" src="scene.js?v=15"></script>
 </body>
 </html>

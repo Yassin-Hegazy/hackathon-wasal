@@ -16,5 +16,15 @@ It reads three files from `web/data/`:
 
 When `meta.synthetic` is true, a yellow banner says so. Rerun both scripts after the real-data run and reload.
 
-`web/media/` (gitignored, too big for git) holds the 3D street clip, `street_raised_ai_enhanced.mp4`: a 1280-wide
-transcode of `colab/out4d/v3/F_v2/gs3/renders/raised_difix.mp4`. Without it the page says where to put it.
+The packaged media include the 3D assets under `web/media/scene/` and the two public-footage-based video clips under `web/media/`.
+
+The packaged Narges demo also reads `wasl_hub.json`, the three `shadows_*.geojson` layers and `catchment.json`. With the processed Narges inputs available, rebuild the same export set before recording.
+
+```
+python scripts/03_run_optimization.py --showcase --draws 12
+python scripts/05_business_case.py
+python scripts/08_transit_scenario.py --showcase
+python scripts/04_export_charts.py
+```
+
+The selection and map layers follow the same budget in both views. The Monorail + bus tab uses a one-to-one demand assumption, with the bus share evenly split between directions. Financial estimates use the monorail scenario. Teal reach uses the choice rider's modeled trip to the monorail in the selected time slot.

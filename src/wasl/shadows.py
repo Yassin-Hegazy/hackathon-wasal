@@ -61,10 +61,10 @@ class Sun:
         return self.elevation > 0
 
 
-def sun_positions(lat: float, lon: float, params: Params = None) -> dict:
+def sun_positions(lat: float, lon: float, params: Params = None, times=TIMES) -> dict:
     """{time: Sun} at (lat, lon) on params.shadow_date, Cairo local time."""
     p = params or Params()
-    stamps = pd.DatetimeIndex([pd.Timestamp(f"{p.shadow_date} {t}") for t in TIMES])
+    stamps = pd.DatetimeIndex([pd.Timestamp(f"{p.shadow_date} {t}") for t in times])
     stamps = stamps.tz_localize(TIMEZONE)
     offset_h = stamps[0].utcoffset().total_seconds() / 3600
     if stamps[0].month in (5, 6, 7, 8, 9) and offset_h != SUMMER_UTC_OFFSET_H:
@@ -74,7 +74,7 @@ def sun_positions(lat: float, lon: float, params: Params = None) -> dict:
             f"Every shadow will be an hour off: update tzdata (pip install -U tzdata). !!!")
     pos = pvlib.solarposition.get_solarposition(stamps, lat, lon)
     return {t: Sun(t, s, float(pos["apparent_elevation"].iloc[i]), float(pos["azimuth"].iloc[i]))
-            for i, (t, s) in enumerate(zip(TIMES, stamps))}
+            for i, (t, s) in enumerate(zip(times, stamps))}
 
 
 def building_shadows(footprints, heights, sun: Sun, max_shadow_m: float) -> np.ndarray:

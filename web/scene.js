@@ -6,7 +6,8 @@ import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
 
 const DIR = "media/scene/";
-const EMBED = new URLSearchParams(location.search).has("embed");
+const QS = new URLSearchParams(location.search);
+const EMBED = QS.has("embed");
 if (EMBED) document.body.classList.add("embed");
 const $ = (id) => document.getElementById(id);
 const v3 = (e, n, z = 0) => new THREE.Vector3(e, z, -n);
@@ -25,11 +26,20 @@ function utm36(lon, lat) {
 
 const getJSON = (p) => fetch(p).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const getBin = (p) => fetch(p).then((r) => (r.ok ? r.arrayBuffer() : new ArrayBuffer(0)));
-const [S, BLD, R, BC, TR, streetBuf, conceptBuf, todayBuf] = await Promise.all([
+const [S, BLD, MONORAIL, TR, hubData, accessData, streetBuf, conceptBuf, todayBuf] = await Promise.all([
   getJSON(DIR + "scene.json"), getJSON(DIR + "buildings.json"), getJSON("data/wasl_results.json"),
-  getJSON("data/business_case.json"), getJSON("data/transit_scenario.json"),
+  getJSON("data/transit_scenario.json"), getJSON("data/wasl_hub.json"), getJSON("data/catchment.json"),
   getBin(DIR + "street.splat"), getBin(DIR + "concept.splat"), getBin(DIR + "today.splat"),
 ]);
+if (!S || !BLD) {
+  $("load").textContent = "The packaged 3D scene could not be loaded.";
+  throw new Error("Missing 3D scene data");
+}
+const HUB = hubData?.meta.generated_at === MONORAIL?.meta.generated_at ? hubData : null;
+const ACCESS = accessData?.generated_at === MONORAIL?.meta.generated_at && accessData?.scene_rows.length === BLD.length
+  ? accessData : null;
+let scenario = QS.get("scenario") === "hub" && HUB ? "hub" : "monorail";
+let R = scenario === "hub" ? HUB : MONORAIL;
 const [E0, N0] = S.origin_utm36n;
 const geo = (lon, lat) => { const [x, y] = utm36(lon, lat); return [x - E0, y - N0]; };
 
@@ -38,10 +48,13 @@ const canvas = $("c");
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, logarithmicDepthBuffer: false });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.outputColorSpace = THREE.SRGBColorSpace;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
 const SKY = new THREE.Color("#cfdde8");
+const SKY_TOP = new THREE.Color("#7fa7d2");
 scene.background = SKY;
 scene.fog = new THREE.Fog(SKY, 900, 3200);
 const camera = new THREE.PerspectiveCamera(50, 1, 0.3, 6000);
@@ -54,21 +67,60 @@ controls.screenSpacePanning = false;
   const g = new THREE.SphereGeometry(5000, 32, 16);
   const m = new THREE.ShaderMaterial({
     side: THREE.BackSide, depthWrite: false, fog: false,
-    uniforms: { top: { value: new THREE.Color("#7fa7d2") }, bot: { value: SKY } },
+    uniforms: { top: { value: SKY_TOP }, bot: { value: SKY } },
     vertexShader: "varying vec3 vp; void main(){ vp = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.); }",
-    fragmentShader: "uniform vec3 top, bot; varying vec3 vp; void main(){ float h = clamp(normalize(vp).y * 2.2, 0., 1.); gl_FragColor = vec4(mix(bot, top, h), 1.); }",
+    fragmentShader: `uniform vec3 top, bot; varying vec3 vp;
+      void main(){ float h = clamp(normalize(vp).y * 2.2, 0., 1.); gl_FragColor = vec4(mix(bot, top, h), 1.);
+      #include <colorspace_fragment>
+      }`,
   });
   const sky = new THREE.Mesh(g, m); sky.renderOrder = -10; scene.add(sky);
 }
-scene.add(new THREE.HemisphereLight("#eaf2fb", "#b8ab95", 1.6));
+const ambient = new THREE.HemisphereLight("#eaf2fb", "#b8ab95", 1.6);
+scene.add(ambient);
 const sun = new THREE.DirectionalLight("#fff4e0", 2.4);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
-Object.assign(sun.shadow.camera, { left: -450, right: 450, top: 450, bottom: -450, near: 10, far: 2500 });
+Object.assign(sun.shadow.camera, { left: -450, right: 450, top: 450, bottom: -450, near: 10, far: 6500 });
 sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
 scene.add(sun, sun.target);
-function placeSun(target) {             // morning sun from the east-south-east
-  const az = THREE.MathUtils.degToRad(118), el = THREE.MathUtils.degToRad(34), d = 1200;
+const sunTrack = ACCESS?.solar || Object.entries(MONORAIL?.shadows?.times || {}).map(([time, sun]) =>
+  [time, sun.azimuth_deg, sun.elevation_deg]);
+const swatches = ["#738eaf", "#183651", "#d9e8f3", "#70a7d6", "#e2b49e", "#617090"].map(c => new THREE.Color(c));
+const minuteOfDay = (time) => {
+  const [hour, minute] = time.split(":").map(Number);
+  return hour * 60 + minute;
+};
+let sunSample = ["13:30", 219.9, 79.1], activeTime = 1, shadowHalfWidth = 450;
+function setSun(index) {
+  if (!sunTrack[index]) return;
+  sunSample = sunTrack[index];
+  const [time, , elevation] = sunSample;
+  $("scene-sun").value = index;
+  $("scene-sun").setAttribute("aria-valuetext", time);
+  $("scene-time").value = time;
+  const light = THREE.MathUtils.smoothstep(elevation, -6, 24);
+  const dusk = THREE.MathUtils.smoothstep(elevation, -6, 3) * (1 - light);
+  SKY.copy(swatches[0]).lerp(swatches[2], light).lerp(swatches[4], dusk);
+  SKY_TOP.copy(swatches[1]).lerp(swatches[3], light).lerp(swatches[5], dusk);
+  scene.fog.color.copy(SKY);
+  sun.color.set(elevation > 18 ? "#fff2de" : "#ffc38f");
+  sun.intensity = elevation > 0 ? 1.8 + light * 0.7 : 0;
+  ambient.intensity = 0.9 + light * 0.7;
+  if (ACCESS) {
+    const minute = minuteOfDay(time);
+    activeTime = ACCESS.times.reduce((closest, sample, i) =>
+      Math.abs(minuteOfDay(sample) - minute) < Math.abs(minuteOfDay(ACCESS.times[closest]) - minute) ? i : closest, 0);
+  }
+}
+function placeSun(target, wide) {
+  const az = THREE.MathUtils.degToRad(sunSample[1]), el = THREE.MathUtils.degToRad(sunSample[2]), d = 2800;
+  const halfWidth = wide ? 1750 : 450;
+  if (halfWidth !== shadowHalfWidth) {
+    shadowHalfWidth = halfWidth;
+    Object.assign(sun.shadow.camera, { left: -halfWidth, right: halfWidth, top: halfWidth, bottom: -halfWidth });
+    sun.shadow.camera.updateProjectionMatrix();
+  }
   sun.position.set(target.x + d * Math.cos(el) * Math.sin(az), target.y + d * Math.sin(el), target.z - d * Math.cos(el) * Math.cos(az));
   sun.target.position.copy(target);
 }
@@ -177,10 +229,13 @@ const ROAD = (() => {
 // ---------- buildings (GBA footprints at their heights)
 const pathXY = S.path.map((p) => [p[0], p[1]]);
 const nearPath = (x, y, r) => pathXY.some((p) => (p[0] - x) ** 2 + (p[1] - y) ** 2 < r * r);
+const buildingRanges = [];
+let buildingColors, architecturalColors, lastBuildingState;
 {
   const geoms = [];
   const col = new THREE.Color();
-  for (const [h, flat] of BLD) {
+  let offset = 0;
+  for (const [index, [h, flat]] of BLD.entries()) {
     const pts = []; for (let i = 0; i < flat.length; i += 2) pts.push(new THREE.Vector2(flat[i], flat[i + 1]));
     if (pts.length < 3) continue;
     const shape = new THREE.Shape(pts);
@@ -193,8 +248,13 @@ const nearPath = (x, y, r) => pathXY.some((p) => (p[0] - x) ** 2 + (p[1] - y) **
     g.setAttribute("color", new THREE.BufferAttribute(c, 3));
     g.deleteAttribute("uv");
     geoms.push(g);
+    buildingRanges.push([index, offset, offset + n * 3]);
+    offset += n * 3;
   }
   const merged = mergeGeometries(geoms, false);
+  buildingColors = merged.attributes.color.setUsage(THREE.DynamicDrawUsage);
+  architecturalColors = buildingColors.array.slice();
+  geoms.forEach(g => g.dispose());
   const bmat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
   // facades: window bays every 3.6 m, floors every 3.1 m, shop band on the ground floor; fades out where it would alias
   bmat.onBeforeCompile = (sh) => {
@@ -219,6 +279,31 @@ const nearPath = (x, y, r) => pathXY.some((p) => (p[0] - x) ** 2 + (p[1] - y) **
   const mesh = new THREE.Mesh(merged, bmat);
   mesh.castShadow = mesh.receiveShadow = true;
   scene.add(mesh);
+}
+
+function colorBuildings() {
+  const showReach = ACCESS && $("building-mode").value === "reach";
+  const key = showReach ? `${scenario}/${tier}/${activeTime}` : "architecture";
+  if (lastBuildingState === key) return;
+  lastBuildingState = key;
+  const base = ACCESS?.base[activeTime];
+  const choice = ACCESS?.modes[scenario]?.[tier]?.[activeTime];
+  const colors = buildingColors.array;
+  colors.set(architecturalColors);
+  $("scene-reach-key").hidden = !showReach;
+  if (showReach && choice) {
+    $("scene-reach-key").textContent = `Teal · newly within 15 min · ${ACCESS.times[activeTime]}`;
+    const bright = new THREE.Color("#0ab69b"), existing = new THREE.Color("#8cb0b2"), muted = new THREE.Color("#81919c");
+    for (const [i, start, end] of buildingRanges) {
+      const row = ACCESS.scene_rows[i];
+      if (!ACCESS.buildings[row]?.[2]) continue;
+      const reached = choice[row] != null && choice[row] <= ACCESS.threshold;
+      const unlocked = reached && (base[row] == null || base[row] > ACCESS.threshold);
+      const col = unlocked ? bright : reached ? existing : muted;
+      for (let j = start; j < end; j += 3) { colors[j] = col.r; colors[j + 1] = col.g; colors[j + 2] = col.b; }
+    }
+  }
+  buildingColors.needsUpdate = true;
 }
 
 // ---------- monorail viaduct + station from OSM (outside the reconstructed stretch, where the splat has it)
@@ -427,9 +512,10 @@ $("b-today").onclick = () => setMode("today"); $("b-prop").onclick = () => setMo
 const overlay = new THREE.Group(); scene.add(overlay);
 const CAT = { crossing: "#0f7c8c", shade: "#3a8f4b", sidewalk: "#c2571a", micromobility: "#7a4fc4", gate: "#555" };
 const tiers = R ? R.budgets.map((b) => b.budget_egp) : [];
-const QS = new URLSearchParams(location.search);
 let tier = R ? (R.budgets.some((b) => b.budget_egp === +QS.get("tier")) ? +QS.get("tier") : R.meta.headline_budget_egp) : 0;
 let labelDefs = [];
+let dockRings = [];
+const motion = matchMedia("(prefers-reduced-motion: reduce)");
 const egp = (x) => (x >= 1e6 ? `${+(x / 1e6).toFixed(2)}M` : `${Math.round(x / 1e3)}k`);
 function tube(coords, color, y, r) {
   const pts = coords.map(([lon, lat]) => { const [x, n] = geo(lon, lat); return v3(x, n, y); });
@@ -439,7 +525,8 @@ function tube(coords, color, y, r) {
   m.userData.aerial = true; overlay.add(m); return m;
 }
 function drawOverlay() {
-  overlay.clear(); lastAerial = null;
+  overlay.traverse((object) => { if (object.isMesh) { object.geometry.dispose(); object.material.dispose(); } });
+  overlay.clear(); lastAerial = null; dockRings = [];
   labelDefs = [{ cls: "station", t: "Narges monorail station", p: v3(0, 0, 22) }];
   if (TR) for (const [k, [lon, lat]] of Object.entries(TR.stops)) {
     const [x, n] = geo(lon, lat);
@@ -459,11 +546,21 @@ function drawOverlay() {
       const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 14, 10), new THREE.MeshBasicMaterial({ color: col, fog: false }));
       pin.position.copy(v3(x, n, 7)); pin.userData.aerial = true; overlay.add(pin);
       labelDefs.push({ cls: c.category === "micromobility" ? "dock" : "fix", t: c.id, s: c.title.split(",")[0].replace(/ \+.*$/, ""), p: v3(x, n, 15), far: true });
+      if (c.category === "micromobility") {
+        const ring = new THREE.Mesh(new THREE.RingGeometry(347, 350, 80),
+          new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.35, depthWrite: false }));
+        ring.rotation.x = -Math.PI / 2;
+        ring.position.copy(v3(x, n, 1.2));
+        ring.userData.aerial = true;
+        overlay.add(ring);
+        dockRings.push(ring);
+      }
     }
   }
   for (const f of b.connector_routes_geojson || []) tube(f.geometry.coordinates, "#7a4fc4", 1.6, 1.6);
   const met = b.wasl_metrics || {};
   setKPIs(b, met);
+  colorBuildings();
   labelsDirty = true;
 }
 
@@ -495,27 +592,25 @@ function drawLabels() {
 
 // ---------- chapters
 const fmt = (x) => Math.round(x).toLocaleString("en");
-const base = R ? R.baseline : null;
 function setKPIs(b) { const el = document.getElementById("k-tier"); if (el) el.innerHTML = kpiTier(b); }
 function kpiTier(b) {
-  return `<div class="kpis"><div class="kpi"><b>+${fmt(b.wasl_unlocked_riders)}</b><small>new riders a day at EGP ${egp(b.budget_egp)}</small></div>
+  return `<div class="kpis"><div class="kpi"><b>+${fmt(b.wasl_unlocked_riders)}</b><small>modeled daily ${scenario === "hub" ? "trips" : "riders"} at EGP ${egp(b.budget_egp)}</small></div>
     <div class="kpi"><b>${egp(b.wasl_cost_egp)}</b><small>EGP spent: ${b.wasl_selected.join(", ")}</small></div></div>`;
 }
 const x06 = TR && TR.singles["X-06"];
 const CH = [
   { id: "catch", k: "Catchment", t: "1 · The catchment", s: "4,993 real buildings within 1.55 km",
-    txt: () => `<div class="kpis"><div class="kpi"><b>${base ? fmt(base.riders) : "975"}</b><small>riders a day today</small></div>
-      <div class="kpi"><b>${base ? (base.access_15m_pct.std_08).toFixed(1) : "16.9"}%</b><small>of commuters within a 15-min walk at 08:00</small></div></div>
-      <p>The station sits on South 90th with stairs on both sides. Most homes are 1–2 km away: distance, not the road, keeps riders off.</p>`,
+    txt: () => `<div class="kpis"><div class="kpi"><b>${R ? fmt(R.baseline.riders) : "–"}</b><small>modeled daily ${scenario === "hub" ? "trips" : "riders"}, baseline</small></div>
+      <div class="kpi"><b>${R ? R.baseline.access_15m_pct.std_08.toFixed(1) : "–"}%</b><small>within 15 minutes of the monorail at 08:00</small></div></div>
+      <p>Switch Buildings to 15-min reach to see which homes the selected bundle brings within reach.</p>`,
     cam: [[-620, 760, 380], [60, 0, -60]] },
   { id: "buy", k: "What WASL buys", t: "2 · What WASL buys", s: "Fixes for the chosen budget, scooter routes in purple",
     txt: () => `<div id="k-tier">${R ? kpiTier(R.budgets.find((x) => x.budget_egp === tier)) : ""}</div>
-      <p>Scooter docks with protected connectors reach the far homes; purple lines are the routes the engine picked, routed off the arterials.</p>`,
+      <p>Purple lines follow the protected street routes. Rings indicate a nominal 350 m radius around each selected dock.</p>`,
     cam: [[260, 1150, 900], [180, 0, -120]] },
   { id: "street", k: "South 90th today", t: "3 · South 90th, today", s: "The street rebuilt from a real drive",
-    txt: () => `<p>Five lanes at 80 km/h, about 19 m kerb to kerb. The viaduct, piers, billboards and kerbside poles are
-      Gaussians from our splat of a real drive. The road surface, kerbs, footway and street trees are drawn to the measured
-      width, because the splat smears them away from the drive line. Open <code>scene.html?raw=1</code> for the splat as trained.</p>`,
+    txt: () => `<p>The viaduct and kerbside details come from a public dashcam reconstruction. Road surfaces, footways and trees are
+      drawn in 3D. Measurements are approximate and the live sun affects the 3D geometry.</p>`,
     cam: null, street: { u: 40, lift: 3.5, back: 14, pitch: 13 } },
   { id: "prop", k: "Proposed crossing", t: "4 · Proposed crossing", s: "Step-free crossing under the station",
     txt: () => `<p>Refuge crossing with HAWK signals at site X-06 and a protected scooter lane, built as Gaussians on the fitted road.
@@ -523,7 +618,7 @@ const CH = [
       once the far-side bus stop counts. EGP 4.1 M.</p>`,
     cam: null, street: { u: 62, lift: 9, back: 22, pitch: 24 }, mode: "prop" },
   { id: "bus", k: "Bus stops", t: "5 · The buses", s: "One stop per direction, opposite sides",
-    txt: () => `<p>The station's bus stops (OSM: Tolip Plaza / Narges Monorail Station) are on opposite sides of South 90th, so half the bus riders cross: by the stair bridge, or on foot through traffic.</p>`,
+    txt: () => `<p>The two directions use stops on opposite sides of South 90th. The hub scenario assumes equal bus and monorail demand, with bus trips split between the two directions.</p>`,
     cam: [[160, 95, 120], [70, 0, -10]] },
 ];
 const chEl = $("chapters");
@@ -531,6 +626,7 @@ chEl.innerHTML = CH.map((c) => `<div class="ch" data-id="${c.id}"><b>${c.t}</b><
 chEl.addEventListener("click", (e) => { const el = e.target.closest(".ch"); if (el) goChapter(el.dataset.id); });
 function goChapter(id) {
   const c = CH.find((x) => x.id === id);
+  if (!c) return;
   chEl.querySelectorAll(".ch").forEach((el) => {
     el.classList.toggle("on", el.dataset.id === id);
     if (el.dataset.id === id) el.querySelector(".txt").innerHTML = c.txt();
@@ -548,11 +644,21 @@ if (R) {
   });
 }
 addEventListener("message", (e) => {             // from the main WASL app when embedded
-  if (!e.data) return;
-  if (e.data.wasl_tier && e.data.wasl_tier !== tier) {
-    tier = e.data.wasl_tier; drawOverlay();
+  if (!EMBED || e.origin !== location.origin || e.source !== parent || !e.data) return;
+  const nextScenario = e.data.wasl_scenario === "hub" && HUB ? "hub" : "monorail";
+  const nextTier = tiers.includes(e.data.wasl_tier) ? e.data.wasl_tier : tier;
+  if (scenario !== nextScenario || tier !== nextTier) {
+    scenario = nextScenario;
+    R = scenario === "hub" ? HUB : MONORAIL;
+    tier = nextTier;
+    drawOverlay();
     $("tiers").querySelectorAll("button").forEach((b) => b.classList.toggle("on", +b.dataset.t === tier));
-    if (chEl.querySelector(".ch.on[data-id=buy]")) goChapter("buy");
+    const current = chEl.querySelector(".ch.on");
+    if (current) current.querySelector(".txt").innerHTML = CH.find(c => c.id === current.dataset.id).txt();
+  }
+  if (e.data.wasl_time) {
+    setSun(sunTrack.findIndex(([time]) => time === e.data.wasl_time));
+    colorBuildings();
   }
   if (e.data.wasl_chapter) goChapter(e.data.wasl_chapter);
 });
@@ -634,7 +740,10 @@ function frame(now) {
   const fade = high ? 0 : THREE.MathUtils.smoothstep(c, -0.45, 0.15);
   for (const k of ["today", "prop"]) { LAYERS[k].mat.uniforms.uFade.value = fade; LAYERS[k].mesh.visible = fade > 0.02 && mode === k; }
   if (VIADUCT_NEAR) VIADUCT_NEAR.visible = fade < 0.5;
-  placeSun(controls.target);
+  placeSun(controls.target, camera.position.y > 360);
+  dockRings.forEach((ring, i) => {
+    ring.material.opacity = motion.matches ? 0.35 : 0.32 + 0.16 * Math.sin(now / 700 + i * 0.7);
+  });
   const L = LAYERS[mode];
   if (now - lastSort > 80) { L.sort(camera); lastSort = now; }
   renderer.render(scene, camera);
@@ -642,6 +751,12 @@ function frame(now) {
   requestAnimationFrame(frame);
 }
 camera.position.set(-620, 760, 380); controls.target.set(60, 0, -60);
+$("scene-sun").max = Math.max(0, sunTrack.length - 1);
+$("scene-sun").disabled = !sunTrack.length;
+$("scene-sun").addEventListener("input", () => { setSun(Number($("scene-sun").value)); colorBuildings(); });
+$("building-mode").disabled = !ACCESS;
+$("building-mode").addEventListener("change", colorBuildings);
+setSun(sunTrack.findIndex(([time]) => time === (QS.get("time") || "13:30")));
 drawOverlay();
 setMode("today");
 goChapter(CH.some((c) => c.id === QS.get("ch")) ? QS.get("ch") : "catch");

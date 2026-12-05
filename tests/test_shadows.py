@@ -182,6 +182,25 @@ def test_shade_fix_still_reaches_90_percent(shaded_net, candidates):
     assert rows["sigma"]["08:00"] == pytest.approx(shaded_net.sigma["08:00"][changed])
 
 
+def test_priced_lighting_changes_evening_impedance_only(shaded_net, candidates):
+    from dataclasses import replace
+    from wasl.graph import CostModel
+    proposal = next(c for c in candidates if c["id"] == "SH-01")
+    unmeasured = replace(shaded_net, zones=None, social=np.full_like(shaded_net.social, 10))
+    model = CostModel(unmeasured,
+                      candidates=[dict(proposal, lighting_scenario=True, bill={"solar_led_pole": 1})])
+    fixes = model.overrides([proposal["id"]])
+    edges = fixes.lighting
+    assert edges.size
+    for time in ("08:00", "19:30"):
+        baseline = model.edge_costs("evening_female", time)
+        improved = model.edge_costs("evening_female", time, fixes)
+        if time == "19:30":
+            assert (improved.cost[edges] < baseline.cost[edges]).all()
+        else:
+            assert improved.cost[edges] == pytest.approx(baseline.cost[edges])
+
+
 def test_shade_only_helps(shaded_net, net, candidates, buildings):
     from wasl.demand import assign_buildings, evaluate
     from wasl.graph import CostModel

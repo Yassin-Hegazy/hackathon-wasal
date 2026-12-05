@@ -283,7 +283,7 @@ def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline) -> DemandR
     T, via, jay = {}, {}, {}
     exits = _exits(a, fixes)
     for persona, time in p.route_runs:             # the 8 Dijkstras
-        route = cm.route_times(persona, time, fixes)
+        route = cm.demand_route(persona, time, fixes)
         T[persona, time], via[persona, time], jay[persona, time] = _building_route(
             exits, route, p.speed_of(persona), p.detour_factor)
     P = {run: logit(t, p) for run, t in T.items()}

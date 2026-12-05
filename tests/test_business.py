@@ -34,6 +34,20 @@ def test_unknown_recipe_falls_back_to_none():
     assert B.recipe_cost("crossing", "no_such_subtype") is None
 
 
+def test_shared_connector_charges_only_the_common_posts_once():
+    shared = [(31.459, 30.025), (31.460, 30.025)]
+    docks = [dict(id="M-01", category="micromobility", connector_wgs84=shared,
+                  bill={"dock_site_prep": 1, "delineator_post": 40}, cost_egp=160_000),
+             dict(id="M-02", category="micromobility", connector_wgs84=list(reversed(shared)) + [(31.458, 30.025)],
+                  bill={"dock_site_prep": 1, "delineator_post": 80}, cost_egp=210_000)]
+    costs = B.SharedConnectorCosts(docks)
+    assert costs.savings(["M-01"]) == {"M-01": 0}
+    credit = costs.savings(["M-01", "M-02"])["M-02"]
+    assert 0 < credit < 40 * 900 * (1 + sum(B.SOFT_COST.values()))
+    bundle = B.Bundle(["M-01", "M-02"], 370_000 - credit, 100, 50)
+    assert B.bundle_case(bundle, docks, M, use_recipe=False)["capex"] == round(bundle.cost_egp)
+
+
 def test_cost_check_flags_the_ratio_and_skips_rejected_sites():
     cands = [dict(id="X-01", category="crossing", subtype="jaywalk_arterial", audit_pass=True, cost_egp=280_000),
              dict(id="X-09", category="crossing", subtype="jaywalk_arterial", audit_pass=False, cost_egp=1)]

@@ -11,7 +11,7 @@ In real Cairo, this breakdown happens in two ways:
 - **Hard Physical Walls:** Locked compound perimeters, fenced railway tracks, canals, and expressway medians force genuine **1–2 km detours** for stations sitting just 250m away.
 - **Hostile, Discontinuous Streets:** On open arterials, captive commuters risk their lives jaywalking across 80 km/h traffic — while car/Uber owners, families, elderly/wheelchair users, and e-scooter riders refuse to cross at all. Existing sidewalks are broken up by parked cars, shop encroachments, steep garage ramps with fast-exiting vehicles, zero afternoon shade, and unlit night corridors.
 
-Instead of building another navigation app for a broken city, **WASL optimizes the city itself** — discovering the exact **0.1% last-mile infrastructure bundle** that unlocks the other **99.9%** of Cairo’s transit investment.
+**WASL compares street improvements around a station** and recommends a bundle within the planner's budget. The outputs show modeled access, costs, uncertainty and the routes the recommendation depends on.
 
 ---
 
@@ -20,7 +20,7 @@ WASL is designed as a **repeatable geospatial engine for all of Greater Cairo**,
 - **Car-Centric New Towns** *(5th Settlement, Sheikh Zayed, 6th of October)*: wide multi-lane highways, walled compounds, extreme afternoon sun, and unsafe e-bike gaps.
 - **Dense Older Districts** *(Maadi, Nasr City, Heliopolis, Dokki, Shubra)*: blocked/uneven sidewalks, garage-ramp conflicts, and fenced rail walls.
 
-For GIW26, we execute a **deep, ground-truth-audited pilot** around:
+For GIW26, we model a pilot with an imagery-reviewed candidate set around:
 - **Pilot Station:** **Narges Monorail Station** (`30.025453, 31.459884`, South Teseen Street, New Cairo)
 - **Study Radius:** `1.5–1.8 km` (`EPSG:32636` — WGS 84 / UTM Zone 36N)
 
@@ -40,11 +40,11 @@ WASL scores every street segment on **walk time, solar exposure, sidewalk contin
 
 1. **Corridor Sweep & Satellite Audit (Zero Blind Auto-Pins):**
    - Strictly separates ground-level streets from **elevated Monorail viaducts, existing pedestrian overpasses, and construction zones** so we never propose duplicate or impossible crossings.
-   - Sweeps **every ~150–160m strictly perpendicular (`90°`)** along South Teseen & compound perimeters, checks every candidate against **Esri satellite imagery + public YouTube driving videos + Colab street-level depth** (33 of 36 pass on real Narges data). Bundles are searched exhaustively when there are few enough; the real Narges run has too many, so it uses greedy + 1-swap local search: a strong bundle, **not a proof of global optimality**.
+   - Proposes crossings along the South 90th corridor and checks candidate locations on Esri imagery. Approved shade and sidewalk spines are subdivided into separately priced planning modules. The Narges run uses bounded multi-start search with single and paired moves.
 2. **Intervention Complementarity (`1 + 1 = 3`, where it exists):**
-   - Because Cairo’s barriers act **in series**, joint bundle optimization under a nonlinear **mode-shift + crash-risk** objective can beat independent ranking under the same EGP budget. On the synthetic test city it does. On real Narges data the fixes mostly add up (best crossing + dock pair: +16 riders), but neighbouring scooter docks compete for the same homes, so at EGP 1–2 M WASL's joint search beats one-at-a-time ranking by 20–24 %; from 5 M up they tie. WASL reports which case you are in.
+   - WASL scores the combined effect of each bundle and compares it with one-at-a-time ranking under the same budget cap. It prices overlapping delineator work once and reports rider overlap separately from infrastructure savings. The Monorail + bus mode estimates the additional role of bus-stop access using a clearly stated demand assumption.
 3. **4D Time-of-Day Shadows & Inclusive Personas:**
-   - Evaluates real moving 3D shadows & street safety across **`8:00 AM` → `1:30 PM` (peak heat) → `7:30 PM` (night safety from social-safety and stray-dog zones)** and three personas (**`Standard`**, **`Elderly / Wheelchair`**, **`Evening Female`**).
+   - Models building shade at **08:00**, **13:30** and **19:30**, supports a live Cairo sun control in 3D, and reports access by persona. The evening lighting effect is an explicit planning assumption. Field validation is part of the proposed pilot.
 4. **Pareto Budget "Knee" & Grounded Cairo Business Model:**
    - Pinpoints optimal spend before diminishing returns, benchmarks **EGP per unlocked daily rider** against new station construction, and pairs every recommended fix with a **Civil Spec, CAPEX, EGP Payback, CO₂ savings, and B2B buyer** (developers/compounds/universities like GUC/GIU, micro-mobility operators like Rabbit/Baddel, and NUCA/transit authorities).
 
@@ -56,7 +56,8 @@ Read these before writing any code:
 - **[`ROADMAP.md`](ROADMAP.md)** — Hour-by-hour sprint schedule & sync gates through submission
 - **[`docs/DATA_CONTRACTS.md`](docs/DATA_CONTRACTS.md)** — Exact file schemas connecting Teammate 1 → Teammate 2 → Teammate 3
 - **[`docs/VISUAL_AND_COLAB_GUIDE.md`](docs/VISUAL_AND_COLAB_GUIDE.md)** — Google Colab metric heightmap / 3D splatting guide + architectural Before/After render prompts
-- **[`docs/SURVEY_AND_VIDEO.md`](docs/SURVEY_AND_VIDEO.md)** — 5-question Cairo commuter survey + 10-minute GIW26 video structure
+- **[`docs/SURVEY_AND_VIDEO.md`](docs/SURVEY_AND_VIDEO.md)** — Six-minute video guide and claim checks
+- **[`docs/VIDEO_SCRIPT_6MIN.md`](docs/VIDEO_SCRIPT_6MIN.md)** — Bilingual voice-over and shot order
 - **[`data/README.md`](data/README.md)** — Data sources, GlobalBuildingAtlas clipping, manual building entry, and licensing
 
 ---
