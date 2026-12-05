@@ -1,0 +1,1704 @@
+{
+  "meta": {
+    "mock": false,
+    "mock_note": "UNVERIFIED hypothetical WASL diagnostic; not Gate 1 acceptance.",
+    "synthetic": false,
+    "generated_at": "2026-12-05T12:39:26+00:00",
+    "search_path": "exhaustive",
+    "n_feasible": 8192,
+    "n_evaluated": 8192,
+    "runtime_s": 1027.8,
+    "headline_budget_egp": 750000,
+    "station_name": "Narges Monorail Station",
+    "lat": 30.025453,
+    "lon": 31.459884,
+    "n_buildings": 7255,
+    "total_commuters": 5928,
+    "calibration_source": "Published TOD & HCM parameters (+-25% sensitivity); every assumed number is listed under assumptions",
+    "scenario_only": true
+  },
+  "assumptions": {
+    "commuter_share": {
+      "value": 0.33,
+      "source": "Contract A: est_commuters = residents x 0.33 (team assumption)"
+    },
+    "speed": {
+      "value": {
+        "standard": 75.0,
+        "wheelchair": 51.67,
+        "scooter": 233.3
+      },
+      "source": "HCM pedestrian design speeds (4.5 km/h standard, 3.1 km/h elderly/wheelchair); 14 km/h e-scooter on LTS 1-2 streets (Mekuria/Mineta LTS framework)"
+    },
+    "levels": {
+      "value": {
+        "captive": {
+          "heat": 3,
+          "sidewalk": 1,
+          "social": 1,
+          "dogs": 3,
+          "crossing": 0
+        },
+        "choice": {
+          "heat": 3,
+          "sidewalk": 1,
+          "social": 1,
+          "dogs": 3,
+          "crossing": "BLOCK"
+        },
+        "wheelchair": {
+          "heat": 5,
+          "sidewalk": 5,
+          "social": 3,
+          "dogs": 5,
+          "crossing": "BLOCK"
+        },
+        "evening_female": {
+          "heat": 3,
+          "sidewalk": 1,
+          "social": 5,
+          "dogs": 5,
+          "crossing": 5
+        },
+        "scooter": {
+          "heat": 1,
+          "sidewalk": 0,
+          "social": 1,
+          "dogs": 5,
+          "crossing": "BLOCK"
+        }
+      },
+      "source": "Team persona table: how much each persona minds heat, sidewalks, social danger, dogs and jaywalking (1/3/5 = low/medium/high, BLOCK = never)"
+    },
+    "unit": {
+      "value": {
+        "heat": 0.2,
+        "sidewalk": 0.1,
+        "social": 0.2,
+        "dogs": 0.1,
+        "crossing": 2.0
+      },
+      "source": "Team walking-cost scheme: weight = level x unit (heat level 3 = +60% unshaded, in line with hot-arid shade literature); crossing unit in minutes"
+    },
+    "heat_on": {
+      "value": {
+        "08:00": 0.0,
+        "13:30": 1.0,
+        "19:30": 0.0
+      },
+      "source": "Team scenario: heat penalty only at 13:30 (Cairo midday sun)"
+    },
+    "night": {
+      "value": {
+        "08:00": 0.5,
+        "13:30": 0.5,
+        "19:30": 1.0
+      },
+      "source": "Team scenario: social and dog fear at half strength by day, full at 19:30"
+    },
+    "phi": {
+      "value": {
+        "continuous": 0.0,
+        "arterial_exposed": 0.5,
+        "fragmented_ramps": 1.0,
+        "stairs_blocked": 1.0
+      },
+      "source": "Team sidewalk scheme: 0 continuous, 0.5 exposed to an arterial, 1 ramps/stairs"
+    },
+    "bands": {
+      "value": [
+        [
+          8,
+          0.0
+        ],
+        [
+          5,
+          0.3333333333333333
+        ],
+        [
+          2,
+          0.6666666666666666
+        ],
+        [
+          0,
+          1.0
+        ]
+      ],
+      "source": "Team safety/dog band scheme: score 8-10 safe (0), 5-7 risk (1/3), 2-4 danger (2/3), 0-1 grave danger (1)"
+    },
+    "score_start": {
+      "value": 10,
+      "source": "Team safety scheme: every street starts at 10 and loses each zone's deduction"
+    },
+    "penalty_cap": {
+      "value": 2.5,
+      "source": "Team assumption: a street never feels worse than 3.5x its walking time"
+    },
+    "wait": {
+      "value": {
+        "signalized": 0.4,
+        "jaywalk_gap": 1.5,
+        "scooter_unlock": 1.5
+      },
+      "source": "Team assumptions: 0.4 min average HAWK signal wait, 1.5 min waiting for a gap in 80 km/h traffic, 1.5 min to unlock a scooter"
+    },
+    "sidewalk_block": {
+      "value": {
+        "wheelchair": [
+          "fragmented_ramps",
+          "stairs_blocked"
+        ]
+      },
+      "source": "Team rule: wheelchairs can't use garage ramps or stairs"
+    },
+    "grave_social_block": {
+      "value": [
+        [
+          "evening_female",
+          "19:30"
+        ]
+      ],
+      "source": "Team rule: a woman walking at 19:30 avoids grave social danger"
+    },
+    "scooter_personas": {
+      "value": [
+        "captive",
+        "choice"
+      ],
+      "source": "Team rule: only captive and choice riders may scoot"
+    },
+    "shade_fix_sigma": {
+      "value": 0.9,
+      "source": "Team assumption: a shade fix leaves an edge at least 90% shaded at 13:30"
+    },
+    "shadow_date": {
+      "value": "2026-07-15",
+      "source": "Team scenario: building shadows on a hot July day (Cairo local time, UTC+3), sun position from pvlib"
+    },
+    "max_shadow_m": {
+      "value": 300.0,
+      "source": "Team assumption: shadows are capped at 300 m when the sun is low"
+    },
+    "shade_halfwidth_m": {
+      "value": {
+        "trunk": 15.0,
+        "primary": 15.0,
+        "secondary": 12.0,
+        "tertiary": 8.0,
+        "residential": 5.0,
+        "service": 5.0,
+        "footway": 2.0,
+        "path": 2.0,
+        "default": 5.0
+      },
+      "source": "Team assumption: the half-width of the walking strip shaded along each street type (sidewalks on both sides of the carriageway)"
+    },
+    "detour_factor": {
+      "value": 1.2,
+      "source": "Team assumption: door-to-street walks are 1.2x the straight line"
+    },
+    "share.wheelchair": {
+      "value": 0.1,
+      "source": "Team TOD parameter table, assumption (wheelchair users and elderly)"
+    },
+    "share.captive": {
+      "value": 0.4,
+      "source": "Team TOD parameter table, assumption (no car); the rest are choice riders"
+    },
+    "share.evening_female": {
+      "value": 0.23,
+      "source": "CAPMAS: women's share of Egypt's workforce (0.23)"
+    },
+    "logit.p_max": {
+      "value": 0.5,
+      "source": "Team assumption: at most half of commuters ride however short the walk"
+    },
+    "logit.beta": {
+      "value": 0.3,
+      "source": "Team assumption: S-curve steepness per perceived minute"
+    },
+    "logit.t0": {
+      "value": 11.8,
+      "source": "TOD rapid-transit catchment threshold 11.5-12.0 generalized min (Calthorpe / ITDP TOD Standard)"
+    },
+    "time_weight": {
+      "value": {
+        "08:00": 0.5,
+        "13:30": 0.2,
+        "19:30": 0.3
+      },
+      "source": "Team scenario: share of daily trips at 08:00 / 13:30 / 19:30"
+    },
+    "access_minutes": {
+      "value": 15.0,
+      "source": "Reporting definition: the 15-minute access threshold"
+    },
+    "knee_fraction": {
+      "value": 0.25,
+      "source": "Reporting definition: the budget curve's knee is the last tier before an extra 100k EGP buys under 25% of the steepest step's riders"
+    },
+    "gamma_eq": {
+      "value": 1.0,
+      "source": "ASSUMED objective weight on wheelchair + evening_female riders (see gamma_sensitivity)"
+    },
+    "gamma_safe": {
+      "value": 0.5,
+      "source": "ASSUMED objective weight on jaywalk exposure removed (see gamma_sensitivity)"
+    },
+    "min_crossing_spacing_m": {
+      "value": 200.0,
+      "source": "Team engineering rule: no two new crossings within 200 m"
+    },
+    "cost_spread": {
+      "value": 0.25,
+      "source": "Robustness: each cost_egp drawn from x U(0.75, 1.25)"
+    },
+    "metric_spread": {
+      "value": 0.25,
+      "source": "Metrics ranges: fare, car shift share, car trip km, gCO2/km and each selected fix's cost_egp drawn from x U(0.75, 1.25)"
+    },
+    "metrics.fare_egp_per_trip": {
+      "value": 10.0,
+      "source": "Half the cheapest EGP 20 monorail ticket: subscriptions are 50% off (Ministry of Transport, 2026)"
+    },
+    "metrics.fare_egp_per_trip_upper": {
+      "value": 20.0,
+      "source": "Full single monorail ticket, reported as an upper case"
+    },
+    "metrics.trips_per_rider_per_day": {
+      "value": 2.0,
+      "source": "Team assumption: there and back"
+    },
+    "metrics.working_days_per_month": {
+      "value": 22.0,
+      "source": "Team assumption"
+    },
+    "metrics.working_days_per_year": {
+      "value": 260.0,
+      "source": "Team assumption"
+    },
+    "metrics.car_shift_share": {
+      "value": 0.55,
+      "source": "Team TOD parameter table, assumption (conservative New Cairo car/ride-hailing shift)"
+    },
+    "metrics.car_trip_km_one_way": {
+      "value": 20.0,
+      "source": "Conservative; the crowdsourced Numbeo Cairo car commute average is 29.7 km"
+    },
+    "metrics.car_gco2_per_km": {
+      "value": 170.0,
+      "source": "EU JRC in-use fleet estimate (166 petrol / 170 diesel)"
+    },
+    "monorail_marginal_gco2": {
+      "value": 0.0,
+      "source": "ASSUMED 0: the trains run on the same timetable either way"
+    },
+    "known_limitations": {
+      "value": [
+        "Cost robustness only re-picks among bundles that fit the top budget at base prices (the ones the search scored): a bundle that would only fit once costs fall is never considered.",
+        "Demand robustness re-scores a shortlist (the top 20 bundles per tier) in each draw, not every feasible bundle.",
+        "Behavioral parameters (S-curve, persona shares and sensitivities, time weights) come from the literature and team assumptions; they are not calibrated to observed Narges ridership.",
+        "Only buildings cast shade: street trees and the monorail viaduct are not modeled. This errs toward more heat, so today's walks look worse than they are; where trees or the viaduct already shade a street, a shade fix is worth less than the model says."
+      ],
+      "source": "Model scope: what the robustness checks and the parameters don't cover"
+    }
+  },
+  "candidates": [
+    {
+      "id": "DD-SH-01",
+      "category": "shade",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SH-01 demand-weighted segment",
+      "lat": 30.0252082015597,
+      "lon": 31.458804099942256,
+      "coords_wgs84": [
+        [
+          31.4581637,
+          30.0252105
+        ],
+        [
+          31.4594445,
+          30.025205899999985
+        ]
+      ],
+      "cost_egp": 130000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SH-02",
+      "category": "shade",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SH-02 demand-weighted segment",
+      "lat": 30.021880450926517,
+      "lon": 31.456905897645406,
+      "coords_wgs84": [
+        [
+          31.456394500000002,
+          30.021421299999997
+        ],
+        [
+          31.4574173,
+          30.022339600000002
+        ]
+      ],
+      "cost_egp": 150000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SH-03",
+      "category": "shade",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SH-03 demand-weighted segment",
+      "lat": 30.02467860000533,
+      "lon": 31.459608600019145,
+      "coords_wgs84": [
+        [
+          31.4596077,
+          30.024946299999986
+        ],
+        [
+          31.4596095,
+          30.024410899999996
+        ]
+      ],
+      "cost_egp": 60000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SH-04",
+      "category": "shade",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SH-04 demand-weighted segment",
+      "lat": 30.023400750391986,
+      "lon": 31.458303548841773,
+      "coords_wgs84": [
+        [
+          31.4586376,
+          30.0237486
+        ],
+        [
+          31.4579695,
+          30.023052900000003
+        ]
+      ],
+      "cost_egp": 110000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SH-05",
+      "category": "shade",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SH-05 demand-weighted segment",
+      "lat": 30.023671750413488,
+      "lon": 31.45927009998027,
+      "coords_wgs84": [
+        [
+          31.4589403,
+          30.0236716
+        ],
+        [
+          31.4595999,
+          30.0236719
+        ]
+      ],
+      "cost_egp": 70000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SH-06",
+      "category": "shade",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SH-06 demand-weighted segment",
+      "lat": 30.018115200131344,
+      "lon": 31.455271100750075,
+      "coords_wgs84": [
+        [
+          31.4551161,
+          30.018569
+        ],
+        [
+          31.4554261,
+          30.0176614
+        ]
+      ],
+      "cost_egp": 110000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SI-01",
+      "category": "sidewalk",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SI-01 demand-weighted segment",
+      "lat": 30.0252082015597,
+      "lon": 31.458804099942256,
+      "coords_wgs84": [
+        [
+          31.4581637,
+          30.0252105
+        ],
+        [
+          31.4594445,
+          30.025205899999985
+        ]
+      ],
+      "cost_egp": 80000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SI-02",
+      "category": "sidewalk",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SI-02 demand-weighted segment",
+      "lat": 30.021880450926517,
+      "lon": 31.456905897645406,
+      "coords_wgs84": [
+        [
+          31.456394500000002,
+          30.021421299999997
+        ],
+        [
+          31.4574173,
+          30.022339600000002
+        ]
+      ],
+      "cost_egp": 90000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SI-03",
+      "category": "sidewalk",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SI-03 demand-weighted segment",
+      "lat": 30.02467860000533,
+      "lon": 31.459608600019145,
+      "coords_wgs84": [
+        [
+          31.4596077,
+          30.024946299999986
+        ],
+        [
+          31.4596095,
+          30.024410899999996
+        ]
+      ],
+      "cost_egp": 40000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SI-04",
+      "category": "sidewalk",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SI-04 demand-weighted segment",
+      "lat": 30.023400750391986,
+      "lon": 31.458303548841773,
+      "coords_wgs84": [
+        [
+          31.4586376,
+          30.0237486
+        ],
+        [
+          31.4579695,
+          30.023052900000003
+        ]
+      ],
+      "cost_egp": 70000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SI-05",
+      "category": "sidewalk",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SI-05 demand-weighted segment",
+      "lat": 30.023671750413488,
+      "lon": 31.45927009998027,
+      "coords_wgs84": [
+        [
+          31.4589403,
+          30.0236716
+        ],
+        [
+          31.4595999,
+          30.0236719
+        ]
+      ],
+      "cost_egp": 40000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "DD-SI-06",
+      "category": "sidewalk",
+      "subtype": "demand_targeted_hypothetical",
+      "title": "DD-SI-06 demand-weighted segment",
+      "lat": 30.018115200131344,
+      "lon": 31.455271100750075,
+      "coords_wgs84": [
+        [
+          31.4551161,
+          30.018569
+        ],
+        [
+          31.4554261,
+          30.0176614
+        ]
+      ],
+      "cost_egp": 70000,
+      "audit_pass": true,
+      "audit_evidence": "SCENARIO ONLY: route-demand screening, no physical audit or quotation; original verified inventory unchanged.",
+      "civil_spec": "Concept only; verify right of way and physical feasibility",
+      "target_funder": "Unassigned",
+      "scenario_only": true
+    },
+    {
+      "id": "X-review-12",
+      "category": "crossing",
+      "lat": 30.025339180336193,
+      "lon": 31.456684689098793,
+      "audit_pass": true,
+      "audit_evidence": "HYPOTHETICAL TEST ONLY: original audit_pass=false; enabled solely to test engine sensitivity; not verified or approved.",
+      "review_transect_wgs84": [
+        [
+          31.456869227061137,
+          30.024917623879137
+        ],
+        [
+          31.456500149503015,
+          30.02576073645314
+        ]
+      ],
+      "screening_status": "shortlist",
+      "title": "X-review-12 — crossing review",
+      "subtype": "hypothetical_crossing",
+      "cost_egp": 280000,
+      "civil_spec": "Concept only; no engineering approval",
+      "target_funder": "Unassigned",
+      "coords_wgs84": [
+        [
+          31.456869227061137,
+          30.024917623879137
+        ],
+        [
+          31.456500149503015,
+          30.02576073645314
+        ]
+      ],
+      "geometry_status": "review_only",
+      "scenario_only": true
+    }
+  ],
+  "snap_failures": [],
+  "data_gaps": [
+    "no building has a compound_id: walled compounds can't be modeled"
+  ],
+  "shadows": {
+    "computed": true,
+    "date": "2026-07-15",
+    "timezone": "Africa/Cairo",
+    "times": {
+      "08:00": {
+        "elevation_deg": 23.1,
+        "azimuth_deg": 77.6,
+        "mean_street_sigma": 0.105
+      },
+      "13:30": {
+        "elevation_deg": 79.1,
+        "azimuth_deg": 219.9,
+        "mean_street_sigma": 0.04
+      },
+      "19:30": {
+        "elevation_deg": 4.7,
+        "azimuth_deg": 292.2,
+        "mean_street_sigma": 0.606
+      }
+    }
+  },
+  "corridor_ranking": [
+    {
+      "id": "X-review-12",
+      "audit_pass": true,
+      "cost_egp": 280000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "headline bundle has no crossing to swap"
+    }
+  ],
+  "baseline": {
+    "riders": 153.0,
+    "access_15m_pct": {
+      "std_08": 9.8,
+      "std_13": 2.3,
+      "fem_19": 9.8,
+      "whl_13": 0.2
+    },
+    "jaywalk_exposure": 0.0,
+    "jaywalks_per_trip": 0.0
+  },
+  "budgets": [
+    {
+      "budget_egp": 150000,
+      "wasl_selected": [
+        "DD-SI-01",
+        "DD-SI-03"
+      ],
+      "wasl_cost_egp": 120000,
+      "wasl_unlocked_riders": 6.9,
+      "wasl_unlocked_by_persona": {
+        "captive": 2.5,
+        "choice": 3.8,
+        "wheelchair": 0.0,
+        "evening_female": 0.5
+      },
+      "wasl_scooter_riders": 0.0,
+      "wasl_objective": {
+        "unlocked": 6.9,
+        "equity": 0.5,
+        "safety": 0.0,
+        "J": 7.4
+      },
+      "naive_selected": [
+        "DD-SI-01",
+        "DD-SI-03"
+      ],
+      "naive_cost_egp": 120000,
+      "naive_unlocked_riders": 6.9,
+      "naive_unlocked_by_persona": {
+        "captive": 2.5,
+        "choice": 3.8,
+        "wheelchair": 0.0,
+        "evening_female": 0.5
+      },
+      "naive_objective": {
+        "unlocked": 6.9,
+        "equity": 0.5,
+        "safety": 0.0,
+        "J": 7.4
+      },
+      "synergy_bonus_riders": 0.0,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.0,
+      "access_15m_pct": {
+        "std_08": 10.5,
+        "std_13": 2.5,
+        "fem_19": 10.5,
+        "whl_13": 0.2
+      },
+      "cars_removed_day": 2.1,
+      "co2_tons_year": 3.7,
+      "payback_months": 39.6,
+      "payback_months_upper": 19.8,
+      "egp_per_rider": 17412,
+      "wasl_metrics": {
+        "cars_removed_day": 2.1,
+        "car_trips_avoided_day": 4.2,
+        "co2_tons_year": 3.7,
+        "monthly_fare_revenue_egp": 3032,
+        "payback_months": 39.6,
+        "payback_months_upper": 19.8,
+        "egp_per_rider": 17412
+      },
+      "naive_metrics": {
+        "cars_removed_day": 2.1,
+        "car_trips_avoided_day": 4.2,
+        "co2_tons_year": 3.7,
+        "monthly_fare_revenue_egp": 3032,
+        "payback_months": 39.6,
+        "payback_months_upper": 19.8,
+        "egp_per_rider": 17412
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 1.6,
+            "p95": 2.6
+          },
+          "co2_tons_year": {
+            "p5": 2.3,
+            "p95": 5.3
+          },
+          "payback_months": {
+            "p5": 29.6,
+            "p95": 53.0
+          },
+          "egp_per_rider": {
+            "p5": 14329,
+            "p95": 20463
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 1.6,
+            "p95": 2.6
+          },
+          "co2_tons_year": {
+            "p5": 2.3,
+            "p95": 5.3
+          },
+          "payback_months": {
+            "p5": 29.6,
+            "p95": 53.0
+          },
+          "egp_per_rider": {
+            "p5": 14329,
+            "p95": 20463
+          }
+        }
+      },
+      "connector_routes_geojson": []
+    },
+    {
+      "budget_egp": 300000,
+      "wasl_selected": [
+        "DD-SH-01",
+        "DD-SI-01",
+        "DD-SI-03",
+        "DD-SI-05"
+      ],
+      "wasl_cost_egp": 290000,
+      "wasl_unlocked_riders": 11.2,
+      "wasl_unlocked_by_persona": {
+        "captive": 4.2,
+        "choice": 6.4,
+        "wheelchair": 0.0,
+        "evening_female": 0.6
+      },
+      "wasl_scooter_riders": 0.0,
+      "wasl_objective": {
+        "unlocked": 11.2,
+        "equity": 0.6,
+        "safety": 0.0,
+        "J": 11.8
+      },
+      "naive_selected": [
+        "DD-SH-01",
+        "DD-SI-01",
+        "DD-SI-03",
+        "DD-SI-05"
+      ],
+      "naive_cost_egp": 290000,
+      "naive_unlocked_riders": 11.2,
+      "naive_unlocked_by_persona": {
+        "captive": 4.2,
+        "choice": 6.4,
+        "wheelchair": 0.0,
+        "evening_female": 0.6
+      },
+      "naive_objective": {
+        "unlocked": 11.2,
+        "equity": 0.6,
+        "safety": 0.0,
+        "J": 11.8
+      },
+      "synergy_bonus_riders": 0.3,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.0,
+      "access_15m_pct": {
+        "std_08": 10.5,
+        "std_13": 3.5,
+        "fem_19": 10.5,
+        "whl_13": 0.2
+      },
+      "cars_removed_day": 3.5,
+      "co2_tons_year": 6.2,
+      "payback_months": 58.9,
+      "payback_months_upper": 29.5,
+      "egp_per_rider": 25921,
+      "wasl_metrics": {
+        "cars_removed_day": 3.5,
+        "car_trips_avoided_day": 7.0,
+        "co2_tons_year": 6.2,
+        "monthly_fare_revenue_egp": 4923,
+        "payback_months": 58.9,
+        "payback_months_upper": 29.5,
+        "egp_per_rider": 25921
+      },
+      "naive_metrics": {
+        "cars_removed_day": 3.5,
+        "car_trips_avoided_day": 7.0,
+        "co2_tons_year": 6.2,
+        "monthly_fare_revenue_egp": 4923,
+        "payback_months": 58.9,
+        "payback_months_upper": 29.5,
+        "egp_per_rider": 25921
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 2.7,
+            "p95": 4.3
+          },
+          "co2_tons_year": {
+            "p5": 3.9,
+            "p95": 8.9
+          },
+          "payback_months": {
+            "p5": 45.5,
+            "p95": 77.2
+          },
+          "egp_per_rider": {
+            "p5": 22394,
+            "p95": 29536
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 2.7,
+            "p95": 4.3
+          },
+          "co2_tons_year": {
+            "p5": 3.9,
+            "p95": 8.9
+          },
+          "payback_months": {
+            "p5": 45.5,
+            "p95": 77.2
+          },
+          "egp_per_rider": {
+            "p5": 22394,
+            "p95": 29536
+          }
+        }
+      },
+      "connector_routes_geojson": []
+    },
+    {
+      "budget_egp": 500000,
+      "wasl_selected": [
+        "DD-SH-01",
+        "DD-SH-03",
+        "DD-SH-05",
+        "DD-SI-01",
+        "DD-SI-03",
+        "DD-SI-04",
+        "DD-SI-05"
+      ],
+      "wasl_cost_egp": 490000,
+      "wasl_unlocked_riders": 12.8,
+      "wasl_unlocked_by_persona": {
+        "captive": 4.9,
+        "choice": 7.3,
+        "wheelchair": 0.0,
+        "evening_female": 0.6
+      },
+      "wasl_scooter_riders": 0.0,
+      "wasl_objective": {
+        "unlocked": 12.8,
+        "equity": 0.6,
+        "safety": 0.0,
+        "J": 13.4
+      },
+      "naive_selected": [
+        "DD-SH-01",
+        "DD-SH-03",
+        "DD-SH-05",
+        "DD-SI-01",
+        "DD-SI-03",
+        "DD-SI-04",
+        "DD-SI-05"
+      ],
+      "naive_cost_egp": 490000,
+      "naive_unlocked_riders": 12.8,
+      "naive_unlocked_by_persona": {
+        "captive": 4.9,
+        "choice": 7.3,
+        "wheelchair": 0.0,
+        "evening_female": 0.6
+      },
+      "naive_objective": {
+        "unlocked": 12.8,
+        "equity": 0.6,
+        "safety": 0.0,
+        "J": 13.4
+      },
+      "synergy_bonus_riders": 0.8,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.0,
+      "access_15m_pct": {
+        "std_08": 10.5,
+        "std_13": 3.9,
+        "fem_19": 10.5,
+        "whl_13": 0.2
+      },
+      "cars_removed_day": 4.0,
+      "co2_tons_year": 7.1,
+      "payback_months": 87.2,
+      "payback_months_upper": 43.6,
+      "egp_per_rider": 38375,
+      "wasl_metrics": {
+        "cars_removed_day": 4.0,
+        "car_trips_avoided_day": 8.0,
+        "co2_tons_year": 7.1,
+        "monthly_fare_revenue_egp": 5618,
+        "payback_months": 87.2,
+        "payback_months_upper": 43.6,
+        "egp_per_rider": 38375
+      },
+      "naive_metrics": {
+        "cars_removed_day": 4.0,
+        "car_trips_avoided_day": 8.0,
+        "co2_tons_year": 7.1,
+        "monthly_fare_revenue_egp": 5618,
+        "payback_months": 87.2,
+        "payback_months_upper": 43.6,
+        "egp_per_rider": 38375
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 3.1,
+            "p95": 4.9
+          },
+          "co2_tons_year": {
+            "p5": 4.4,
+            "p95": 10.2
+          },
+          "payback_months": {
+            "p5": 69.4,
+            "p95": 112.4
+          },
+          "egp_per_rider": {
+            "p5": 34697,
+            "p95": 42303
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 3.1,
+            "p95": 4.9
+          },
+          "co2_tons_year": {
+            "p5": 4.4,
+            "p95": 10.2
+          },
+          "payback_months": {
+            "p5": 69.4,
+            "p95": 112.4
+          },
+          "egp_per_rider": {
+            "p5": 34697,
+            "p95": 42303
+          }
+        }
+      },
+      "connector_routes_geojson": []
+    },
+    {
+      "budget_egp": 750000,
+      "wasl_selected": [
+        "DD-SH-01",
+        "DD-SH-03",
+        "DD-SH-04",
+        "DD-SH-05",
+        "DD-SI-01",
+        "DD-SI-02",
+        "DD-SI-03",
+        "DD-SI-04",
+        "DD-SI-05"
+      ],
+      "wasl_cost_egp": 690000,
+      "wasl_unlocked_riders": 13.5,
+      "wasl_unlocked_by_persona": {
+        "captive": 5.2,
+        "choice": 7.7,
+        "wheelchair": 0.0,
+        "evening_female": 0.7
+      },
+      "wasl_scooter_riders": 0.0,
+      "wasl_objective": {
+        "unlocked": 13.5,
+        "equity": 0.7,
+        "safety": 0.0,
+        "J": 14.2
+      },
+      "naive_selected": [
+        "DD-SH-01",
+        "DD-SH-03",
+        "DD-SH-04",
+        "DD-SH-05",
+        "DD-SI-01",
+        "DD-SI-02",
+        "DD-SI-03",
+        "DD-SI-04",
+        "DD-SI-05"
+      ],
+      "naive_cost_egp": 690000,
+      "naive_unlocked_riders": 13.5,
+      "naive_unlocked_by_persona": {
+        "captive": 5.2,
+        "choice": 7.7,
+        "wheelchair": 0.0,
+        "evening_female": 0.7
+      },
+      "naive_objective": {
+        "unlocked": 13.5,
+        "equity": 0.7,
+        "safety": 0.0,
+        "J": 14.2
+      },
+      "synergy_bonus_riders": 1.0,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.0,
+      "access_15m_pct": {
+        "std_08": 10.6,
+        "std_13": 4.1,
+        "fem_19": 10.6,
+        "whl_13": 0.2
+      },
+      "cars_removed_day": 4.3,
+      "co2_tons_year": 7.5,
+      "payback_months": 115.8,
+      "payback_months_upper": 57.9,
+      "egp_per_rider": 50938,
+      "wasl_metrics": {
+        "cars_removed_day": 4.3,
+        "car_trips_avoided_day": 8.5,
+        "co2_tons_year": 7.5,
+        "monthly_fare_revenue_egp": 5960,
+        "payback_months": 115.8,
+        "payback_months_upper": 57.9,
+        "egp_per_rider": 50938
+      },
+      "naive_metrics": {
+        "cars_removed_day": 4.3,
+        "car_trips_avoided_day": 8.5,
+        "co2_tons_year": 7.5,
+        "monthly_fare_revenue_egp": 5960,
+        "payback_months": 115.8,
+        "payback_months_upper": 57.9,
+        "egp_per_rider": 50938
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 3.3,
+            "p95": 5.2
+          },
+          "co2_tons_year": {
+            "p5": 4.7,
+            "p95": 10.8
+          },
+          "payback_months": {
+            "p5": 92.8,
+            "p95": 149.4
+          },
+          "egp_per_rider": {
+            "p5": 46758,
+            "p95": 55408
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 3.3,
+            "p95": 5.2
+          },
+          "co2_tons_year": {
+            "p5": 4.7,
+            "p95": 10.8
+          },
+          "payback_months": {
+            "p5": 92.8,
+            "p95": 149.4
+          },
+          "egp_per_rider": {
+            "p5": 46758,
+            "p95": 55408
+          }
+        }
+      },
+      "connector_routes_geojson": []
+    },
+    {
+      "budget_egp": 1000000,
+      "wasl_selected": [
+        "DD-SH-01",
+        "DD-SH-02",
+        "DD-SH-03",
+        "DD-SH-04",
+        "DD-SH-05",
+        "DD-SI-01",
+        "DD-SI-02",
+        "DD-SI-03",
+        "DD-SI-04",
+        "DD-SI-05",
+        "DD-SI-06"
+      ],
+      "wasl_cost_egp": 910000,
+      "wasl_unlocked_riders": 13.8,
+      "wasl_unlocked_by_persona": {
+        "captive": 5.2,
+        "choice": 7.9,
+        "wheelchair": 0.0,
+        "evening_female": 0.7
+      },
+      "wasl_scooter_riders": 0.0,
+      "wasl_objective": {
+        "unlocked": 13.8,
+        "equity": 0.7,
+        "safety": 0.0,
+        "J": 14.4
+      },
+      "naive_selected": [
+        "DD-SH-01",
+        "DD-SH-02",
+        "DD-SH-03",
+        "DD-SH-04",
+        "DD-SH-05",
+        "DD-SI-01",
+        "DD-SI-02",
+        "DD-SI-03",
+        "DD-SI-04",
+        "DD-SI-05",
+        "DD-SI-06"
+      ],
+      "naive_cost_egp": 910000,
+      "naive_unlocked_riders": 13.8,
+      "naive_unlocked_by_persona": {
+        "captive": 5.2,
+        "choice": 7.9,
+        "wheelchair": 0.0,
+        "evening_female": 0.7
+      },
+      "naive_objective": {
+        "unlocked": 13.8,
+        "equity": 0.7,
+        "safety": 0.0,
+        "J": 14.4
+      },
+      "synergy_bonus_riders": 1.2,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.0,
+      "access_15m_pct": {
+        "std_08": 10.6,
+        "std_13": 4.1,
+        "fem_19": 10.6,
+        "whl_13": 0.2
+      },
+      "cars_removed_day": 4.3,
+      "co2_tons_year": 7.6,
+      "payback_months": 150.4,
+      "payback_months_upper": 75.2,
+      "egp_per_rider": 66167,
+      "wasl_metrics": {
+        "cars_removed_day": 4.3,
+        "car_trips_avoided_day": 8.6,
+        "co2_tons_year": 7.6,
+        "monthly_fare_revenue_egp": 6051,
+        "payback_months": 150.4,
+        "payback_months_upper": 75.2,
+        "egp_per_rider": 66167
+      },
+      "naive_metrics": {
+        "cars_removed_day": 4.3,
+        "car_trips_avoided_day": 8.6,
+        "co2_tons_year": 7.6,
+        "monthly_fare_revenue_egp": 6051,
+        "payback_months": 150.4,
+        "payback_months_upper": 75.2,
+        "egp_per_rider": 66167
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 3.3,
+            "p95": 5.3
+          },
+          "co2_tons_year": {
+            "p5": 4.8,
+            "p95": 11.0
+          },
+          "payback_months": {
+            "p5": 120.7,
+            "p95": 193.2
+          },
+          "egp_per_rider": {
+            "p5": 60917,
+            "p95": 71530
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 3.3,
+            "p95": 5.3
+          },
+          "co2_tons_year": {
+            "p5": 4.8,
+            "p95": 11.0
+          },
+          "payback_months": {
+            "p5": 120.7,
+            "p95": 193.2
+          },
+          "egp_per_rider": {
+            "p5": 60917,
+            "p95": 71530
+          }
+        }
+      },
+      "connector_routes_geojson": []
+    },
+    {
+      "budget_egp": 1500000,
+      "wasl_selected": [
+        "DD-SH-01",
+        "DD-SH-02",
+        "DD-SH-03",
+        "DD-SH-04",
+        "DD-SH-05",
+        "DD-SH-06",
+        "DD-SI-01",
+        "DD-SI-02",
+        "DD-SI-03",
+        "DD-SI-04",
+        "DD-SI-05",
+        "DD-SI-06",
+        "X-review-12"
+      ],
+      "wasl_cost_egp": 1300000,
+      "wasl_unlocked_riders": 13.8,
+      "wasl_unlocked_by_persona": {
+        "captive": 5.2,
+        "choice": 7.9,
+        "wheelchair": 0.0,
+        "evening_female": 0.7
+      },
+      "wasl_scooter_riders": 0.0,
+      "wasl_objective": {
+        "unlocked": 13.8,
+        "equity": 0.7,
+        "safety": 0.0,
+        "J": 14.4
+      },
+      "naive_selected": [
+        "DD-SH-01",
+        "DD-SH-02",
+        "DD-SH-03",
+        "DD-SH-04",
+        "DD-SH-05",
+        "DD-SH-06",
+        "DD-SI-01",
+        "DD-SI-02",
+        "DD-SI-03",
+        "DD-SI-04",
+        "DD-SI-05",
+        "DD-SI-06",
+        "X-review-12"
+      ],
+      "naive_cost_egp": 1300000,
+      "naive_unlocked_riders": 13.8,
+      "naive_unlocked_by_persona": {
+        "captive": 5.2,
+        "choice": 7.9,
+        "wheelchair": 0.0,
+        "evening_female": 0.7
+      },
+      "naive_objective": {
+        "unlocked": 13.8,
+        "equity": 0.7,
+        "safety": 0.0,
+        "J": 14.4
+      },
+      "synergy_bonus_riders": 1.2,
+      "vs_naive_pct": 0.0,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.0,
+      "access_15m_pct": {
+        "std_08": 10.6,
+        "std_13": 4.1,
+        "fem_19": 10.6,
+        "whl_13": 0.2
+      },
+      "cars_removed_day": 4.3,
+      "co2_tons_year": 7.6,
+      "payback_months": 214.6,
+      "payback_months_upper": 107.3,
+      "egp_per_rider": 94413,
+      "wasl_metrics": {
+        "cars_removed_day": 4.3,
+        "car_trips_avoided_day": 8.6,
+        "co2_tons_year": 7.6,
+        "monthly_fare_revenue_egp": 6058,
+        "payback_months": 214.6,
+        "payback_months_upper": 107.3,
+        "egp_per_rider": 94413
+      },
+      "naive_metrics": {
+        "cars_removed_day": 4.3,
+        "car_trips_avoided_day": 8.6,
+        "co2_tons_year": 7.6,
+        "monthly_fare_revenue_egp": 6058,
+        "payback_months": 214.6,
+        "payback_months_upper": 107.3,
+        "egp_per_rider": 94413
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 3.3,
+            "p95": 5.3
+          },
+          "co2_tons_year": {
+            "p5": 4.8,
+            "p95": 11.0
+          },
+          "payback_months": {
+            "p5": 172.6,
+            "p95": 275.4
+          },
+          "egp_per_rider": {
+            "p5": 86837,
+            "p95": 101256
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 3.3,
+            "p95": 5.3
+          },
+          "co2_tons_year": {
+            "p5": 4.8,
+            "p95": 11.0
+          },
+          "payback_months": {
+            "p5": 172.6,
+            "p95": 275.4
+          },
+          "egp_per_rider": {
+            "p5": 86837,
+            "p95": 101256
+          }
+        }
+      },
+      "connector_routes_geojson": []
+    }
+  ],
+  "pareto_knee": {
+    "budget_egp": 500000,
+    "marginal_before": 0.8,
+    "marginal_after": 0.3
+  },
+  "synergy_trio": {
+    "ids": [
+      "DD-SH-01",
+      "DD-SH-03",
+      "DD-SI-01"
+    ],
+    "subsets": {
+      "none": 0.0,
+      "DD-SI-01": 5.3,
+      "DD-SH-03": 0.6,
+      "DD-SH-03+DD-SI-01": 5.9,
+      "DD-SH-01": 3.7,
+      "DD-SH-01+DD-SI-01": 9.2,
+      "DD-SH-01+DD-SH-03": 4.5,
+      "DD-SH-01+DD-SH-03+DD-SI-01": 10.1
+    },
+    "sum_of_standalones": 9.6,
+    "joint": 10.1,
+    "synergy": 0.5
+  },
+  "robustness": {
+    "perturbation": "demand: every Params magnitude +-25%, re-routed, costs fixed; cost: each cost_egp x U(0.75, 1.25), demand fixed",
+    "n_draws": 50,
+    "core_retention_pct": 100.0,
+    "demand_retention": {
+      "perturbation": "every Params magnitude +-25%, costs fixed (re-routed)",
+      "n_draws": 50,
+      "seed": 0,
+      "shortlist_size": 108,
+      "tiers": {
+        "150000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 100.0
+        },
+        "300000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 100.0
+        },
+        "500000": {
+          "exact_retention_pct": 64.0,
+          "mean_jaccard": 0.865,
+          "wasl_ge_naive_pct": 100.0
+        },
+        "750000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 100.0
+        },
+        "1000000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 100.0
+        },
+        "1500000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 100.0
+        }
+      }
+    },
+    "cost_retention": {
+      "perturbation": "each cost_egp x U(0.75, 1.25), demand fixed (no routing)",
+      "n_draws": 1000,
+      "seed": 0,
+      "pool_size": 8192,
+      "tiers": {
+        "150000": {
+          "exact_retention_pct": 74.0,
+          "mean_jaccard": 0.913
+        },
+        "300000": {
+          "exact_retention_pct": 26.7,
+          "mean_jaccard": 0.765
+        },
+        "500000": {
+          "exact_retention_pct": 26.0,
+          "mean_jaccard": 0.805
+        },
+        "750000": {
+          "exact_retention_pct": 56.7,
+          "mean_jaccard": 0.955
+        },
+        "1000000": {
+          "exact_retention_pct": 65.6,
+          "mean_jaccard": 0.971
+        },
+        "1500000": {
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0
+        }
+      }
+    },
+    "metric_ranges": {
+      "n_draws": 1000,
+      "percentiles": [
+        5,
+        95
+      ],
+      "drawn": [
+        "fare_egp_per_trip",
+        "car_shift_share",
+        "car_trip_km_one_way",
+        "car_gco2_per_km",
+        "cost_egp"
+      ],
+      "perturbation": "fare, car shift share, car trip km, gCO2/km and each selected fix's cost_egp, each x U(0.75, 1.25) on its own; a bundle's cost is its fixes' drawn costs summed; riders fixed, no routing"
+    }
+  },
+  "gamma_sensitivity": {
+    "zero": {
+      "gamma_eq": 0.0,
+      "gamma_safe": 0.0,
+      "tiers": {
+        "150000": {
+          "winner": [
+            "DD-SI-01",
+            "DD-SI-03"
+          ],
+          "changed": false
+        },
+        "300000": {
+          "winner": [
+            "DD-SH-01",
+            "DD-SI-01",
+            "DD-SI-03",
+            "DD-SI-05"
+          ],
+          "changed": false
+        },
+        "500000": {
+          "winner": [
+            "DD-SH-01",
+            "DD-SH-03",
+            "DD-SH-05",
+            "DD-SI-01",
+            "DD-SI-03",
+            "DD-SI-04",
+            "DD-SI-05"
+          ],
+          "changed": false
+        },
+        "750000": {
+          "winner": [
+            "DD-SH-01",
+            "DD-SH-03",
+            "DD-SH-04",
+            "DD-SH-05",
+            "DD-SI-01",
+            "DD-SI-02",
+            "DD-SI-03",
+            "DD-SI-04",
+            "DD-SI-05"
+          ],
+          "changed": false
+        },
+        "1000000": {
+          "winner": [
+            "DD-SH-01",
+            "DD-SH-02",
+            "DD-SH-03",
+            "DD-SH-04",
+            "DD-SH-05",
+            "DD-SI-01",
+            "DD-SI-02",
+            "DD-SI-03",
+            "DD-SI-04",
+            "DD-SI-05",
+            "DD-SI-06"
+          ],
+          "changed": false
+        },
+        "1500000": {
+          "winner": [
+            "DD-SH-01",
+            "DD-SH-02",
+            "DD-SH-03",
+            "DD-SH-04",
+            "DD-SH-05",
+            "DD-SH-06",
+            "DD-SI-01",
+            "DD-SI-02",
+            "DD-SI-03",
+            "DD-SI-04",
+            "DD-SI-05",
+            "DD-SI-06",
+            "X-review-12"
+          ],
+          "changed": false
+        }
+      }
+    },
+    "double": {
+      "gamma_eq": 2.0,
+      "gamma_safe": 1.0,
+      "tiers": {
+        "150000": {
+          "winner": [
+            "DD-SI-01",
+            "DD-SI-03"
+          ],
+          "changed": false
+        },
+        "300000": {
+          "winner": [
+            "DD-SH-01",
+            "DD-SI-01",
+            "DD-SI-03",
+            "DD-SI-05"
+          ],
+          "changed": false
+        },
+        "500000": {
+          "winner": [
+            "DD-SH-01",
+            "DD-SH-03",
+            "DD-SH-05",
+            "DD-SI-01",
+            "DD-SI-03",
+            "DD-SI-04",
+            "DD-SI-05"
+          ],
+          "changed": false
+        },
+        "750000": {
+          "winner": [
+            "DD-SH-01",
+            "DD-SH-03",
+            "DD-SH-04",
+            "DD-SH-05",
+            "DD-SI-01",
+            "DD-SI-02",
+            "DD-SI-03",
+            "DD-SI-04",
+            "DD-SI-05"
+          ],
+          "changed": false
+        },
+        "1000000": {
+          "winner": [
+            "DD-SH-01",
+            "DD-SH-02",
+            "DD-SH-03",
+            "DD-SH-04",
+            "DD-SH-05",
+            "DD-SI-01",
+            "DD-SI-02",
+            "DD-SI-03",
+            "DD-SI-04",
+            "DD-SI-05",
+            "DD-SI-06"
+          ],
+          "changed": false
+        },
+        "1500000": {
+          "winner": [
+            "DD-SH-01",
+            "DD-SH-02",
+            "DD-SH-03",
+            "DD-SH-04",
+            "DD-SH-05",
+            "DD-SH-06",
+            "DD-SI-01",
+            "DD-SI-02",
+            "DD-SI-03",
+            "DD-SI-04",
+            "DD-SI-05",
+            "DD-SI-06",
+            "X-review-12"
+          ],
+          "changed": false
+        }
+      }
+    }
+  }
+}

@@ -1,0 +1,1746 @@
+{
+  "targeted_full_shadow_robustness": {
+    "meta": {
+      "mock": false,
+      "mock_note": "UNVERIFIED hypothetical WASL diagnostic; not Gate 1 acceptance.",
+      "synthetic": false,
+      "generated_at": "2026-12-05T12:39:26+00:00",
+      "search_path": "exhaustive",
+      "n_feasible": 8192,
+      "n_evaluated": 8192,
+      "runtime_s": 1027.8,
+      "headline_budget_egp": 750000,
+      "station_name": "Narges Monorail Station",
+      "lat": 30.025453,
+      "lon": 31.459884,
+      "n_buildings": 7255,
+      "total_commuters": 5928,
+      "calibration_source": "Published TOD & HCM parameters (+-25% sensitivity); every assumed number is listed under assumptions",
+      "scenario_only": true
+    },
+    "baseline": {
+      "riders": 153.0,
+      "access_15m_pct": {
+        "std_08": 9.8,
+        "std_13": 2.3,
+        "fem_19": 9.8,
+        "whl_13": 0.2
+      },
+      "jaywalk_exposure": 0.0,
+      "jaywalks_per_trip": 0.0
+    },
+    "budgets": [
+      {
+        "budget_egp": 150000,
+        "wasl_selected": [
+          "DD-SI-01",
+          "DD-SI-03"
+        ],
+        "wasl_cost_egp": 120000,
+        "wasl_unlocked_riders": 6.9,
+        "wasl_unlocked_by_persona": {
+          "captive": 2.5,
+          "choice": 3.8,
+          "wheelchair": 0.0,
+          "evening_female": 0.5
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 6.9,
+          "equity": 0.5,
+          "safety": 0.0,
+          "J": 7.4
+        },
+        "naive_selected": [
+          "DD-SI-01",
+          "DD-SI-03"
+        ],
+        "naive_cost_egp": 120000,
+        "naive_unlocked_riders": 6.9,
+        "naive_unlocked_by_persona": {
+          "captive": 2.5,
+          "choice": 3.8,
+          "wheelchair": 0.0,
+          "evening_female": 0.5
+        },
+        "naive_objective": {
+          "unlocked": 6.9,
+          "equity": 0.5,
+          "safety": 0.0,
+          "J": 7.4
+        },
+        "synergy_bonus_riders": 0.0,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.5,
+          "std_13": 2.5,
+          "fem_19": 10.5,
+          "whl_13": 0.2
+        },
+        "cars_removed_day": 2.1,
+        "co2_tons_year": 3.7,
+        "payback_months": 39.6,
+        "payback_months_upper": 19.8,
+        "egp_per_rider": 17412,
+        "wasl_metrics": {
+          "cars_removed_day": 2.1,
+          "car_trips_avoided_day": 4.2,
+          "co2_tons_year": 3.7,
+          "monthly_fare_revenue_egp": 3032,
+          "payback_months": 39.6,
+          "payback_months_upper": 19.8,
+          "egp_per_rider": 17412
+        },
+        "naive_metrics": {
+          "cars_removed_day": 2.1,
+          "car_trips_avoided_day": 4.2,
+          "co2_tons_year": 3.7,
+          "monthly_fare_revenue_egp": 3032,
+          "payback_months": 39.6,
+          "payback_months_upper": 19.8,
+          "egp_per_rider": 17412
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 1.6,
+              "p95": 2.6
+            },
+            "co2_tons_year": {
+              "p5": 2.3,
+              "p95": 5.3
+            },
+            "payback_months": {
+              "p5": 29.6,
+              "p95": 53.0
+            },
+            "egp_per_rider": {
+              "p5": 14329,
+              "p95": 20463
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 1.6,
+              "p95": 2.6
+            },
+            "co2_tons_year": {
+              "p5": 2.3,
+              "p95": 5.3
+            },
+            "payback_months": {
+              "p5": 29.6,
+              "p95": 53.0
+            },
+            "egp_per_rider": {
+              "p5": 14329,
+              "p95": 20463
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      },
+      {
+        "budget_egp": 300000,
+        "wasl_selected": [
+          "DD-SH-01",
+          "DD-SI-01",
+          "DD-SI-03",
+          "DD-SI-05"
+        ],
+        "wasl_cost_egp": 290000,
+        "wasl_unlocked_riders": 11.2,
+        "wasl_unlocked_by_persona": {
+          "captive": 4.2,
+          "choice": 6.4,
+          "wheelchair": 0.0,
+          "evening_female": 0.6
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 11.2,
+          "equity": 0.6,
+          "safety": 0.0,
+          "J": 11.8
+        },
+        "naive_selected": [
+          "DD-SH-01",
+          "DD-SI-01",
+          "DD-SI-03",
+          "DD-SI-05"
+        ],
+        "naive_cost_egp": 290000,
+        "naive_unlocked_riders": 11.2,
+        "naive_unlocked_by_persona": {
+          "captive": 4.2,
+          "choice": 6.4,
+          "wheelchair": 0.0,
+          "evening_female": 0.6
+        },
+        "naive_objective": {
+          "unlocked": 11.2,
+          "equity": 0.6,
+          "safety": 0.0,
+          "J": 11.8
+        },
+        "synergy_bonus_riders": 0.3,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.5,
+          "std_13": 3.5,
+          "fem_19": 10.5,
+          "whl_13": 0.2
+        },
+        "cars_removed_day": 3.5,
+        "co2_tons_year": 6.2,
+        "payback_months": 58.9,
+        "payback_months_upper": 29.5,
+        "egp_per_rider": 25921,
+        "wasl_metrics": {
+          "cars_removed_day": 3.5,
+          "car_trips_avoided_day": 7.0,
+          "co2_tons_year": 6.2,
+          "monthly_fare_revenue_egp": 4923,
+          "payback_months": 58.9,
+          "payback_months_upper": 29.5,
+          "egp_per_rider": 25921
+        },
+        "naive_metrics": {
+          "cars_removed_day": 3.5,
+          "car_trips_avoided_day": 7.0,
+          "co2_tons_year": 6.2,
+          "monthly_fare_revenue_egp": 4923,
+          "payback_months": 58.9,
+          "payback_months_upper": 29.5,
+          "egp_per_rider": 25921
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 2.7,
+              "p95": 4.3
+            },
+            "co2_tons_year": {
+              "p5": 3.9,
+              "p95": 8.9
+            },
+            "payback_months": {
+              "p5": 45.5,
+              "p95": 77.2
+            },
+            "egp_per_rider": {
+              "p5": 22394,
+              "p95": 29536
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 2.7,
+              "p95": 4.3
+            },
+            "co2_tons_year": {
+              "p5": 3.9,
+              "p95": 8.9
+            },
+            "payback_months": {
+              "p5": 45.5,
+              "p95": 77.2
+            },
+            "egp_per_rider": {
+              "p5": 22394,
+              "p95": 29536
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      },
+      {
+        "budget_egp": 500000,
+        "wasl_selected": [
+          "DD-SH-01",
+          "DD-SH-03",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05"
+        ],
+        "wasl_cost_egp": 490000,
+        "wasl_unlocked_riders": 12.8,
+        "wasl_unlocked_by_persona": {
+          "captive": 4.9,
+          "choice": 7.3,
+          "wheelchair": 0.0,
+          "evening_female": 0.6
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 12.8,
+          "equity": 0.6,
+          "safety": 0.0,
+          "J": 13.4
+        },
+        "naive_selected": [
+          "DD-SH-01",
+          "DD-SH-03",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05"
+        ],
+        "naive_cost_egp": 490000,
+        "naive_unlocked_riders": 12.8,
+        "naive_unlocked_by_persona": {
+          "captive": 4.9,
+          "choice": 7.3,
+          "wheelchair": 0.0,
+          "evening_female": 0.6
+        },
+        "naive_objective": {
+          "unlocked": 12.8,
+          "equity": 0.6,
+          "safety": 0.0,
+          "J": 13.4
+        },
+        "synergy_bonus_riders": 0.8,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.5,
+          "std_13": 3.9,
+          "fem_19": 10.5,
+          "whl_13": 0.2
+        },
+        "cars_removed_day": 4.0,
+        "co2_tons_year": 7.1,
+        "payback_months": 87.2,
+        "payback_months_upper": 43.6,
+        "egp_per_rider": 38375,
+        "wasl_metrics": {
+          "cars_removed_day": 4.0,
+          "car_trips_avoided_day": 8.0,
+          "co2_tons_year": 7.1,
+          "monthly_fare_revenue_egp": 5618,
+          "payback_months": 87.2,
+          "payback_months_upper": 43.6,
+          "egp_per_rider": 38375
+        },
+        "naive_metrics": {
+          "cars_removed_day": 4.0,
+          "car_trips_avoided_day": 8.0,
+          "co2_tons_year": 7.1,
+          "monthly_fare_revenue_egp": 5618,
+          "payback_months": 87.2,
+          "payback_months_upper": 43.6,
+          "egp_per_rider": 38375
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 3.1,
+              "p95": 4.9
+            },
+            "co2_tons_year": {
+              "p5": 4.4,
+              "p95": 10.2
+            },
+            "payback_months": {
+              "p5": 69.4,
+              "p95": 112.4
+            },
+            "egp_per_rider": {
+              "p5": 34697,
+              "p95": 42303
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 3.1,
+              "p95": 4.9
+            },
+            "co2_tons_year": {
+              "p5": 4.4,
+              "p95": 10.2
+            },
+            "payback_months": {
+              "p5": 69.4,
+              "p95": 112.4
+            },
+            "egp_per_rider": {
+              "p5": 34697,
+              "p95": 42303
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      },
+      {
+        "budget_egp": 750000,
+        "wasl_selected": [
+          "DD-SH-01",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05"
+        ],
+        "wasl_cost_egp": 690000,
+        "wasl_unlocked_riders": 13.5,
+        "wasl_unlocked_by_persona": {
+          "captive": 5.2,
+          "choice": 7.7,
+          "wheelchair": 0.0,
+          "evening_female": 0.7
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 13.5,
+          "equity": 0.7,
+          "safety": 0.0,
+          "J": 14.2
+        },
+        "naive_selected": [
+          "DD-SH-01",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05"
+        ],
+        "naive_cost_egp": 690000,
+        "naive_unlocked_riders": 13.5,
+        "naive_unlocked_by_persona": {
+          "captive": 5.2,
+          "choice": 7.7,
+          "wheelchair": 0.0,
+          "evening_female": 0.7
+        },
+        "naive_objective": {
+          "unlocked": 13.5,
+          "equity": 0.7,
+          "safety": 0.0,
+          "J": 14.2
+        },
+        "synergy_bonus_riders": 1.0,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.6,
+          "std_13": 4.1,
+          "fem_19": 10.6,
+          "whl_13": 0.2
+        },
+        "cars_removed_day": 4.3,
+        "co2_tons_year": 7.5,
+        "payback_months": 115.8,
+        "payback_months_upper": 57.9,
+        "egp_per_rider": 50938,
+        "wasl_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.5,
+          "co2_tons_year": 7.5,
+          "monthly_fare_revenue_egp": 5960,
+          "payback_months": 115.8,
+          "payback_months_upper": 57.9,
+          "egp_per_rider": 50938
+        },
+        "naive_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.5,
+          "co2_tons_year": 7.5,
+          "monthly_fare_revenue_egp": 5960,
+          "payback_months": 115.8,
+          "payback_months_upper": 57.9,
+          "egp_per_rider": 50938
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 3.3,
+              "p95": 5.2
+            },
+            "co2_tons_year": {
+              "p5": 4.7,
+              "p95": 10.8
+            },
+            "payback_months": {
+              "p5": 92.8,
+              "p95": 149.4
+            },
+            "egp_per_rider": {
+              "p5": 46758,
+              "p95": 55408
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 3.3,
+              "p95": 5.2
+            },
+            "co2_tons_year": {
+              "p5": 4.7,
+              "p95": 10.8
+            },
+            "payback_months": {
+              "p5": 92.8,
+              "p95": 149.4
+            },
+            "egp_per_rider": {
+              "p5": 46758,
+              "p95": 55408
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      },
+      {
+        "budget_egp": 1000000,
+        "wasl_selected": [
+          "DD-SH-01",
+          "DD-SH-02",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05",
+          "DD-SI-06"
+        ],
+        "wasl_cost_egp": 910000,
+        "wasl_unlocked_riders": 13.8,
+        "wasl_unlocked_by_persona": {
+          "captive": 5.2,
+          "choice": 7.9,
+          "wheelchair": 0.0,
+          "evening_female": 0.7
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 13.8,
+          "equity": 0.7,
+          "safety": 0.0,
+          "J": 14.4
+        },
+        "naive_selected": [
+          "DD-SH-01",
+          "DD-SH-02",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05",
+          "DD-SI-06"
+        ],
+        "naive_cost_egp": 910000,
+        "naive_unlocked_riders": 13.8,
+        "naive_unlocked_by_persona": {
+          "captive": 5.2,
+          "choice": 7.9,
+          "wheelchair": 0.0,
+          "evening_female": 0.7
+        },
+        "naive_objective": {
+          "unlocked": 13.8,
+          "equity": 0.7,
+          "safety": 0.0,
+          "J": 14.4
+        },
+        "synergy_bonus_riders": 1.2,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.6,
+          "std_13": 4.1,
+          "fem_19": 10.6,
+          "whl_13": 0.2
+        },
+        "cars_removed_day": 4.3,
+        "co2_tons_year": 7.6,
+        "payback_months": 150.4,
+        "payback_months_upper": 75.2,
+        "egp_per_rider": 66167,
+        "wasl_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.6,
+          "co2_tons_year": 7.6,
+          "monthly_fare_revenue_egp": 6051,
+          "payback_months": 150.4,
+          "payback_months_upper": 75.2,
+          "egp_per_rider": 66167
+        },
+        "naive_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.6,
+          "co2_tons_year": 7.6,
+          "monthly_fare_revenue_egp": 6051,
+          "payback_months": 150.4,
+          "payback_months_upper": 75.2,
+          "egp_per_rider": 66167
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 3.3,
+              "p95": 5.3
+            },
+            "co2_tons_year": {
+              "p5": 4.8,
+              "p95": 11.0
+            },
+            "payback_months": {
+              "p5": 120.7,
+              "p95": 193.2
+            },
+            "egp_per_rider": {
+              "p5": 60917,
+              "p95": 71530
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 3.3,
+              "p95": 5.3
+            },
+            "co2_tons_year": {
+              "p5": 4.8,
+              "p95": 11.0
+            },
+            "payback_months": {
+              "p5": 120.7,
+              "p95": 193.2
+            },
+            "egp_per_rider": {
+              "p5": 60917,
+              "p95": 71530
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      },
+      {
+        "budget_egp": 1500000,
+        "wasl_selected": [
+          "DD-SH-01",
+          "DD-SH-02",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SH-06",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05",
+          "DD-SI-06",
+          "X-review-12"
+        ],
+        "wasl_cost_egp": 1300000,
+        "wasl_unlocked_riders": 13.8,
+        "wasl_unlocked_by_persona": {
+          "captive": 5.2,
+          "choice": 7.9,
+          "wheelchair": 0.0,
+          "evening_female": 0.7
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 13.8,
+          "equity": 0.7,
+          "safety": 0.0,
+          "J": 14.4
+        },
+        "naive_selected": [
+          "DD-SH-01",
+          "DD-SH-02",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SH-06",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05",
+          "DD-SI-06",
+          "X-review-12"
+        ],
+        "naive_cost_egp": 1300000,
+        "naive_unlocked_riders": 13.8,
+        "naive_unlocked_by_persona": {
+          "captive": 5.2,
+          "choice": 7.9,
+          "wheelchair": 0.0,
+          "evening_female": 0.7
+        },
+        "naive_objective": {
+          "unlocked": 13.8,
+          "equity": 0.7,
+          "safety": 0.0,
+          "J": 14.4
+        },
+        "synergy_bonus_riders": 1.2,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.6,
+          "std_13": 4.1,
+          "fem_19": 10.6,
+          "whl_13": 0.2
+        },
+        "cars_removed_day": 4.3,
+        "co2_tons_year": 7.6,
+        "payback_months": 214.6,
+        "payback_months_upper": 107.3,
+        "egp_per_rider": 94413,
+        "wasl_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.6,
+          "co2_tons_year": 7.6,
+          "monthly_fare_revenue_egp": 6058,
+          "payback_months": 214.6,
+          "payback_months_upper": 107.3,
+          "egp_per_rider": 94413
+        },
+        "naive_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.6,
+          "co2_tons_year": 7.6,
+          "monthly_fare_revenue_egp": 6058,
+          "payback_months": 214.6,
+          "payback_months_upper": 107.3,
+          "egp_per_rider": 94413
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 3.3,
+              "p95": 5.3
+            },
+            "co2_tons_year": {
+              "p5": 4.8,
+              "p95": 11.0
+            },
+            "payback_months": {
+              "p5": 172.6,
+              "p95": 275.4
+            },
+            "egp_per_rider": {
+              "p5": 86837,
+              "p95": 101256
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 3.3,
+              "p95": 5.3
+            },
+            "co2_tons_year": {
+              "p5": 4.8,
+              "p95": 11.0
+            },
+            "payback_months": {
+              "p5": 172.6,
+              "p95": 275.4
+            },
+            "egp_per_rider": {
+              "p5": 86837,
+              "p95": 101256
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      }
+    ],
+    "pareto_knee": {
+      "budget_egp": 500000,
+      "marginal_before": 0.8,
+      "marginal_after": 0.3
+    },
+    "robustness": {
+      "perturbation": "demand: every Params magnitude +-25%, re-routed, costs fixed; cost: each cost_egp x U(0.75, 1.25), demand fixed",
+      "n_draws": 50,
+      "core_retention_pct": 100.0,
+      "demand_retention": {
+        "perturbation": "every Params magnitude +-25%, costs fixed (re-routed)",
+        "n_draws": 50,
+        "seed": 0,
+        "shortlist_size": 108,
+        "tiers": {
+          "150000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0,
+            "wasl_ge_naive_pct": 100.0
+          },
+          "300000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0,
+            "wasl_ge_naive_pct": 100.0
+          },
+          "500000": {
+            "exact_retention_pct": 64.0,
+            "mean_jaccard": 0.865,
+            "wasl_ge_naive_pct": 100.0
+          },
+          "750000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0,
+            "wasl_ge_naive_pct": 100.0
+          },
+          "1000000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0,
+            "wasl_ge_naive_pct": 100.0
+          },
+          "1500000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0,
+            "wasl_ge_naive_pct": 100.0
+          }
+        }
+      },
+      "cost_retention": {
+        "perturbation": "each cost_egp x U(0.75, 1.25), demand fixed (no routing)",
+        "n_draws": 1000,
+        "seed": 0,
+        "pool_size": 8192,
+        "tiers": {
+          "150000": {
+            "exact_retention_pct": 74.0,
+            "mean_jaccard": 0.913
+          },
+          "300000": {
+            "exact_retention_pct": 26.7,
+            "mean_jaccard": 0.765
+          },
+          "500000": {
+            "exact_retention_pct": 26.0,
+            "mean_jaccard": 0.805
+          },
+          "750000": {
+            "exact_retention_pct": 56.7,
+            "mean_jaccard": 0.955
+          },
+          "1000000": {
+            "exact_retention_pct": 65.6,
+            "mean_jaccard": 0.971
+          },
+          "1500000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0
+          }
+        }
+      },
+      "metric_ranges": {
+        "n_draws": 1000,
+        "percentiles": [
+          5,
+          95
+        ],
+        "drawn": [
+          "fare_egp_per_trip",
+          "car_shift_share",
+          "car_trip_km_one_way",
+          "car_gco2_per_km",
+          "cost_egp"
+        ],
+        "perturbation": "fare, car shift share, car trip km, gCO2/km and each selected fix's cost_egp, each x U(0.75, 1.25) on its own; a bundle's cost is its fixes' drawn costs summed; riders fixed, no routing"
+      }
+    },
+    "data_gaps": [
+      "no building has a compound_id: walled compounds can't be modeled"
+    ],
+    "snap_failures": []
+  },
+  "combined_access_targeted": {
+    "meta": {
+      "mock": false,
+      "mock_note": "UNVERIFIED hypothetical WASL diagnostic; not Gate 1 acceptance.",
+      "synthetic": false,
+      "generated_at": "2026-12-05T12:49:34+00:00",
+      "search_path": "exhaustive",
+      "n_feasible": 8192,
+      "n_evaluated": 8192,
+      "runtime_s": 596.7,
+      "headline_budget_egp": 750000,
+      "station_name": "Narges Monorail Station",
+      "lat": 30.025453,
+      "lon": 31.459884,
+      "n_buildings": 7255,
+      "total_commuters": 5928,
+      "calibration_source": "Published TOD & HCM parameters (+-25% sensitivity); every assumed number is listed under assumptions",
+      "scenario_only": true
+    },
+    "baseline": {
+      "riders": 154.1,
+      "access_15m_pct": {
+        "std_08": 10.0,
+        "std_13": 2.3,
+        "fem_19": 10.0,
+        "whl_13": 0.4
+      },
+      "jaywalk_exposure": 0.0,
+      "jaywalks_per_trip": 0.0
+    },
+    "budgets": [
+      {
+        "budget_egp": 150000,
+        "wasl_selected": [
+          "DD-SI-01",
+          "DD-SI-03"
+        ],
+        "wasl_cost_egp": 120000,
+        "wasl_unlocked_riders": 7.0,
+        "wasl_unlocked_by_persona": {
+          "captive": 2.5,
+          "choice": 3.8,
+          "wheelchair": 0.1,
+          "evening_female": 0.6
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 7.0,
+          "equity": 0.6,
+          "safety": 0.0,
+          "J": 7.6
+        },
+        "naive_selected": [
+          "DD-SI-01",
+          "DD-SI-03"
+        ],
+        "naive_cost_egp": 120000,
+        "naive_unlocked_riders": 7.0,
+        "naive_unlocked_by_persona": {
+          "captive": 2.5,
+          "choice": 3.8,
+          "wheelchair": 0.1,
+          "evening_female": 0.6
+        },
+        "naive_objective": {
+          "unlocked": 7.0,
+          "equity": 0.6,
+          "safety": 0.0,
+          "J": 7.6
+        },
+        "synergy_bonus_riders": 0.0,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.5,
+          "std_13": 2.5,
+          "fem_19": 10.5,
+          "whl_13": 0.4
+        },
+        "cars_removed_day": 2.1,
+        "co2_tons_year": 3.7,
+        "payback_months": 39.2,
+        "payback_months_upper": 19.6,
+        "egp_per_rider": 17228,
+        "wasl_metrics": {
+          "cars_removed_day": 2.1,
+          "car_trips_avoided_day": 4.2,
+          "co2_tons_year": 3.7,
+          "monthly_fare_revenue_egp": 3065,
+          "payback_months": 39.2,
+          "payback_months_upper": 19.6,
+          "egp_per_rider": 17228
+        },
+        "naive_metrics": {
+          "cars_removed_day": 2.1,
+          "car_trips_avoided_day": 4.2,
+          "co2_tons_year": 3.7,
+          "monthly_fare_revenue_egp": 3065,
+          "payback_months": 39.2,
+          "payback_months_upper": 19.6,
+          "egp_per_rider": 17228
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 1.6,
+              "p95": 2.5
+            },
+            "co2_tons_year": {
+              "p5": 2.4,
+              "p95": 5.5
+            },
+            "payback_months": {
+              "p5": 28.5,
+              "p95": 51.9
+            },
+            "egp_per_rider": {
+              "p5": 13726,
+              "p95": 20012
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 1.6,
+              "p95": 2.5
+            },
+            "co2_tons_year": {
+              "p5": 2.4,
+              "p95": 5.5
+            },
+            "payback_months": {
+              "p5": 28.5,
+              "p95": 51.9
+            },
+            "egp_per_rider": {
+              "p5": 13726,
+              "p95": 20012
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      },
+      {
+        "budget_egp": 300000,
+        "wasl_selected": [
+          "DD-SH-01",
+          "DD-SI-01",
+          "DD-SI-03",
+          "DD-SI-05"
+        ],
+        "wasl_cost_egp": 290000,
+        "wasl_unlocked_riders": 11.4,
+        "wasl_unlocked_by_persona": {
+          "captive": 4.3,
+          "choice": 6.4,
+          "wheelchair": 0.2,
+          "evening_female": 0.6
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 11.4,
+          "equity": 0.8,
+          "safety": 0.0,
+          "J": 12.2
+        },
+        "naive_selected": [
+          "DD-SH-01",
+          "DD-SI-01",
+          "DD-SI-03",
+          "DD-SI-05"
+        ],
+        "naive_cost_egp": 290000,
+        "naive_unlocked_riders": 11.4,
+        "naive_unlocked_by_persona": {
+          "captive": 4.3,
+          "choice": 6.4,
+          "wheelchair": 0.2,
+          "evening_female": 0.6
+        },
+        "naive_objective": {
+          "unlocked": 11.4,
+          "equity": 0.8,
+          "safety": 0.0,
+          "J": 12.2
+        },
+        "synergy_bonus_riders": 0.4,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.6,
+          "std_13": 3.5,
+          "fem_19": 10.6,
+          "whl_13": 0.4
+        },
+        "cars_removed_day": 3.5,
+        "co2_tons_year": 6.2,
+        "payback_months": 57.7,
+        "payback_months_upper": 28.9,
+        "egp_per_rider": 25406,
+        "wasl_metrics": {
+          "cars_removed_day": 3.5,
+          "car_trips_avoided_day": 7.0,
+          "co2_tons_year": 6.2,
+          "monthly_fare_revenue_egp": 5022,
+          "payback_months": 57.7,
+          "payback_months_upper": 28.9,
+          "egp_per_rider": 25406
+        },
+        "naive_metrics": {
+          "cars_removed_day": 3.5,
+          "car_trips_avoided_day": 7.0,
+          "co2_tons_year": 6.2,
+          "monthly_fare_revenue_egp": 5022,
+          "payback_months": 57.7,
+          "payback_months_upper": 28.9,
+          "egp_per_rider": 25406
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 2.7,
+              "p95": 4.1
+            },
+            "co2_tons_year": {
+              "p5": 4.0,
+              "p95": 9.2
+            },
+            "payback_months": {
+              "p5": 46.0,
+              "p95": 81.7
+            },
+            "egp_per_rider": {
+              "p5": 23929,
+              "p95": 28087
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 2.7,
+              "p95": 4.1
+            },
+            "co2_tons_year": {
+              "p5": 4.0,
+              "p95": 9.2
+            },
+            "payback_months": {
+              "p5": 46.0,
+              "p95": 81.7
+            },
+            "egp_per_rider": {
+              "p5": 23929,
+              "p95": 28087
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      },
+      {
+        "budget_egp": 500000,
+        "wasl_selected": [
+          "DD-SH-01",
+          "DD-SH-03",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05"
+        ],
+        "wasl_cost_egp": 490000,
+        "wasl_unlocked_riders": 13.0,
+        "wasl_unlocked_by_persona": {
+          "captive": 4.9,
+          "choice": 7.3,
+          "wheelchair": 0.2,
+          "evening_female": 0.6
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 13.0,
+          "equity": 0.8,
+          "safety": 0.0,
+          "J": 13.8
+        },
+        "naive_selected": [
+          "DD-SH-01",
+          "DD-SH-03",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05"
+        ],
+        "naive_cost_egp": 490000,
+        "naive_unlocked_riders": 13.0,
+        "naive_unlocked_by_persona": {
+          "captive": 4.9,
+          "choice": 7.3,
+          "wheelchair": 0.2,
+          "evening_female": 0.6
+        },
+        "naive_objective": {
+          "unlocked": 13.0,
+          "equity": 0.8,
+          "safety": 0.0,
+          "J": 13.8
+        },
+        "synergy_bonus_riders": 0.8,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.6,
+          "std_13": 3.9,
+          "fem_19": 10.6,
+          "whl_13": 0.4
+        },
+        "cars_removed_day": 4.0,
+        "co2_tons_year": 7.1,
+        "payback_months": 85.7,
+        "payback_months_upper": 42.8,
+        "egp_per_rider": 37696,
+        "wasl_metrics": {
+          "cars_removed_day": 4.0,
+          "car_trips_avoided_day": 8.0,
+          "co2_tons_year": 7.1,
+          "monthly_fare_revenue_egp": 5719,
+          "payback_months": 85.7,
+          "payback_months_upper": 42.8,
+          "egp_per_rider": 37696
+        },
+        "naive_metrics": {
+          "cars_removed_day": 4.0,
+          "car_trips_avoided_day": 8.0,
+          "co2_tons_year": 7.1,
+          "monthly_fare_revenue_egp": 5719,
+          "payback_months": 85.7,
+          "payback_months_upper": 42.8,
+          "egp_per_rider": 37696
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 3.0,
+              "p95": 4.7
+            },
+            "co2_tons_year": {
+              "p5": 4.5,
+              "p95": 10.6
+            },
+            "payback_months": {
+              "p5": 70.2,
+              "p95": 115.8
+            },
+            "egp_per_rider": {
+              "p5": 36970,
+              "p95": 39426
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 3.0,
+              "p95": 4.7
+            },
+            "co2_tons_year": {
+              "p5": 4.5,
+              "p95": 10.6
+            },
+            "payback_months": {
+              "p5": 70.2,
+              "p95": 115.8
+            },
+            "egp_per_rider": {
+              "p5": 36970,
+              "p95": 39426
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      },
+      {
+        "budget_egp": 750000,
+        "wasl_selected": [
+          "DD-SH-01",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05"
+        ],
+        "wasl_cost_egp": 690000,
+        "wasl_unlocked_riders": 13.8,
+        "wasl_unlocked_by_persona": {
+          "captive": 5.2,
+          "choice": 7.7,
+          "wheelchair": 0.2,
+          "evening_female": 0.7
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 13.8,
+          "equity": 0.9,
+          "safety": 0.0,
+          "J": 14.6
+        },
+        "naive_selected": [
+          "DD-SH-01",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05"
+        ],
+        "naive_cost_egp": 690000,
+        "naive_unlocked_riders": 13.8,
+        "naive_unlocked_by_persona": {
+          "captive": 5.2,
+          "choice": 7.7,
+          "wheelchair": 0.2,
+          "evening_female": 0.7
+        },
+        "naive_objective": {
+          "unlocked": 13.8,
+          "equity": 0.9,
+          "safety": 0.0,
+          "J": 14.6
+        },
+        "synergy_bonus_riders": 1.1,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.7,
+          "std_13": 4.1,
+          "fem_19": 10.7,
+          "whl_13": 0.4
+        },
+        "cars_removed_day": 4.3,
+        "co2_tons_year": 7.5,
+        "payback_months": 113.8,
+        "payback_months_upper": 56.9,
+        "egp_per_rider": 50080,
+        "wasl_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.5,
+          "co2_tons_year": 7.5,
+          "monthly_fare_revenue_egp": 6062,
+          "payback_months": 113.8,
+          "payback_months_upper": 56.9,
+          "egp_per_rider": 50080
+        },
+        "naive_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.5,
+          "co2_tons_year": 7.5,
+          "monthly_fare_revenue_egp": 6062,
+          "payback_months": 113.8,
+          "payback_months_upper": 56.9,
+          "egp_per_rider": 50080
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 3.2,
+              "p95": 5.0
+            },
+            "co2_tons_year": {
+              "p5": 4.8,
+              "p95": 11.2
+            },
+            "payback_months": {
+              "p5": 91.0,
+              "p95": 158.7
+            },
+            "egp_per_rider": {
+              "p5": 48020,
+              "p95": 53312
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 3.2,
+              "p95": 5.0
+            },
+            "co2_tons_year": {
+              "p5": 4.8,
+              "p95": 11.2
+            },
+            "payback_months": {
+              "p5": 91.0,
+              "p95": 158.7
+            },
+            "egp_per_rider": {
+              "p5": 48020,
+              "p95": 53312
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      },
+      {
+        "budget_egp": 1000000,
+        "wasl_selected": [
+          "DD-SH-01",
+          "DD-SH-02",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05",
+          "DD-SI-06"
+        ],
+        "wasl_cost_egp": 910000,
+        "wasl_unlocked_riders": 14.0,
+        "wasl_unlocked_by_persona": {
+          "captive": 5.2,
+          "choice": 7.9,
+          "wheelchair": 0.2,
+          "evening_female": 0.7
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 14.0,
+          "equity": 0.9,
+          "safety": 0.0,
+          "J": 14.9
+        },
+        "naive_selected": [
+          "DD-SH-01",
+          "DD-SH-02",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05",
+          "DD-SI-06"
+        ],
+        "naive_cost_egp": 910000,
+        "naive_unlocked_riders": 14.0,
+        "naive_unlocked_by_persona": {
+          "captive": 5.2,
+          "choice": 7.9,
+          "wheelchair": 0.2,
+          "evening_female": 0.7
+        },
+        "naive_objective": {
+          "unlocked": 14.0,
+          "equity": 0.9,
+          "safety": 0.0,
+          "J": 14.9
+        },
+        "synergy_bonus_riders": 1.2,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.7,
+          "std_13": 4.1,
+          "fem_19": 10.7,
+          "whl_13": 0.4
+        },
+        "cars_removed_day": 4.3,
+        "co2_tons_year": 7.6,
+        "payback_months": 147.9,
+        "payback_months_upper": 73.9,
+        "egp_per_rider": 65065,
+        "wasl_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.7,
+          "co2_tons_year": 7.6,
+          "monthly_fare_revenue_egp": 6154,
+          "payback_months": 147.9,
+          "payback_months_upper": 73.9,
+          "egp_per_rider": 65065
+        },
+        "naive_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.7,
+          "co2_tons_year": 7.6,
+          "monthly_fare_revenue_egp": 6154,
+          "payback_months": 147.9,
+          "payback_months_upper": 73.9,
+          "egp_per_rider": 65065
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 3.3,
+              "p95": 5.1
+            },
+            "co2_tons_year": {
+              "p5": 4.9,
+              "p95": 11.4
+            },
+            "payback_months": {
+              "p5": 118.2,
+              "p95": 200.6
+            },
+            "egp_per_rider": {
+              "p5": 61036,
+              "p95": 68312
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 3.3,
+              "p95": 5.1
+            },
+            "co2_tons_year": {
+              "p5": 4.9,
+              "p95": 11.4
+            },
+            "payback_months": {
+              "p5": 118.2,
+              "p95": 200.6
+            },
+            "egp_per_rider": {
+              "p5": 61036,
+              "p95": 68312
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      },
+      {
+        "budget_egp": 1500000,
+        "wasl_selected": [
+          "DD-SH-01",
+          "DD-SH-02",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SH-06",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05",
+          "DD-SI-06",
+          "X-review-12"
+        ],
+        "wasl_cost_egp": 1300000,
+        "wasl_unlocked_riders": 14.0,
+        "wasl_unlocked_by_persona": {
+          "captive": 5.3,
+          "choice": 7.9,
+          "wheelchair": 0.2,
+          "evening_female": 0.7
+        },
+        "wasl_scooter_riders": 0.0,
+        "wasl_objective": {
+          "unlocked": 14.0,
+          "equity": 0.9,
+          "safety": 0.0,
+          "J": 14.9
+        },
+        "naive_selected": [
+          "DD-SH-01",
+          "DD-SH-02",
+          "DD-SH-03",
+          "DD-SH-04",
+          "DD-SH-05",
+          "DD-SH-06",
+          "DD-SI-01",
+          "DD-SI-02",
+          "DD-SI-03",
+          "DD-SI-04",
+          "DD-SI-05",
+          "DD-SI-06",
+          "X-review-12"
+        ],
+        "naive_cost_egp": 1300000,
+        "naive_unlocked_riders": 14.0,
+        "naive_unlocked_by_persona": {
+          "captive": 5.3,
+          "choice": 7.9,
+          "wheelchair": 0.2,
+          "evening_female": 0.7
+        },
+        "naive_objective": {
+          "unlocked": 14.0,
+          "equity": 0.9,
+          "safety": 0.0,
+          "J": 14.9
+        },
+        "synergy_bonus_riders": 1.3,
+        "vs_naive_pct": 0.0,
+        "jaywalk_risk_cut_pct": null,
+        "jaywalks_per_trip": 0.0,
+        "access_15m_pct": {
+          "std_08": 10.7,
+          "std_13": 4.1,
+          "fem_19": 10.7,
+          "whl_13": 0.4
+        },
+        "cars_removed_day": 4.3,
+        "co2_tons_year": 7.7,
+        "payback_months": 211.0,
+        "payback_months_upper": 105.5,
+        "egp_per_rider": 92843,
+        "wasl_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.7,
+          "co2_tons_year": 7.7,
+          "monthly_fare_revenue_egp": 6161,
+          "payback_months": 211.0,
+          "payback_months_upper": 105.5,
+          "egp_per_rider": 92843
+        },
+        "naive_metrics": {
+          "cars_removed_day": 4.3,
+          "car_trips_avoided_day": 8.7,
+          "co2_tons_year": 7.7,
+          "monthly_fare_revenue_egp": 6161,
+          "payback_months": 211.0,
+          "payback_months_upper": 105.5,
+          "egp_per_rider": 92843
+        },
+        "metric_ranges": {
+          "wasl": {
+            "cars_removed_day": {
+              "p5": 3.3,
+              "p95": 5.1
+            },
+            "co2_tons_year": {
+              "p5": 4.9,
+              "p95": 11.4
+            },
+            "payback_months": {
+              "p5": 175.0,
+              "p95": 281.0
+            },
+            "egp_per_rider": {
+              "p5": 89462,
+              "p95": 97150
+            }
+          },
+          "naive": {
+            "cars_removed_day": {
+              "p5": 3.3,
+              "p95": 5.1
+            },
+            "co2_tons_year": {
+              "p5": 4.9,
+              "p95": 11.4
+            },
+            "payback_months": {
+              "p5": 175.0,
+              "p95": 281.0
+            },
+            "egp_per_rider": {
+              "p5": 89462,
+              "p95": 97150
+            }
+          }
+        },
+        "connector_routes_geojson": []
+      }
+    ],
+    "pareto_knee": {
+      "budget_egp": 500000,
+      "marginal_before": 0.8,
+      "marginal_after": 0.3
+    },
+    "robustness": {
+      "perturbation": "demand: every Params magnitude +-25%, re-routed, costs fixed; cost: each cost_egp x U(0.75, 1.25), demand fixed",
+      "n_draws": 2,
+      "core_retention_pct": 100.0,
+      "demand_retention": {
+        "perturbation": "every Params magnitude +-25%, costs fixed (re-routed)",
+        "n_draws": 2,
+        "seed": 0,
+        "shortlist_size": 108,
+        "tiers": {
+          "150000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0,
+            "wasl_ge_naive_pct": 100.0
+          },
+          "300000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0,
+            "wasl_ge_naive_pct": 100.0
+          },
+          "500000": {
+            "exact_retention_pct": 50.0,
+            "mean_jaccard": 0.812,
+            "wasl_ge_naive_pct": 100.0
+          },
+          "750000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0,
+            "wasl_ge_naive_pct": 100.0
+          },
+          "1000000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0,
+            "wasl_ge_naive_pct": 100.0
+          },
+          "1500000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0,
+            "wasl_ge_naive_pct": 100.0
+          }
+        }
+      },
+      "cost_retention": {
+        "perturbation": "each cost_egp x U(0.75, 1.25), demand fixed (no routing)",
+        "n_draws": 10,
+        "seed": 0,
+        "pool_size": 8192,
+        "tiers": {
+          "150000": {
+            "exact_retention_pct": 80.0,
+            "mean_jaccard": 0.933
+          },
+          "300000": {
+            "exact_retention_pct": 10.0,
+            "mean_jaccard": 0.73
+          },
+          "500000": {
+            "exact_retention_pct": 0.0,
+            "mean_jaccard": 0.757
+          },
+          "750000": {
+            "exact_retention_pct": 50.0,
+            "mean_jaccard": 0.949
+          },
+          "1000000": {
+            "exact_retention_pct": 60.0,
+            "mean_jaccard": 0.965
+          },
+          "1500000": {
+            "exact_retention_pct": 100.0,
+            "mean_jaccard": 1.0
+          }
+        }
+      },
+      "metric_ranges": {
+        "n_draws": 10,
+        "percentiles": [
+          5,
+          95
+        ],
+        "drawn": [
+          "fare_egp_per_trip",
+          "car_shift_share",
+          "car_trip_km_one_way",
+          "car_gco2_per_km",
+          "cost_egp"
+        ],
+        "perturbation": "fare, car shift share, car trip km, gCO2/km and each selected fix's cost_egp, each x U(0.75, 1.25) on its own; a bundle's cost is its fixes' drawn costs summed; riders fixed, no routing"
+      }
+    },
+    "data_gaps": [
+      "no building has a compound_id: walled compounds can't be modeled"
+    ],
+    "snap_failures": []
+  }
+}

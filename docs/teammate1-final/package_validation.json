@@ -1,0 +1,71 @@
+{
+  "classification": "PROVISIONAL / NOT GATE 1 ACCEPTED",
+  "buildings": 7255,
+  "commuters": 5928,
+  "building_crs": "EPSG:32636",
+  "invalid_buildings": 0,
+  "building_fields_missing": [],
+  "duplicate_building_ids": 0,
+  "graph_nodes": 8806,
+  "graph_edges": 16016,
+  "entrance_nearest_node_distances_m": [
+    5.820766091346741e-11,
+    0.0,
+    0.0,
+    5.820766091346741e-11
+  ],
+  "entrances_within_15m": 4,
+  "original_candidates": 39,
+  "physically_approved_candidates": 0,
+  "nonempty_compound_memberships": 0,
+  "engine_strict_audit": {
+    "engine_strict_preflight_pass": false,
+    "approved_candidates": 0,
+    "snap_failures": [],
+    "data_gaps": [
+      "no building has a compound_id: walled compounds can't be modeled"
+    ],
+    "gate1_accepted": false,
+    "note": "Physical checks remain outstanding even if engine preflight passes."
+  },
+  "existing_overpasses": {
+    "count": 0,
+    "crs": "EPSG:32636",
+    "columns": [
+      "overpass_id",
+      "kind",
+      "is_stairs",
+      "geometry"
+    ],
+    "invalid_geometry": 0
+  },
+  "safety_zones": {
+    "count": 5,
+    "crs": "EPSG:32636",
+    "columns": [
+      "zone_id",
+      "kind",
+      "deduction",
+      "reason",
+      "verified",
+      "evidence",
+      "geometry"
+    ],
+    "invalid_geometry": 0,
+    "verified_count": 0
+  },
+  "html_script_syntax": [
+    {
+      "script": 0,
+      "syntax_ok": true,
+      "error": ""
+    },
+    {
+      "script": 1,
+      "syntax_ok": true,
+      "error": ""
+    }
+  ],
+  "html_external_script_tags": [],
+  "browser_runtime": "Not independently tested in this packaging pass"
+}
