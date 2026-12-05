@@ -43,7 +43,7 @@ from wasl.inclusion import (  # noqa: E402
     thermal_exposure_audit,
 )
 from wasl.optimizer import Optimizer  # noqa: E402
-from wasl.params import Params  # noqa: E402
+from wasl.params import REAL_SCOOTER_WILLING, Params  # noqa: E402
 
 DATA = REPO / "data" / "processed"
 RAW = REPO / "data" / "raw"
@@ -65,7 +65,7 @@ def _colab_dir() -> Path:
 
 def prep():
     t0 = time.perf_counter()
-    p = Params(budget_tiers=REAL_TIERS, headline_budget=REAL_HEADLINE)
+    p = Params(budget_tiers=REAL_TIERS, headline_budget=REAL_HEADLINE, scooter_willing=REAL_SCOOTER_WILLING)
     buildings = gpd.read_file(DATA / "buildings_3d.gpkg")
 
     # 1. Load network without safety zones first to build CPTED zones cleanly
@@ -129,7 +129,7 @@ def prep():
 
 def post():
     t0 = time.perf_counter()
-    p = Params(budget_tiers=REAL_TIERS, headline_budget=REAL_HEADLINE)
+    p = Params(budget_tiers=REAL_TIERS, headline_budget=REAL_HEADLINE, scooter_willing=REAL_SCOOTER_WILLING)
     # same inputs as `03 --showcase`: modular sidewalk/shade sections and the bus stops
     import importlib.util
     spec = importlib.util.spec_from_file_location("run03", REPO / "scripts" / "03_run_optimization.py")

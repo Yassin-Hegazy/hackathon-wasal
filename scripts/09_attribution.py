@@ -68,7 +68,8 @@ def main(argv=None) -> int:
     t0 = time.perf_counter()
     R = json.loads(args.results.read_text(encoding="utf-8"))
     tiers = tuple(b["budget_egp"] for b in R["budgets"])
-    p = Params(budget_tiers=tiers, headline_budget=R["meta"].get("headline_budget_egp") or tiers[len(tiers) // 2])
+    p = Params(budget_tiers=tiers, headline_budget=R["meta"].get("headline_budget_egp") or tiers[len(tiers) // 2],
+               scooter_willing=R["meta"].get("scooter_willing", 1.0))
     modular = bool(R["meta"].get("modular"))           # 03 --showcase: sections + shared connectors
     try:
         net, buildings, candidates, _ = run03.load_inputs(args.data_dir, p, modular)

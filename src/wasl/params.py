@@ -22,6 +22,9 @@ from dataclasses import dataclass, field
 # Counts of trips and days: definitions of the scenario, not uncertain magnitudes.
 CALENDAR_METRICS = ("trips_per_rider_per_day", "working_days_per_month",
                     "working_days_per_year")
+# Share of captive/choice commuters who would use a shared e-scooter at all (see
+# ASSUMPTIONS["scooter_willing"]). Used for the real Narges runs.
+REAL_SCOOTER_WILLING = 0.35
 PERSONAS = ("captive", "choice", "wheelchair", "evening_female", "scooter")
 TIMES = ("08:00", "13:30", "19:30")
 BLOCK = "BLOCK"   # level meaning "this persona can't use such an edge at all"
@@ -82,6 +85,10 @@ class Params:
     grave_social_block: tuple = (("evening_female", "19:30"),)
     # Personas who may walk to a dock and ride the rest of the way.
     scooter_personas: tuple = ("captive", "choice")
+    # Of those, the share who would use a shared e-scooter at all. 1.0 = everyone
+    # whose scooter route is faster takes it (the synthetic tests, and the model
+    # before 2026-12-05). Real Narges runs use REAL_SCOOTER_WILLING.
+    scooter_willing: float = 1.0
     # Personas whose jaywalk links we count (crash-risk tally). Only captive riders
     # jaywalk at all without a penalty, and counting costs time, so only them.
     jaywalk_count_personas: tuple = ("captive",)
@@ -119,6 +126,8 @@ class Params:
     headline_budget: int = 750_000
     min_crossing_spacing_m: float = 200.0    # no two new crossings closer than this
     max_exhaustive: int = 20_000             # more feasible bundles -> local search instead
+    tier_exhaustive: int = 3_000             # in local search: a tier this small is still searched exhaustively
+    single_starts: int = 3                   # best stand-alone fixes also used as local-search starts
     robustness_draws: int = 50               # demand draws: re-routed, costs fixed
     robustness_top_k: int = 20               # bundles per tier re-scored in each demand draw
     cost_draws: int = 1000                   # cost draws: no routing, demand fixed
@@ -181,6 +190,8 @@ class Params:
             for k in group:
                 group[k] = fn(group[k])
         p.penalty_cap = fn(p.penalty_cap)
+        if p.scooter_willing < 1:             # 1.0 means "no willingness share": nothing to perturb
+            p.scooter_willing = min(max(fn(p.scooter_willing), 0.0), 1.0)
         # A share can't leave 0-1, and a straight line is the shortest walk, so only
         # the detour's extra part (the 0.2 of 1.2) is scaled.
         p.share = {k: min(max(fn(v), 0.0), 1.0) for k, v in p.share.items()}
@@ -221,6 +232,9 @@ SOURCES = {
     "sidewalk_block": "Team rule: wheelchairs can't use garage ramps or stairs",
     "grave_social_block": "Team rule: a woman walking at 19:30 avoids grave social danger",
     "scooter_personas": "Team rule: only captive and choice riders may scoot",
+    "scooter_willing": "ASSUMED 35%, from US pilot surveys of shared e-scooter users: 34% (San Francisco) "
+                       "and 18% (Arlington, VA) used them to reach transit; >60% of LA/DC respondents put off "
+                       "by the last mile had considered e-scooters. No Cairo survey found; scenarios 18% / 60% / 100%",
     "shade_fix_sigma": "Team assumption: a shade fix leaves an edge at least 90% shaded at 13:30",
     "shadow_date": "Team scenario: building shadows on a hot July day (Cairo local time, "
                    "UTC+3), sun position from pvlib",
@@ -266,7 +280,7 @@ SOURCES = {
 }
 # Params fields that are settings or plumbing, not assumptions about the world.
 NOT_ASSUMED = ("use_shadows", "speed_class", "jaywalk_count_personas", "route_runs", "budget_tiers",
-               "headline_budget", "max_exhaustive", "robustness_draws", "robustness_top_k",
+               "headline_budget", "max_exhaustive", "tier_exhaustive", "single_starts", "robustness_draws", "robustness_top_k",
                "cost_draws", "metric_draws", "snap_tol_m", "station_warn_m", "epsilon")
 
 

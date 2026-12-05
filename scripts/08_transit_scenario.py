@@ -37,7 +37,7 @@ spec.loader.exec_module(run03)
 from wasl.demand import assign_buildings  # noqa: E402
 from wasl.graph import CostModel  # noqa: E402
 from wasl.optimizer import Optimizer  # noqa: E402
-from wasl.params import Params  # noqa: E402
+from wasl.params import REAL_SCOOTER_WILLING, Params  # noqa: E402
 from wasl.planning import NARGES_BUS_STOPS, bus_networks  # noqa: E402
 
 # OSM node 13922646260 (north) / 13922646266 (south): [lon, lat]
@@ -73,7 +73,7 @@ def main(argv=None):
     parser.add_argument("--md", type=Path, default=REPO / "docs/TRANSIT_SCENARIO.md")
     args = parser.parse_args(argv)
     t0 = time.perf_counter()
-    p = Params(budget_tiers=run03.REAL_TIERS, headline_budget=run03.REAL_HEADLINE)
+    p = Params(budget_tiers=run03.REAL_TIERS, headline_budget=run03.REAL_HEADLINE, scooter_willing=REAL_SCOOTER_WILLING)
     src = REPO / "data" / "processed"
     mono = json.loads((src / "audited_candidates.json").read_text())["station"]["entrances"]
     hubs = not args.no_hubs

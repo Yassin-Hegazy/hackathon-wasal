@@ -39,7 +39,7 @@ from wasl.graph import (CostModel, candidate_cost, load_candidates, load_network
                         snap_candidates)
 from wasl.metrics import RANGE_INPUTS, knee, metric_ranges, tier_metrics   # noqa: E402
 from wasl.optimizer import optimize                              # noqa: E402
-from wasl.params import Params, assumptions                      # noqa: E402
+from wasl.params import REAL_SCOOTER_WILLING, Params, assumptions                    # noqa: E402
 from wasl.planning import BUS_RATIO, NARGES_BUS_STOPS, modular_candidates  # noqa: E402
 from wasl.shadows import shadows_geojson, streets_geojson, sun_positions   # noqa: E402
 
@@ -237,7 +237,7 @@ def build_results(result, p: Params, station: dict, buildings, candidates: list,
             generated_at=datetime.now(timezone.utc).isoformat(timespec="seconds"),
             search_path=result.search_path, n_feasible=result.n_feasible,
             n_evaluated=result.n_evaluated, runtime_s=r1(runtime_s),
-            headline_budget_egp=egp(p.headline_budget),
+            headline_budget_egp=egp(p.headline_budget), scooter_willing=p.scooter_willing,
             station_name=station["name"], lat=station["lat"], lon=station["lon"],
             n_buildings=len(buildings), total_commuters=int(buildings["est_commuters"].sum()),
             calibration_source="Published TOD & HCM parameters (+-25% sensitivity); "
@@ -374,6 +374,9 @@ def main(argv=None) -> int:
                          "(default: Params' tiers for --synthetic, REAL_TIERS for real data)")
     ap.add_argument("--headline", type=int, default=None, help="headline tier in EGP (must be one of the tiers)")
     ap.add_argument("--seed", type=int, default=0)
+    ap.add_argument("--scooter-willing", type=float, default=None,
+                    help="share of commuters who would use a shared e-scooter at all "
+                         "(default: REAL_SCOOTER_WILLING for real data, 1.0 for --synthetic)")
     ap.add_argument("--out", type=Path, default=None,
                     help="default: web/data/wasl_results.json, or "
                          "web/data/wasl_results_synthetic.json with --synthetic")
@@ -398,6 +401,8 @@ def main(argv=None) -> int:
     if args.showcase:
         extra["robustness_top_k"] = 10
         logging.basicConfig(level=logging.INFO, format="%(message)s")
+    extra["scooter_willing"] = (args.scooter_willing if args.scooter_willing is not None
+                                else 1.0 if args.synthetic else REAL_SCOOTER_WILLING)
     p = Params(use_shadows=not args.no_shadows, **extra)
     with tempfile.TemporaryDirectory() as tmp:
         data_dir = args.data_dir

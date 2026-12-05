@@ -332,3 +332,21 @@ def test_timing_demand_real_size(tmp_path, capsys):
         print(f"\n[timing] evaluate() real size ({net.n_nodes} nodes, {net.n_edges} edges, "
               f"{len(a.node)} buildings, {(a.compound_id != '').sum()} in compounds):"
               f"\n  {report}")
+
+
+def test_scooter_willingness_scales_only_the_scooter_gain(net, candidates, buildings):
+    """Only a share of commuters will scoot: 0 = the dock adds nothing, 1 = the old model,
+    and in between the dock's riders and scooter riders scale with the share."""
+    def run(w):
+        p = Params(scooter_willing=w)
+        m, a = CostModel(net, p, candidates), assign_buildings(net, buildings, p)
+        return evaluate(m, a, ["X-01"]), evaluate(m, a, ["X-01", "M-01"])
+
+    (x0, xm0), (xh, xmh), (x1, xm1) = run(0.0), run(0.5), run(1.0)
+    assert xm1.scooter_riders > 0 and xm0.scooter_riders == pytest.approx(0)
+    assert xm0.riders == pytest.approx(x0.riders)                   # nobody scoots: the dock is idle
+    assert xmh.scooter_riders == pytest.approx(0.5 * xm1.scooter_riders)
+    gain = lambda x, xm: xm.riders - x.riders
+    assert gain(xh, xmh) == pytest.approx(0.5 * gain(x1, xm1))     # P is linear in the share
+    assert x0.riders == pytest.approx(x1.riders)                    # no dock: the share is irrelevant
+    assert xm0.access_15m_pct["std_08"] <= xmh.access_15m_pct["std_08"] <= xm1.access_15m_pct["std_08"]

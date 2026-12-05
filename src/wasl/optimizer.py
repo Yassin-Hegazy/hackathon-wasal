@@ -254,10 +254,22 @@ class Optimizer:
         log.info("optimizer: more than %d feasible bundles; bounded local search", self.p.max_exhaustive)
         winners, previous = {}, frozenset()
         for t in tiers:                       # previous winner still fits: keeps tiers nested
+            small = self.feasible_bundles(t, limit=self.p.tier_exhaustive)
+            if small is not None:             # few enough bundles at this tier: score them all
+                for b in small:
+                    self.score(b)
+                winners[t] = previous = self.best(small)
+                log.info("tier %s: exhaustive over %d bundles: %s", t, len(small), ", ".join(self.sorted(previous)))
+                continue
             naive = self.naive(t)
             starts = [self.best([naive, previous])]
             if self.multi_move:
                 starts.extend(start for start in (naive, previous) if start != starts[0] and start)
+            # The single fixes that score best on their own are starts too: a greedy
+            # start can lock out one expensive fix that beats its whole bundle.
+            singles = sorted((i for i in self.audited if self.fits({i}, t)),
+                             key=lambda i: (-self.J({i}), self.order[i]))
+            starts.extend(frozenset({i}) for i in singles[:self.p.single_starts])
             winners[t] = previous = self.best(
                 self.local_search(t, start, passes=(5 if index == 0 else 2) if self.multi_move else None)
                 for index, start in enumerate(dict.fromkeys(starts)))
@@ -295,7 +307,7 @@ class Optimizer:
         return known + sorted(untested, key=priority)[:limit]
 
     def pair_moves(self, current, outside, budget):
-        """Test a bounded set of two-add, one-for-two and two-for-two moves."""
+        """Test a bounded set of two-add, one-for-two, two-for-one and two-for-two moves."""
         singles = {i: self.J({i}) for i in self.audited}
         ordered = sorted(outside, key=lambda i: (-singles[i] / self.cost[i], self.order[i]))
         pool = set(ordered[:7])
@@ -307,6 +319,8 @@ class Optimizer:
         drops = [(), *combinations(removed, 1), *combinations(removed, 2)]
         feasible = {current.difference(drop).union(pair) for pair in combinations(self.sorted(pool), 2)
                     for drop in drops}
+        # one-for-two: drop two cheaper fixes for one bigger one
+        feasible |= {current.difference(drop) | {i} for i in pool for drop in drops if len(drop) == 2}
         feasible = [move for move in feasible if self.fits(move, budget)]
         best = self.shortlist_moves(feasible, 18)
         return [move for move in best if self.rank_key(move) < self.rank_key(current)]

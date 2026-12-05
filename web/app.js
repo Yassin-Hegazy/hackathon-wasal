@@ -57,6 +57,7 @@ async function main() {
   initVideo();
   initConcepts();
   initTransit();
+  initFare();
   render();
 }
 
@@ -779,6 +780,20 @@ async function initTransit() {
     ${f(b["total_gain_r1.0"])} together (synergy ${f(b["total_synergy_r1.0"])}). At Narges the docks and the crossings mostly
     serve different people, so most pairs just add up.`;
   $("transit-block").hidden = false;
+}
+
+async function initFare() {
+  let F;
+  try { F = await getJSON("data/fare_lever.json"); } catch { return; }
+  const n = (v) => Math.round(v).toLocaleString("en-US");
+  $("fare-note").innerHTML = `Today about <b>${n(F.baseline_riders)}</b> daily riders around Narges pay EGP ${F.fare_egp_today} a trip.
+    WASL at EGP ${egpShort(F.headline_budget_egp)} adds <b>+${n(F.wasl_added_riders)}</b> riders for a one-off EGP ${egpShort(F.wasl_cost_egp)},
+    and they bring <b>EGP ${egpShort(F.wasl_added_fare_revenue_egp_year)}</b> of fares a year. A fare cut instead:`;
+  $("fare").innerHTML = `<tr><th>Elasticity</th><th>Fare cut</th><th>Riders added</th><th>Fares lost / yr</th><th>With WASL too</th></tr>` +
+    F.scenarios.map((r) => `<tr><td>${r.elasticity_value}</td><td>${r.fare_cut_pct}% (EGP ${r.fare_egp})</td>
+      <td>+${n(r.fare_cut_alone_added_riders)}</td><td>EGP ${egpShort(r.fare_cut_alone_lost_revenue_egp_year)}</td>
+      <td><b>+${n(r.wasl_plus_fare_cut_added_riders)}</b></td></tr>`).join("");
+  $("fare-block").hidden = false;
 }
 
 function initVideo() {

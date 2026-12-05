@@ -30,7 +30,7 @@ def result(net, buildings, candidates):
 
 @pytest.fixture(scope="module")
 def fallback(net, buildings, candidates):
-    p = dataclasses.replace(Params(), max_exhaustive=5)
+    p = dataclasses.replace(Params(), max_exhaustive=5, tier_exhaustive=0)
     return optimize(net, buildings, candidates, p, n_draws=0)
 
 
@@ -80,7 +80,7 @@ def test_exhaustive_path_ran_and_logged(net, buildings, candidates, caplog):
 
 def test_fallback_path_ran_and_logged(net, buildings, candidates, caplog, fallback):
     assert fallback.search_path == "local_search" and fallback.n_feasible is None
-    p = dataclasses.replace(Params(), max_exhaustive=5)
+    p = dataclasses.replace(Params(), max_exhaustive=5, tier_exhaustive=0)
     with caplog.at_level(logging.INFO, logger="wasl.optimizer"):
         optimize(net, buildings, candidates, p, n_draws=0)
     assert "local search" in caplog.text

@@ -506,20 +506,25 @@ class CostModel:
         """The snapped fixes for these candidate ids (unknown/rejected ids are ignored)."""
         return combine_fixes(self.fixes, active_ids)
 
-    def demand_route(self, persona, time, fixes):
-        """Reuse a routed layer when its active street attributes are identical."""
+    def demand_route(self, persona, time, fixes, walk_only: bool = False):
+        """Reuse a routed layer when its active street attributes are identical.
+        walk_only: the same fixes with no scooter docks (for commuters who won't scoot)."""
         relevant = []
         for cid in fixes.used if fixes is not None else ():
             fix = self.fixes[cid]
             if (fix.crossings or fix.sidewalk.size or (fix.shade.size and self.p.heat_on[time])
                     or (fix.lighting.size and time == "19:30")
-                    or (fix.docks.size and persona in self.p.scooter_personas)
+                    or (fix.docks.size and persona in self.p.scooter_personas and not walk_only)
                     or fix.shuttle_hubs.size):              # the EV shuttle is open to every persona
                 relevant.append(cid)
-        return self._demand_routes(persona, time, tuple(sorted(relevant)))
+        return self._demand_routes(persona, time, tuple(sorted(relevant)), walk_only)
 
-    def _route_with_ids(self, persona, time, ids):
-        return self.route_times(persona, time, self.overrides(ids) if ids else None)
+    def _route_with_ids(self, persona, time, ids, walk_only=False):
+        fixes = self.overrides(ids) if ids else None
+        if walk_only and fixes is not None:
+            fixes = copy.copy(fixes)
+            fixes.docks = _EMPTY()
+        return self.route_times(persona, time, fixes)
 
     def _table(self, **cols) -> dict:
         cols["phi"] = np.array([self.p.phi[s] for s in cols["sidewalk"]], dtype=float)
