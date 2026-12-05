@@ -52,6 +52,7 @@ colab/out4d/
 # Showcase media: the web page's own clips and the 3D street are committed (~23 MB); other renders stay out
 web/media/*
 !web/media/street3d/
+!web/media/scene/
 !web/media/concept_3d_ar.mp4
 !web/media/concept_3d_ar_poster.jpg
 !web/media/street_raised_ai_enhanced.mp4

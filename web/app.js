@@ -198,6 +198,7 @@ function render() {
               (tier.wasl_metrics && tier.wasl_metrics.cars_removed_day ? ` About ${num(tier.wasl_metrics.cars_removed_day)} cars a day off the road.` : "")
     : "Here buying the best fixes one at a time does just as well.";
   drawCandidates(tier);
+  post3d();
   renderSynergy();
   renderMoney(tier);
   renderRobust(tier);
@@ -341,3 +342,21 @@ main().catch((e) => {
     Serve the folder (python -m http.server -d web) instead of opening the file directly.</div>`);
   console.error(e);
 });
+
+// ---------- Map | 3D: the 3D view (scene.html, embedded) follows the budget tier chosen here
+function post3d(chapter) {
+  const f = $("scene3d");
+  if (f && f.contentWindow && f.src) f.contentWindow.postMessage({ wasl_tier: state.tier, wasl_chapter: chapter }, "*");
+}
+function setView(v, chapter) {
+  const wrap = document.querySelector(".mapwrap"), f = $("scene3d"), is3d = v === "3d";
+  document.querySelectorAll("[data-view]").forEach((b) => b.classList.toggle("on", b.dataset.view === v));
+  wrap.classList.toggle("is3d", is3d); f.hidden = !is3d; $("map").style.visibility = is3d ? "hidden" : "";
+  if (is3d && !f.src) f.src = `scene.html?embed=1&tier=${state.tier}${chapter ? "&ch=" + chapter : ""}`;
+  else if (is3d) post3d(chapter);
+  if (!is3d && map) map.invalidateSize();
+}
+document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+document.querySelectorAll("[data-open3d]").forEach((b) => b.addEventListener("click", () => {
+  setView("3d", b.dataset.open3d); document.querySelector(".mapwrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
+}));

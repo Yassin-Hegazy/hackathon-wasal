@@ -58,11 +58,11 @@
   const _f = new Float32Array(1), _i = new Int32Array(_f.buffer);
   function toHalf(v) {
     _f[0] = v; const x = _i[0];
-    const sign = (x >> 31) << 15, exp = ((x >> 23) & 0xff) - 127 + 15, frac = (x >> 13) & 0x3ff;
+    const sign = ((x >>> 31) << 15) & 0xffff, exp = ((x >> 23) & 0xff) - 127 + 15, frac = (x >> 13) & 0x3ff;
     if (exp <= 0) return sign; if (exp >= 31) return sign | 0x7bff;
     return sign | (exp << 10) | frac;
   }
-  const half2 = (a, b) => (toHalf(a) | (toHalf(b) << 16)) >>> 0;
+  const half2 = (a, b) => ((toHalf(a) & 0xffff) | ((toHalf(b) & 0xffff) << 16)) >>> 0;
 
   const MODES = { today: build(["base", "today"]), prop: build(["base", "concept"]) };
 
