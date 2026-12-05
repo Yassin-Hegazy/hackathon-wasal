@@ -3,11 +3,11 @@
     "mock": false,
     "mock_note": "Real engine output (not a mock).",
     "synthetic": false,
-    "generated_at": "2026-12-05T15:19:02+00:00",
+    "generated_at": "2026-12-05T15:50:17+00:00",
     "search_path": "local_search",
     "n_feasible": null,
-    "n_evaluated": 655,
-    "runtime_s": 109.5,
+    "n_evaluated": 684,
+    "runtime_s": 68.5,
     "headline_budget_egp": 5000000,
     "station_name": "Narges Monorail Station",
     "lat": 30.025453,
@@ -293,6 +293,22 @@
     "monorail_marginal_gco2": {
       "value": 0.0,
       "source": "ASSUMED 0: the trains run on the same timetable either way"
+    },
+    "lighting_fix_social": {
+      "value": 8,
+      "source": "ASSUMED planning effect, not measured: lit links score 8/10 after dark; recorded severe blocks are kept"
+    },
+    "lighting_fix_dogs": {
+      "value": 8,
+      "source": "Not used: lighting is not assumed to change the stray-dog score"
+    },
+    "shuttle_speed_m_per_min": {
+      "value": 250.0,
+      "source": "Accessible low-floor EV neighborhood shuttle (15 km/h on LTS 1-2 loops, akin to Rehab/Madinaty feeders)"
+    },
+    "shuttle_wait_min": {
+      "value": 2.5,
+      "source": "ASSUMED 2.5 min average wait (5-min peak headway with 2 small 8-seat EV pods)"
     },
     "known_limitations": {
       "value": [
@@ -5733,6 +5749,1622 @@
       "target_funder": "Scooter operators (Rabbit / Baddel) + NUCA for the connector",
       "audit_pass": true,
       "audit_evidence": "Esri World Imagery check, zoom 19 (2026-12-05 evening) + OSM: dock on a residential street next to a park; connector 1047 m, of which 119 m on arterials (crossings only)"
+    },
+    {
+      "id": "ADA-01-1",
+      "category": "sidewalk",
+      "subtype": "ada_curb_kit",
+      "title": "Sidewalk section 1 of ADA-01 (91 m)",
+      "length_m": 91,
+      "walkers": 110,
+      "trapped_wheelchair": 11,
+      "cost_egp": 493000,
+      "bill": {
+        "steel_bollard": 46,
+        "raised_driveway_crossing": 2,
+        "interlock_paving_m2": 54,
+        "ada_ramp": 2,
+        "tactile_m2": 4
+      },
+      "civil_spec": "91 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved; station-facing approach includes two curb ramps and tactile paving",
+      "lat": 30.025189451426467,
+      "lon": 31.461754575751176,
+      "coords_wgs84": [
+        [
+          31.461283999999996,
+          30.025188
+        ],
+        [
+          31.461438,
+          30.025189
+        ],
+        [
+          31.462140000000005,
+          30.025190000000002
+        ],
+        [
+          31.46217,
+          30.02514800000001
+        ],
+        [
+          31.462181709964327,
+          30.025125555907888
+        ]
+      ],
+      "target_funder": "NUCA universal-accessibility works + frontage ramp owners",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Desk estimate from the street graph, not yet checked on site: 182 m choke-point where the model cuts off ~11 wheelchair/elderly commuters; assumed to fit inside the public sidewalk verge. Planning segment of this imagery-reviewed corridor.",
+      "parent_id": "ADA-01",
+      "lighting_scenario": false
+    },
+    {
+      "id": "ADA-01-2",
+      "category": "sidewalk",
+      "subtype": "ada_curb_kit",
+      "title": "Sidewalk section 2 of ADA-01 (91 m)",
+      "length_m": 91,
+      "walkers": 110,
+      "trapped_wheelchair": 11,
+      "cost_egp": 421000,
+      "bill": {
+        "steel_bollard": 46,
+        "raised_driveway_crossing": 2,
+        "interlock_paving_m2": 54
+      },
+      "civil_spec": "91 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved",
+      "lat": 30.024721378015794,
+      "lon": 31.46222254985365,
+      "coords_wgs84": [
+        [
+          31.462181709964327,
+          30.025125555907888
+        ],
+        [
+          31.462194,
+          30.025102
+        ],
+        [
+          31.462210999999996,
+          30.025053999999987
+        ],
+        [
+          31.462221,
+          30.025005000000004
+        ],
+        [
+          31.462223,
+          30.024639
+        ],
+        [
+          31.462182,
+          30.024583999999997
+        ],
+        [
+          31.462135000000004,
+          30.02453300000001
+        ],
+        [
+          31.462083,
+          30.024486000000007
+        ],
+        [
+          31.462027000000003,
+          30.024441999999997
+        ],
+        [
+          31.461966000000004,
+          30.024404000000008
+        ]
+      ],
+      "target_funder": "NUCA universal-accessibility works + frontage ramp owners",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Desk estimate from the street graph, not yet checked on site: 182 m choke-point where the model cuts off ~11 wheelchair/elderly commuters; assumed to fit inside the public sidewalk verge. Planning segment of this imagery-reviewed corridor.",
+      "parent_id": "ADA-01",
+      "lighting_scenario": false
+    },
+    {
+      "id": "ADA-02-1",
+      "category": "sidewalk",
+      "subtype": "ada_curb_kit",
+      "title": "Sidewalk section 1 of ADA-02 (32 m)",
+      "length_m": 32,
+      "walkers": 22,
+      "trapped_wheelchair": 2,
+      "cost_egp": 239000,
+      "bill": {
+        "steel_bollard": 16,
+        "raised_driveway_crossing": 1,
+        "interlock_paving_m2": 19,
+        "ada_ramp": 2,
+        "tactile_m2": 4
+      },
+      "civil_spec": "32 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved; station-facing approach includes two curb ramps and tactile paving",
+      "lat": 30.02521097929814,
+      "lon": 31.45816371534715,
+      "coords_wgs84": [
+        [
+          31.457999000000004,
+          30.025199000000008
+        ],
+        [
+          31.458164,
+          30.02521099999999
+        ],
+        [
+          31.458329,
+          30.02521
+        ]
+      ],
+      "target_funder": "NUCA universal-accessibility works + frontage ramp owners",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Desk estimate from the street graph, not yet checked on site: 32 m choke-point where the model cuts off ~2 wheelchair/elderly commuters; assumed to fit inside the public sidewalk verge. Planning segment of this imagery-reviewed corridor.",
+      "parent_id": "ADA-02",
+      "lighting_scenario": false
+    },
+    {
+      "id": "ADA-03-1",
+      "category": "sidewalk",
+      "subtype": "ada_curb_kit",
+      "title": "Sidewalk section 1 of ADA-03 (89 m)",
+      "length_m": 89,
+      "walkers": 20,
+      "trapped_wheelchair": 2,
+      "cost_egp": 415000,
+      "bill": {
+        "steel_bollard": 45,
+        "raised_driveway_crossing": 2,
+        "interlock_paving_m2": 53
+      },
+      "civil_spec": "89 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved",
+      "lat": 30.02518899123128,
+      "lon": 31.460824166812056,
+      "coords_wgs84": [
+        [
+          31.461283999999996,
+          30.025188
+        ],
+        [
+          31.46036433368966,
+          30.02518998085445
+        ]
+      ],
+      "target_funder": "NUCA universal-accessibility works + frontage ramp owners",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Desk estimate from the street graph, not yet checked on site: 177 m choke-point where the model cuts off ~2 wheelchair/elderly commuters; assumed to fit inside the public sidewalk verge. Planning segment of this imagery-reviewed corridor.",
+      "parent_id": "ADA-03",
+      "lighting_scenario": false
+    },
+    {
+      "id": "ADA-03-2",
+      "category": "sidewalk",
+      "subtype": "ada_curb_kit",
+      "title": "Sidewalk section 2 of ADA-03 (89 m)",
+      "length_m": 89,
+      "walkers": 20,
+      "trapped_wheelchair": 2,
+      "cost_egp": 487000,
+      "bill": {
+        "steel_bollard": 45,
+        "raised_driveway_crossing": 2,
+        "interlock_paving_m2": 53,
+        "ada_ramp": 2,
+        "tactile_m2": 4
+      },
+      "civil_spec": "89 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved; station-facing approach includes two curb ramps and tactile paving",
+      "lat": 30.025190968869534,
+      "lon": 31.459904500632852,
+      "coords_wgs84": [
+        [
+          31.46036433368966,
+          30.02518998085445
+        ],
+        [
+          31.45989,
+          30.025191
+        ],
+        [
+          31.459445000000002,
+          30.02520599999999
+        ]
+      ],
+      "target_funder": "NUCA universal-accessibility works + frontage ramp owners",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Desk estimate from the street graph, not yet checked on site: 177 m choke-point where the model cuts off ~2 wheelchair/elderly commuters; assumed to fit inside the public sidewalk verge. Planning segment of this imagery-reviewed corridor.",
+      "parent_id": "ADA-03",
+      "lighting_scenario": false
+    },
+    {
+      "id": "ADA-04-1",
+      "category": "sidewalk",
+      "subtype": "ada_curb_kit",
+      "title": "Sidewalk section 1 of ADA-04 (56 m)",
+      "length_m": 56,
+      "walkers": 24,
+      "trapped_wheelchair": 2,
+      "cost_egp": 320000,
+      "bill": {
+        "steel_bollard": 29,
+        "raised_driveway_crossing": 1,
+        "interlock_paving_m2": 34,
+        "ada_ramp": 2,
+        "tactile_m2": 4
+      },
+      "civil_spec": "56 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved; station-facing approach includes two curb ramps and tactile paving",
+      "lat": 30.024403000002557,
+      "lon": 31.462245389879534,
+      "coords_wgs84": [
+        [
+          31.462223,
+          30.024639
+        ],
+        [
+          31.462226,
+          30.024402999999996
+        ],
+        [
+          31.462279999999996,
+          30.024403000000003
+        ],
+        [
+          31.462535999999997,
+          30.024402
+        ]
+      ],
+      "target_funder": "NUCA universal-accessibility works + frontage ramp owners",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Desk estimate from the street graph, not yet checked on site: 56 m choke-point where the model cuts off ~2 wheelchair/elderly commuters; assumed to fit inside the public sidewalk verge. Planning segment of this imagery-reviewed corridor.",
+      "parent_id": "ADA-04",
+      "lighting_scenario": false
+    },
+    {
+      "id": "ADA-05-1",
+      "category": "sidewalk",
+      "subtype": "ada_curb_kit",
+      "title": "Sidewalk section 1 of ADA-05 (60 m)",
+      "length_m": 60,
+      "walkers": 19,
+      "trapped_wheelchair": 2,
+      "cost_egp": 327000,
+      "bill": {
+        "steel_bollard": 30,
+        "raised_driveway_crossing": 1,
+        "interlock_paving_m2": 36,
+        "ada_ramp": 2,
+        "tactile_m2": 4
+      },
+      "civil_spec": "60 m sidewalk spine: bollards every 2 m, garage ramps levelled every ~40 m, 20% repaved; station-facing approach includes two curb ramps and tactile paving",
+      "lat": 30.024404140941655,
+      "lon": 31.461915000956004,
+      "coords_wgs84": [
+        [
+          31.462226,
+          30.024402999999996
+        ],
+        [
+          31.462194,
+          30.024403000000007
+        ],
+        [
+          31.461991,
+          30.024404
+        ],
+        [
+          31.461966000000004,
+          30.024404000000008
+        ],
+        [
+          31.461604,
+          30.024405000000005
+        ]
+      ],
+      "target_funder": "NUCA universal-accessibility works + frontage ramp owners",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Desk estimate from the street graph, not yet checked on site: 60 m choke-point where the model cuts off ~2 wheelchair/elderly commuters; assumed to fit inside the public sidewalk verge. Planning segment of this imagery-reviewed corridor.",
+      "parent_id": "ADA-05",
+      "lighting_scenario": false
+    },
+    {
+      "id": "EV-01",
+      "category": "shuttle",
+      "subtype": "accessible_ev_feeder",
+      "title": "Accessible EV Micro-Shuttle Loop 1 (14 stops, 1865 m LTS 1-2 feeder)",
+      "length_m": 1865,
+      "n_stops": 14,
+      "far_commuters": 4268,
+      "cost_egp": 1905000,
+      "first_year_service_egp": 1300000,
+      "bill": {
+        "ev_shuttle_bay": 1,
+        "delineator_post": 156,
+        "signage": 6,
+        "solar_led_pole": 2
+      },
+      "civil_spec": "Accessible low-floor EV shuttle feeder bay + 1865 m LTS 1-2 quiet-street loop (wheelchair ramp, shaded lit shelter, 5-min peak headway)",
+      "lat": 30.0341284,
+      "lon": 31.4565647,
+      "coords_wgs84": [
+        [
+          31.4565647,
+          30.0341284
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "connector_wgs84": [
+        [
+          31.4565647,
+          30.0341284
+        ],
+        [
+          31.4584426,
+          30.03412
+        ],
+        [
+          31.4584419,
+          30.0340001
+        ],
+        [
+          31.4584302,
+          30.0333019
+        ],
+        [
+          31.4584292,
+          30.0328839
+        ],
+        [
+          31.4584275,
+          30.0325771
+        ],
+        [
+          31.4584198,
+          30.0321707
+        ],
+        [
+          31.4583917,
+          30.0320445
+        ],
+        [
+          31.4583428,
+          30.0319382
+        ],
+        [
+          31.4582781,
+          30.0318521
+        ],
+        [
+          31.4581829,
+          30.0317809
+        ],
+        [
+          31.4580738,
+          30.0317438
+        ],
+        [
+          31.4579834,
+          30.0317334
+        ],
+        [
+          31.4569788,
+          30.0317405
+        ],
+        [
+          31.4569726,
+          30.0311634
+        ],
+        [
+          31.4569897,
+          30.0311258
+        ],
+        [
+          31.4570123,
+          30.0310905
+        ],
+        [
+          31.45704,
+          30.031058
+        ],
+        [
+          31.4570724,
+          30.031029
+        ],
+        [
+          31.4571089,
+          30.0310038
+        ],
+        [
+          31.4571489,
+          30.030983
+        ],
+        [
+          31.4571916,
+          30.0309668
+        ],
+        [
+          31.4581521,
+          30.0309711
+        ],
+        [
+          31.4581489,
+          30.0308635
+        ],
+        [
+          31.4582415,
+          30.0308633
+        ],
+        [
+          31.4582348,
+          30.0305406
+        ],
+        [
+          31.4583738,
+          30.0305389
+        ],
+        [
+          31.4583747,
+          30.0303796
+        ],
+        [
+          31.459109,
+          30.030389
+        ],
+        [
+          31.4591134,
+          30.0299255
+        ],
+        [
+          31.4584006,
+          30.0298998
+        ],
+        [
+          31.4584099,
+          30.029816
+        ],
+        [
+          31.4589385,
+          30.0298312
+        ],
+        [
+          31.4589776,
+          30.0290669
+        ],
+        [
+          31.4591065,
+          30.0290699
+        ],
+        [
+          31.4592418,
+          30.0290664
+        ],
+        [
+          31.4596068,
+          30.0290514
+        ],
+        [
+          31.4596323,
+          30.029011
+        ],
+        [
+          31.4596393,
+          30.0289653
+        ],
+        [
+          31.4596268,
+          30.0289204
+        ],
+        [
+          31.4595967,
+          30.0288825
+        ],
+        [
+          31.4593582,
+          30.0288893
+        ],
+        [
+          31.4592348,
+          30.0288925
+        ],
+        [
+          31.4591427,
+          30.0288979
+        ],
+        [
+          31.459198,
+          30.028185
+        ],
+        [
+          31.4593358,
+          30.0281992
+        ],
+        [
+          31.4594683,
+          30.0282039
+        ],
+        [
+          31.4595115,
+          30.0277521
+        ],
+        [
+          31.4594551,
+          30.0276963
+        ],
+        [
+          31.4594044,
+          30.0276364
+        ],
+        [
+          31.4593598,
+          30.0275731
+        ],
+        [
+          31.4593216,
+          30.0275067
+        ],
+        [
+          31.4592914,
+          30.0274384
+        ],
+        [
+          31.459269,
+          30.027368
+        ],
+        [
+          31.4592545,
+          30.0272961
+        ],
+        [
+          31.459248,
+          30.0272233
+        ],
+        [
+          31.4592345,
+          30.0271666
+        ],
+        [
+          31.4592205,
+          30.0271291
+        ],
+        [
+          31.4600494,
+          30.026985
+        ],
+        [
+          31.4600351,
+          30.0269114
+        ],
+        [
+          31.4600288,
+          30.0264582
+        ],
+        [
+          31.4600281,
+          30.0264044
+        ],
+        [
+          31.4600254,
+          30.0262086
+        ],
+        [
+          31.4600161,
+          30.0261499
+        ],
+        [
+          31.4599943,
+          30.0260937
+        ],
+        [
+          31.4600553,
+          30.0260105
+        ],
+        [
+          31.4600757,
+          30.0259877
+        ],
+        [
+          31.460099,
+          30.0259694
+        ],
+        [
+          31.4601268,
+          30.025957
+        ],
+        [
+          31.4601575,
+          30.0259512
+        ],
+        [
+          31.4601888,
+          30.0259524
+        ],
+        [
+          31.460213,
+          30.0259584
+        ],
+        [
+          31.4602352,
+          30.0259686
+        ],
+        [
+          31.4602545,
+          30.0259826
+        ],
+        [
+          31.4603275,
+          30.0260392
+        ],
+        [
+          31.460476,
+          30.0259264
+        ],
+        [
+          31.46051,
+          30.0259018
+        ],
+        [
+          31.4605369,
+          30.0258714
+        ],
+        [
+          31.4605529,
+          30.0258426
+        ],
+        [
+          31.4605667,
+          30.0258096
+        ],
+        [
+          31.4609491,
+          30.0258002
+        ],
+        [
+          31.4609493,
+          30.025635
+        ],
+        [
+          31.4608746,
+          30.0256363
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "hub_coords_wgs84": [
+        [
+          31.456565,
+          30.034128
+        ],
+        [
+          31.456989,
+          30.033307
+        ],
+        [
+          31.457486,
+          30.034834
+        ],
+        [
+          31.458446,
+          30.034834
+        ],
+        [
+          31.455754,
+          30.035774
+        ],
+        [
+          31.452932,
+          30.033949
+        ],
+        [
+          31.454761,
+          30.032164
+        ],
+        [
+          31.454001,
+          30.035783
+        ],
+        [
+          31.456144,
+          30.032147
+        ],
+        [
+          31.458427,
+          30.032577
+        ],
+        [
+          31.454799,
+          30.032879
+        ],
+        [
+          31.456646,
+          30.03577
+        ],
+        [
+          31.45843,
+          30.033302
+        ],
+        [
+          31.456144,
+          30.032889
+        ]
+      ],
+      "target_funder": "Compound HOAs / Developers (Rehab-Madinaty EV feeder model) + NUCA accessible boarding bay",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Bay at the satellite-checked dock site M-04; the loop and its 14 hail-and-ride stops are a desk estimate, not site-checked. Vans and drivers are an assumed running cost (EGP 1.3 M a year), not in the capex."
+    },
+    {
+      "id": "EV-02",
+      "category": "shuttle",
+      "subtype": "accessible_ev_feeder",
+      "title": "Accessible EV Micro-Shuttle Loop 2 (4 stops, 1584 m LTS 1-2 feeder)",
+      "length_m": 1584,
+      "n_stops": 4,
+      "far_commuters": 4049,
+      "cost_egp": 1877000,
+      "first_year_service_egp": 1300000,
+      "bill": {
+        "ev_shuttle_bay": 1,
+        "delineator_post": 132,
+        "signage": 6,
+        "solar_led_pole": 2
+      },
+      "civil_spec": "Accessible low-floor EV shuttle feeder bay + 1584 m LTS 1-2 quiet-street loop (wheelchair ramp, shaded lit shelter, 5-min peak headway)",
+      "lat": 30.0163088,
+      "lon": 31.4626202,
+      "coords_wgs84": [
+        [
+          31.4626202,
+          30.0163088
+        ],
+        [
+          31.4607591,
+          30.0252229
+        ]
+      ],
+      "connector_wgs84": [
+        [
+          31.4626202,
+          30.0163088
+        ],
+        [
+          31.4624082,
+          30.0161419
+        ],
+        [
+          31.4624164,
+          30.0161247
+        ],
+        [
+          31.4624151,
+          30.0161061
+        ],
+        [
+          31.4624047,
+          30.0160898
+        ],
+        [
+          31.4624435,
+          30.016057
+        ],
+        [
+          31.4625089,
+          30.0160018
+        ],
+        [
+          31.4628638,
+          30.0163026
+        ],
+        [
+          31.4622575,
+          30.0168482
+        ],
+        [
+          31.4622258,
+          30.0169158
+        ],
+        [
+          31.4622078,
+          30.0169872
+        ],
+        [
+          31.462204,
+          30.0170601
+        ],
+        [
+          31.4622155,
+          30.0171691
+        ],
+        [
+          31.4621421,
+          30.0171868
+        ],
+        [
+          31.4620751,
+          30.0172184
+        ],
+        [
+          31.4615644,
+          30.0176547
+        ],
+        [
+          31.4614646,
+          30.0175672
+        ],
+        [
+          31.4607959,
+          30.0181016
+        ],
+        [
+          31.4608473,
+          30.0181475
+        ],
+        [
+          31.4609189,
+          30.0182087
+        ],
+        [
+          31.4613849,
+          30.0186068
+        ],
+        [
+          31.4619617,
+          30.0190995
+        ],
+        [
+          31.4620535,
+          30.019178
+        ],
+        [
+          31.4627664,
+          30.019814
+        ],
+        [
+          31.4628912,
+          30.0199248
+        ],
+        [
+          31.4630149,
+          30.0200537
+        ],
+        [
+          31.4631552,
+          30.0202503
+        ],
+        [
+          31.4631953,
+          30.0203251
+        ],
+        [
+          31.463237,
+          30.0204119
+        ],
+        [
+          31.463296,
+          30.020613
+        ],
+        [
+          31.4633109,
+          30.0208201
+        ],
+        [
+          31.4633199,
+          30.0212496
+        ],
+        [
+          31.4633313,
+          30.021794
+        ],
+        [
+          31.4633469,
+          30.0224831
+        ],
+        [
+          31.4633499,
+          30.0226798
+        ],
+        [
+          31.4633517,
+          30.0227672
+        ],
+        [
+          31.4633502,
+          30.0229926
+        ],
+        [
+          31.463347,
+          30.0234798
+        ],
+        [
+          31.4633406,
+          30.0240409
+        ],
+        [
+          31.4633383,
+          30.0241036
+        ],
+        [
+          31.4633228,
+          30.0241648
+        ],
+        [
+          31.4632947,
+          30.0242226
+        ],
+        [
+          31.4632549,
+          30.0242749
+        ],
+        [
+          31.4632189,
+          30.0243091
+        ],
+        [
+          31.4631779,
+          30.0243387
+        ],
+        [
+          31.4631327,
+          30.0243633
+        ],
+        [
+          31.4630814,
+          30.0243832
+        ],
+        [
+          31.4630275,
+          30.0243966
+        ],
+        [
+          31.4625357,
+          30.0244023
+        ],
+        [
+          31.4624647,
+          30.0244569
+        ],
+        [
+          31.4623982,
+          30.0245155
+        ],
+        [
+          31.4623365,
+          30.0245779
+        ],
+        [
+          31.4622799,
+          30.0246438
+        ],
+        [
+          31.4622812,
+          30.025005
+        ],
+        [
+          31.462287,
+          30.025051
+        ],
+        [
+          31.4622986,
+          30.0250984
+        ],
+        [
+          31.4623182,
+          30.0251438
+        ],
+        [
+          31.4623456,
+          30.0251861
+        ],
+        [
+          31.4621395,
+          30.0251902
+        ],
+        [
+          31.4612842,
+          30.0251883
+        ],
+        [
+          31.4616236,
+          30.0253048
+        ],
+        [
+          31.4607555,
+          30.0253101
+        ],
+        [
+          31.4607591,
+          30.0252229
+        ]
+      ],
+      "hub_coords_wgs84": [
+        [
+          31.46262,
+          30.016309
+        ],
+        [
+          31.460989,
+          30.015514
+        ],
+        [
+          31.461082,
+          30.014752
+        ],
+        [
+          31.460775,
+          30.016504
+        ]
+      ],
+      "target_funder": "Compound HOAs / Developers (Rehab-Madinaty EV feeder model) + NUCA accessible boarding bay",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Bay at the satellite-checked dock site M-03; the loop and its 4 hail-and-ride stops are a desk estimate, not site-checked. Vans and drivers are an assumed running cost (EGP 1.3 M a year), not in the capex."
+    },
+    {
+      "id": "EV-03",
+      "category": "shuttle",
+      "subtype": "accessible_ev_feeder",
+      "title": "Accessible EV Micro-Shuttle Loop 3 (14 stops, 1632 m LTS 1-2 feeder)",
+      "length_m": 1632,
+      "n_stops": 14,
+      "far_commuters": 3222,
+      "cost_egp": 1881000,
+      "first_year_service_egp": 1300000,
+      "bill": {
+        "ev_shuttle_bay": 1,
+        "delineator_post": 136,
+        "signage": 6,
+        "solar_led_pole": 2
+      },
+      "civil_spec": "Accessible low-floor EV shuttle feeder bay + 1632 m LTS 1-2 quiet-street loop (wheelchair ramp, shaded lit shelter, 5-min peak headway)",
+      "lat": 30.0331265,
+      "lon": 31.4688311,
+      "coords_wgs84": [
+        [
+          31.4688311,
+          30.0331265
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "connector_wgs84": [
+        [
+          31.4688311,
+          30.0331265
+        ],
+        [
+          31.4688308,
+          30.0327974
+        ],
+        [
+          31.4688298,
+          30.0319843
+        ],
+        [
+          31.4688451,
+          30.0306093
+        ],
+        [
+          31.4688353,
+          30.0304827
+        ],
+        [
+          31.4688056,
+          30.0303587
+        ],
+        [
+          31.4687475,
+          30.0302425
+        ],
+        [
+          31.4686635,
+          30.0301388
+        ],
+        [
+          31.4685569,
+          30.030052
+        ],
+        [
+          31.4687182,
+          30.029993
+        ],
+        [
+          31.4688387,
+          30.0299446
+        ],
+        [
+          31.4689567,
+          30.0298919
+        ],
+        [
+          31.4690723,
+          30.0298351
+        ],
+        [
+          31.4693294,
+          30.0296849
+        ],
+        [
+          31.4694298,
+          30.0296262
+        ],
+        [
+          31.4693727,
+          30.0295164
+        ],
+        [
+          31.4692909,
+          30.0293591
+        ],
+        [
+          31.4692672,
+          30.0293044
+        ],
+        [
+          31.4691977,
+          30.0291442
+        ],
+        [
+          31.4690509,
+          30.0292017
+        ],
+        [
+          31.4689931,
+          30.0291501
+        ],
+        [
+          31.4689581,
+          30.0291277
+        ],
+        [
+          31.4689013,
+          30.0291281
+        ],
+        [
+          31.468801,
+          30.029142
+        ],
+        [
+          31.4687122,
+          30.029153
+        ],
+        [
+          31.4686137,
+          30.0291367
+        ],
+        [
+          31.4685137,
+          30.0291064
+        ],
+        [
+          31.4683816,
+          30.0290501
+        ],
+        [
+          31.4683209,
+          30.0290147
+        ],
+        [
+          31.4682671,
+          30.0289753
+        ],
+        [
+          31.4682307,
+          30.0289316
+        ],
+        [
+          31.4682027,
+          30.0288944
+        ],
+        [
+          31.468177,
+          30.0288552
+        ],
+        [
+          31.4681476,
+          30.0287963
+        ],
+        [
+          31.4681251,
+          30.0287397
+        ],
+        [
+          31.4680932,
+          30.0285754
+        ],
+        [
+          31.4680812,
+          30.0284627
+        ],
+        [
+          31.4680493,
+          30.0280807
+        ],
+        [
+          31.4680491,
+          30.0279608
+        ],
+        [
+          31.4680459,
+          30.0277079
+        ],
+        [
+          31.4679552,
+          30.0277104
+        ],
+        [
+          31.4675243,
+          30.0277337
+        ],
+        [
+          31.4672604,
+          30.0277231
+        ],
+        [
+          31.4671428,
+          30.0276762
+        ],
+        [
+          31.4669472,
+          30.027706
+        ],
+        [
+          31.4667238,
+          30.027721
+        ],
+        [
+          31.4664779,
+          30.0276901
+        ],
+        [
+          31.4662567,
+          30.0275959
+        ],
+        [
+          31.4658024,
+          30.0274697
+        ],
+        [
+          31.465315,
+          30.0273344
+        ],
+        [
+          31.4648815,
+          30.0272483
+        ],
+        [
+          31.4644455,
+          30.0271823
+        ],
+        [
+          31.4640134,
+          30.0271353
+        ],
+        [
+          31.4640692,
+          30.0264419
+        ],
+        [
+          31.4638342,
+          30.0264175
+        ],
+        [
+          31.4638396,
+          30.0263324
+        ],
+        [
+          31.4637043,
+          30.0263241
+        ],
+        [
+          31.4637078,
+          30.0261899
+        ],
+        [
+          31.4637043,
+          30.0261766
+        ],
+        [
+          31.4636941,
+          30.0261662
+        ],
+        [
+          31.4636795,
+          30.0261609
+        ],
+        [
+          31.4636796,
+          30.0257678
+        ],
+        [
+          31.4609491,
+          30.0258002
+        ],
+        [
+          31.4609493,
+          30.025635
+        ],
+        [
+          31.4608746,
+          30.0256363
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "hub_coords_wgs84": [
+        [
+          31.468831,
+          30.033127
+        ],
+        [
+          31.471289,
+          30.030541
+        ],
+        [
+          31.469723,
+          30.031244
+        ],
+        [
+          31.470536,
+          30.035001
+        ],
+        [
+          31.469675,
+          30.034589
+        ],
+        [
+          31.469673,
+          30.033829
+        ],
+        [
+          31.469907,
+          30.030355
+        ],
+        [
+          31.469678,
+          30.035392
+        ],
+        [
+          31.469671,
+          30.033122
+        ],
+        [
+          31.468845,
+          30.030609
+        ],
+        [
+          31.469646,
+          30.036419
+        ],
+        [
+          31.46883,
+          30.031984
+        ],
+        [
+          31.470542,
+          30.032694
+        ],
+        [
+          31.47043,
+          30.031249
+        ]
+      ],
+      "target_funder": "Compound HOAs / Developers (Rehab-Madinaty EV feeder model) + NUCA accessible boarding bay",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Bay at the satellite-checked dock site M-02; the loop and its 14 hail-and-ride stops are a desk estimate, not site-checked. Vans and drivers are an assumed running cost (EGP 1.3 M a year), not in the capex."
+    },
+    {
+      "id": "EV-04",
+      "category": "shuttle",
+      "subtype": "accessible_ev_feeder",
+      "title": "Accessible EV Micro-Shuttle Loop 4 (4 stops, 1083 m LTS 1-2 feeder)",
+      "length_m": 1083,
+      "n_stops": 4,
+      "far_commuters": 3089,
+      "cost_egp": 1828000,
+      "first_year_service_egp": 1300000,
+      "bill": {
+        "ev_shuttle_bay": 1,
+        "delineator_post": 91,
+        "signage": 6,
+        "solar_led_pole": 2
+      },
+      "civil_spec": "Accessible low-floor EV shuttle feeder bay + 1083 m LTS 1-2 quiet-street loop (wheelchair ramp, shaded lit shelter, 5-min peak headway)",
+      "lat": 30.0220461,
+      "lon": 31.4517061,
+      "coords_wgs84": [
+        [
+          31.4517061,
+          30.0220461
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "connector_wgs84": [
+        [
+          31.4517061,
+          30.0220461
+        ],
+        [
+          31.4517921,
+          30.0219708
+        ],
+        [
+          31.4518829,
+          30.0220466
+        ],
+        [
+          31.4520594,
+          30.0221967
+        ],
+        [
+          31.4521741,
+          30.0222973
+        ],
+        [
+          31.4536961,
+          30.0236293
+        ],
+        [
+          31.4540776,
+          30.0239656
+        ],
+        [
+          31.4542494,
+          30.0241186
+        ],
+        [
+          31.4542913,
+          30.0241533
+        ],
+        [
+          31.4544295,
+          30.0242727
+        ],
+        [
+          31.4546374,
+          30.0244411
+        ],
+        [
+          31.4548482,
+          30.024593
+        ],
+        [
+          31.4549241,
+          30.0246479
+        ],
+        [
+          31.4550587,
+          30.0247394
+        ],
+        [
+          31.455263,
+          30.0248721
+        ],
+        [
+          31.4554164,
+          30.0249649
+        ],
+        [
+          31.4555779,
+          30.0250598
+        ],
+        [
+          31.4557995,
+          30.0251753
+        ],
+        [
+          31.4559433,
+          30.0252397
+        ],
+        [
+          31.4561997,
+          30.0253544
+        ],
+        [
+          31.4563785,
+          30.0254349
+        ],
+        [
+          31.456655,
+          30.0255309
+        ],
+        [
+          31.4568551,
+          30.0255863
+        ],
+        [
+          31.4572672,
+          30.0256799
+        ],
+        [
+          31.4576989,
+          30.0257341
+        ],
+        [
+          31.4579315,
+          30.0257516
+        ],
+        [
+          31.4581813,
+          30.0257704
+        ],
+        [
+          31.4583971,
+          30.0257747
+        ],
+        [
+          31.4587111,
+          30.0257763
+        ],
+        [
+          31.458941,
+          30.0257798
+        ],
+        [
+          31.4591816,
+          30.0257828
+        ],
+        [
+          31.4596553,
+          30.0258035
+        ],
+        [
+          31.4605667,
+          30.0258096
+        ],
+        [
+          31.4609491,
+          30.0258002
+        ],
+        [
+          31.4609493,
+          30.025635
+        ],
+        [
+          31.4608746,
+          30.0256363
+        ],
+        [
+          31.4608674,
+          30.0257295
+        ]
+      ],
+      "hub_coords_wgs84": [
+        [
+          31.451706,
+          30.022046
+        ],
+        [
+          31.452855,
+          30.022894
+        ],
+        [
+          31.453925,
+          30.024101
+        ],
+        [
+          31.454637,
+          30.024441
+        ]
+      ],
+      "target_funder": "Compound HOAs / Developers (Rehab-Madinaty EV feeder model) + NUCA accessible boarding bay",
+      "audit_pass": true,
+      "site_checked": false,
+      "audit_evidence": "Bay at the satellite-checked dock site M-01; the loop and its 4 hail-and-ride stops are a desk estimate, not site-checked. Vans and drivers are an assumed running cost (EGP 1.3 M a year), not in the capex."
     }
   ],
   "snap_failures": [],
@@ -5764,28 +7396,8 @@
       "id": "X-06",
       "audit_pass": true,
       "cost_egp": 4103000,
-      "standalone_riders": 17.1,
-      "standalone_J": 19.3,
-      "swap_J": null,
-      "bundle_rank": null,
-      "note": "headline bundle has no crossing to swap"
-    },
-    {
-      "id": "X-05",
-      "audit_pass": true,
-      "cost_egp": 4084000,
-      "standalone_riders": 0.0,
-      "standalone_J": 0.0,
-      "swap_J": null,
-      "bundle_rank": null,
-      "note": "headline bundle has no crossing to swap"
-    },
-    {
-      "id": "X-04",
-      "audit_pass": true,
-      "cost_egp": 4089000,
-      "standalone_riders": 0.0,
-      "standalone_J": 0.0,
+      "standalone_riders": 14.9,
+      "standalone_J": 15.9,
       "swap_J": null,
       "bundle_rank": null,
       "note": "headline bundle has no crossing to swap"
@@ -5814,6 +7426,26 @@
       "id": "X-03",
       "audit_pass": true,
       "cost_egp": 4078000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "headline bundle has no crossing to swap"
+    },
+    {
+      "id": "X-04",
+      "audit_pass": true,
+      "cost_egp": 4089000,
+      "standalone_riders": 0.0,
+      "standalone_J": 0.0,
+      "swap_J": null,
+      "bundle_rank": null,
+      "note": "headline bundle has no crossing to swap"
+    },
+    {
+      "id": "X-05",
+      "audit_pass": true,
+      "cost_egp": 4084000,
       "standalone_riders": 0.0,
       "standalone_J": 0.0,
       "swap_J": null,
@@ -5852,11 +7484,11 @@
     }
   ],
   "baseline": {
-    "riders": 944.9,
+    "riders": 974.6,
     "access_15m_pct": {
-      "std_08": 16.6,
-      "std_13": 8.5,
-      "fem_19": 15.3,
+      "std_08": 16.9,
+      "std_13": 8.6,
+      "fem_19": 16.9,
       "whl_13": 0.5
     },
     "jaywalk_exposure": 0.0,
@@ -5866,109 +7498,111 @@
     {
       "budget_egp": 1000000,
       "wasl_selected": [
-        "M-02"
+        "M-11",
+        "ADA-04-1"
       ],
-      "wasl_cost_egp": 924000,
+      "wasl_cost_egp": 966000,
       "wasl_shared_savings_egp": 0,
-      "wasl_unlocked_riders": 211.0,
+      "wasl_unlocked_riders": 174.8,
       "wasl_unlocked_by_persona": {
-        "captive": 84.4,
-        "choice": 126.6,
+        "captive": 69.9,
+        "choice": 104.8,
         "wheelchair": 0.0,
-        "evening_female": 0.0
+        "evening_female": 0.1
       },
-      "wasl_scooter_riders": 238.6,
+      "wasl_scooter_riders": 292.0,
       "wasl_objective": {
-        "unlocked": 211.0,
-        "equity": 0.0,
+        "unlocked": 174.8,
+        "equity": 0.1,
         "safety": 0.0,
-        "J": 211.0
+        "J": 174.9
       },
       "naive_selected": [
-        "M-11"
+        "M-11",
+        "ADA-02-1"
       ],
-      "naive_cost_egp": 646000,
-      "naive_unlocked_riders": 177.7,
+      "naive_cost_egp": 885000,
+      "naive_unlocked_riders": 174.3,
       "naive_unlocked_by_persona": {
-        "captive": 71.1,
-        "choice": 106.6,
-        "wheelchair": 0.0,
+        "captive": 69.5,
+        "choice": 104.3,
+        "wheelchair": 0.4,
         "evening_female": 0.0
       },
       "naive_objective": {
-        "unlocked": 177.7,
-        "equity": 0.0,
+        "unlocked": 174.3,
+        "equity": 0.4,
         "safety": 0.0,
-        "J": 177.7
+        "J": 174.8
       },
-      "synergy_bonus_riders": 0.0,
-      "vs_naive_pct": 18.8,
+      "synergy_bonus_riders": -0.1,
+      "vs_naive_pct": 0.3,
       "jaywalk_risk_cut_pct": null,
       "jaywalks_per_trip": 0.0,
       "access_15m_pct": {
-        "std_08": 20.8,
-        "std_13": 10.0,
-        "fem_19": 15.3,
+        "std_08": 20.7,
+        "std_13": 11.8,
+        "fem_19": 17.0,
         "whl_13": 0.5
       },
-      "cars_removed_day": 69.6,
-      "co2_tons_year": 123.1,
-      "payback_months": 10.0,
-      "payback_months_upper": 5.0,
-      "egp_per_rider": 4378,
+      "cars_removed_day": 57.7,
+      "co2_tons_year": 102.0,
+      "payback_months": 12.6,
+      "payback_months_upper": 6.3,
+      "egp_per_rider": 5526,
       "wasl_metrics": {
-        "cars_removed_day": 69.6,
-        "car_trips_avoided_day": 139.3,
-        "co2_tons_year": 123.1,
-        "monthly_fare_revenue_egp": 92861,
-        "payback_months": 10.0,
-        "payback_months_upper": 5.0,
-        "egp_per_rider": 4378
+        "cars_removed_day": 57.7,
+        "car_trips_avoided_day": 115.3,
+        "co2_tons_year": 102.0,
+        "monthly_fare_revenue_egp": 76921,
+        "payback_months": 12.6,
+        "payback_months_upper": 6.3,
+        "egp_per_rider": 5526
       },
       "naive_metrics": {
-        "cars_removed_day": 58.6,
-        "car_trips_avoided_day": 117.3,
-        "co2_tons_year": 103.7,
-        "monthly_fare_revenue_egp": 78175,
-        "payback_months": 8.3,
-        "payback_months_upper": 4.1,
-        "egp_per_rider": 3636
+        "cars_removed_day": 57.4,
+        "car_trips_avoided_day": 114.8,
+        "co2_tons_year": 101.4,
+        "monthly_fare_revenue_egp": 76701,
+        "payback_months": 11.5,
+        "payback_months_upper": 5.8,
+        "egp_per_rider": 5077
       },
       "metric_ranges": {
         "wasl": {
           "cars_removed_day": {
-            "p5": 53.5,
-            "p95": 85.4
+            "p5": 44.3,
+            "p95": 70.7
           },
           "co2_tons_year": {
-            "p5": 76.9,
-            "p95": 177.1
+            "p5": 63.6,
+            "p95": 146.6
           },
           "payback_months": {
-            "p5": 7.1,
-            "p95": 14.0
+            "p5": 9.3,
+            "p95": 17.0
           },
           "egp_per_rider": {
-            "p5": 3383,
-            "p95": 5365
+            "p5": 4497,
+            "p95": 6467
           }
         },
         "naive": {
           "cars_removed_day": {
-            "p5": 45.0,
-            "p95": 71.9
+            "p5": 44.1,
+            "p95": 70.3
           },
           "co2_tons_year": {
-            "p5": 64.7,
-            "p95": 149.1
+            "p5": 63.3,
+            "p95": 145.9
           },
           "payback_months": {
-            "p5": 5.8,
-            "p95": 11.7
+            "p5": 8.6,
+            "p95": 15.5
           },
           "egp_per_rider": {
-            "p5": 2821,
-            "p95": 4452
+            "p5": 4163,
+            "p95": 5989
           }
         }
       },
@@ -5979,885 +7613,72 @@
             "type": "LineString",
             "coordinates": [
               [
-                31.4688311,
-                30.0331265
+                31.4590683,
+                30.0190824
               ],
               [
-                31.4688308,
-                30.0327974
+                31.4589939,
+                30.0191486
               ],
               [
-                31.4688298,
-                30.0319843
+                31.4587659,
+                30.0193512
               ],
               [
-                31.4688451,
-                30.0306093
+                31.4581996,
+                30.0198471
               ],
               [
-                31.4688353,
-                30.0304827
+                31.4581163,
+                30.0199201
               ],
               [
-                31.4688056,
-                30.0303587
+                31.4590312,
+                30.0207289
               ],
               [
-                31.4687475,
-                30.0302425
+                31.4591358,
+                30.0208134
               ],
               [
-                31.4686635,
-                30.0301388
+                31.4592314,
+                30.0209056
               ],
               [
-                31.4685569,
-                30.030052
+                31.4593172,
+                30.0210048
               ],
               [
-                31.4687182,
-                30.029993
+                31.4593666,
+                30.0210697
               ],
               [
-                31.4688387,
-                30.0299446
+                31.4594069,
+                30.0211271
               ],
               [
-                31.4689567,
-                30.0298919
+                31.4594793,
+                30.0212395
               ],
               [
-                31.4690723,
-                30.0298351
+                31.4595331,
+                30.0213597
               ],
               [
-                31.4693294,
-                30.0296849
+                31.4595677,
+                30.021485
               ],
               [
-                31.4694298,
-                30.0296262
+                31.4595772,
+                30.0216178
               ],
               [
-                31.4693727,
-                30.0295164
+                31.4595983,
+                30.0226838
               ],
               [
-                31.4692909,
-                30.0293591
-              ],
-              [
-                31.4692672,
-                30.0293044
-              ],
-              [
-                31.4691977,
-                30.0291442
-              ],
-              [
-                31.4690509,
-                30.0292017
-              ],
-              [
-                31.4689931,
-                30.0291501
-              ],
-              [
-                31.4689581,
-                30.0291277
-              ],
-              [
-                31.4689013,
-                30.0291281
-              ],
-              [
-                31.468801,
-                30.029142
-              ],
-              [
-                31.4687122,
-                30.029153
-              ],
-              [
-                31.4686137,
-                30.0291367
-              ],
-              [
-                31.4685137,
-                30.0291064
-              ],
-              [
-                31.4683816,
-                30.0290501
-              ],
-              [
-                31.4683209,
-                30.0290147
-              ],
-              [
-                31.4682671,
-                30.0289753
-              ],
-              [
-                31.4682307,
-                30.0289316
-              ],
-              [
-                31.4682027,
-                30.0288944
-              ],
-              [
-                31.468177,
-                30.0288552
-              ],
-              [
-                31.4681476,
-                30.0287963
-              ],
-              [
-                31.4681251,
-                30.0287397
-              ],
-              [
-                31.4680932,
-                30.0285754
-              ],
-              [
-                31.4680812,
-                30.0284627
-              ],
-              [
-                31.4680493,
-                30.0280807
-              ],
-              [
-                31.4680491,
-                30.0279608
-              ],
-              [
-                31.4680459,
-                30.0277079
-              ],
-              [
-                31.4679552,
-                30.0277104
-              ],
-              [
-                31.4675243,
-                30.0277337
-              ],
-              [
-                31.4672604,
-                30.0277231
-              ],
-              [
-                31.4671428,
-                30.0276762
-              ],
-              [
-                31.4669472,
-                30.027706
-              ],
-              [
-                31.4667238,
-                30.027721
-              ],
-              [
-                31.4664779,
-                30.0276901
-              ],
-              [
-                31.4662567,
-                30.0275959
-              ],
-              [
-                31.4658024,
-                30.0274697
-              ],
-              [
-                31.465315,
-                30.0273344
-              ],
-              [
-                31.4648815,
-                30.0272483
-              ],
-              [
-                31.4644455,
-                30.0271823
-              ],
-              [
-                31.4640134,
-                30.0271353
-              ],
-              [
-                31.4640692,
-                30.0264419
-              ],
-              [
-                31.4638342,
-                30.0264175
-              ],
-              [
-                31.4638396,
-                30.0263324
-              ],
-              [
-                31.4637043,
-                30.0263241
-              ],
-              [
-                31.4637078,
-                30.0261899
-              ],
-              [
-                31.4637043,
-                30.0261766
-              ],
-              [
-                31.4636941,
-                30.0261662
-              ],
-              [
-                31.4636795,
-                30.0261609
-              ],
-              [
-                31.4636796,
-                30.0257678
-              ],
-              [
-                31.4609491,
-                30.0258002
-              ],
-              [
-                31.4609493,
-                30.025635
-              ],
-              [
-                31.4608746,
-                30.0256363
-              ],
-              [
-                31.4608674,
-                30.0257295
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-02",
-            "via": null,
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 8.5,
-            "id": "M-02",
-            "via_scooter": true
-          }
-        }
-      ]
-    },
-    {
-      "budget_egp": 2000000,
-      "wasl_selected": [
-        "M-02",
-        "M-05"
-      ],
-      "wasl_cost_egp": 1880000,
-      "wasl_shared_savings_egp": 0,
-      "wasl_unlocked_riders": 408.7,
-      "wasl_unlocked_by_persona": {
-        "captive": 163.5,
-        "choice": 245.2,
-        "wheelchair": 0.0,
-        "evening_female": 0.0
-      },
-      "wasl_scooter_riders": 476.8,
-      "wasl_objective": {
-        "unlocked": 408.7,
-        "equity": 0.0,
-        "safety": 0.0,
-        "J": 408.7
-      },
-      "naive_selected": [
-        "SW-02-1",
-        "M-01",
-        "M-11"
-      ],
-      "naive_cost_egp": 1957000,
-      "naive_unlocked_riders": 339.0,
-      "naive_unlocked_by_persona": {
-        "captive": 135.4,
-        "choice": 202.0,
-        "wheelchair": 1.1,
-        "evening_female": 0.6
-      },
-      "naive_objective": {
-        "unlocked": 339.0,
-        "equity": 1.7,
-        "safety": -6.5,
-        "J": 337.4
-      },
-      "synergy_bonus_riders": -0.0,
-      "vs_naive_pct": 20.6,
-      "jaywalk_risk_cut_pct": null,
-      "jaywalks_per_trip": 0.0,
-      "access_15m_pct": {
-        "std_08": 25.7,
-        "std_13": 11.1,
-        "fem_19": 15.3,
-        "whl_13": 0.5
-      },
-      "cars_removed_day": 134.9,
-      "co2_tons_year": 238.5,
-      "payback_months": 10.5,
-      "payback_months_upper": 5.2,
-      "egp_per_rider": 4600,
-      "wasl_metrics": {
-        "cars_removed_day": 134.9,
-        "car_trips_avoided_day": 269.8,
-        "co2_tons_year": 238.5,
-        "monthly_fare_revenue_egp": 179838,
-        "payback_months": 10.5,
-        "payback_months_upper": 5.2,
-        "egp_per_rider": 4600
-      },
-      "naive_metrics": {
-        "cars_removed_day": 111.1,
-        "car_trips_avoided_day": 222.1,
-        "co2_tons_year": 196.4,
-        "monthly_fare_revenue_egp": 149154,
-        "payback_months": 13.1,
-        "payback_months_upper": 6.6,
-        "egp_per_rider": 5773
-      },
-      "metric_ranges": {
-        "wasl": {
-          "cars_removed_day": {
-            "p5": 103.6,
-            "p95": 165.4
-          },
-          "co2_tons_year": {
-            "p5": 148.8,
-            "p95": 342.9
-          },
-          "payback_months": {
-            "p5": 7.9,
-            "p95": 14.2
-          },
-          "egp_per_rider": {
-            "p5": 3802,
-            "p95": 5420
-          }
-        },
-        "naive": {
-          "cars_removed_day": {
-            "p5": 85.3,
-            "p95": 136.2
-          },
-          "co2_tons_year": {
-            "p5": 122.6,
-            "p95": 282.4
-          },
-          "payback_months": {
-            "p5": 10.2,
-            "p95": 17.4
-          },
-          "egp_per_rider": {
-            "p5": 4928,
-            "p95": 6533
-          }
-        }
-      },
-      "connector_routes_geojson": [
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.4688311,
-                30.0331265
-              ],
-              [
-                31.4688308,
-                30.0327974
-              ],
-              [
-                31.4688298,
-                30.0319843
-              ],
-              [
-                31.4688451,
-                30.0306093
-              ],
-              [
-                31.4688353,
-                30.0304827
-              ],
-              [
-                31.4688056,
-                30.0303587
-              ],
-              [
-                31.4687475,
-                30.0302425
-              ],
-              [
-                31.4686635,
-                30.0301388
-              ],
-              [
-                31.4685569,
-                30.030052
-              ],
-              [
-                31.4687182,
-                30.029993
-              ],
-              [
-                31.4688387,
-                30.0299446
-              ],
-              [
-                31.4689567,
-                30.0298919
-              ],
-              [
-                31.4690723,
-                30.0298351
-              ],
-              [
-                31.4693294,
-                30.0296849
-              ],
-              [
-                31.4694298,
-                30.0296262
-              ],
-              [
-                31.4693727,
-                30.0295164
-              ],
-              [
-                31.4692909,
-                30.0293591
-              ],
-              [
-                31.4692672,
-                30.0293044
-              ],
-              [
-                31.4691977,
-                30.0291442
-              ],
-              [
-                31.4690509,
-                30.0292017
-              ],
-              [
-                31.4689931,
-                30.0291501
-              ],
-              [
-                31.4689581,
-                30.0291277
-              ],
-              [
-                31.4689013,
-                30.0291281
-              ],
-              [
-                31.468801,
-                30.029142
-              ],
-              [
-                31.4687122,
-                30.029153
-              ],
-              [
-                31.4686137,
-                30.0291367
-              ],
-              [
-                31.4685137,
-                30.0291064
-              ],
-              [
-                31.4683816,
-                30.0290501
-              ],
-              [
-                31.4683209,
-                30.0290147
-              ],
-              [
-                31.4682671,
-                30.0289753
-              ],
-              [
-                31.4682307,
-                30.0289316
-              ],
-              [
-                31.4682027,
-                30.0288944
-              ],
-              [
-                31.468177,
-                30.0288552
-              ],
-              [
-                31.4681476,
-                30.0287963
-              ],
-              [
-                31.4681251,
-                30.0287397
-              ],
-              [
-                31.4680932,
-                30.0285754
-              ],
-              [
-                31.4680812,
-                30.0284627
-              ],
-              [
-                31.4680493,
-                30.0280807
-              ],
-              [
-                31.4680491,
-                30.0279608
-              ],
-              [
-                31.4680459,
-                30.0277079
-              ],
-              [
-                31.4679552,
-                30.0277104
-              ],
-              [
-                31.4675243,
-                30.0277337
-              ],
-              [
-                31.4672604,
-                30.0277231
-              ],
-              [
-                31.4671428,
-                30.0276762
-              ],
-              [
-                31.4669472,
-                30.027706
-              ],
-              [
-                31.4667238,
-                30.027721
-              ],
-              [
-                31.4664779,
-                30.0276901
-              ],
-              [
-                31.4662567,
-                30.0275959
-              ],
-              [
-                31.4658024,
-                30.0274697
-              ],
-              [
-                31.465315,
-                30.0273344
-              ],
-              [
-                31.4648815,
-                30.0272483
-              ],
-              [
-                31.4644455,
-                30.0271823
-              ],
-              [
-                31.4640134,
-                30.0271353
-              ],
-              [
-                31.4640692,
-                30.0264419
-              ],
-              [
-                31.4638342,
-                30.0264175
-              ],
-              [
-                31.4638396,
-                30.0263324
-              ],
-              [
-                31.4637043,
-                30.0263241
-              ],
-              [
-                31.4637078,
-                30.0261899
-              ],
-              [
-                31.4637043,
-                30.0261766
-              ],
-              [
-                31.4636941,
-                30.0261662
-              ],
-              [
-                31.4636795,
-                30.0261609
-              ],
-              [
-                31.4636796,
-                30.0257678
-              ],
-              [
-                31.4609491,
-                30.0258002
-              ],
-              [
-                31.4609493,
-                30.025635
-              ],
-              [
-                31.4608746,
-                30.0256363
-              ],
-              [
-                31.4608674,
-                30.0257295
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-02",
-            "via": null,
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 8.5,
-            "id": "M-02",
-            "via_scooter": true
-          }
-        },
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.4531947,
-                30.0175545
-              ],
-              [
-                31.4539739,
-                30.0177643
-              ],
-              [
-                31.4540013,
-                30.0176622
-              ],
-              [
-                31.4540141,
-                30.0175338
-              ],
-              [
-                31.4540426,
-                30.017611
-              ],
-              [
-                31.4540999,
-                30.017675
-              ],
-              [
-                31.4541791,
-                30.017718
-              ],
-              [
-                31.4542706,
-                30.017735
-              ],
-              [
-                31.4543632,
-                30.0177237
-              ],
-              [
-                31.4544334,
-                30.0176935
-              ],
-              [
-                31.454612,
-                30.0176291
-              ],
-              [
-                31.4547988,
-                30.0175888
-              ],
-              [
-                31.4549907,
-                30.0175769
-              ],
-              [
-                31.4551821,
-                30.0175943
-              ],
-              [
-                31.4553069,
-                30.0176203
-              ],
-              [
-                31.4554261,
-                30.0176614
-              ],
-              [
-                31.4551161,
-                30.018569
-              ],
-              [
-                31.4551956,
-                30.0186191
-              ],
-              [
-                31.4557724,
-                30.0191296
-              ],
-              [
-                31.4558523,
-                30.0192002
-              ],
-              [
-                31.456068,
-                30.0193911
-              ],
-              [
-                31.4555489,
-                30.0198433
-              ],
-              [
-                31.4561681,
-                30.0203567
-              ],
-              [
-                31.4562682,
-                30.02044
-              ],
-              [
-                31.4558727,
-                30.0207931
-              ],
-              [
-                31.45588,
-                30.0208642
-              ],
-              [
-                31.4559022,
-                30.0209344
-              ],
-              [
-                31.4559373,
-                30.0210005
-              ],
-              [
-                31.4559829,
-                30.0210539
-              ],
-              [
-                31.4563945,
-                30.0214213
-              ],
-              [
-                31.4574173,
-                30.0223396
-              ],
-              [
-                31.4574968,
-                30.0224086
-              ],
-              [
-                31.4575805,
-                30.0224736
-              ],
-              [
-                31.4576683,
-                30.0225346
-              ],
-              [
-                31.4577733,
-                30.0225988
-              ],
-              [
-                31.4578542,
-                30.0226477
-              ],
-              [
-                31.4579067,
-                30.0226586
-              ],
-              [
-                31.4579778,
-                30.022692
-              ],
-              [
-                31.4580335,
-                30.0227427
-              ],
-              [
-                31.4580684,
-                30.0228059
-              ],
-              [
-                31.4580791,
-                30.0228753
-              ],
-              [
-                31.4580645,
-                30.0229442
-              ],
-              [
-                31.458026,
-                30.0230058
-              ],
-              [
-                31.4579999,
-                30.0230312
-              ],
-              [
-                31.4579695,
-                30.0230529
-              ],
-              [
-                31.4586376,
-                30.0237486
-              ],
-              [
-                31.4586847,
-                30.0237184
-              ],
-              [
-                31.4587363,
-                30.0236943
-              ],
-              [
-                31.4587923,
-                30.0236787
-              ],
-              [
-                31.4588505,
-                30.0236716
-              ],
-              [
-                31.4589403,
-                30.0236716
+                31.4595984,
+                30.0227872
               ],
               [
                 31.4595999,
@@ -6914,12 +7735,546 @@
             ]
           },
           "properties": {
-            "from": "M-05",
+            "from": "M-11",
             "via": null,
             "to": "station",
             "mode": "e-scooter",
-            "minutes": 8.8,
-            "id": "M-05",
+            "minutes": 6.0,
+            "id": "M-11",
+            "via_scooter": true
+          }
+        }
+      ]
+    },
+    {
+      "budget_egp": 2000000,
+      "wasl_selected": [
+        "M-02",
+        "M-11",
+        "ADA-03-1"
+      ],
+      "wasl_cost_egp": 1985000,
+      "wasl_shared_savings_egp": 0,
+      "wasl_unlocked_riders": 388.3,
+      "wasl_unlocked_by_persona": {
+        "captive": 155.1,
+        "choice": 232.6,
+        "wheelchair": 0.1,
+        "evening_female": 0.5
+      },
+      "wasl_scooter_riders": 528.1,
+      "wasl_objective": {
+        "unlocked": 388.3,
+        "equity": 0.7,
+        "safety": 0.0,
+        "J": 389.0
+      },
+      "naive_selected": [
+        "SW-02-1",
+        "M-01",
+        "M-11"
+      ],
+      "naive_cost_egp": 1957000,
+      "naive_unlocked_riders": 336.8,
+      "naive_unlocked_by_persona": {
+        "captive": 134.3,
+        "choice": 200.5,
+        "wheelchair": 1.1,
+        "evening_female": 0.8
+      },
+      "naive_objective": {
+        "unlocked": 336.8,
+        "equity": 2.0,
+        "safety": -6.4,
+        "J": 335.5
+      },
+      "synergy_bonus_riders": -1.8,
+      "vs_naive_pct": 15.3,
+      "jaywalk_risk_cut_pct": null,
+      "jaywalks_per_trip": 0.0,
+      "access_15m_pct": {
+        "std_08": 24.9,
+        "std_13": 13.3,
+        "fem_19": 17.0,
+        "whl_13": 0.5
+      },
+      "cars_removed_day": 127.9,
+      "co2_tons_year": 226.2,
+      "payback_months": 11.6,
+      "payback_months_upper": 5.8,
+      "egp_per_rider": 5112,
+      "wasl_metrics": {
+        "cars_removed_day": 127.9,
+        "car_trips_avoided_day": 255.8,
+        "co2_tons_year": 226.2,
+        "monthly_fare_revenue_egp": 170854,
+        "payback_months": 11.6,
+        "payback_months_upper": 5.8,
+        "egp_per_rider": 5112
+      },
+      "naive_metrics": {
+        "cars_removed_day": 110.3,
+        "car_trips_avoided_day": 220.6,
+        "co2_tons_year": 195.0,
+        "monthly_fare_revenue_egp": 148188,
+        "payback_months": 13.2,
+        "payback_months_upper": 6.6,
+        "egp_per_rider": 5811
+      },
+      "metric_ranges": {
+        "wasl": {
+          "cars_removed_day": {
+            "p5": 98.2,
+            "p95": 156.8
+          },
+          "co2_tons_year": {
+            "p5": 141.2,
+            "p95": 325.2
+          },
+          "payback_months": {
+            "p5": 8.9,
+            "p95": 15.5
+          },
+          "egp_per_rider": {
+            "p5": 4366,
+            "p95": 5860
+          }
+        },
+        "naive": {
+          "cars_removed_day": {
+            "p5": 84.7,
+            "p95": 135.2
+          },
+          "co2_tons_year": {
+            "p5": 121.7,
+            "p95": 280.4
+          },
+          "payback_months": {
+            "p5": 10.2,
+            "p95": 17.5
+          },
+          "egp_per_rider": {
+            "p5": 4960,
+            "p95": 6576
+          }
+        }
+      },
+      "connector_routes_geojson": [
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4688311,
+                30.0331265
+              ],
+              [
+                31.4688308,
+                30.0327974
+              ],
+              [
+                31.4688298,
+                30.0319843
+              ],
+              [
+                31.4688451,
+                30.0306093
+              ],
+              [
+                31.4688353,
+                30.0304827
+              ],
+              [
+                31.4688056,
+                30.0303587
+              ],
+              [
+                31.4687475,
+                30.0302425
+              ],
+              [
+                31.4686635,
+                30.0301388
+              ],
+              [
+                31.4685569,
+                30.030052
+              ],
+              [
+                31.4687182,
+                30.029993
+              ],
+              [
+                31.4688387,
+                30.0299446
+              ],
+              [
+                31.4689567,
+                30.0298919
+              ],
+              [
+                31.4690723,
+                30.0298351
+              ],
+              [
+                31.4693294,
+                30.0296849
+              ],
+              [
+                31.4694298,
+                30.0296262
+              ],
+              [
+                31.4693727,
+                30.0295164
+              ],
+              [
+                31.4692909,
+                30.0293591
+              ],
+              [
+                31.4692672,
+                30.0293044
+              ],
+              [
+                31.4691977,
+                30.0291442
+              ],
+              [
+                31.4690509,
+                30.0292017
+              ],
+              [
+                31.4689931,
+                30.0291501
+              ],
+              [
+                31.4689581,
+                30.0291277
+              ],
+              [
+                31.4689013,
+                30.0291281
+              ],
+              [
+                31.468801,
+                30.029142
+              ],
+              [
+                31.4687122,
+                30.029153
+              ],
+              [
+                31.4686137,
+                30.0291367
+              ],
+              [
+                31.4685137,
+                30.0291064
+              ],
+              [
+                31.4683816,
+                30.0290501
+              ],
+              [
+                31.4683209,
+                30.0290147
+              ],
+              [
+                31.4682671,
+                30.0289753
+              ],
+              [
+                31.4682307,
+                30.0289316
+              ],
+              [
+                31.4682027,
+                30.0288944
+              ],
+              [
+                31.468177,
+                30.0288552
+              ],
+              [
+                31.4681476,
+                30.0287963
+              ],
+              [
+                31.4681251,
+                30.0287397
+              ],
+              [
+                31.4680932,
+                30.0285754
+              ],
+              [
+                31.4680812,
+                30.0284627
+              ],
+              [
+                31.4680493,
+                30.0280807
+              ],
+              [
+                31.4680491,
+                30.0279608
+              ],
+              [
+                31.4680459,
+                30.0277079
+              ],
+              [
+                31.4679552,
+                30.0277104
+              ],
+              [
+                31.4675243,
+                30.0277337
+              ],
+              [
+                31.4672604,
+                30.0277231
+              ],
+              [
+                31.4671428,
+                30.0276762
+              ],
+              [
+                31.4669472,
+                30.027706
+              ],
+              [
+                31.4667238,
+                30.027721
+              ],
+              [
+                31.4664779,
+                30.0276901
+              ],
+              [
+                31.4662567,
+                30.0275959
+              ],
+              [
+                31.4658024,
+                30.0274697
+              ],
+              [
+                31.465315,
+                30.0273344
+              ],
+              [
+                31.4648815,
+                30.0272483
+              ],
+              [
+                31.4644455,
+                30.0271823
+              ],
+              [
+                31.4640134,
+                30.0271353
+              ],
+              [
+                31.4640692,
+                30.0264419
+              ],
+              [
+                31.4638342,
+                30.0264175
+              ],
+              [
+                31.4638396,
+                30.0263324
+              ],
+              [
+                31.4637043,
+                30.0263241
+              ],
+              [
+                31.4637078,
+                30.0261899
+              ],
+              [
+                31.4637043,
+                30.0261766
+              ],
+              [
+                31.4636941,
+                30.0261662
+              ],
+              [
+                31.4636795,
+                30.0261609
+              ],
+              [
+                31.4636796,
+                30.0257678
+              ],
+              [
+                31.4609491,
+                30.0258002
+              ],
+              [
+                31.4609493,
+                30.025635
+              ],
+              [
+                31.4608746,
+                30.0256363
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-02",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 8.5,
+            "id": "M-02",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4590683,
+                30.0190824
+              ],
+              [
+                31.4589939,
+                30.0191486
+              ],
+              [
+                31.4587659,
+                30.0193512
+              ],
+              [
+                31.4581996,
+                30.0198471
+              ],
+              [
+                31.4581163,
+                30.0199201
+              ],
+              [
+                31.4590312,
+                30.0207289
+              ],
+              [
+                31.4591358,
+                30.0208134
+              ],
+              [
+                31.4592314,
+                30.0209056
+              ],
+              [
+                31.4593172,
+                30.0210048
+              ],
+              [
+                31.4593666,
+                30.0210697
+              ],
+              [
+                31.4594069,
+                30.0211271
+              ],
+              [
+                31.4594793,
+                30.0212395
+              ],
+              [
+                31.4595331,
+                30.0213597
+              ],
+              [
+                31.4595677,
+                30.021485
+              ],
+              [
+                31.4595772,
+                30.0216178
+              ],
+              [
+                31.4595983,
+                30.0226838
+              ],
+              [
+                31.4595984,
+                30.0227872
+              ],
+              [
+                31.4595999,
+                30.0236719
+              ],
+              [
+                31.4596095,
+                30.0244109
+              ],
+              [
+                31.4597294,
+                30.0244111
+              ],
+              [
+                31.4597257,
+                30.0249467
+              ],
+              [
+                31.4597332,
+                30.0249952
+              ],
+              [
+                31.4597497,
+                30.0250419
+              ],
+              [
+                31.4597747,
+                30.0250857
+              ],
+              [
+                31.4598078,
+                30.0251255
+              ],
+              [
+                31.4598898,
+                30.0251908
+              ],
+              [
+                31.4612842,
+                30.0251883
+              ],
+              [
+                31.4616236,
+                30.0253048
+              ],
+              [
+                31.4607555,
+                30.0253101
+              ],
+              [
+                31.4607591,
+                30.0252229
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-11",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 6.0,
+            "id": "M-11",
             "via_scooter": true
           }
         }
@@ -6935,19 +8290,19 @@
       ],
       "wasl_cost_egp": 2958897,
       "wasl_shared_savings_egp": 230103,
-      "wasl_unlocked_riders": 687.1,
+      "wasl_unlocked_riders": 680.5,
       "wasl_unlocked_by_persona": {
-        "captive": 275.2,
-        "choice": 411.9,
+        "captive": 272.5,
+        "choice": 408.0,
         "wheelchair": 0.0,
         "evening_female": 0.0
       },
-      "wasl_scooter_riders": 880.6,
+      "wasl_scooter_riders": 875.3,
       "wasl_objective": {
-        "unlocked": 687.1,
+        "unlocked": 680.5,
         "equity": 0.0,
-        "safety": -4.8,
-        "J": 684.6
+        "safety": -4.7,
+        "J": 678.1
       },
       "naive_selected": [
         "M-01",
@@ -6956,87 +8311,87 @@
         "M-11"
       ],
       "naive_cost_egp": 2958897,
-      "naive_unlocked_riders": 687.1,
+      "naive_unlocked_riders": 680.5,
       "naive_unlocked_by_persona": {
-        "captive": 275.2,
-        "choice": 411.9,
+        "captive": 272.5,
+        "choice": 408.0,
         "wheelchair": 0.0,
         "evening_female": 0.0
       },
       "naive_objective": {
-        "unlocked": 687.1,
+        "unlocked": 680.5,
         "equity": 0.0,
-        "safety": -4.8,
-        "J": 684.6
+        "safety": -4.7,
+        "J": 678.1
       },
-      "synergy_bonus_riders": -55.6,
+      "synergy_bonus_riders": -53.5,
       "vs_naive_pct": 0.0,
       "jaywalk_risk_cut_pct": null,
       "jaywalks_per_trip": 0.012,
       "access_15m_pct": {
-        "std_08": 33.1,
-        "std_13": 17.3,
-        "fem_19": 15.3,
+        "std_08": 33.4,
+        "std_13": 17.4,
+        "fem_19": 16.9,
         "whl_13": 0.5
       },
-      "cars_removed_day": 226.5,
-      "co2_tons_year": 400.5,
-      "payback_months": 9.8,
+      "cars_removed_day": 224.4,
+      "co2_tons_year": 396.7,
+      "payback_months": 9.9,
       "payback_months_upper": 4.9,
-      "egp_per_rider": 4307,
+      "egp_per_rider": 4348,
       "wasl_metrics": {
-        "cars_removed_day": 226.5,
-        "car_trips_avoided_day": 453.1,
-        "co2_tons_year": 400.5,
-        "monthly_fare_revenue_egp": 302303,
-        "payback_months": 9.8,
+        "cars_removed_day": 224.4,
+        "car_trips_avoided_day": 448.8,
+        "co2_tons_year": 396.7,
+        "monthly_fare_revenue_egp": 299407,
+        "payback_months": 9.9,
         "payback_months_upper": 4.9,
-        "egp_per_rider": 4307
+        "egp_per_rider": 4348
       },
       "naive_metrics": {
-        "cars_removed_day": 226.5,
-        "car_trips_avoided_day": 453.1,
-        "co2_tons_year": 400.5,
-        "monthly_fare_revenue_egp": 302303,
-        "payback_months": 9.8,
+        "cars_removed_day": 224.4,
+        "car_trips_avoided_day": 448.8,
+        "co2_tons_year": 396.7,
+        "monthly_fare_revenue_egp": 299407,
+        "payback_months": 9.9,
         "payback_months_upper": 4.9,
-        "egp_per_rider": 4307
+        "egp_per_rider": 4348
       },
       "metric_ranges": {
         "wasl": {
           "cars_removed_day": {
-            "p5": 173.9,
-            "p95": 277.7
+            "p5": 172.3,
+            "p95": 275.1
           },
           "co2_tons_year": {
-            "p5": 250.0,
-            "p95": 575.9
+            "p5": 247.6,
+            "p95": 570.5
           },
           "payback_months": {
-            "p5": 7.6,
-            "p95": 12.9
+            "p5": 7.7,
+            "p95": 13.0
           },
           "egp_per_rider": {
-            "p5": 3760,
-            "p95": 4832
+            "p5": 3797,
+            "p95": 4879
           }
         },
         "naive": {
           "cars_removed_day": {
-            "p5": 173.9,
-            "p95": 277.7
+            "p5": 172.3,
+            "p95": 275.1
           },
           "co2_tons_year": {
-            "p5": 250.0,
-            "p95": 575.9
+            "p5": 247.6,
+            "p95": 570.5
           },
           "payback_months": {
-            "p5": 7.6,
-            "p95": 12.9
+            "p5": 7.7,
+            "p95": 13.0
           },
           "egp_per_rider": {
-            "p5": 3760,
-            "p95": 4832
+            "p5": 3797,
+            "p95": 4879
           }
         }
       },
@@ -7904,117 +9259,115 @@
       "wasl_selected": [
         "M-01",
         "M-02",
-        "M-04",
         "M-05",
-        "M-10",
-        "M-11"
+        "M-11",
+        "EV-01"
       ],
-      "wasl_cost_egp": 4700860,
-      "wasl_shared_savings_egp": 399140,
-      "wasl_unlocked_riders": 966.5,
+      "wasl_cost_egp": 4863897,
+      "wasl_shared_savings_egp": 230103,
+      "wasl_unlocked_riders": 1057.8,
       "wasl_unlocked_by_persona": {
-        "captive": 387.0,
-        "choice": 579.5,
-        "wheelchair": 0.0,
-        "evening_female": 0.0
+        "captive": 407.4,
+        "choice": 610.3,
+        "wheelchair": 13.4,
+        "evening_female": 26.7
       },
-      "wasl_scooter_riders": 1179.1,
+      "wasl_scooter_riders": 868.0,
       "wasl_objective": {
-        "unlocked": 966.5,
-        "equity": 0.0,
-        "safety": -4.8,
-        "J": 964.1
+        "unlocked": 1057.8,
+        "equity": 40.1,
+        "safety": -4.7,
+        "J": 1095.5
       },
       "naive_selected": [
         "M-01",
         "M-02",
-        "M-04",
         "M-05",
-        "M-10",
-        "M-11"
+        "M-11",
+        "EV-01"
       ],
-      "naive_cost_egp": 4700860,
-      "naive_unlocked_riders": 966.5,
+      "naive_cost_egp": 4863897,
+      "naive_unlocked_riders": 1057.8,
       "naive_unlocked_by_persona": {
-        "captive": 387.0,
-        "choice": 579.5,
-        "wheelchair": 0.0,
-        "evening_female": 0.0
+        "captive": 407.4,
+        "choice": 610.3,
+        "wheelchair": 13.4,
+        "evening_female": 26.7
       },
       "naive_objective": {
-        "unlocked": 966.5,
-        "equity": 0.0,
-        "safety": -4.8,
-        "J": 964.1
+        "unlocked": 1057.8,
+        "equity": 40.1,
+        "safety": -4.7,
+        "J": 1095.5
       },
-      "synergy_bonus_riders": -69.4,
+      "synergy_bonus_riders": -62.8,
       "vs_naive_pct": 0.0,
       "jaywalk_risk_cut_pct": null,
       "jaywalks_per_trip": 0.012,
       "access_15m_pct": {
-        "std_08": 39.0,
-        "std_13": 19.9,
-        "fem_19": 15.3,
-        "whl_13": 0.5
+        "std_08": 42.2,
+        "std_13": 24.3,
+        "fem_19": 25.7,
+        "whl_13": 3.7
       },
-      "cars_removed_day": 318.7,
-      "co2_tons_year": 563.5,
-      "payback_months": 11.1,
-      "payback_months_upper": 5.5,
-      "egp_per_rider": 4864,
+      "cars_removed_day": 335.7,
+      "co2_tons_year": 593.5,
+      "payback_months": 10.5,
+      "payback_months_upper": 5.2,
+      "egp_per_rider": 4598,
       "wasl_metrics": {
-        "cars_removed_day": 318.7,
-        "car_trips_avoided_day": 637.5,
-        "co2_tons_year": 563.5,
-        "monthly_fare_revenue_egp": 425256,
-        "payback_months": 11.1,
-        "payback_months_upper": 5.5,
-        "egp_per_rider": 4864
+        "cars_removed_day": 335.7,
+        "car_trips_avoided_day": 671.4,
+        "co2_tons_year": 593.5,
+        "monthly_fare_revenue_egp": 465418,
+        "payback_months": 10.5,
+        "payback_months_upper": 5.2,
+        "egp_per_rider": 4598
       },
       "naive_metrics": {
-        "cars_removed_day": 318.7,
-        "car_trips_avoided_day": 637.5,
-        "co2_tons_year": 563.5,
-        "monthly_fare_revenue_egp": 425256,
-        "payback_months": 11.1,
-        "payback_months_upper": 5.5,
-        "egp_per_rider": 4864
+        "cars_removed_day": 335.7,
+        "car_trips_avoided_day": 671.4,
+        "co2_tons_year": 593.5,
+        "monthly_fare_revenue_egp": 465418,
+        "payback_months": 10.5,
+        "payback_months_upper": 5.2,
+        "egp_per_rider": 4598
       },
       "metric_ranges": {
         "wasl": {
           "cars_removed_day": {
-            "p5": 244.8,
-            "p95": 390.8
+            "p5": 257.8,
+            "p95": 411.6
           },
           "co2_tons_year": {
-            "p5": 351.7,
-            "p95": 810.3
+            "p5": 370.4,
+            "p95": 853.4
           },
           "payback_months": {
-            "p5": 8.7,
-            "p95": 14.4
+            "p5": 8.2,
+            "p95": 13.7
           },
           "egp_per_rider": {
-            "p5": 4355,
-            "p95": 5333
+            "p5": 4034,
+            "p95": 5148
           }
         },
         "naive": {
           "cars_removed_day": {
-            "p5": 244.8,
-            "p95": 390.8
+            "p5": 257.8,
+            "p95": 411.6
           },
           "co2_tons_year": {
-            "p5": 351.7,
-            "p95": 810.3
+            "p5": 370.4,
+            "p95": 853.4
           },
           "payback_months": {
-            "p5": 8.7,
-            "p95": 14.4
+            "p5": 8.2,
+            "p95": 13.7
           },
           "egp_per_rider": {
-            "p5": 4355,
-            "p95": 5333
+            "p5": 4034,
+            "p95": 5148
           }
         }
       },
@@ -8471,6 +9824,484 @@
             "type": "LineString",
             "coordinates": [
               [
+                31.4531947,
+                30.0175545
+              ],
+              [
+                31.4539739,
+                30.0177643
+              ],
+              [
+                31.4540013,
+                30.0176622
+              ],
+              [
+                31.4540141,
+                30.0175338
+              ],
+              [
+                31.4540426,
+                30.017611
+              ],
+              [
+                31.4540999,
+                30.017675
+              ],
+              [
+                31.4541791,
+                30.017718
+              ],
+              [
+                31.4542706,
+                30.017735
+              ],
+              [
+                31.4543632,
+                30.0177237
+              ],
+              [
+                31.4544334,
+                30.0176935
+              ],
+              [
+                31.454612,
+                30.0176291
+              ],
+              [
+                31.4547988,
+                30.0175888
+              ],
+              [
+                31.4549907,
+                30.0175769
+              ],
+              [
+                31.4551821,
+                30.0175943
+              ],
+              [
+                31.4553069,
+                30.0176203
+              ],
+              [
+                31.4554261,
+                30.0176614
+              ],
+              [
+                31.4551161,
+                30.018569
+              ],
+              [
+                31.4551956,
+                30.0186191
+              ],
+              [
+                31.4557724,
+                30.0191296
+              ],
+              [
+                31.4558523,
+                30.0192002
+              ],
+              [
+                31.456068,
+                30.0193911
+              ],
+              [
+                31.4555489,
+                30.0198433
+              ],
+              [
+                31.4561681,
+                30.0203567
+              ],
+              [
+                31.4562682,
+                30.02044
+              ],
+              [
+                31.4558727,
+                30.0207931
+              ],
+              [
+                31.45588,
+                30.0208642
+              ],
+              [
+                31.4559022,
+                30.0209344
+              ],
+              [
+                31.4559373,
+                30.0210005
+              ],
+              [
+                31.4559829,
+                30.0210539
+              ],
+              [
+                31.4563945,
+                30.0214213
+              ],
+              [
+                31.4574173,
+                30.0223396
+              ],
+              [
+                31.4574968,
+                30.0224086
+              ],
+              [
+                31.4575805,
+                30.0224736
+              ],
+              [
+                31.4576683,
+                30.0225346
+              ],
+              [
+                31.4577733,
+                30.0225988
+              ],
+              [
+                31.4578542,
+                30.0226477
+              ],
+              [
+                31.4579067,
+                30.0226586
+              ],
+              [
+                31.4579778,
+                30.022692
+              ],
+              [
+                31.4580335,
+                30.0227427
+              ],
+              [
+                31.4580684,
+                30.0228059
+              ],
+              [
+                31.4580791,
+                30.0228753
+              ],
+              [
+                31.4580645,
+                30.0229442
+              ],
+              [
+                31.458026,
+                30.0230058
+              ],
+              [
+                31.4579999,
+                30.0230312
+              ],
+              [
+                31.4579695,
+                30.0230529
+              ],
+              [
+                31.4586376,
+                30.0237486
+              ],
+              [
+                31.4586847,
+                30.0237184
+              ],
+              [
+                31.4587363,
+                30.0236943
+              ],
+              [
+                31.4587923,
+                30.0236787
+              ],
+              [
+                31.4588505,
+                30.0236716
+              ],
+              [
+                31.4589403,
+                30.0236716
+              ],
+              [
+                31.4595999,
+                30.0236719
+              ],
+              [
+                31.4596095,
+                30.0244109
+              ],
+              [
+                31.4597294,
+                30.0244111
+              ],
+              [
+                31.4597257,
+                30.0249467
+              ],
+              [
+                31.4597332,
+                30.0249952
+              ],
+              [
+                31.4597497,
+                30.0250419
+              ],
+              [
+                31.4597747,
+                30.0250857
+              ],
+              [
+                31.4598078,
+                30.0251255
+              ],
+              [
+                31.4598898,
+                30.0251908
+              ],
+              [
+                31.4612842,
+                30.0251883
+              ],
+              [
+                31.4616236,
+                30.0253048
+              ],
+              [
+                31.4607555,
+                30.0253101
+              ],
+              [
+                31.4607591,
+                30.0252229
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-05",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 8.8,
+            "id": "M-05",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4590683,
+                30.0190824
+              ],
+              [
+                31.4589939,
+                30.0191486
+              ],
+              [
+                31.4587659,
+                30.0193512
+              ],
+              [
+                31.4581996,
+                30.0198471
+              ],
+              [
+                31.4581163,
+                30.0199201
+              ],
+              [
+                31.4590312,
+                30.0207289
+              ],
+              [
+                31.4591358,
+                30.0208134
+              ],
+              [
+                31.4592314,
+                30.0209056
+              ],
+              [
+                31.4593172,
+                30.0210048
+              ],
+              [
+                31.4593666,
+                30.0210697
+              ],
+              [
+                31.4594069,
+                30.0211271
+              ],
+              [
+                31.4594793,
+                30.0212395
+              ],
+              [
+                31.4595331,
+                30.0213597
+              ],
+              [
+                31.4595677,
+                30.021485
+              ],
+              [
+                31.4595772,
+                30.0216178
+              ],
+              [
+                31.4595983,
+                30.0226838
+              ],
+              [
+                31.4595984,
+                30.0227872
+              ],
+              [
+                31.4595999,
+                30.0236719
+              ],
+              [
+                31.4596095,
+                30.0244109
+              ],
+              [
+                31.4597294,
+                30.0244111
+              ],
+              [
+                31.4597257,
+                30.0249467
+              ],
+              [
+                31.4597332,
+                30.0249952
+              ],
+              [
+                31.4597497,
+                30.0250419
+              ],
+              [
+                31.4597747,
+                30.0250857
+              ],
+              [
+                31.4598078,
+                30.0251255
+              ],
+              [
+                31.4598898,
+                30.0251908
+              ],
+              [
+                31.4612842,
+                30.0251883
+              ],
+              [
+                31.4616236,
+                30.0253048
+              ],
+              [
+                31.4607555,
+                30.0253101
+              ],
+              [
+                31.4607591,
+                30.0252229
+              ]
+            ]
+          },
+          "properties": {
+            "from": "M-11",
+            "via": null,
+            "to": "station",
+            "mode": "e-scooter",
+            "minutes": 6.0,
+            "id": "M-11",
+            "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4540009,
+                30.0357832
+              ],
+              [
+                31.4548405,
+                30.035782
+              ],
+              [
+                31.4549612,
+                30.0357814
+              ],
+              [
+                31.4549384,
+                30.0349055
+              ],
+              [
+                31.4549464,
+                30.0348428
+              ],
+              [
+                31.4549625,
+                30.0347557
+              ],
+              [
+                31.455023,
+                30.0346217
+              ],
+              [
+                31.4550961,
+                30.0345077
+              ],
+              [
+                31.4551943,
+                30.0344085
+              ],
+              [
+                31.4552476,
+                30.0343747
+              ],
+              [
+                31.4552888,
+                30.0343301
+              ],
+              [
+                31.4553152,
+                30.0342776
+              ],
+              [
+                31.4554301,
+                30.0342308
+              ],
+              [
+                31.4555485,
+                30.0341923
+              ],
+              [
+                31.4556703,
+                30.0341628
+              ],
+              [
+                31.4557945,
+                30.0341424
+              ],
+              [
+                31.4559203,
+                30.0341312
+              ],
+              [
                 31.4565647,
                 30.0341284
               ],
@@ -8809,664 +10640,13 @@
             ]
           },
           "properties": {
-            "from": "M-04",
+            "from": "EV-01",
             "via": null,
             "to": "station",
-            "mode": "e-scooter",
-            "minutes": 9.5,
-            "id": "M-04",
-            "via_scooter": true
-          }
-        },
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.4531947,
-                30.0175545
-              ],
-              [
-                31.4539739,
-                30.0177643
-              ],
-              [
-                31.4540013,
-                30.0176622
-              ],
-              [
-                31.4540141,
-                30.0175338
-              ],
-              [
-                31.4540426,
-                30.017611
-              ],
-              [
-                31.4540999,
-                30.017675
-              ],
-              [
-                31.4541791,
-                30.017718
-              ],
-              [
-                31.4542706,
-                30.017735
-              ],
-              [
-                31.4543632,
-                30.0177237
-              ],
-              [
-                31.4544334,
-                30.0176935
-              ],
-              [
-                31.454612,
-                30.0176291
-              ],
-              [
-                31.4547988,
-                30.0175888
-              ],
-              [
-                31.4549907,
-                30.0175769
-              ],
-              [
-                31.4551821,
-                30.0175943
-              ],
-              [
-                31.4553069,
-                30.0176203
-              ],
-              [
-                31.4554261,
-                30.0176614
-              ],
-              [
-                31.4551161,
-                30.018569
-              ],
-              [
-                31.4551956,
-                30.0186191
-              ],
-              [
-                31.4557724,
-                30.0191296
-              ],
-              [
-                31.4558523,
-                30.0192002
-              ],
-              [
-                31.456068,
-                30.0193911
-              ],
-              [
-                31.4555489,
-                30.0198433
-              ],
-              [
-                31.4561681,
-                30.0203567
-              ],
-              [
-                31.4562682,
-                30.02044
-              ],
-              [
-                31.4558727,
-                30.0207931
-              ],
-              [
-                31.45588,
-                30.0208642
-              ],
-              [
-                31.4559022,
-                30.0209344
-              ],
-              [
-                31.4559373,
-                30.0210005
-              ],
-              [
-                31.4559829,
-                30.0210539
-              ],
-              [
-                31.4563945,
-                30.0214213
-              ],
-              [
-                31.4574173,
-                30.0223396
-              ],
-              [
-                31.4574968,
-                30.0224086
-              ],
-              [
-                31.4575805,
-                30.0224736
-              ],
-              [
-                31.4576683,
-                30.0225346
-              ],
-              [
-                31.4577733,
-                30.0225988
-              ],
-              [
-                31.4578542,
-                30.0226477
-              ],
-              [
-                31.4579067,
-                30.0226586
-              ],
-              [
-                31.4579778,
-                30.022692
-              ],
-              [
-                31.4580335,
-                30.0227427
-              ],
-              [
-                31.4580684,
-                30.0228059
-              ],
-              [
-                31.4580791,
-                30.0228753
-              ],
-              [
-                31.4580645,
-                30.0229442
-              ],
-              [
-                31.458026,
-                30.0230058
-              ],
-              [
-                31.4579999,
-                30.0230312
-              ],
-              [
-                31.4579695,
-                30.0230529
-              ],
-              [
-                31.4586376,
-                30.0237486
-              ],
-              [
-                31.4586847,
-                30.0237184
-              ],
-              [
-                31.4587363,
-                30.0236943
-              ],
-              [
-                31.4587923,
-                30.0236787
-              ],
-              [
-                31.4588505,
-                30.0236716
-              ],
-              [
-                31.4589403,
-                30.0236716
-              ],
-              [
-                31.4595999,
-                30.0236719
-              ],
-              [
-                31.4596095,
-                30.0244109
-              ],
-              [
-                31.4597294,
-                30.0244111
-              ],
-              [
-                31.4597257,
-                30.0249467
-              ],
-              [
-                31.4597332,
-                30.0249952
-              ],
-              [
-                31.4597497,
-                30.0250419
-              ],
-              [
-                31.4597747,
-                30.0250857
-              ],
-              [
-                31.4598078,
-                30.0251255
-              ],
-              [
-                31.4598898,
-                30.0251908
-              ],
-              [
-                31.4612842,
-                30.0251883
-              ],
-              [
-                31.4616236,
-                30.0253048
-              ],
-              [
-                31.4607555,
-                30.0253101
-              ],
-              [
-                31.4607591,
-                30.0252229
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-05",
-            "via": null,
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 8.8,
-            "id": "M-05",
-            "via_scooter": true
-          }
-        },
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.449085,
-                30.0302712
-              ],
-              [
-                31.4490916,
-                30.0303473
-              ],
-              [
-                31.4491193,
-                30.0304134
-              ],
-              [
-                31.4493339,
-                30.0304203
-              ],
-              [
-                31.4527067,
-                30.0304083
-              ],
-              [
-                31.4537918,
-                30.0303879
-              ],
-              [
-                31.4538789,
-                30.0303716
-              ],
-              [
-                31.4539251,
-                30.030353
-              ],
-              [
-                31.4539657,
-                30.0303251
-              ],
-              [
-                31.4540393,
-                30.0302424
-              ],
-              [
-                31.4540831,
-                30.0301353
-              ],
-              [
-                31.4541243,
-                30.0300109
-              ],
-              [
-                31.4541598,
-                30.0294475
-              ],
-              [
-                31.4541854,
-                30.0292788
-              ],
-              [
-                31.4542397,
-                30.0291153
-              ],
-              [
-                31.4543217,
-                30.0289606
-              ],
-              [
-                31.4544293,
-                30.0288183
-              ],
-              [
-                31.4545603,
-                30.0286914
-              ],
-              [
-                31.4547117,
-                30.0285829
-              ],
-              [
-                31.4548801,
-                30.0284951
-              ],
-              [
-                31.4550886,
-                30.0284115
-              ],
-              [
-                31.4552528,
-                30.0283608
-              ],
-              [
-                31.4554129,
-                30.0283022
-              ],
-              [
-                31.455543,
-                30.0282364
-              ],
-              [
-                31.4556715,
-                30.0281443
-              ],
-              [
-                31.4557151,
-                30.0281029
-              ],
-              [
-                31.4557633,
-                30.0280572
-              ],
-              [
-                31.4557842,
-                30.0280374
-              ],
-              [
-                31.4558762,
-                30.0279163
-              ],
-              [
-                31.4559471,
-                30.0277851
-              ],
-              [
-                31.4563274,
-                30.026937
-              ],
-              [
-                31.4566323,
-                30.0260154
-              ],
-              [
-                31.4566654,
-                30.0259894
-              ],
-              [
-                31.4567081,
-                30.0259778
-              ],
-              [
-                31.4567524,
-                30.0259827
-              ],
-              [
-                31.4567903,
-                30.0260032
-              ],
-              [
-                31.4568202,
-                30.0260314
-              ],
-              [
-                31.4569064,
-                30.0258985
-              ],
-              [
-                31.4570002,
-                30.0258072
-              ],
-              [
-                31.4571144,
-                30.0257354
-              ],
-              [
-                31.4572672,
-                30.0256799
-              ],
-              [
-                31.4576989,
-                30.0257341
-              ],
-              [
-                31.4579315,
-                30.0257516
-              ],
-              [
-                31.4581813,
-                30.0257704
-              ],
-              [
-                31.4583285,
-                30.0257733
-              ],
-              [
-                31.4583971,
-                30.0257747
-              ],
-              [
-                31.4587111,
-                30.0257763
-              ],
-              [
-                31.458941,
-                30.0257798
-              ],
-              [
-                31.4591816,
-                30.0257828
-              ],
-              [
-                31.4596553,
-                30.0258035
-              ],
-              [
-                31.4598837,
-                30.025805
-              ],
-              [
-                31.4605667,
-                30.0258096
-              ],
-              [
-                31.4609491,
-                30.0258002
-              ],
-              [
-                31.4609493,
-                30.025635
-              ],
-              [
-                31.4608746,
-                30.0256363
-              ],
-              [
-                31.4608674,
-                30.0257295
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-10",
-            "via": null,
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 8.1,
-            "id": "M-10",
-            "via_scooter": true
-          }
-        },
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.4590683,
-                30.0190824
-              ],
-              [
-                31.4589939,
-                30.0191486
-              ],
-              [
-                31.4587659,
-                30.0193512
-              ],
-              [
-                31.4581996,
-                30.0198471
-              ],
-              [
-                31.4581163,
-                30.0199201
-              ],
-              [
-                31.4590312,
-                30.0207289
-              ],
-              [
-                31.4591358,
-                30.0208134
-              ],
-              [
-                31.4592314,
-                30.0209056
-              ],
-              [
-                31.4593172,
-                30.0210048
-              ],
-              [
-                31.4593666,
-                30.0210697
-              ],
-              [
-                31.4594069,
-                30.0211271
-              ],
-              [
-                31.4594793,
-                30.0212395
-              ],
-              [
-                31.4595331,
-                30.0213597
-              ],
-              [
-                31.4595677,
-                30.021485
-              ],
-              [
-                31.4595772,
-                30.0216178
-              ],
-              [
-                31.4595983,
-                30.0226838
-              ],
-              [
-                31.4595984,
-                30.0227872
-              ],
-              [
-                31.4595999,
-                30.0236719
-              ],
-              [
-                31.4596095,
-                30.0244109
-              ],
-              [
-                31.4597294,
-                30.0244111
-              ],
-              [
-                31.4597257,
-                30.0249467
-              ],
-              [
-                31.4597332,
-                30.0249952
-              ],
-              [
-                31.4597497,
-                30.0250419
-              ],
-              [
-                31.4597747,
-                30.0250857
-              ],
-              [
-                31.4598078,
-                30.0251255
-              ],
-              [
-                31.4598898,
-                30.0251908
-              ],
-              [
-                31.4612842,
-                30.0251883
-              ],
-              [
-                31.4616236,
-                30.0253048
-              ],
-              [
-                31.4607555,
-                30.0253101
-              ],
-              [
-                31.4607591,
-                30.0252229
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-11",
-            "via": null,
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 6.0,
-            "id": "M-11",
-            "via_scooter": true
+            "mode": "ev-shuttle",
+            "minutes": 11.5,
+            "id": "EV-01",
+            "via_scooter": false
           }
         }
       ]
@@ -9474,127 +10654,121 @@
     {
       "budget_egp": 7500000,
       "wasl_selected": [
-        "SW-02-1",
-        "SW-03-2",
         "M-01",
         "M-02",
-        "M-04",
         "M-05",
-        "M-06",
-        "M-09",
         "M-10",
-        "M-11"
+        "M-11",
+        "EV-01",
+        "EV-03"
       ],
-      "wasl_cost_egp": 7404663,
-      "wasl_shared_savings_egp": 1385337,
-      "wasl_unlocked_riders": 1091.5,
+      "wasl_cost_egp": 7487439,
+      "wasl_shared_savings_egp": 364561,
+      "wasl_unlocked_riders": 1317.8,
       "wasl_unlocked_by_persona": {
-        "captive": 435.9,
-        "choice": 653.0,
-        "wheelchair": 1.8,
-        "evening_female": 0.7
+        "captive": 494.7,
+        "choice": 741.4,
+        "wheelchair": 30.5,
+        "evening_female": 51.2
       },
-      "wasl_scooter_riders": 1291.4,
+      "wasl_scooter_riders": 765.3,
       "wasl_objective": {
-        "unlocked": 1091.5,
-        "equity": 2.5,
-        "safety": -4.8,
-        "J": 1091.6
+        "unlocked": 1317.8,
+        "equity": 81.7,
+        "safety": -4.7,
+        "J": 1397.2
       },
       "naive_selected": [
-        "SW-07-2",
         "M-01",
         "M-02",
-        "M-03",
-        "M-04",
         "M-05",
-        "M-06",
-        "M-09",
         "M-10",
-        "M-11"
+        "M-11",
+        "EV-01",
+        "EV-03"
       ],
-      "naive_cost_egp": 7480557,
-      "naive_unlocked_riders": 1082.3,
+      "naive_cost_egp": 7487439,
+      "naive_unlocked_riders": 1317.8,
       "naive_unlocked_by_persona": {
-        "captive": 433.3,
-        "choice": 649.0,
-        "wheelchair": 0.0,
-        "evening_female": 0.0
+        "captive": 494.7,
+        "choice": 741.4,
+        "wheelchair": 30.5,
+        "evening_female": 51.2
       },
       "naive_objective": {
-        "unlocked": 1082.3,
-        "equity": 0.0,
-        "safety": -4.8,
-        "J": 1079.9
+        "unlocked": 1317.8,
+        "equity": 81.7,
+        "safety": -4.7,
+        "J": 1397.2
       },
-      "synergy_bonus_riders": -161.5,
-      "vs_naive_pct": 0.8,
+      "synergy_bonus_riders": -281.4,
+      "vs_naive_pct": 0.0,
       "jaywalk_risk_cut_pct": null,
       "jaywalks_per_trip": 0.012,
       "access_15m_pct": {
-        "std_08": 41.8,
-        "std_13": 20.4,
-        "fem_19": 15.5,
-        "whl_13": 0.8
+        "std_08": 47.4,
+        "std_13": 31.1,
+        "fem_19": 33.0,
+        "whl_13": 7.5
       },
-      "cars_removed_day": 359.2,
-      "co2_tons_year": 635.0,
-      "payback_months": 15.4,
-      "payback_months_upper": 7.7,
-      "egp_per_rider": 6784,
+      "cars_removed_day": 407.7,
+      "co2_tons_year": 720.9,
+      "payback_months": 12.9,
+      "payback_months_upper": 6.5,
+      "egp_per_rider": 5682,
       "wasl_metrics": {
-        "cars_removed_day": 359.2,
-        "car_trips_avoided_day": 718.3,
-        "co2_tons_year": 635.0,
-        "monthly_fare_revenue_egp": 480247,
-        "payback_months": 15.4,
-        "payback_months_upper": 7.7,
-        "egp_per_rider": 6784
+        "cars_removed_day": 407.7,
+        "car_trips_avoided_day": 815.5,
+        "co2_tons_year": 720.9,
+        "monthly_fare_revenue_egp": 579843,
+        "payback_months": 12.9,
+        "payback_months_upper": 6.5,
+        "egp_per_rider": 5682
       },
       "naive_metrics": {
-        "cars_removed_day": 357.0,
-        "car_trips_avoided_day": 713.9,
-        "co2_tons_year": 631.1,
-        "monthly_fare_revenue_egp": 476214,
-        "payback_months": 15.7,
-        "payback_months_upper": 7.9,
-        "egp_per_rider": 6912
+        "cars_removed_day": 407.7,
+        "car_trips_avoided_day": 815.5,
+        "co2_tons_year": 720.9,
+        "monthly_fare_revenue_egp": 579843,
+        "payback_months": 12.9,
+        "payback_months_upper": 6.5,
+        "egp_per_rider": 5682
       },
       "metric_ranges": {
         "wasl": {
           "cars_removed_day": {
-            "p5": 275.8,
-            "p95": 440.4
+            "p5": 313.1,
+            "p95": 499.9
           },
           "co2_tons_year": {
-            "p5": 396.3,
-            "p95": 913.1
+            "p5": 449.9,
+            "p95": 1036.6
           },
           "payback_months": {
-            "p5": 12.3,
-            "p95": 20.0
+            "p5": 10.1,
+            "p95": 16.8
           },
           "egp_per_rider": {
-            "p5": 6238,
-            "p95": 7296
+            "p5": 5122,
+            "p95": 6247
           }
         },
         "naive": {
           "cars_removed_day": {
-            "p5": 274.1,
-            "p95": 437.6
+            "p5": 313.1,
+            "p95": 499.9
           },
           "co2_tons_year": {
-            "p5": 393.9,
-            "p95": 907.5
+            "p5": 449.9,
+            "p95": 1036.6
           },
           "payback_months": {
-            "p5": 12.6,
-            "p95": 20.4
+            "p5": 10.1,
+            "p95": 16.8
           },
           "egp_per_rider": {
-            "p5": 6365,
-            "p95": 7427
+            "p5": 5122,
+            "p95": 6247
           }
         }
       },
@@ -10051,359 +11225,6 @@
             "type": "LineString",
             "coordinates": [
               [
-                31.4565647,
-                30.0341284
-              ],
-              [
-                31.4584426,
-                30.03412
-              ],
-              [
-                31.4584419,
-                30.0340001
-              ],
-              [
-                31.4584302,
-                30.0333019
-              ],
-              [
-                31.4584292,
-                30.0328839
-              ],
-              [
-                31.4584275,
-                30.0325771
-              ],
-              [
-                31.4584198,
-                30.0321707
-              ],
-              [
-                31.4583917,
-                30.0320445
-              ],
-              [
-                31.4583428,
-                30.0319382
-              ],
-              [
-                31.4582781,
-                30.0318521
-              ],
-              [
-                31.4581829,
-                30.0317809
-              ],
-              [
-                31.4580738,
-                30.0317438
-              ],
-              [
-                31.4579834,
-                30.0317334
-              ],
-              [
-                31.4569788,
-                30.0317405
-              ],
-              [
-                31.4569726,
-                30.0311634
-              ],
-              [
-                31.4569897,
-                30.0311258
-              ],
-              [
-                31.4570123,
-                30.0310905
-              ],
-              [
-                31.45704,
-                30.031058
-              ],
-              [
-                31.4570724,
-                30.031029
-              ],
-              [
-                31.4571089,
-                30.0310038
-              ],
-              [
-                31.4571489,
-                30.030983
-              ],
-              [
-                31.4571916,
-                30.0309668
-              ],
-              [
-                31.4581521,
-                30.0309711
-              ],
-              [
-                31.4581489,
-                30.0308635
-              ],
-              [
-                31.4582415,
-                30.0308633
-              ],
-              [
-                31.4582348,
-                30.0305406
-              ],
-              [
-                31.4583738,
-                30.0305389
-              ],
-              [
-                31.4583747,
-                30.0303796
-              ],
-              [
-                31.459109,
-                30.030389
-              ],
-              [
-                31.4591134,
-                30.0299255
-              ],
-              [
-                31.4584006,
-                30.0298998
-              ],
-              [
-                31.4584099,
-                30.029816
-              ],
-              [
-                31.4589385,
-                30.0298312
-              ],
-              [
-                31.4589776,
-                30.0290669
-              ],
-              [
-                31.4591065,
-                30.0290699
-              ],
-              [
-                31.4592418,
-                30.0290664
-              ],
-              [
-                31.4596068,
-                30.0290514
-              ],
-              [
-                31.4596323,
-                30.029011
-              ],
-              [
-                31.4596393,
-                30.0289653
-              ],
-              [
-                31.4596268,
-                30.0289204
-              ],
-              [
-                31.4595967,
-                30.0288825
-              ],
-              [
-                31.4593582,
-                30.0288893
-              ],
-              [
-                31.4592348,
-                30.0288925
-              ],
-              [
-                31.4591427,
-                30.0288979
-              ],
-              [
-                31.459198,
-                30.028185
-              ],
-              [
-                31.4593358,
-                30.0281992
-              ],
-              [
-                31.4594683,
-                30.0282039
-              ],
-              [
-                31.4595115,
-                30.0277521
-              ],
-              [
-                31.4594551,
-                30.0276963
-              ],
-              [
-                31.4594044,
-                30.0276364
-              ],
-              [
-                31.4593598,
-                30.0275731
-              ],
-              [
-                31.4593216,
-                30.0275067
-              ],
-              [
-                31.4592914,
-                30.0274384
-              ],
-              [
-                31.459269,
-                30.027368
-              ],
-              [
-                31.4592545,
-                30.0272961
-              ],
-              [
-                31.459248,
-                30.0272233
-              ],
-              [
-                31.4592345,
-                30.0271666
-              ],
-              [
-                31.4592205,
-                30.0271291
-              ],
-              [
-                31.4600494,
-                30.026985
-              ],
-              [
-                31.4600351,
-                30.0269114
-              ],
-              [
-                31.4600288,
-                30.0264582
-              ],
-              [
-                31.4600281,
-                30.0264044
-              ],
-              [
-                31.4600254,
-                30.0262086
-              ],
-              [
-                31.4600161,
-                30.0261499
-              ],
-              [
-                31.4599943,
-                30.0260937
-              ],
-              [
-                31.4600553,
-                30.0260105
-              ],
-              [
-                31.4600757,
-                30.0259877
-              ],
-              [
-                31.460099,
-                30.0259694
-              ],
-              [
-                31.4601268,
-                30.025957
-              ],
-              [
-                31.4601575,
-                30.0259512
-              ],
-              [
-                31.4601888,
-                30.0259524
-              ],
-              [
-                31.460213,
-                30.0259584
-              ],
-              [
-                31.4602352,
-                30.0259686
-              ],
-              [
-                31.4602545,
-                30.0259826
-              ],
-              [
-                31.4603275,
-                30.0260392
-              ],
-              [
-                31.460476,
-                30.0259264
-              ],
-              [
-                31.46051,
-                30.0259018
-              ],
-              [
-                31.4605369,
-                30.0258714
-              ],
-              [
-                31.4605529,
-                30.0258426
-              ],
-              [
-                31.4605667,
-                30.0258096
-              ],
-              [
-                31.4609491,
-                30.0258002
-              ],
-              [
-                31.4609493,
-                30.025635
-              ],
-              [
-                31.4608746,
-                30.0256363
-              ],
-              [
-                31.4608674,
-                30.0257295
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-04",
-            "via": null,
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 9.5,
-            "id": "M-04",
-            "via_scooter": true
-          }
-        },
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
                 31.4531947,
                 30.0175545
               ],
@@ -10668,720 +11489,6 @@
             "mode": "e-scooter",
             "minutes": 8.8,
             "id": "M-05",
-            "via_scooter": true
-          }
-        },
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.4610484,
-                30.0354597
-              ],
-              [
-                31.46169,
-                30.0349219
-              ],
-              [
-                31.4617293,
-                30.0349503
-              ],
-              [
-                31.461809,
-                30.0349881
-              ],
-              [
-                31.4618971,
-                30.0350076
-              ],
-              [
-                31.461988,
-                30.0350077
-              ],
-              [
-                31.4627821,
-                30.0350083
-              ],
-              [
-                31.4629171,
-                30.0350084
-              ],
-              [
-                31.4629908,
-                30.0350085
-              ],
-              [
-                31.4629926,
-                30.034275
-              ],
-              [
-                31.4629975,
-                30.0338404
-              ],
-              [
-                31.4630347,
-                30.0337013
-              ],
-              [
-                31.4631058,
-                30.0335724
-              ],
-              [
-                31.4632073,
-                30.0334598
-              ],
-              [
-                31.4634737,
-                30.0332019
-              ],
-              [
-                31.463523,
-                30.0331197
-              ],
-              [
-                31.4635464,
-                30.0330403
-              ],
-              [
-                31.4635533,
-                30.0329586
-              ],
-              [
-                31.463544,
-                30.0324991
-              ],
-              [
-                31.4635424,
-                30.0324225
-              ],
-              [
-                31.4646386,
-                30.0324112
-              ],
-              [
-                31.4654857,
-                30.0324019
-              ],
-              [
-                31.4654802,
-                30.0322361
-              ],
-              [
-                31.4654622,
-                30.0316914
-              ],
-              [
-                31.4654481,
-                30.0315211
-              ],
-              [
-                31.4654523,
-                30.0312789
-              ],
-              [
-                31.4654473,
-                30.0312128
-              ],
-              [
-                31.4654506,
-                30.0311288
-              ],
-              [
-                31.4654746,
-                30.0310278
-              ],
-              [
-                31.4655251,
-                30.0309344
-              ],
-              [
-                31.4656026,
-                30.0309251
-              ],
-              [
-                31.4657819,
-                30.0309071
-              ],
-              [
-                31.4659472,
-                30.0308904
-              ],
-              [
-                31.4660054,
-                30.0308797
-              ],
-              [
-                31.4662001,
-                30.0308422
-              ],
-              [
-                31.4665193,
-                30.0307819
-              ],
-              [
-                31.4667779,
-                30.0307198
-              ],
-              [
-                31.4671793,
-                30.0305931
-              ],
-              [
-                31.4675143,
-                30.0304527
-              ],
-              [
-                31.4676878,
-                30.030386
-              ],
-              [
-                31.4685569,
-                30.030052
-              ],
-              [
-                31.4687182,
-                30.029993
-              ],
-              [
-                31.4688387,
-                30.0299446
-              ],
-              [
-                31.4689567,
-                30.0298919
-              ],
-              [
-                31.4690723,
-                30.0298351
-              ],
-              [
-                31.4693294,
-                30.0296849
-              ],
-              [
-                31.4694298,
-                30.0296262
-              ],
-              [
-                31.4693727,
-                30.0295164
-              ],
-              [
-                31.4692909,
-                30.0293591
-              ],
-              [
-                31.4692672,
-                30.0293044
-              ],
-              [
-                31.4691977,
-                30.0291442
-              ],
-              [
-                31.4690509,
-                30.0292017
-              ],
-              [
-                31.4689931,
-                30.0291501
-              ],
-              [
-                31.4689581,
-                30.0291277
-              ],
-              [
-                31.4689013,
-                30.0291281
-              ],
-              [
-                31.468801,
-                30.029142
-              ],
-              [
-                31.4687122,
-                30.029153
-              ],
-              [
-                31.4686137,
-                30.0291367
-              ],
-              [
-                31.4685137,
-                30.0291064
-              ],
-              [
-                31.4683816,
-                30.0290501
-              ],
-              [
-                31.4683209,
-                30.0290147
-              ],
-              [
-                31.4682671,
-                30.0289753
-              ],
-              [
-                31.4682307,
-                30.0289316
-              ],
-              [
-                31.4682027,
-                30.0288944
-              ],
-              [
-                31.468177,
-                30.0288552
-              ],
-              [
-                31.4681476,
-                30.0287963
-              ],
-              [
-                31.4681251,
-                30.0287397
-              ],
-              [
-                31.4680932,
-                30.0285754
-              ],
-              [
-                31.4680812,
-                30.0284627
-              ],
-              [
-                31.4680493,
-                30.0280807
-              ],
-              [
-                31.4680491,
-                30.0279608
-              ],
-              [
-                31.4680459,
-                30.0277079
-              ],
-              [
-                31.4679552,
-                30.0277104
-              ],
-              [
-                31.4675243,
-                30.0277337
-              ],
-              [
-                31.4672604,
-                30.0277231
-              ],
-              [
-                31.4671428,
-                30.0276762
-              ],
-              [
-                31.4669472,
-                30.027706
-              ],
-              [
-                31.4667238,
-                30.027721
-              ],
-              [
-                31.4664779,
-                30.0276901
-              ],
-              [
-                31.4662567,
-                30.0275959
-              ],
-              [
-                31.4658024,
-                30.0274697
-              ],
-              [
-                31.465315,
-                30.0273344
-              ],
-              [
-                31.4648815,
-                30.0272483
-              ],
-              [
-                31.4644455,
-                30.0271823
-              ],
-              [
-                31.4640134,
-                30.0271353
-              ],
-              [
-                31.4640692,
-                30.0264419
-              ],
-              [
-                31.4638342,
-                30.0264175
-              ],
-              [
-                31.4638396,
-                30.0263324
-              ],
-              [
-                31.4637043,
-                30.0263241
-              ],
-              [
-                31.4637078,
-                30.0261899
-              ],
-              [
-                31.4637043,
-                30.0261766
-              ],
-              [
-                31.4636941,
-                30.0261662
-              ],
-              [
-                31.4636795,
-                30.0261609
-              ],
-              [
-                31.4636796,
-                30.0257678
-              ],
-              [
-                31.4614433,
-                30.0257943
-              ],
-              [
-                31.4609491,
-                30.0258002
-              ],
-              [
-                31.4609493,
-                30.025635
-              ],
-              [
-                31.4608746,
-                30.0256363
-              ],
-              [
-                31.4608674,
-                30.0257295
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-06",
-            "via": null,
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 12.1,
-            "id": "M-06",
-            "via_scooter": true
-          }
-        },
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.4599857,
-                30.0137977
-              ],
-              [
-                31.4603419,
-                30.0141103
-              ],
-              [
-                31.4589105,
-                30.0153419
-              ],
-              [
-                31.4587478,
-                30.0151987
-              ],
-              [
-                31.4586414,
-                30.015105
-              ],
-              [
-                31.458518,
-                30.0150873
-              ],
-              [
-                31.4584204,
-                30.0151068
-              ],
-              [
-                31.4583332,
-                30.0151474
-              ],
-              [
-                31.4582581,
-                30.0152059
-              ],
-              [
-                31.4578707,
-                30.0155448
-              ],
-              [
-                31.4567001,
-                30.0165603
-              ],
-              [
-                31.4561978,
-                30.0170029
-              ],
-              [
-                31.4561136,
-                30.0171179
-              ],
-              [
-                31.4560489,
-                30.0172397
-              ],
-              [
-                31.4560056,
-                30.0173685
-              ],
-              [
-                31.4559848,
-                30.0175013
-              ],
-              [
-                31.4559879,
-                30.0175587
-              ],
-              [
-                31.4559748,
-                30.0176151
-              ],
-              [
-                31.4560013,
-                30.01774
-              ],
-              [
-                31.4560497,
-                30.0178617
-              ],
-              [
-                31.4561154,
-                30.0179772
-              ],
-              [
-                31.4561974,
-                30.0180846
-              ],
-              [
-                31.456881,
-                30.0186831
-              ],
-              [
-                31.4567953,
-                30.0187574
-              ],
-              [
-                31.4571794,
-                30.0190912
-              ],
-              [
-                31.4572477,
-                30.0191584
-              ],
-              [
-                31.4572772,
-                30.0192334
-              ],
-              [
-                31.4572868,
-                30.0193123
-              ],
-              [
-                31.4572761,
-                30.019391
-              ],
-              [
-                31.4561681,
-                30.0203567
-              ],
-              [
-                31.4562682,
-                30.02044
-              ],
-              [
-                31.4558727,
-                30.0207931
-              ],
-              [
-                31.45588,
-                30.0208642
-              ],
-              [
-                31.4559022,
-                30.0209344
-              ],
-              [
-                31.4559373,
-                30.0210005
-              ],
-              [
-                31.4559829,
-                30.0210539
-              ],
-              [
-                31.4563945,
-                30.0214213
-              ],
-              [
-                31.4574173,
-                30.0223396
-              ],
-              [
-                31.4574968,
-                30.0224086
-              ],
-              [
-                31.4575805,
-                30.0224736
-              ],
-              [
-                31.4576683,
-                30.0225346
-              ],
-              [
-                31.4577733,
-                30.0225988
-              ],
-              [
-                31.4578542,
-                30.0226477
-              ],
-              [
-                31.4579067,
-                30.0226586
-              ],
-              [
-                31.4579778,
-                30.022692
-              ],
-              [
-                31.4580335,
-                30.0227427
-              ],
-              [
-                31.4580684,
-                30.0228059
-              ],
-              [
-                31.4580791,
-                30.0228753
-              ],
-              [
-                31.4580645,
-                30.0229442
-              ],
-              [
-                31.458026,
-                30.0230058
-              ],
-              [
-                31.4579999,
-                30.0230312
-              ],
-              [
-                31.4579695,
-                30.0230529
-              ],
-              [
-                31.4586376,
-                30.0237486
-              ],
-              [
-                31.4586847,
-                30.0237184
-              ],
-              [
-                31.4587363,
-                30.0236943
-              ],
-              [
-                31.4587923,
-                30.0236787
-              ],
-              [
-                31.4588505,
-                30.0236716
-              ],
-              [
-                31.4589403,
-                30.0236716
-              ],
-              [
-                31.4595999,
-                30.0236719
-              ],
-              [
-                31.4596095,
-                30.0244109
-              ],
-              [
-                31.4597294,
-                30.0244111
-              ],
-              [
-                31.4597257,
-                30.0249467
-              ],
-              [
-                31.4597332,
-                30.0249952
-              ],
-              [
-                31.4597497,
-                30.0250419
-              ],
-              [
-                31.4597747,
-                30.0250857
-              ],
-              [
-                31.4598078,
-                30.0251255
-              ],
-              [
-                31.4598898,
-                30.0251908
-              ],
-              [
-                31.4612842,
-                30.0251883
-              ],
-              [
-                31.4616236,
-                30.0253048
-              ],
-              [
-                31.4607555,
-                30.0253101
-              ],
-              [
-                31.4607591,
-                30.0252229
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-09",
-            "via": null,
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 10.6,
-            "id": "M-09",
             "via_scooter": true
           }
         },
@@ -11761,6 +11868,720 @@
             "minutes": 6.0,
             "id": "M-11",
             "via_scooter": true
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4540009,
+                30.0357832
+              ],
+              [
+                31.4548405,
+                30.035782
+              ],
+              [
+                31.4549612,
+                30.0357814
+              ],
+              [
+                31.4549384,
+                30.0349055
+              ],
+              [
+                31.4549464,
+                30.0348428
+              ],
+              [
+                31.4549625,
+                30.0347557
+              ],
+              [
+                31.455023,
+                30.0346217
+              ],
+              [
+                31.4550961,
+                30.0345077
+              ],
+              [
+                31.4551943,
+                30.0344085
+              ],
+              [
+                31.4552476,
+                30.0343747
+              ],
+              [
+                31.4552888,
+                30.0343301
+              ],
+              [
+                31.4553152,
+                30.0342776
+              ],
+              [
+                31.4554301,
+                30.0342308
+              ],
+              [
+                31.4555485,
+                30.0341923
+              ],
+              [
+                31.4556703,
+                30.0341628
+              ],
+              [
+                31.4557945,
+                30.0341424
+              ],
+              [
+                31.4559203,
+                30.0341312
+              ],
+              [
+                31.4565647,
+                30.0341284
+              ],
+              [
+                31.4584426,
+                30.03412
+              ],
+              [
+                31.4584419,
+                30.0340001
+              ],
+              [
+                31.4584302,
+                30.0333019
+              ],
+              [
+                31.4584292,
+                30.0328839
+              ],
+              [
+                31.4584275,
+                30.0325771
+              ],
+              [
+                31.4584198,
+                30.0321707
+              ],
+              [
+                31.4583917,
+                30.0320445
+              ],
+              [
+                31.4583428,
+                30.0319382
+              ],
+              [
+                31.4582781,
+                30.0318521
+              ],
+              [
+                31.4581829,
+                30.0317809
+              ],
+              [
+                31.4580738,
+                30.0317438
+              ],
+              [
+                31.4579834,
+                30.0317334
+              ],
+              [
+                31.4569788,
+                30.0317405
+              ],
+              [
+                31.4569726,
+                30.0311634
+              ],
+              [
+                31.4569897,
+                30.0311258
+              ],
+              [
+                31.4570123,
+                30.0310905
+              ],
+              [
+                31.45704,
+                30.031058
+              ],
+              [
+                31.4570724,
+                30.031029
+              ],
+              [
+                31.4571089,
+                30.0310038
+              ],
+              [
+                31.4571489,
+                30.030983
+              ],
+              [
+                31.4571916,
+                30.0309668
+              ],
+              [
+                31.4581521,
+                30.0309711
+              ],
+              [
+                31.4581489,
+                30.0308635
+              ],
+              [
+                31.4582415,
+                30.0308633
+              ],
+              [
+                31.4582348,
+                30.0305406
+              ],
+              [
+                31.4583738,
+                30.0305389
+              ],
+              [
+                31.4583747,
+                30.0303796
+              ],
+              [
+                31.459109,
+                30.030389
+              ],
+              [
+                31.4591134,
+                30.0299255
+              ],
+              [
+                31.4584006,
+                30.0298998
+              ],
+              [
+                31.4584099,
+                30.029816
+              ],
+              [
+                31.4589385,
+                30.0298312
+              ],
+              [
+                31.4589776,
+                30.0290669
+              ],
+              [
+                31.4591065,
+                30.0290699
+              ],
+              [
+                31.4592418,
+                30.0290664
+              ],
+              [
+                31.4596068,
+                30.0290514
+              ],
+              [
+                31.4596323,
+                30.029011
+              ],
+              [
+                31.4596393,
+                30.0289653
+              ],
+              [
+                31.4596268,
+                30.0289204
+              ],
+              [
+                31.4595967,
+                30.0288825
+              ],
+              [
+                31.4593582,
+                30.0288893
+              ],
+              [
+                31.4592348,
+                30.0288925
+              ],
+              [
+                31.4591427,
+                30.0288979
+              ],
+              [
+                31.459198,
+                30.028185
+              ],
+              [
+                31.4593358,
+                30.0281992
+              ],
+              [
+                31.4594683,
+                30.0282039
+              ],
+              [
+                31.4595115,
+                30.0277521
+              ],
+              [
+                31.4594551,
+                30.0276963
+              ],
+              [
+                31.4594044,
+                30.0276364
+              ],
+              [
+                31.4593598,
+                30.0275731
+              ],
+              [
+                31.4593216,
+                30.0275067
+              ],
+              [
+                31.4592914,
+                30.0274384
+              ],
+              [
+                31.459269,
+                30.027368
+              ],
+              [
+                31.4592545,
+                30.0272961
+              ],
+              [
+                31.459248,
+                30.0272233
+              ],
+              [
+                31.4592345,
+                30.0271666
+              ],
+              [
+                31.4592205,
+                30.0271291
+              ],
+              [
+                31.4600494,
+                30.026985
+              ],
+              [
+                31.4600351,
+                30.0269114
+              ],
+              [
+                31.4600288,
+                30.0264582
+              ],
+              [
+                31.4600281,
+                30.0264044
+              ],
+              [
+                31.4600254,
+                30.0262086
+              ],
+              [
+                31.4600161,
+                30.0261499
+              ],
+              [
+                31.4599943,
+                30.0260937
+              ],
+              [
+                31.4600553,
+                30.0260105
+              ],
+              [
+                31.4600757,
+                30.0259877
+              ],
+              [
+                31.460099,
+                30.0259694
+              ],
+              [
+                31.4601268,
+                30.025957
+              ],
+              [
+                31.4601575,
+                30.0259512
+              ],
+              [
+                31.4601888,
+                30.0259524
+              ],
+              [
+                31.460213,
+                30.0259584
+              ],
+              [
+                31.4602352,
+                30.0259686
+              ],
+              [
+                31.4602545,
+                30.0259826
+              ],
+              [
+                31.4603275,
+                30.0260392
+              ],
+              [
+                31.460476,
+                30.0259264
+              ],
+              [
+                31.46051,
+                30.0259018
+              ],
+              [
+                31.4605369,
+                30.0258714
+              ],
+              [
+                31.4605529,
+                30.0258426
+              ],
+              [
+                31.4605667,
+                30.0258096
+              ],
+              [
+                31.4609491,
+                30.0258002
+              ],
+              [
+                31.4609493,
+                30.025635
+              ],
+              [
+                31.4608746,
+                30.0256363
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "EV-01",
+            "via": null,
+            "to": "station",
+            "mode": "ev-shuttle",
+            "minutes": 11.5,
+            "id": "EV-01",
+            "via_scooter": false
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4688451,
+                30.0306093
+              ],
+              [
+                31.4688298,
+                30.0319843
+              ],
+              [
+                31.4688308,
+                30.0327974
+              ],
+              [
+                31.4688311,
+                30.0331265
+              ],
+              [
+                31.4688308,
+                30.0327974
+              ],
+              [
+                31.4688298,
+                30.0319843
+              ],
+              [
+                31.4688451,
+                30.0306093
+              ],
+              [
+                31.4688353,
+                30.0304827
+              ],
+              [
+                31.4688056,
+                30.0303587
+              ],
+              [
+                31.4687475,
+                30.0302425
+              ],
+              [
+                31.4686635,
+                30.0301388
+              ],
+              [
+                31.4685569,
+                30.030052
+              ],
+              [
+                31.4687182,
+                30.029993
+              ],
+              [
+                31.4688387,
+                30.0299446
+              ],
+              [
+                31.4689567,
+                30.0298919
+              ],
+              [
+                31.4690723,
+                30.0298351
+              ],
+              [
+                31.4693294,
+                30.0296849
+              ],
+              [
+                31.4694298,
+                30.0296262
+              ],
+              [
+                31.4693727,
+                30.0295164
+              ],
+              [
+                31.4692909,
+                30.0293591
+              ],
+              [
+                31.4692672,
+                30.0293044
+              ],
+              [
+                31.4691977,
+                30.0291442
+              ],
+              [
+                31.4690509,
+                30.0292017
+              ],
+              [
+                31.4689931,
+                30.0291501
+              ],
+              [
+                31.4689581,
+                30.0291277
+              ],
+              [
+                31.4689013,
+                30.0291281
+              ],
+              [
+                31.468801,
+                30.029142
+              ],
+              [
+                31.4687122,
+                30.029153
+              ],
+              [
+                31.4686137,
+                30.0291367
+              ],
+              [
+                31.4685137,
+                30.0291064
+              ],
+              [
+                31.4683816,
+                30.0290501
+              ],
+              [
+                31.4683209,
+                30.0290147
+              ],
+              [
+                31.4682671,
+                30.0289753
+              ],
+              [
+                31.4682307,
+                30.0289316
+              ],
+              [
+                31.4682027,
+                30.0288944
+              ],
+              [
+                31.468177,
+                30.0288552
+              ],
+              [
+                31.4681476,
+                30.0287963
+              ],
+              [
+                31.4681251,
+                30.0287397
+              ],
+              [
+                31.4680932,
+                30.0285754
+              ],
+              [
+                31.4680812,
+                30.0284627
+              ],
+              [
+                31.4680493,
+                30.0280807
+              ],
+              [
+                31.4680491,
+                30.0279608
+              ],
+              [
+                31.4680459,
+                30.0277079
+              ],
+              [
+                31.4679552,
+                30.0277104
+              ],
+              [
+                31.4675243,
+                30.0277337
+              ],
+              [
+                31.4672604,
+                30.0277231
+              ],
+              [
+                31.4671428,
+                30.0276762
+              ],
+              [
+                31.4669472,
+                30.027706
+              ],
+              [
+                31.4667238,
+                30.027721
+              ],
+              [
+                31.4664779,
+                30.0276901
+              ],
+              [
+                31.4662567,
+                30.0275959
+              ],
+              [
+                31.4658024,
+                30.0274697
+              ],
+              [
+                31.465315,
+                30.0273344
+              ],
+              [
+                31.4648815,
+                30.0272483
+              ],
+              [
+                31.4644455,
+                30.0271823
+              ],
+              [
+                31.4640134,
+                30.0271353
+              ],
+              [
+                31.4640692,
+                30.0264419
+              ],
+              [
+                31.4638342,
+                30.0264175
+              ],
+              [
+                31.4638396,
+                30.0263324
+              ],
+              [
+                31.4637043,
+                30.0263241
+              ],
+              [
+                31.4637078,
+                30.0261899
+              ],
+              [
+                31.4637043,
+                30.0261766
+              ],
+              [
+                31.4636941,
+                30.0261662
+              ],
+              [
+                31.4636795,
+                30.0261609
+              ],
+              [
+                31.4636796,
+                30.0257678
+              ],
+              [
+                31.4609491,
+                30.0258002
+              ],
+              [
+                31.4609493,
+                30.025635
+              ],
+              [
+                31.4608746,
+                30.0256363
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "EV-03",
+            "via": null,
+            "to": "station",
+            "mode": "ev-shuttle",
+            "minutes": 10.1,
+            "id": "EV-03",
+            "via_scooter": false
           }
         }
       ]
@@ -11768,130 +12589,128 @@
     {
       "budget_egp": 10000000,
       "wasl_selected": [
-        "SH-02-1",
-        "SH-02-2",
-        "SW-02-1",
         "M-01",
         "M-02",
-        "M-04",
         "M-05",
         "M-06",
         "M-09",
         "M-10",
-        "M-11"
+        "M-11",
+        "ADA-01-1",
+        "ADA-03-1",
+        "EV-01",
+        "EV-03"
       ],
-      "wasl_cost_egp": 9851663,
-      "wasl_shared_savings_egp": 1385337,
-      "wasl_unlocked_riders": 1110.5,
+      "wasl_cost_egp": 9888242,
+      "wasl_shared_savings_egp": 1350758,
+      "wasl_unlocked_riders": 1431.5,
       "wasl_unlocked_by_persona": {
-        "captive": 441.3,
-        "choice": 661.1,
-        "wheelchair": 2.9,
-        "evening_female": 5.2
+        "captive": 539.3,
+        "choice": 808.2,
+        "wheelchair": 32.0,
+        "evening_female": 52.0
       },
-      "wasl_scooter_riders": 1287.9,
+      "wasl_scooter_riders": 893.2,
       "wasl_objective": {
-        "unlocked": 1110.5,
-        "equity": 8.1,
-        "safety": -4.8,
-        "J": 1116.2
+        "unlocked": 1431.5,
+        "equity": 84.0,
+        "safety": -4.7,
+        "J": 1513.2
       },
       "naive_selected": [
-        "SH-02-1",
-        "SW-02-1",
-        "SW-03-2",
         "M-01",
         "M-02",
-        "M-03",
         "M-04",
         "M-05",
         "M-06",
         "M-09",
         "M-10",
-        "M-11"
+        "M-11",
+        "EV-01",
+        "EV-03"
       ],
-      "naive_cost_egp": 9749557,
-      "naive_unlocked_riders": 1108.3,
+      "naive_cost_egp": 9979663,
+      "naive_unlocked_riders": 1423.0,
       "naive_unlocked_by_persona": {
-        "captive": 440.8,
-        "choice": 660.4,
-        "wheelchair": 2.6,
-        "evening_female": 4.5
+        "captive": 536.8,
+        "choice": 804.5,
+        "wheelchair": 30.5,
+        "evening_female": 51.2
       },
       "naive_objective": {
-        "unlocked": 1108.3,
-        "equity": 7.1,
-        "safety": -4.8,
-        "J": 1113.0
+        "unlocked": 1423.0,
+        "equity": 81.7,
+        "safety": -4.7,
+        "J": 1502.4
       },
-      "synergy_bonus_riders": -161.0,
-      "vs_naive_pct": 0.2,
+      "synergy_bonus_riders": -383.1,
+      "vs_naive_pct": 0.6,
       "jaywalk_risk_cut_pct": null,
       "jaywalks_per_trip": 0.012,
       "access_15m_pct": {
-        "std_08": 41.8,
-        "std_13": 21.0,
-        "fem_19": 16.3,
-        "whl_13": 0.8
+        "std_08": 50.3,
+        "std_13": 31.6,
+        "fem_19": 33.1,
+        "whl_13": 7.7
       },
-      "cars_removed_day": 363.6,
-      "co2_tons_year": 642.8,
-      "payback_months": 20.2,
-      "payback_months_upper": 10.1,
-      "egp_per_rider": 8871,
+      "cars_removed_day": 444.5,
+      "co2_tons_year": 785.9,
+      "payback_months": 15.7,
+      "payback_months_upper": 7.8,
+      "egp_per_rider": 6907,
       "wasl_metrics": {
-        "cars_removed_day": 363.6,
-        "car_trips_avoided_day": 727.2,
-        "co2_tons_year": 642.8,
-        "monthly_fare_revenue_egp": 488630,
-        "payback_months": 20.2,
-        "payback_months_upper": 10.1,
-        "egp_per_rider": 8871
+        "cars_removed_day": 444.5,
+        "car_trips_avoided_day": 889.0,
+        "co2_tons_year": 785.9,
+        "monthly_fare_revenue_egp": 629874,
+        "payback_months": 15.7,
+        "payback_months_upper": 7.8,
+        "egp_per_rider": 6907
       },
       "naive_metrics": {
-        "cars_removed_day": 363.2,
-        "car_trips_avoided_day": 726.4,
-        "co2_tons_year": 642.1,
-        "monthly_fare_revenue_egp": 487634,
-        "payback_months": 20.0,
-        "payback_months_upper": 10.0,
-        "egp_per_rider": 8797
+        "cars_removed_day": 442.5,
+        "car_trips_avoided_day": 884.9,
+        "co2_tons_year": 782.3,
+        "monthly_fare_revenue_egp": 626131,
+        "payback_months": 15.9,
+        "payback_months_upper": 8.0,
+        "egp_per_rider": 7013
       },
       "metric_ranges": {
         "wasl": {
           "cars_removed_day": {
-            "p5": 279.2,
-            "p95": 445.8
+            "p5": 341.3,
+            "p95": 545.0
           },
           "co2_tons_year": {
-            "p5": 401.2,
-            "p95": 924.3
+            "p5": 490.5,
+            "p95": 1130.1
           },
           "payback_months": {
-            "p5": 16.2,
-            "p95": 26.1
+            "p5": 12.5,
+            "p95": 20.3
           },
           "egp_per_rider": {
-            "p5": 8170,
-            "p95": 9562
+            "p5": 6337,
+            "p95": 7464
           }
         },
         "naive": {
           "cars_removed_day": {
-            "p5": 278.9,
-            "p95": 445.3
+            "p5": 339.8,
+            "p95": 542.5
           },
           "co2_tons_year": {
-            "p5": 400.8,
-            "p95": 923.3
+            "p5": 488.2,
+            "p95": 1124.8
           },
           "payback_months": {
-            "p5": 16.1,
-            "p95": 26.0
+            "p5": 12.7,
+            "p95": 20.6
           },
           "egp_per_rider": {
-            "p5": 8150,
-            "p95": 9442
+            "p5": 6442,
+            "p95": 7594
           }
         }
       },
@@ -12339,359 +13158,6 @@
             "mode": "e-scooter",
             "minutes": 8.5,
             "id": "M-02",
-            "via_scooter": true
-          }
-        },
-        {
-          "type": "Feature",
-          "geometry": {
-            "type": "LineString",
-            "coordinates": [
-              [
-                31.4565647,
-                30.0341284
-              ],
-              [
-                31.4584426,
-                30.03412
-              ],
-              [
-                31.4584419,
-                30.0340001
-              ],
-              [
-                31.4584302,
-                30.0333019
-              ],
-              [
-                31.4584292,
-                30.0328839
-              ],
-              [
-                31.4584275,
-                30.0325771
-              ],
-              [
-                31.4584198,
-                30.0321707
-              ],
-              [
-                31.4583917,
-                30.0320445
-              ],
-              [
-                31.4583428,
-                30.0319382
-              ],
-              [
-                31.4582781,
-                30.0318521
-              ],
-              [
-                31.4581829,
-                30.0317809
-              ],
-              [
-                31.4580738,
-                30.0317438
-              ],
-              [
-                31.4579834,
-                30.0317334
-              ],
-              [
-                31.4569788,
-                30.0317405
-              ],
-              [
-                31.4569726,
-                30.0311634
-              ],
-              [
-                31.4569897,
-                30.0311258
-              ],
-              [
-                31.4570123,
-                30.0310905
-              ],
-              [
-                31.45704,
-                30.031058
-              ],
-              [
-                31.4570724,
-                30.031029
-              ],
-              [
-                31.4571089,
-                30.0310038
-              ],
-              [
-                31.4571489,
-                30.030983
-              ],
-              [
-                31.4571916,
-                30.0309668
-              ],
-              [
-                31.4581521,
-                30.0309711
-              ],
-              [
-                31.4581489,
-                30.0308635
-              ],
-              [
-                31.4582415,
-                30.0308633
-              ],
-              [
-                31.4582348,
-                30.0305406
-              ],
-              [
-                31.4583738,
-                30.0305389
-              ],
-              [
-                31.4583747,
-                30.0303796
-              ],
-              [
-                31.459109,
-                30.030389
-              ],
-              [
-                31.4591134,
-                30.0299255
-              ],
-              [
-                31.4584006,
-                30.0298998
-              ],
-              [
-                31.4584099,
-                30.029816
-              ],
-              [
-                31.4589385,
-                30.0298312
-              ],
-              [
-                31.4589776,
-                30.0290669
-              ],
-              [
-                31.4591065,
-                30.0290699
-              ],
-              [
-                31.4592418,
-                30.0290664
-              ],
-              [
-                31.4596068,
-                30.0290514
-              ],
-              [
-                31.4596323,
-                30.029011
-              ],
-              [
-                31.4596393,
-                30.0289653
-              ],
-              [
-                31.4596268,
-                30.0289204
-              ],
-              [
-                31.4595967,
-                30.0288825
-              ],
-              [
-                31.4593582,
-                30.0288893
-              ],
-              [
-                31.4592348,
-                30.0288925
-              ],
-              [
-                31.4591427,
-                30.0288979
-              ],
-              [
-                31.459198,
-                30.028185
-              ],
-              [
-                31.4593358,
-                30.0281992
-              ],
-              [
-                31.4594683,
-                30.0282039
-              ],
-              [
-                31.4595115,
-                30.0277521
-              ],
-              [
-                31.4594551,
-                30.0276963
-              ],
-              [
-                31.4594044,
-                30.0276364
-              ],
-              [
-                31.4593598,
-                30.0275731
-              ],
-              [
-                31.4593216,
-                30.0275067
-              ],
-              [
-                31.4592914,
-                30.0274384
-              ],
-              [
-                31.459269,
-                30.027368
-              ],
-              [
-                31.4592545,
-                30.0272961
-              ],
-              [
-                31.459248,
-                30.0272233
-              ],
-              [
-                31.4592345,
-                30.0271666
-              ],
-              [
-                31.4592205,
-                30.0271291
-              ],
-              [
-                31.4600494,
-                30.026985
-              ],
-              [
-                31.4600351,
-                30.0269114
-              ],
-              [
-                31.4600288,
-                30.0264582
-              ],
-              [
-                31.4600281,
-                30.0264044
-              ],
-              [
-                31.4600254,
-                30.0262086
-              ],
-              [
-                31.4600161,
-                30.0261499
-              ],
-              [
-                31.4599943,
-                30.0260937
-              ],
-              [
-                31.4600553,
-                30.0260105
-              ],
-              [
-                31.4600757,
-                30.0259877
-              ],
-              [
-                31.460099,
-                30.0259694
-              ],
-              [
-                31.4601268,
-                30.025957
-              ],
-              [
-                31.4601575,
-                30.0259512
-              ],
-              [
-                31.4601888,
-                30.0259524
-              ],
-              [
-                31.460213,
-                30.0259584
-              ],
-              [
-                31.4602352,
-                30.0259686
-              ],
-              [
-                31.4602545,
-                30.0259826
-              ],
-              [
-                31.4603275,
-                30.0260392
-              ],
-              [
-                31.460476,
-                30.0259264
-              ],
-              [
-                31.46051,
-                30.0259018
-              ],
-              [
-                31.4605369,
-                30.0258714
-              ],
-              [
-                31.4605529,
-                30.0258426
-              ],
-              [
-                31.4605667,
-                30.0258096
-              ],
-              [
-                31.4609491,
-                30.0258002
-              ],
-              [
-                31.4609493,
-                30.025635
-              ],
-              [
-                31.4608746,
-                30.0256363
-              ],
-              [
-                31.4608674,
-                30.0257295
-              ]
-            ]
-          },
-          "properties": {
-            "from": "M-04",
-            "via": null,
-            "to": "station",
-            "mode": "e-scooter",
-            "minutes": 9.5,
-            "id": "M-04",
             "via_scooter": true
           }
         },
@@ -14059,39 +14525,753 @@
             "id": "M-11",
             "via_scooter": true
           }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4540009,
+                30.0357832
+              ],
+              [
+                31.4548405,
+                30.035782
+              ],
+              [
+                31.4549612,
+                30.0357814
+              ],
+              [
+                31.4549384,
+                30.0349055
+              ],
+              [
+                31.4549464,
+                30.0348428
+              ],
+              [
+                31.4549625,
+                30.0347557
+              ],
+              [
+                31.455023,
+                30.0346217
+              ],
+              [
+                31.4550961,
+                30.0345077
+              ],
+              [
+                31.4551943,
+                30.0344085
+              ],
+              [
+                31.4552476,
+                30.0343747
+              ],
+              [
+                31.4552888,
+                30.0343301
+              ],
+              [
+                31.4553152,
+                30.0342776
+              ],
+              [
+                31.4554301,
+                30.0342308
+              ],
+              [
+                31.4555485,
+                30.0341923
+              ],
+              [
+                31.4556703,
+                30.0341628
+              ],
+              [
+                31.4557945,
+                30.0341424
+              ],
+              [
+                31.4559203,
+                30.0341312
+              ],
+              [
+                31.4565647,
+                30.0341284
+              ],
+              [
+                31.4584426,
+                30.03412
+              ],
+              [
+                31.4584419,
+                30.0340001
+              ],
+              [
+                31.4584302,
+                30.0333019
+              ],
+              [
+                31.4584292,
+                30.0328839
+              ],
+              [
+                31.4584275,
+                30.0325771
+              ],
+              [
+                31.4584198,
+                30.0321707
+              ],
+              [
+                31.4583917,
+                30.0320445
+              ],
+              [
+                31.4583428,
+                30.0319382
+              ],
+              [
+                31.4582781,
+                30.0318521
+              ],
+              [
+                31.4581829,
+                30.0317809
+              ],
+              [
+                31.4580738,
+                30.0317438
+              ],
+              [
+                31.4579834,
+                30.0317334
+              ],
+              [
+                31.4569788,
+                30.0317405
+              ],
+              [
+                31.4569726,
+                30.0311634
+              ],
+              [
+                31.4569897,
+                30.0311258
+              ],
+              [
+                31.4570123,
+                30.0310905
+              ],
+              [
+                31.45704,
+                30.031058
+              ],
+              [
+                31.4570724,
+                30.031029
+              ],
+              [
+                31.4571089,
+                30.0310038
+              ],
+              [
+                31.4571489,
+                30.030983
+              ],
+              [
+                31.4571916,
+                30.0309668
+              ],
+              [
+                31.4581521,
+                30.0309711
+              ],
+              [
+                31.4581489,
+                30.0308635
+              ],
+              [
+                31.4582415,
+                30.0308633
+              ],
+              [
+                31.4582348,
+                30.0305406
+              ],
+              [
+                31.4583738,
+                30.0305389
+              ],
+              [
+                31.4583747,
+                30.0303796
+              ],
+              [
+                31.459109,
+                30.030389
+              ],
+              [
+                31.4591134,
+                30.0299255
+              ],
+              [
+                31.4584006,
+                30.0298998
+              ],
+              [
+                31.4584099,
+                30.029816
+              ],
+              [
+                31.4589385,
+                30.0298312
+              ],
+              [
+                31.4589776,
+                30.0290669
+              ],
+              [
+                31.4591065,
+                30.0290699
+              ],
+              [
+                31.4592418,
+                30.0290664
+              ],
+              [
+                31.4596068,
+                30.0290514
+              ],
+              [
+                31.4596323,
+                30.029011
+              ],
+              [
+                31.4596393,
+                30.0289653
+              ],
+              [
+                31.4596268,
+                30.0289204
+              ],
+              [
+                31.4595967,
+                30.0288825
+              ],
+              [
+                31.4593582,
+                30.0288893
+              ],
+              [
+                31.4592348,
+                30.0288925
+              ],
+              [
+                31.4591427,
+                30.0288979
+              ],
+              [
+                31.459198,
+                30.028185
+              ],
+              [
+                31.4593358,
+                30.0281992
+              ],
+              [
+                31.4594683,
+                30.0282039
+              ],
+              [
+                31.4595115,
+                30.0277521
+              ],
+              [
+                31.4594551,
+                30.0276963
+              ],
+              [
+                31.4594044,
+                30.0276364
+              ],
+              [
+                31.4593598,
+                30.0275731
+              ],
+              [
+                31.4593216,
+                30.0275067
+              ],
+              [
+                31.4592914,
+                30.0274384
+              ],
+              [
+                31.459269,
+                30.027368
+              ],
+              [
+                31.4592545,
+                30.0272961
+              ],
+              [
+                31.459248,
+                30.0272233
+              ],
+              [
+                31.4592345,
+                30.0271666
+              ],
+              [
+                31.4592205,
+                30.0271291
+              ],
+              [
+                31.4600494,
+                30.026985
+              ],
+              [
+                31.4600351,
+                30.0269114
+              ],
+              [
+                31.4600288,
+                30.0264582
+              ],
+              [
+                31.4600281,
+                30.0264044
+              ],
+              [
+                31.4600254,
+                30.0262086
+              ],
+              [
+                31.4600161,
+                30.0261499
+              ],
+              [
+                31.4599943,
+                30.0260937
+              ],
+              [
+                31.4600553,
+                30.0260105
+              ],
+              [
+                31.4600757,
+                30.0259877
+              ],
+              [
+                31.460099,
+                30.0259694
+              ],
+              [
+                31.4601268,
+                30.025957
+              ],
+              [
+                31.4601575,
+                30.0259512
+              ],
+              [
+                31.4601888,
+                30.0259524
+              ],
+              [
+                31.460213,
+                30.0259584
+              ],
+              [
+                31.4602352,
+                30.0259686
+              ],
+              [
+                31.4602545,
+                30.0259826
+              ],
+              [
+                31.4603275,
+                30.0260392
+              ],
+              [
+                31.460476,
+                30.0259264
+              ],
+              [
+                31.46051,
+                30.0259018
+              ],
+              [
+                31.4605369,
+                30.0258714
+              ],
+              [
+                31.4605529,
+                30.0258426
+              ],
+              [
+                31.4605667,
+                30.0258096
+              ],
+              [
+                31.4609491,
+                30.0258002
+              ],
+              [
+                31.4609493,
+                30.025635
+              ],
+              [
+                31.4608746,
+                30.0256363
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "EV-01",
+            "via": null,
+            "to": "station",
+            "mode": "ev-shuttle",
+            "minutes": 11.5,
+            "id": "EV-01",
+            "via_scooter": false
+          }
+        },
+        {
+          "type": "Feature",
+          "geometry": {
+            "type": "LineString",
+            "coordinates": [
+              [
+                31.4688451,
+                30.0306093
+              ],
+              [
+                31.4688298,
+                30.0319843
+              ],
+              [
+                31.4688308,
+                30.0327974
+              ],
+              [
+                31.4688311,
+                30.0331265
+              ],
+              [
+                31.4688308,
+                30.0327974
+              ],
+              [
+                31.4688298,
+                30.0319843
+              ],
+              [
+                31.4688451,
+                30.0306093
+              ],
+              [
+                31.4688353,
+                30.0304827
+              ],
+              [
+                31.4688056,
+                30.0303587
+              ],
+              [
+                31.4687475,
+                30.0302425
+              ],
+              [
+                31.4686635,
+                30.0301388
+              ],
+              [
+                31.4685569,
+                30.030052
+              ],
+              [
+                31.4687182,
+                30.029993
+              ],
+              [
+                31.4688387,
+                30.0299446
+              ],
+              [
+                31.4689567,
+                30.0298919
+              ],
+              [
+                31.4690723,
+                30.0298351
+              ],
+              [
+                31.4693294,
+                30.0296849
+              ],
+              [
+                31.4694298,
+                30.0296262
+              ],
+              [
+                31.4693727,
+                30.0295164
+              ],
+              [
+                31.4692909,
+                30.0293591
+              ],
+              [
+                31.4692672,
+                30.0293044
+              ],
+              [
+                31.4691977,
+                30.0291442
+              ],
+              [
+                31.4690509,
+                30.0292017
+              ],
+              [
+                31.4689931,
+                30.0291501
+              ],
+              [
+                31.4689581,
+                30.0291277
+              ],
+              [
+                31.4689013,
+                30.0291281
+              ],
+              [
+                31.468801,
+                30.029142
+              ],
+              [
+                31.4687122,
+                30.029153
+              ],
+              [
+                31.4686137,
+                30.0291367
+              ],
+              [
+                31.4685137,
+                30.0291064
+              ],
+              [
+                31.4683816,
+                30.0290501
+              ],
+              [
+                31.4683209,
+                30.0290147
+              ],
+              [
+                31.4682671,
+                30.0289753
+              ],
+              [
+                31.4682307,
+                30.0289316
+              ],
+              [
+                31.4682027,
+                30.0288944
+              ],
+              [
+                31.468177,
+                30.0288552
+              ],
+              [
+                31.4681476,
+                30.0287963
+              ],
+              [
+                31.4681251,
+                30.0287397
+              ],
+              [
+                31.4680932,
+                30.0285754
+              ],
+              [
+                31.4680812,
+                30.0284627
+              ],
+              [
+                31.4680493,
+                30.0280807
+              ],
+              [
+                31.4680491,
+                30.0279608
+              ],
+              [
+                31.4680459,
+                30.0277079
+              ],
+              [
+                31.4679552,
+                30.0277104
+              ],
+              [
+                31.4675243,
+                30.0277337
+              ],
+              [
+                31.4672604,
+                30.0277231
+              ],
+              [
+                31.4671428,
+                30.0276762
+              ],
+              [
+                31.4669472,
+                30.027706
+              ],
+              [
+                31.4667238,
+                30.027721
+              ],
+              [
+                31.4664779,
+                30.0276901
+              ],
+              [
+                31.4662567,
+                30.0275959
+              ],
+              [
+                31.4658024,
+                30.0274697
+              ],
+              [
+                31.465315,
+                30.0273344
+              ],
+              [
+                31.4648815,
+                30.0272483
+              ],
+              [
+                31.4644455,
+                30.0271823
+              ],
+              [
+                31.4640134,
+                30.0271353
+              ],
+              [
+                31.4640692,
+                30.0264419
+              ],
+              [
+                31.4638342,
+                30.0264175
+              ],
+              [
+                31.4638396,
+                30.0263324
+              ],
+              [
+                31.4637043,
+                30.0263241
+              ],
+              [
+                31.4637078,
+                30.0261899
+              ],
+              [
+                31.4637043,
+                30.0261766
+              ],
+              [
+                31.4636941,
+                30.0261662
+              ],
+              [
+                31.4636795,
+                30.0261609
+              ],
+              [
+                31.4636796,
+                30.0257678
+              ],
+              [
+                31.4609491,
+                30.0258002
+              ],
+              [
+                31.4609493,
+                30.025635
+              ],
+              [
+                31.4608746,
+                30.0256363
+              ],
+              [
+                31.4608674,
+                30.0257295
+              ]
+            ]
+          },
+          "properties": {
+            "from": "EV-03",
+            "via": null,
+            "to": "station",
+            "mode": "ev-shuttle",
+            "minutes": 10.1,
+            "id": "EV-03",
+            "via_scooter": false
+          }
         }
       ]
     }
   ],
   "pareto_knee": {
-    "budget_egp": 5000000,
-    "marginal_before": 14.0,
-    "marginal_after": 5.0
+    "budget_egp": 7500000,
+    "marginal_before": 10.4,
+    "marginal_after": 4.5
   },
   "synergy_trio": {
     "ids": [
       "M-01",
       "M-02",
-      "M-10"
+      "M-11"
     ],
     "subsets": {
       "none": 0.0,
-      "M-10": 104.1,
-      "M-02": 211.0,
-      "M-02+M-10": 315.2,
-      "M-01": 156.3,
-      "M-01+M-10": 260.4,
-      "M-01+M-02": 367.3,
-      "M-01+M-02+M-10": 471.4
+      "M-11": 173.9,
+      "M-02": 209.0,
+      "M-02+M-11": 382.8,
+      "M-01": 155.4,
+      "M-01+M-11": 327.1,
+      "M-01+M-02": 364.4,
+      "M-01+M-02+M-11": 536.1
     },
-    "sum_of_standalones": 471.4,
-    "joint": 471.4,
-    "synergy": -0.0
+    "sum_of_standalones": 538.2,
+    "joint": 536.1,
+    "synergy": -2.1
   },
   "robustness": {
     "perturbation": "demand: every Params magnitude +-25%, re-routed, costs fixed; cost: each cost_egp x U(0.75, 1.25), demand fixed",
     "n_draws": 12,
-    "core_retention_pct": 100.0,
+    "core_retention_pct": 83.3,
     "demand_retention": {
       "perturbation": "every Params magnitude +-25%, costs fixed (re-routed)",
       "n_draws": 12,
@@ -14099,34 +15279,34 @@
       "shortlist_size": 61,
       "tiers": {
         "1000000": {
-          "exact_retention_pct": 50.0,
-          "mean_jaccard": 0.5,
+          "exact_retention_pct": 33.3,
+          "mean_jaccard": 0.333,
           "wasl_ge_naive_pct": 100.0
         },
         "2000000": {
-          "exact_retention_pct": 50.0,
-          "mean_jaccard": 0.667,
-          "wasl_ge_naive_pct": 83.3
+          "exact_retention_pct": 58.3,
+          "mean_jaccard": 0.583,
+          "wasl_ge_naive_pct": 100.0
         },
         "3000000": {
-          "exact_retention_pct": 91.7,
-          "mean_jaccard": 0.95,
-          "wasl_ge_naive_pct": 100.0
+          "exact_retention_pct": 75.0,
+          "mean_jaccard": 0.792,
+          "wasl_ge_naive_pct": 75.0
         },
         "5000000": {
-          "exact_retention_pct": 100.0,
-          "mean_jaccard": 1.0,
-          "wasl_ge_naive_pct": 100.0
+          "exact_retention_pct": 83.3,
+          "mean_jaccard": 0.905,
+          "wasl_ge_naive_pct": 83.3
         },
         "7500000": {
           "exact_retention_pct": 75.0,
-          "mean_jaccard": 0.955,
-          "wasl_ge_naive_pct": 83.3
+          "mean_jaccard": 0.964,
+          "wasl_ge_naive_pct": 100.0
         },
         "10000000": {
-          "exact_retention_pct": 41.7,
-          "mean_jaccard": 0.871,
-          "wasl_ge_naive_pct": 100.0
+          "exact_retention_pct": 100.0,
+          "mean_jaccard": 1.0,
+          "wasl_ge_naive_pct": 58.3
         }
       }
     },
@@ -14134,31 +15314,31 @@
       "perturbation": "each cost_egp x U(0.75, 1.25), demand fixed (no routing)",
       "n_draws": 1000,
       "seed": 0,
-      "pool_size": 657,
+      "pool_size": 692,
       "tiers": {
         "1000000": {
-          "exact_retention_pct": 65.3,
-          "mean_jaccard": 0.653
+          "exact_retention_pct": 2.0,
+          "mean_jaccard": 0.055
         },
         "2000000": {
-          "exact_retention_pct": 21.3,
-          "mean_jaccard": 0.415
+          "exact_retention_pct": 1.8,
+          "mean_jaccard": 0.203
         },
         "3000000": {
-          "exact_retention_pct": 44.9,
-          "mean_jaccard": 0.757
+          "exact_retention_pct": 30.7,
+          "mean_jaccard": 0.575
         },
         "5000000": {
-          "exact_retention_pct": 49.5,
-          "mean_jaccard": 0.907
+          "exact_retention_pct": 40.9,
+          "mean_jaccard": 0.785
         },
         "7500000": {
-          "exact_retention_pct": 41.6,
-          "mean_jaccard": 0.923
+          "exact_retention_pct": 30.1,
+          "mean_jaccard": 0.902
         },
         "10000000": {
-          "exact_retention_pct": 58.6,
-          "mean_jaccard": 0.909
+          "exact_retention_pct": 59.4,
+          "mean_jaccard": 0.92
         }
       }
     },
@@ -14187,12 +15367,13 @@
           "winner": [
             "M-02"
           ],
-          "changed": false
+          "changed": true
         },
         "2000000": {
           "winner": [
             "M-02",
-            "M-05"
+            "M-11",
+            "ADA-03-1"
           ],
           "changed": false
         },
@@ -14209,41 +15390,37 @@
           "winner": [
             "M-01",
             "M-02",
-            "M-04",
             "M-05",
-            "M-10",
-            "M-11"
+            "M-11",
+            "EV-01"
           ],
           "changed": false
         },
         "7500000": {
           "winner": [
-            "SW-02-1",
-            "SW-02-2",
             "M-01",
             "M-02",
-            "M-04",
             "M-05",
-            "M-06",
-            "M-09",
             "M-10",
-            "M-11"
+            "M-11",
+            "EV-01",
+            "EV-03"
           ],
-          "changed": true
+          "changed": false
         },
         "10000000": {
           "winner": [
-            "SH-02-1",
-            "SH-02-2",
-            "SW-02-1",
             "M-01",
             "M-02",
-            "M-04",
             "M-05",
             "M-06",
             "M-09",
             "M-10",
-            "M-11"
+            "M-11",
+            "ADA-01-1",
+            "ADA-03-1",
+            "EV-01",
+            "EV-03"
           ],
           "changed": false
         }
@@ -14257,14 +15434,13 @@
           "winner": [
             "M-02"
           ],
-          "changed": false
+          "changed": true
         },
         "2000000": {
           "winner": [
-            "M-02",
-            "M-05"
+            "EV-01"
           ],
-          "changed": false
+          "changed": true
         },
         "3000000": {
           "winner": [
@@ -14279,41 +15455,37 @@
           "winner": [
             "M-01",
             "M-02",
-            "M-04",
             "M-05",
-            "M-10",
-            "M-11"
+            "M-11",
+            "EV-01"
           ],
           "changed": false
         },
         "7500000": {
           "winner": [
-            "SW-02-1",
-            "SW-03-2",
             "M-01",
             "M-02",
-            "M-04",
             "M-05",
-            "M-06",
-            "M-09",
             "M-10",
-            "M-11"
+            "M-11",
+            "EV-01",
+            "EV-03"
           ],
           "changed": false
         },
         "10000000": {
           "winner": [
-            "SH-02-1",
-            "SH-02-2",
-            "SW-02-1",
             "M-01",
             "M-02",
-            "M-04",
             "M-05",
             "M-06",
             "M-09",
             "M-10",
-            "M-11"
+            "M-11",
+            "ADA-01-1",
+            "ADA-03-1",
+            "EV-01",
+            "EV-03"
           ],
           "changed": false
         }

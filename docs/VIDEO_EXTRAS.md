@@ -18,7 +18,6 @@ Rerun after any engine change (needs `wasl_results.json` from 03 first, ~2 min):
 
     .venv/Scripts/python.exe scripts/09_attribution.py
 
-Voice-over line it supports: *"At two million pounds we checked every one of the 2,147 bundles it can buy. WASL's pick
-is the best of all of them; buying the best fixes one at a time ranks twenty-first."*
-
-Numbers above are for the merged engine (ChatGPT sprint 5: modular sections, shared connector costs), rerun 2026-12-05.
+**After the inclusive merge (EV shuttles + ramp sections), the exact check is a warning, not a boast:** at 1M the
+best bundle is M-02 alone (209 riders) and at 2M one shuttle loop EV-01 (427), both better than the local search's
+pick. Don't claim "global best" in the voice-over until the search is fixed; the app shows this honestly.

@@ -266,17 +266,9 @@ void main () {
     bF.classList.add("on"); flipT = setInterval(() => setMode(mode === "prop" ? "today" : "prop"), 1500);
   };
 
-  // ---------- drive
-  let driveT = null; const bD = document.getElementById("b-drive");
-  function stopDrive() { cancelAnimationFrame(driveT); driveT = null; bD.classList.remove("on"); }
-  bD.onclick = () => {
-    if (driveT) return stopDrive();
-    bD.classList.add("on");
-    let u = +uEl.value; if (u >= NP - 2) u = 0;
-    const step = () => { u += 0.06; uEl.value = u; pathPose(u, 0.4, 2); if (u < NP - 1) driveT = requestAnimationFrame(step); else stopDrive(); };
-    step();
-  };
-  uEl.oninput = () => { stopDrive(); pathPose(+uEl.value, 0.4, 2); };
+  // ---------- path scrubber (Drive button removed)
+  function stopDrive() {}
+  uEl.oninput = () => { pathPose(+uEl.value, 0.4, 2); };
 
   // ---------- mouse / keys
   let drag = null;

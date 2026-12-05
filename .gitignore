@@ -53,6 +53,7 @@ colab/out4d/
 web/media/*
 !web/media/street3d/
 !web/media/scene/
+!web/media/ada/
 !web/media/concept_3d_ar.mp4
 !web/media/concept_3d_ar_poster.jpg
 !web/media/street_raised_ai_enhanced.mp4

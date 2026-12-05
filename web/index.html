@@ -6,7 +6,7 @@
 <title>WASL · Narges station access</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 <link rel="stylesheet" href="video.css?v=4">
 </head>
 <body>
@@ -39,11 +39,29 @@
       <label class="lens">Street colour
         <select id="lens">
           <option value="sigma_08">Shade at 08:00</option>
-          <option value="sigma_13" selected>Shade at 13:30</option>
+          <option value="sigma_13" selected>Shade at 13:30 (peak heat)</option>
           <option value="sigma_19">Shade at 19:30</option>
+          <option value="cpted">Night safety (CPTED)</option>
+          <option value="wheelchair">Wheelchair barriers</option>
           <option value="lts">Scooter stress (LTS)</option>
         </select>
       </label>
+      <button id="pin-mode-btn" class="pin-btn" title="Drop a citizen safety or accessibility barrier pin on the map">+ Flag barrier</button>
+    </div>
+    <div id="pin-drawer" class="pin-drawer" hidden>
+      <div class="pin-head"><b>Citizen Barrier Audit</b><button id="pin-close" aria-label="Close">×</button></div>
+      <p class="pin-hint">Click any street on the map to flag a real barrier and estimate commuters affected.</p>
+      <div class="seg pin-kinds" id="pin-kinds" role="group" aria-label="Barrier type">
+        <button data-kind="dark" class="on">Dark / Unsafe</button>
+        <button data-kind="dogs">Stray Dogs</button>
+        <button data-kind="ramp">No Ramp / Blocked</button>
+        <button data-kind="cross">Fast Crossing</button>
+      </div>
+      <div id="pin-list" class="pin-list"></div>
+      <div class="pin-actions">
+        <button id="pin-export" disabled>Export GeoJSON</button>
+        <button id="pin-clear" disabled>Clear</button>
+      </div>
     </div>
     <div class="map-analysis" id="map-analysis" hidden>
       <label class="map-time">Time <input id="map-time" type="range" min="0" max="2" step="1" value="1">
@@ -67,7 +85,16 @@
       <p class="note" id="scenario-note" hidden></p>
       <div class="seg tiers" id="tiers" role="group" aria-label="Budget tier"></div>
       <div id="budget-curve" class="budget-curve" aria-label="Budget curve"></div>
-      <p class="note" id="tier-note" aria-live="polite"></p>
+            <p class="note" id="tier-note" aria-live="polite"></p>
+      <div id="policy-wrap" class="policy-wrap" hidden>
+        <div class="policy-head">Policy priority </div>
+        <div class="seg policy-seg" id="policy-modes" role="group" aria-label="Policy priority">
+          <button data-policy="ridership">Max Riders</button>
+          <button data-policy="balanced" class="on">WASL Balanced</button>
+          <button data-policy="equity_first">No One Left Behind</button>
+        </div>
+        <p class="note" id="policy-note"></p>
+      </div>
     </section>
 
     <section class="block">
@@ -106,6 +133,20 @@
     <section class="block" id="access-block">
       <h2>Who can reach the monorail in 15 minutes</h2>
       <div id="access"></div>
+    </section>
+
+    <section class="block" id="inclusion-block" hidden>
+      <h2>Disability, Women at Night &amp; Heat Equity</h2>
+      <div id="equity-scorecard"></div>
+      <div id="wheelchair-cuts"></div>
+      <div id="thermal-audit"></div>
+    </section>
+
+    <section class="block" id="ada-scan-block" hidden>
+      <h2>Street scans from dashcam video</h2>
+      <p class="note" id="ada-scan-sub"></p>
+      <div class="seg ada-tabs" id="ada-scan-tabs" role="group" aria-label="ADA scan frame"></div>
+      <div id="ada-scan-view"></div>
     </section>
 
     <section class="block" id="money-block">
@@ -161,7 +202,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=15"></script>
 <script src="video.js?v=3"></script>
 </body>
 </html>

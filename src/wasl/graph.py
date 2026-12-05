@@ -276,6 +276,9 @@ def candidate_points(c: dict) -> list:
         return [[c["lon"], c["lat"]]]
     if cat == "micromobility":
         return [[c["lon"], c["lat"]]] + ([line[0], line[-1]] if len(line) >= 2 else [])
+    if cat == "shuttle":
+        hubs = c.get("hub_coords_wgs84") or [[c["lon"], c["lat"]]]
+        return list(hubs) + ([line[0], line[-1]] if len(line) >= 2 else [])
     return []
 
 
@@ -404,7 +407,7 @@ def _load_zones(data_dir: Path, include_unverified: bool):
         return None
     zones = gpd.read_file(path).to_crs(CRS)
     zones["verified"] = zones["verified"].map(_to_bool)
-    if not include_unverified:
+    if not include_unverified:      # field records only: the desk-estimated CPTED layer is a map lens, not a model input
         zones = zones[zones["verified"]]
     return zones.reset_index(drop=True)
 
@@ -510,7 +513,8 @@ class CostModel:
             fix = self.fixes[cid]
             if (fix.crossings or fix.sidewalk.size or (fix.shade.size and self.p.heat_on[time])
                     or (fix.lighting.size and time == "19:30")
-                    or (fix.docks.size and persona in self.p.scooter_personas)):
+                    or (fix.docks.size and persona in self.p.scooter_personas)
+                    or fix.shuttle_hubs.size):              # the EV shuttle is open to every persona
                 relevant.append(cid)
         return self._demand_routes(persona, time, tuple(sorted(relevant)))
 
@@ -580,21 +584,23 @@ class CostModel:
 
     def _fixed_rows(self, fixes: "Overrides", time: str = "13:30"):
         """Edge indices touched by fixes, and their attribute rows after the fix."""
-        lit = fixes.lighting if time == "19:30" else _EMPTY()
-        changed = np.unique(np.concatenate([fixes.shade, fixes.sidewalk, lit]))
+        lit_edges = fixes.lighting if time == "19:30" else _EMPTY()   # lighting acts after dark only
+        changed = np.unique(np.concatenate([fixes.shade, fixes.sidewalk, lit_edges]))
         rows = _take(self.table, changed)
         shaded = np.isin(changed, fixes.shade)
         paved = np.isin(changed, fixes.sidewalk)
+        lit = np.isin(changed, lit_edges)
         rows["sigma"] = {**rows["sigma"], "13:30": np.where(
             shaded, np.maximum(rows["sigma"]["13:30"], self.p.shade_fix_sigma),
             rows["sigma"]["13:30"])}
         rows["sidewalk"] = np.where(paved, "continuous", rows["sidewalk"]).astype(object)
         rows["phi"] = np.where(paved, self.p.phi["continuous"], rows["phi"])
         rows["is_stairs"] = rows["is_stairs"] & ~paved
-        # The lighting scenario changes perceived evening impedance; it does not
-        # remove recorded severe safety blocks or change a street's dog score.
-        covered = np.isin(changed, lit) & (rows["social"] >= 2)
-        rows["social"] = np.where(covered, np.maximum(rows["social"], 8), rows["social"])
+        # Lighting changes perceived evening impedance (an assumed planning effect, not measured);
+        # it does not remove recorded severe safety blocks (social < 2) or change a street's dog score.
+        covered = lit & (rows["social"] >= 2)
+        rows["social"] = np.where(covered, np.maximum(rows["social"], getattr(self.p, "lighting_fix_social", 8)),
+                                  rows["social"])
         return changed, rows
 
     def _new_rows(self, links: list, crossing_type: str, lts: int) -> dict:
@@ -662,30 +668,73 @@ class CostModel:
         edge_of_row = [np.flatnonzero(k)]          # each row's EdgeCosts index
 
         docks = fixes.docks if fixes is not None else _EMPTY()
+        shuttle_hubs = fixes.shuttle_hubs if fixes is not None else _EMPTY()
         two_layer = docks.size > 0 and persona in p.scooter_personas
+        has_shuttle = shuttle_hubs.size > 0
         sources = self.net.sources                  # every station entrance, at time 0
+        next_offset = n
+        scooter_end = n
         if two_layer:
             ride = self.edge_costs("scooter", time, fixes)
             r = ride.ride                       # quiet streets, signals, connectors only
             no_jay = lambda size: np.zeros(size, dtype=bool)
             parts += [
-                (ride.u[r] + n, ride.v[r] + n, ride.cost[r], no_jay(r.sum())),
-                (docks, docks + n, np.full(docks.size, p.wait["scooter_unlock"]),
+                (ride.u[r] + next_offset, ride.v[r] + next_offset, ride.cost[r], no_jay(r.sum())),
+                (docks, docks + next_offset, np.full(docks.size, p.wait["scooter_unlock"]),
                  no_jay(docks.size)),
             ]
-            sources = sources + [s + n for s in sources]   # or hand the scooter back there
+            sources = sources + [s + next_offset for s in self.net.sources]   # or hand the scooter back there
             edge_of_row += [np.flatnonzero(r), np.full(docks.size, -1)]
             # Optional scooter hubs (e.g. the monorail station's dock when the destination is a bus stop):
             # a rider may also hand the scooter back there and walk on. Off unless net.scooter_hubs is set.
             hubs = getattr(self.net, "scooter_hubs", None)
             hubs = np.asarray([] if hubs is None else hubs, dtype=int)
             if hubs.size:
-                parts.append((hubs, hubs + n, np.full(hubs.size, p.wait["scooter_unlock"]), no_jay(hubs.size)))
+                parts.append((hubs, hubs + next_offset, np.full(hubs.size, p.wait["scooter_unlock"]), no_jay(hubs.size)))
                 edge_of_row.append(np.full(hubs.size, -1))
+            next_offset += n
+            scooter_end = next_offset
+        if has_shuttle:
+            # Accessible low-floor EV neighborhood feeder: open to ALL personas (incl. wheelchair & evening_female),
+            # rides quiet LTS 1-2 streets + signalized crossings + connectors with zero heat/sidewalk/social exposure.
+            ride_ev = self.edge_costs("scooter", time, fixes)
+            ev_len = np.concatenate([
+                self.net.length,
+                np.array([c["length"] for c in fixes.crossings], dtype=float) if fixes.crossings else np.array([], dtype=float),
+                np.array([c["length"] for c in fixes.connectors], dtype=float) if fixes.connectors else np.array([], dtype=float),
+            ])
+            ev_ctype = np.concatenate([
+                self.table["crossing_type"],
+                np.full(len(fixes.crossings), "signalized", dtype=object) if fixes.crossings else np.array([], dtype=object),
+                np.full(len(fixes.connectors), "", dtype=object) if fixes.connectors else np.array([], dtype=object),
+            ])
+            ev_lts = np.concatenate([
+                self.table["lts"],
+                np.full(len(fixes.crossings), 1, dtype=int) if fixes.crossings else np.array([], dtype=int),
+                np.full(len(fixes.connectors), 2, dtype=int) if fixes.connectors else np.array([], dtype=int),
+            ])
+            ev_stairs = np.concatenate([
+                self.table["is_stairs"],
+                np.zeros(len(fixes.crossings) + len(fixes.connectors), dtype=bool),
+            ])
+            # Enclosed EV shuttle traverses neighborhood streets & collectors (LTS <= 3),
+            # signalized crossings, and protected connectors (never un-protected LTS 4 highways or stairs).
+            ev_mask = (~ev_stairs) & (((ev_ctype == "") & (ev_lts <= 3)) | (ev_ctype == "signalized"))
+            ev_cost = ev_len[ev_mask] / p.shuttle_speed_m_per_min + np.where(
+                ev_ctype[ev_mask] == "signalized", p.wait["signalized"], 0.0)
+            no_jay = lambda size: np.zeros(size, dtype=bool)
+            parts += [
+                (ride_ev.u[ev_mask] + next_offset, ride_ev.v[ev_mask] + next_offset, ev_cost, no_jay(ev_mask.sum())),
+                (shuttle_hubs, shuttle_hubs + next_offset, np.full(shuttle_hubs.size, p.shuttle_wait_min),
+                 no_jay(shuttle_hubs.size)),
+            ]
+            sources = sources + [s + next_offset for s in self.net.sources]
+            edge_of_row += [np.flatnonzero(ev_mask), np.full(shuttle_hubs.size, -1)]
+            next_offset += n
         u, v, w, jay = (np.concatenate(col) for col in zip(*parts))
-        result = shortest_tree(2 * n if two_layer else n, u, v, w, jay, sources, n_walk=n,
+        result = shortest_tree(next_offset, u, v, w, jay, sources, n_walk=n,
                                count_jaywalks=persona in p.jaywalk_count_personas,
-                               epsilon=p.epsilon)
+                               epsilon=p.epsilon, scooter_end=scooter_end)
         result.row_edge = np.concatenate(edge_of_row)
         return result
 
@@ -714,7 +763,8 @@ class Overrides:
     lighting: np.ndarray = field(default_factory=_EMPTY)    # assumed evening lighting coverage
     crossings: list = field(default_factory=list)           # new signalized links (dicts)
     connectors: list = field(default_factory=list)          # new ride-only links (dicts)
-    docks: np.ndarray = field(default_factory=_EMPTY)       # nodes with an active dock
+    docks: np.ndarray = field(default_factory=_EMPTY)       # nodes with an active scooter dock
+    shuttle_hubs: np.ndarray = field(default_factory=_EMPTY)  # nodes with an accessible EV shuttle bay
     # New compound gates: dicts with compound_id, node (the street node just
     # outside) and xy (the wall opening, EPSG:32636). Used by demand.evaluate.
     gates: list = field(default_factory=list)
@@ -776,20 +826,28 @@ def _snap_one(net: Network, c: dict, params: Params):
         else:
             fx.crossings = [_new_link(net, a, b, LineString([net.xy[a], net.xy[b]]), params,
                                       c["id"])]
-    elif cat in ("shade", "sidewalk"):
+    elif cat in ("shade", "sidewalk", "lighting"):
         edges = _edges_along(net, c.get("coords_wgs84") or [], tol)
         if edges.size == 0:
             reason = f"no street runs along its line (within {tol:.0f} m)"
         setattr(fx, cat, edges)
         if c.get("lighting_scenario") and c.get("bill", {}).get("solar_led_pole"):
             fx.lighting = edges
-    elif cat == "micromobility":
-        dock = _snap_node(net, c["lon"], c["lat"], tol)
+    elif cat in ("micromobility", "shuttle"):
         line = c.get("coords_wgs84") or []
-        if dock is None:
-            reason = f"the dock is {far}"
+        if cat == "micromobility":
+            dock = _snap_node(net, c["lon"], c["lat"], tol)
+            if dock is None:
+                reason = f"the dock is {far}"
+            else:
+                fx.docks = np.array([dock])
         else:
-            fx.docks = np.array([dock])
+            hub_pts = c.get("hub_coords_wgs84") or [[c["lon"], c["lat"]]]
+            snapped_hubs = sorted({n for pt in hub_pts if (n := _snap_node(net, pt[0], pt[1], tol)) is not None})
+            if not snapped_hubs:
+                reason = f"the shuttle bay is {far}"
+            else:
+                fx.shuttle_hubs = np.array(snapped_hubs, dtype=int)
         if len(line) >= 2:          # the protected connector: one new ride-only link
             a, b = (_snap_node(net, *p, tol) for p in (line[0], line[-1]))
             if a is None or b is None or a == b:
@@ -889,6 +947,7 @@ def combine_fixes(snapped: dict, active_ids) -> Overrides:
         shade=cat("shade"), sidewalk=cat("sidewalk"), lighting=cat("lighting"),
         crossings=[c for f in active for c in f.crossings],
         connectors=[c for f in active for c in f.connectors], docks=cat("docks"),
+        shuttle_hubs=cat("shuttle_hubs"),
         gates=[g for f in active for g in f.gates], used=[i for f in active for i in f.used])
 
 
@@ -942,7 +1001,8 @@ class RouteResult:
 
 
 def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
-                  count_jaywalks: bool = True, epsilon: float = 1e-6) -> RouteResult:
+                  count_jaywalks: bool = True, epsilon: float = 1e-6,
+                  scooter_end: int = None) -> RouteResult:
     """Undirected Dijkstra from `sources` (the station entrances, and their ride-layer
     twins when the two-layer graph is on).
 
@@ -962,6 +1022,8 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
 
     sources = list(sources)
     two_layer = n_total > n_walk
+    if scooter_end is None:
+        scooter_end = n_total
     u, v = np.asarray(u, dtype=np.int64), np.asarray(v, dtype=np.int64)
     if u.size == 0:                                   # nothing left to walk on
         dist = np.full(n_total, np.inf)
@@ -992,7 +1054,7 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
         count = [-1] * n_total
         rode = [False] * n_total                      # route so far used the ride layer
         for s in sources:
-            count[s], rode[s] = 0, s >= n_walk
+            count[s], rode[s] = 0, (n_walk <= s < scooter_end)
         reached = np.flatnonzero(np.isfinite(dist))
         preds = pred.tolist()                         # plain lists: much faster in a loop
         for node in reached[np.argsort(dist[reached], kind="stable")].tolist():
@@ -1001,7 +1063,7 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
                 continue                              # a source
             if count_jaywalks:
                 count[node] = count[p] + (min(p, node) * n_total + max(p, node) in jay_pairs)
-            rode[node] = rode[p] or node >= n_walk
+            rode[node] = rode[p] or (n_walk <= node < scooter_end)
         if count_jaywalks:
             jaywalks = np.array(count[:n_walk])
         if two_layer:

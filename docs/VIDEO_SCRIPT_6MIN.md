@@ -5,14 +5,16 @@ One narrator in Egyptian Arabic and English, over the credited footage and app c
 | Live figure | Captured value |
 | --- | --- |
 | Narges catchment | 4,993 buildings, 17,488 modeled commuters |
-| Monorail baseline | 945 modeled daily riders, 16.6% morning 15-minute access |
-| EGP 1M cap | M-02 for EGP 924,000. +211 modeled daily riders, compared with +178 one at a time. |
-| EGP 3M cap | Four docks, EGP 2.96M, +687 riders/day |
-| EGP 5M cap | Six docks, EGP 4.70M, +967 riders/day for both methods |
-| Shared connector savings at EGP 5M | EGP 399,140 in estimated delineator work |
-| X-06 model estimate | +17 daily monorail riders, +78 modeled daily transit trips in the assumed hub scenario |
-| Morning access at EGP 5M | 16.6% to 39.0% |
-| Monorail business case at EGP 5M | Discounted payback 1.06 years, 563.5 t CO₂/year modeled avoided |
+| Monorail baseline | 975 modeled daily riders, 16.9% morning 15-minute access |
+| EGP 2M cap | Docks M-02 + M-11 and step-free ramp section ADA-03-1, EGP 1.99M. +388 modeled daily riders, compared with +337 one at a time (+15%). |
+| EGP 3M cap | Four docks, EGP 2.96M, +681 riders/day |
+| EGP 5M cap | Four docks + one accessible EV shuttle loop (EV-01), EGP 4.86M including the shuttle's first year of service, +1,058 riders/day (same pick both methods) |
+| Shared connector savings at EGP 5M | EGP 230,103 in estimated delineator work |
+| X-06 model estimate | +15 daily monorail riders, about +73 with the far-side bus stop (assumed bus demand) |
+| Access at EGP 5M | Morning 16.9% → 42.2%; women after dark 16.9% → 25.7%; wheelchair users 0.5% → 3.7% |
+| Monorail business case at EGP 5M | Discounted payback 0.97 years (shuttle running cost EGP 1.3M/yr included), 594 t CO₂/year modeled avoided |
+| Policy switch at EGP 5M | *No one left behind*: dock M-05, ramp section ADA-02-1, shuttles EV-01 + EV-03 → 946 riders (−112), women after dark 33.0%, wheelchair users 7.6% |
+| Desk estimates | The EV shuttle loop and the ramp sections are desk estimates, not yet checked on site |
 
 ## 0:00–0:25 · South 90th
 
@@ -24,7 +26,7 @@ Show a pedestrian at the median, then the neighborhood clip with people walking 
 
 Show Catchment in 3D, followed by the current 15-minute access panel in Monorail mode.
 
-> في نطاق حوالي كيلو ونص حوالين النرجس، النموذج بتاعنا بيقدّر إن فيه حوالي سبعتاشر ألف ونص شخص عندهم مشاوير يومية. الساعة تمانية الصبح، حوالي سبعتاشر في المية منهم يقدروا يوصلوا المحطة في ربع ساعة مشي. وعلى شبكة الشوارع الحالية، النموذج بيقدّر حوالي تسعمية خمسة وأربعين راكب في اليوم.
+> في نطاق حوالي كيلو ونص حوالين النرجس، النموذج بتاعنا بيقدّر إن فيه حوالي سبعتاشر ألف ونص شخص عندهم مشاوير يومية. الساعة تمانية الصبح، حوالي سبعتاشر في المية منهم يقدروا يوصلوا المحطة في ربع ساعة مشي. وعلى شبكة الشوارع الحالية، النموذج بيقدّر حوالي تسعمية خمسة وسبعين راكب في اليوم.
 >
 > عشان كده عملنا وَصْل. With a fixed budget, which street improvements would help the most people reach the station?
 
@@ -38,13 +40,13 @@ Show the 13:30 map, turn on Shadows, play the sweep, and turn on 15-min reach. O
 
 ## 2:05–3:15 · The budget decision
 
-Click 1M, 3M and 5M on the curve. At 5M highlight shared connector savings. Show Monorail + bus and the X-06 row, then return to Monorail before switching to 3D.
+Click 2M, 3M and 5M on the curve. At 5M highlight shared connector savings. Show Monorail + bus and the X-06 row, then return to Monorail before switching to 3D.
 
-> خلّينا نجرّب ميزانية مليون جنيه. وَصْل بيختار محطة سكوتر واحدة، M zero two، ومعاها المسار المحمي. التكلفة تسعمية وأربعة وعشرين ألف جنيه، والزيادة المتوقعة ميتين وحداشر راكب في اليوم. At the same budget cap, ranking the fixes one at a time gets about one hundred and seventy-eight.
+> خلّينا نجرّب ميزانية مليونين جنيه. وَصْل بيختار محطتين سكوتر، ومعاهم المسارات المحمية وجزء من رصيف من غير سلالم. الزيادة المتوقعة حوالي تلتمية تمانية وتمانين راكب في اليوم. At the same budget cap, ranking the fixes one at a time gets about three hundred and thirty-seven, so WASL gets about fifteen percent more.
 >
-> عند تلاتة مليون، نقدر نختار أربع محطات، والزيادة المتوقعة حوالي ستمية سبعة وتمانين راكب في اليوم. عند خمسة مليون، الحزمة بتوصل لست محطات وحوالي تسعمية سبعة وستين راكب زيادة. عند الميزانية دي الطريقتين اختاروا نفس الحزمة. ولما أكتر من محطة تستخدم نفس الجزء من المسار المحمي، بنحسب تجهيز الجزء المشترك مرة واحدة. التوفير هنا حوالي أربعمية ألف جنيه.
+> عند تلاتة مليون، أربع محطات سكوتر، والزيادة حوالي ستمية وتمانين راكب. عند خمسة مليون، بنضيف خط شاتل كهربائي صغير بأرضية منخفضة، بيلف في الشوارع الهادية وينفع للكرسي المتحرك. الزيادة بتوصل لحوالي ألف وتمانية وخمسين راكب في اليوم، والتكلفة شاملة أول سنة تشغيل للشاتل، يعني العربيات والسواقين. ولما أكتر من محطة تستخدم نفس الجزء من المسار المحمي، بنحسب الجزء المشترك مرة واحدة، والتوفير حوالي ميتين وتلاتين ألف جنيه.
 >
-> ولو ضفنا الباصات في الـ hub scenario، المعبر تحت المحطة بيوصل لحوالي تمنية وسبعين رحلة زيادة، مقارنة بسبعتاشر للمونوريل لوحده. الرقم ده مبني على افتراض إن الطلب على الباص قد الطلب على المونوريل.
+> ولو ضفنا الباصات، المعبر تحت المحطة بيوصل لحوالي تلاتة وسبعين راكب زيادة، مقارنة بخمستاشر للمونوريل لوحده. الرقم ده مبني على افتراض لطلب الباص.
 
 ## 3:15–4:20 · The scene and the intervention
 
@@ -58,7 +60,7 @@ Show modeled sun and 15-min reach in the 3D tab. Switch to Proposed crossing. Cu
 
 Show 5M in Monorail mode, the 15-minute access rows and Money. Highlight the three-month M-02 pilot at the end.
 
-> عند حزمة الخمسة مليون، تكلفة التنفيذ حوالي أربعة مليون وسبعمية ألف جنيه. الساعة تمانية الصبح، النموذج بيقدّر إن نسبة الناس اللي تقدر توصل المونوريل في ربع ساعة بتزيد من حوالي سبعتاشر لتسعة وتلاتين في المية. ومع افتراضاتنا عن الاستخدام والأجرة، فترة استرداد التكلفة المقدّرة لمشغّل المونوريل حوالي سنة، والتوفير المقدّر حوالي خمسمية أربعة وستين طن من ثاني أكسيد الكربون في السنة.
+> عند حزمة الخمسة مليون، التكلفة حوالي أربعة مليون وتمنمية وستين ألف جنيه، شاملة أول سنة تشغيل للشاتل. الساعة تمانية الصبح، النموذج بيقدّر إن نسبة الناس اللي تقدر توصل المونوريل في ربع ساعة بتزيد من حوالي سبعتاشر لاتنين وأربعين في المية. الستات بعد المغرب من سبعتاشر لحوالي ستة وعشرين في المية، ومستخدمين الكراسي المتحركة من أقل من واحد في المية لحوالي أربعة في المية. ومع افتراضاتنا عن الاستخدام والأجرة، فترة استرداد التكلفة حوالي سنة، والتوفير المقدّر حوالي خمسمية أربعة وتسعين طن من ثاني أكسيد الكربون في السنة. خط الشاتل ومواقع الرامبات لسه تقدير مكتبي، ومحتاجين نتأكد منهم على الأرض.
 >
 > The next step is a three-month pilot. نبدأ بمحطة واحدة، M zero two، بتكلفة أقل من مليون جنيه. نشتغل مع مشغّل للسكوتر والجهة المسؤولة عن الطريق، ونقيس كام حد استخدم السكوتر، كام واحد كمّل رحلته بالمونوريل، وهل السكوتر كان متاح وقت الذروة. النتايج دي تساعدنا نقرر نوسّع فين.
 

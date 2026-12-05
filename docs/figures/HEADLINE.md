@@ -2,33 +2,33 @@
 
 # WASL headline numbers (Gate 2)
 
-From `web/data/wasl_results.json`, generated 2026-12-05T15:19:02+00:00, 4993 buildings, 17,488 commuters, search local_search (655 bundles scored).
+From `web/data/wasl_results.json`, generated 2026-12-05T15:50:17+00:00, 4993 buildings, 17,488 commuters, search local_search (684 bundles scored).
 
 | Number | Value | 5-95% range |
 |---|---|---|
 | Headline budget | 5,000,000 EGP |  |
-| WASL picks | M-01, M-02, M-04, M-05, M-10, M-11 (4,700,860 EGP) |  |
-| Naive picks (riders per EGP) | M-01, M-02, M-04, M-05, M-10, M-11 (4,700,860 EGP) |  |
-| Unlocked riders, WASL | 966.5 |  |
-| Unlocked riders, naive | 966.5 |  |
+| WASL picks | M-01, M-02, M-05, M-11, EV-01 (4,863,897 EGP) |  |
+| Naive picks (riders per EGP) | M-01, M-02, M-05, M-11, EV-01 (4,863,897 EGP) |  |
+| Unlocked riders, WASL | 1,057.8 |  |
+| Unlocked riders, naive | 1,057.8 |  |
 | WASL vs naive | +0.0% |  |
-| Synergy bonus, headline bundle | -69.4 riders |  |
-| Synergy bonus, trio M-01 + M-02 + M-10 | -0.0 riders |  |
+| Synergy bonus, headline bundle | -62.8 riders |  |
+| Synergy bonus, trio M-01 + M-02 + M-11 | -2.1 riders |  |
 | Jaywalk risk cut | n/a |  |
 | Jaywalks per trip, today → WASL | 0.000 → 0.012 |  |
-| 15-min access, Standard 8 AM, today → WASL | 16.6% → 39.0% |  |
-| 15-min access, Standard 1:30 PM, today → WASL | 8.5% → 19.9% |  |
-| 15-min access, Women 7:30 PM, today → WASL | 15.3% → 15.3% |  |
-| 15-min access, Wheelchair 1:30 PM, today → WASL | 0.5% → 0.5% |  |
-| EGP per rider, WASL | 4,864 | 4,355 to 5,333 |
-| EGP per rider, naive | 4,864 | 4,355 to 5,333 |
-| Payback months, WASL | 11.1 (5.5 at the full EGP 20 ticket) | 8.7 to 14.4 |
-| Payback months, naive | 11.1 | 8.7 to 14.4 |
-| Cars off the road per day, WASL | 318.7 | 244.8 to 390.8 |
-| CO2 avoided, tonnes per year, WASL | 563.5 | 351.7 to 810.3 |
-| Demand retention (same bundle wins) | 100.0% of 12 draws |  |
-| Cost retention (same bundle wins) | 49.5% of 1,000 draws |  |
-| Pareto knee | 5M EGP (+14.0 riders per extra 100k EGP before it, +5.0 after) |  |
+| 15-min access, Standard 8 AM, today → WASL | 16.9% → 42.2% |  |
+| 15-min access, Standard 1:30 PM, today → WASL | 8.6% → 24.3% |  |
+| 15-min access, Women 7:30 PM, today → WASL | 16.9% → 25.7% |  |
+| 15-min access, Wheelchair 1:30 PM, today → WASL | 0.5% → 3.7% |  |
+| EGP per rider, WASL | 4,598 | 4,034 to 5,148 |
+| EGP per rider, naive | 4,598 | 4,034 to 5,148 |
+| Payback months, WASL | 10.5 (5.2 at the full EGP 20 ticket) | 8.2 to 13.7 |
+| Payback months, naive | 10.5 | 8.2 to 13.7 |
+| Cars off the road per day, WASL | 335.7 | 257.8 to 411.6 |
+| CO2 avoided, tonnes per year, WASL | 593.5 | 370.4 to 853.4 |
+| Demand retention (same bundle wins) | 83.3% of 12 draws |  |
+| Cost retention (same bundle wins) | 40.9% of 1,000 draws |  |
+| Pareto knee | 7.5M EGP (+10.4 riders per extra 100k EGP before it, +4.5 after) |  |
 
 ## Known limitations
 
@@ -83,4 +83,8 @@ From `web/data/wasl_results.json`, generated 2026-12-05T15:19:02+00:00, 4993 bui
 | `metrics.car_trip_km_one_way` | 20 | Conservative; the crowdsourced Numbeo Cairo car commute average is 29.7 km |
 | `metrics.car_gco2_per_km` | 170 | EU JRC in-use fleet estimate (166 petrol / 170 diesel) |
 | `monorail_marginal_gco2` | 0 | ASSUMED 0: the trains run on the same timetable either way |
+| `lighting_fix_social` | 8 | ASSUMED planning effect, not measured: lit links score 8/10 after dark; recorded severe blocks are kept |
+| `lighting_fix_dogs` | 8 | Not used: lighting is not assumed to change the stray-dog score |
+| `shuttle_speed_m_per_min` | 250 | Accessible low-floor EV neighborhood shuttle (15 km/h on LTS 1-2 loops, akin to Rehab/Madinaty feeders) |
+| `shuttle_wait_min` | 2.5 | ASSUMED 2.5 min average wait (5-min peak headway with 2 small 8-seat EV pods) |
 | `lighting_scenario` | On proposed lighting links with no verified safety zones, the evening model assumes a baseline social score of 6/10 and 8/10 after installation. Severe recorded blocks are retained. | Planning sensitivity, not a measured lighting or safety effect |

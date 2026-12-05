@@ -510,7 +510,7 @@ $("b-today").onclick = () => setMode("today"); $("b-prop").onclick = () => setMo
 
 // ---------- WASL overlays: fixes of the chosen budget, scooter routes, station, bus stops
 const overlay = new THREE.Group(); scene.add(overlay);
-const CAT = { crossing: "#0f7c8c", shade: "#3a8f4b", sidewalk: "#c2571a", micromobility: "#7a4fc4", gate: "#555" };
+const CAT = { crossing: "#0f7c8c", shade: "#3a8f4b", sidewalk: "#c2571a", micromobility: "#7a4fc4", lighting: "#d98218", shuttle: "#009688", gate: "#555" };
 const tiers = R ? R.budgets.map((b) => b.budget_egp) : [];
 let tier = R ? (R.budgets.some((b) => b.budget_egp === +QS.get("tier")) ? +QS.get("tier") : R.meta.headline_budget_egp) : 0;
 let labelDefs = [];

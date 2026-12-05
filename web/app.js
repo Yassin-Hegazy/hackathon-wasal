@@ -4,10 +4,14 @@
 const CAT = {
   crossing: { color: "var(--crossing)", hex: "#c8423b", name: "Crossing" },
   shade: { color: "var(--shade)", hex: "#2f7d4f", name: "Shade" },
-  sidewalk: { color: "var(--sidewalk)", hex: "#36618f", name: "Sidewalk" },
+  sidewalk: { color: "var(--sidewalk)", hex: "#36618f", name: "Sidewalk / ADA Kit" },
   micromobility: { color: "var(--micromobility)", hex: "#7a55b0", name: "Scooter dock" },
+  lighting: { color: "var(--lighting)", hex: "#d98218", name: "Safe Night Spine" },
+  shuttle: { color: "var(--shuttle)", hex: "#009688", name: "Accessible EV Shuttle" },
 };
 const ROUTE = "#0f7c8c";
+const EV_ROUTE = "#009688";
+const SAFETY_BAND = { safe: "#2f8f6b", risk: "#e0a43a", danger: "#d96b27", grave_danger: "#b8292f" };
 const egp = (x) => (x == null ? "–" : "EGP " + Math.round(x).toLocaleString("en-US"));
 const egpShort = (x) => x >= 1e6 ? `${+(x / 1e6).toFixed(2)}M` : `${Math.round(x / 1e3)}k`;
 const num = (x, d = 0) => (x == null ? "–" : Number(x).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d }));
@@ -22,9 +26,10 @@ async function getJSON(path) {
 const TIMES = ["08:00", "13:30", "19:30"];
 const SHADE_LENSES = ["sigma_08", "sigma_13", "sigma_19"];
 const state = { tier: null, lens: "sigma_13", base: "light", scenario: "monorail", time: 1,
-                catchment: false, shadows: false };
+                catchment: false, shadows: false, policy: "balanced", pinMode: false, pinKind: "dark" };
+const citizenPins = [];
 const shadowFiles = new Map();
-let R, MONORAIL, HUB, ACCESS, BC, STREETS, map, layers = {}, sweep = null;
+let R, MONORAIL, HUB, ACCESS, BC, STREETS, INC, ZONES, map, layers = {}, sweep = null;
 
 async function main() {
   const optional = (path) => getJSON(path).catch(() => null);
@@ -33,6 +38,7 @@ async function main() {
     optional("data/wasl_hub.json"), optional("data/catchment.json")
   ]);
   R = MONORAIL;
+  [INC, ZONES] = await Promise.all([optional("data/inclusion.json"), optional("data/safety_zones.geojson")]);
   if (HUB?.meta.generated_at !== R.meta.generated_at) HUB = null;
   if (ACCESS?.generated_at !== R.meta.generated_at) ACCESS = null;
   if (R.meta.synthetic) $("synthetic-banner").hidden = false;
@@ -44,6 +50,9 @@ async function main() {
   }
   initTiers();
   initScenario();
+  initPolicy();
+  initPinTool();
+  initAdaScanner();
   initAssumptions();
   initVideo();
   initConcepts();
@@ -59,6 +68,7 @@ function initMap() {
     maxZoom: 19, className: "calm-tiles", attribution: "© OpenStreetMap contributors" }).addTo(map);
   layers.sat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
     maxZoom: 19, attribution: "Imagery © Esri, Maxar, Earthstar Geographics" });
+  layers.zones = L.layerGroup().addTo(map);
   layers.streets = L.layerGroup().addTo(map);
   map.createPane("wasl-shadows").style.zIndex = 350;
   map.createPane("wasl-catchment").style.zIndex = 390;
@@ -66,8 +76,10 @@ function initMap() {
   layers.catchmentCanvas = L.canvas({ pane: "wasl-catchment" });
   layers.shadows = L.layerGroup().addTo(map);
   layers.catchment = L.layerGroup().addTo(map);
+  layers.cuts = L.layerGroup().addTo(map);
   layers.cands = L.layerGroup().addTo(map);
   layers.route = L.layerGroup().addTo(map);
+  layers.pins = L.layerGroup().addTo(map);
   L.circleMarker([R.meta.lat, R.meta.lon], { radius: 8, color: "#fff", weight: 3, fillColor: "#1b2230", fillOpacity: 1 })
     .bindTooltip(R.meta.station_name || "Station", { permanent: true, direction: "right", className: "fix-label", offset: [8, 0] })
     .addTo(map);
@@ -179,22 +191,53 @@ const LTS = { 1: "#3b8f5a", 2: "#8bbf6a", 3: "#e0a43a", 4: "#c8423b" };
 function drawStreets() {
   if (!map) return;
   layers.streets.clearLayers();
+  layers.zones.clearLayers();
+  layers.cuts.clearLayers();
   const lens = state.lens;
+  if (lens === "cpted" && ZONES) {
+    L.geoJSON(ZONES, {
+      filter: (f) => f.properties.kind === "social",
+      style: (f) => ({
+        color: f.properties.severity === "grave" ? "#b8292f" : "#d98218",
+        weight: 1,
+        fillOpacity: f.properties.severity === "grave" ? 0.24 : 0.14,
+      }),
+      onEachFeature: (f, l) => l.bindTooltip(`CPTED ${f.properties.zone_id}: ${f.properties.reason}`, { sticky: true }),
+    }).addTo(layers.zones);
+  }
   L.geoJSON(STREETS, {
     style: (f) => {
       const p = f.properties;
       const major = p.lts >= 4;
-      return { color: lens === "lts" ? LTS[p.lts] || "#999" : shadeColor(p[lens]),
-               weight: state.catchment ? (major ? 3 : 2) : (major ? 5 : 3), opacity: state.catchment ? 0.53 : 0.9,
+      let color = lens === "lts" ? LTS[p.lts] || "#999" : shadeColor(p[lens] ?? p.sigma_13);
+      let weight = state.catchment ? (major ? 3 : 2) : (major ? 5 : 3);
+      if (lens === "cpted") color = SAFETY_BAND[p.social_band] || "#888";
+      else if (lens === "wheelchair") {
+        if (p.crossing_type === "footbridge" || p.highway === "steps") { color = "#9e1c24"; weight = 4; }
+        else if (p.lts === 1 && !p.crossing_type) { color = "#2f8f6b"; weight = 4; }
+        else if (p.lts >= 4) { color = "#e0a43a"; weight = 4; }
+        else { color = "#d64545"; weight = 2.6; }
+      }
+      return { color, weight, opacity: state.catchment ? 0.53 : 0.9,
                dashArray: p.crossing_type === "jaywalk" ? "2 6" : null, lineCap: "round" };
     },
     onEachFeature: (f, l) => {
       const p = f.properties;
-      l.bindTooltip(`${p.highway}${p.crossing_type ? " · " + p.crossing_type : ""} · LTS ${p.lts} · shade 08:00 ` +
-        `${Math.round(p.sigma_08 * 100)}% / 13:30 ${Math.round(p.sigma_13 * 100)}% / 19:30 ${Math.round(p.sigma_19 * 100)}%`,
+      l.bindTooltip(`${p.highway}${p.crossing_type ? " · " + p.crossing_type : ""} · LTS ${p.lts}` +
+        ` · night ${p.social_band} / dogs ${p.dog_band}` +
+        ` · shade 08:00 ${Math.round(p.sigma_08 * 100)}% / 13:30 ${Math.round(p.sigma_13 * 100)}% / 19:30 ${Math.round(p.sigma_19 * 100)}%`,
         { sticky: true });
     },
   }).addTo(layers.streets);
+  if (lens === "wheelchair" && INC && INC.wheelchair_bottlenecks) {
+    for (const b of INC.wheelchair_bottlenecks.bottlenecks || []) {
+      const ll = b.coords_wgs84.map(([x, y]) => [y, x]);
+      L.polyline(ll, { color: "#ff2e4c", weight: 10, opacity: 0.38 }).addTo(layers.cuts);
+      L.circleMarker([b.lat, b.lon], { radius: 8, color: "#fff", weight: 2, fillColor: "#b8292f", fillOpacity: 0.95 })
+        .bindTooltip(`<b>${b.id} Barrier Choke-Point</b><br>${b.reason}`, { sticky: true })
+        .addTo(layers.cuts);
+    }
+  }
   drawLegend();
 }
 
@@ -204,6 +247,18 @@ function drawLegend() {
   if (lens === "lts") {
     h += `<b>Scooter stress</b>` + [1, 2, 3, 4].map((k) =>
       `<div class="row"><span class="sw" style="background:${LTS[k]}"></span>LTS ${k}${k <= 2 ? " · scooter-safe" : k === 4 ? " · arterial, blocked" : ""}</div>`).join("");
+  } else if (lens === "cpted") {
+    h += `<b>Night safety (19:30 CPTED)</b>
+      <div class="row"><span class="sw" style="background:${SAFETY_BAND.safe}"></span>Safe · eyes-on-street / lit</div>
+      <div class="row"><span class="sw" style="background:${SAFETY_BAND.risk}"></span>Risk · low density, unlit</div>
+      <div class="row"><span class="sw" style="background:${SAFETY_BAND.danger}"></span>Danger · isolated frontage</div>
+      <div class="row"><span class="sw" style="background:${SAFETY_BAND.grave_danger}"></span>Grave danger · women avoid</div>`;
+  } else if (lens === "wheelchair") {
+    h += `<b>Wheelchair &amp; ADA access</b>
+      <div class="row"><span class="sw" style="background:#2f8f6b"></span>Continuous step-free path</div>
+      <div class="row"><span class="sw" style="background:#e0a43a"></span>Exposed arterial verge</div>
+      <div class="row"><span class="sw" style="background:#d64545"></span>Blocked · fragmented ramps</div>
+      <div class="row"><span class="dot" style="background:#b8292f"></span>Barrier-cut choke-point</div>`;
   } else {
     const t = { sigma_08: "08:00", sigma_13: "13:30", sigma_19: "19:30" }[lens];
     const sh = R.shadows && R.shadows.times && R.shadows.times[t];
@@ -216,7 +271,7 @@ function drawLegend() {
     <div class="row"><span class="dot" style="background:#52727c"></span>Already within reach</div></div>`;
   h += `<div class="lg-fixes"><div style="margin-top:6px"><b>Fixes</b></div>` + Object.values(CAT).map((c) =>
     `<div class="row"><span class="dot" style="background:${c.hex}"></span>${c.name}</div>`).join("") +
-    `<div class="row"><span class="sw" style="background:${ROUTE}"></span>Scooter route to the station</div>` +
+    `<div class="row"><span class="sw" style="background:${ROUTE}"></span>Scooter / EV shuttle route to the station</div>` +
     `<div class="row"><span class="sw" style="background:repeating-linear-gradient(90deg,#999 0 4px,transparent 4px 7px)"></span>Excluded in site review</div></div>`;
   $("legend").innerHTML = h;
 }
@@ -227,10 +282,10 @@ function candLatLngs(c) {
   return null;
 }
 
-function drawCandidates(tier) {
+function drawCandidates(tier, activeSelected, activeRoutes) {
   if (!map) return;
   layers.cands.clearLayers(); layers.route.clearLayers();
-  const picked = new Set(tier.wasl_selected), naive = new Set(tier.naive_selected);
+  const picked = new Set(activeSelected || tier.wasl_selected), naive = new Set(tier.naive_selected);
   const recipe = new Map((BC ? BC.cost_check : []).map((r) => [r.id, r]));
   for (const c of R.candidates) {
     const cat = CAT[c.category] || { hex: "#777", name: c.category };
@@ -241,28 +296,38 @@ function drawCandidates(tier) {
     const pop = `<h4>${c.id} · ${c.title}</h4>
       ${rej ? `<div class="rej">Excluded in site review</div>` : ""}
       <div>${c.civil_spec || ""}</div>
+      ${c.site_checked === false || /^Desk estimate|desk estimate/.test(c.audit_evidence || "") ? `<div class="rej" style="background:#fff4d6;color:#6b4b00">Desk estimate · not site-checked</div>` : ""}
       <div style="margin-top:4px;color:var(--ink-2)">${c.audit_evidence || ""}</div>
       <div style="margin-top:6px">Engine cost ${egp(c.cost_egp)}${rc && rc.recipe_base ? ` · bottom-up ${egp(rc.recipe_base)}` : ""}</div>
       <div style="color:var(--ink-3)">Buyer: ${c.target_funder || "–"}</div>
-      ${on ? `<div style="margin-top:4px"><b style="color:${ROUTE}">In WASL's bundle</b></div>` : naive.has(c.id) ? `<div style="margin-top:4px">In the naive bundle</div>` : ""}`;
+      ${on ? `<div style="margin-top:4px"><b style="color:${ROUTE}">In active bundle</b></div>` : naive.has(c.id) ? `<div style="margin-top:4px">In the naive bundle</div>` : ""}`;
     const ll = candLatLngs(c);
     let lyr;
     if (ll) {
-      lyr = L.polyline(ll, { color, weight: on ? 9 : 5, opacity: on ? 1 : 0.55, dashArray: rej ? "4 6" : null, lineCap: "round" });
+      lyr = L.polyline(ll, { color, weight: on ? 9 : 4.5, opacity: on ? 1 : 0.45, dashArray: rej ? "4 6" : null, lineCap: "round" });
     } else {
       lyr = L.circleMarker([c.lat, c.lon], { radius: on ? 9 : 6, color: "#fff", weight: 2, fillColor: color,
-        fillOpacity: on ? 1 : 0.6, dashArray: rej ? "3 3" : null });
+        fillOpacity: on ? 1 : 0.55, dashArray: rej ? "3 3" : null });
     }
     lyr.bindPopup(pop);
     if (on) lyr.bindTooltip(c.id, { permanent: true, direction: "top", className: "fix-label", offset: [0, -6] });
     lyr.addTo(layers.cands);
+    // Draw hail-and-ride loop stops for active Accessible EV Shuttles
+    if (on && c.category === "shuttle" && c.hub_coords_wgs84) {
+      for (const [hx, hy] of c.hub_coords_wgs84) {
+        L.circleMarker([hy, hx], { radius: 4.5, color: "#fff", weight: 1.5, fillColor: EV_ROUTE, fillOpacity: 0.95 })
+          .bindTooltip(`${c.id} hail-and-ride accessible EV stop`, { sticky: true })
+          .addTo(layers.cands);
+      }
+    }
     c._layer = lyr;
   }
-  for (const f of tier.connector_routes_geojson || []) {
+  for (const f of activeRoutes || tier.connector_routes_geojson || []) {
     const ll = f.geometry.coordinates.map(([x, y]) => [y, x]);
+    const isEv = f.properties.mode === "ev-shuttle";
     L.polyline(ll, { color: "#fff", weight: 9, opacity: 0.9 }).addTo(layers.route);
-    L.polyline(ll, { color: ROUTE, weight: 4.5, opacity: 1 })
-      .bindTooltip(`${f.properties.from} → ${f.properties.via} → station by ${f.properties.mode}: ${num(f.properties.minutes, 1)} min`, { sticky: true })
+    L.polyline(ll, { color: isEv ? EV_ROUTE : ROUTE, weight: 4.5, opacity: 1, dashArray: isEv ? "10 6" : null })
+      .bindTooltip(`${f.properties.from} → station by ${f.properties.mode}: ${num(f.properties.minutes, 1)} min`, { sticky: true })
       .addTo(layers.route);
   }
   layers.route.eachLayer((l) => l.bringToBack && 0);
@@ -346,6 +411,7 @@ function fixList(el, ids) {
   const byId = new Map(R.candidates.map((c) => [c.id, c]));
   for (const id of ids) {
     const c = byId.get(id);
+    if (!c) continue;                                  // stale id from another run: skip, don't break the page
     const li = document.createElement("li");
     li.innerHTML = `<span class="chip" style="background:${(CAT[c.category] || {}).hex || "#777"}"></span>
       <span class="id">${id}</span><span class="t">${c.title.replace(/^.*? - /, "")}</span>`;
@@ -356,27 +422,47 @@ function fixList(el, ids) {
   }
 }
 
+function activePolicyData(tier) {
+  if (state.scenario !== "monorail") return null;          // policy frontiers are computed for the monorail run
+  if (!INC || !INC.equity_frontiers || !INC.equity_frontiers.tiers) return null;
+  const row = INC.equity_frontiers.tiers[String(tier.budget_egp)];
+  return row ? row[state.policy] || row.balanced : null;
+}
+
 function render() {
   const tier = R.budgets.find((t) => t.budget_egp === state.tier);
+  const pol = activePolicyData(tier);
+  const selected = pol ? pol.selected : tier.wasl_selected;
+  const cost = pol ? pol.cost_egp : tier.wasl_cost_egp;
+  const riders = pol ? pol.unlocked_riders : tier.wasl_unlocked_riders;
+  const routes = pol ? pol.connector_routes_geojson : tier.connector_routes_geojson;
+  const access15 = pol ? pol.access_15m_pct : tier.access_15m_pct;
+
   document.querySelectorAll("#tiers button").forEach((b) => b.classList.toggle("on", +b.dataset.tier === state.tier));
   renderBudgetCurve();
-  $("tier-note").textContent = `${egp(tier.budget_egp)} to spend. WASL spends ${egp(tier.wasl_cost_egp)}.` +
-    (tier.wasl_shared_savings_egp ? ` Shared connector savings: ${egp(tier.wasl_shared_savings_egp)}.` : "") +
+  document.querySelectorAll("#policy-modes button").forEach((b) => b.classList.toggle("on", b.dataset.policy === state.policy));
+  $("tier-note").textContent = `${egp(tier.budget_egp)} to spend. WASL spends ${egp(cost)}.` +
+    (!pol && tier.wasl_shared_savings_egp ? ` Shared connector savings: ${egp(tier.wasl_shared_savings_egp)}.` : "") +
     (R.pareto_knee?.budget_egp === tier.budget_egp ? " Further spending adds fewer riders per pound." : "");
-  $("wasl-riders").textContent = num(tier.wasl_unlocked_riders);
+  if (pol && INC.equity_frontiers.modes[state.policy]) $("policy-note").textContent = INC.equity_frontiers.modes[state.policy].desc;
+  $("wasl-riders").textContent = num(riders);
   $("naive-riders").textContent = num(tier.naive_unlocked_riders);
-  fixList($("wasl-fixes"), tier.wasl_selected);
-  const sameFixes = tier.wasl_selected.length && tier.wasl_selected.join("|") === tier.naive_selected.join("|");
+  fixList($("wasl-fixes"), selected);
+  const sameFixes = selected.length && [...selected].sort().join("|") === [...tier.naive_selected].sort().join("|");
   if (sameFixes) $("naive-fixes").innerHTML = '<li class="empty">Same selection</li>';
   else fixList($("naive-fixes"), tier.naive_selected);
-  const v = tier.vs_naive_pct;
-  $("verdict").innerHTML = !tier.wasl_selected.length ? "No useful fix fits this budget."
-    : v > 0 ? `At this budget cap, WASL projects <b>${num(v, 1)}% more ${state.scenario === "hub" ? "trips" : "riders"}</b> than the one-at-a-time rule.`
-    : v < 0 ? "WASL trades some ridership for the equity and safety terms in its objective."
+  const v = pol ? (tier.naive_unlocked_riders > 0 ? 100 * (riders - tier.naive_unlocked_riders) / tier.naive_unlocked_riders : null)
+                : tier.vs_naive_pct;
+  $("verdict").innerHTML = !selected.length ? "No useful fix fits this budget."
+    : state.policy === "equity_first" && pol
+      ? `<b>No one left behind:</b> part of the budget moves to step-free shuttles, ramp kits and lighting for wheelchair users and women after dark (${v >= 0 ? "+" : ""}${num(v, 1)}% riders vs one-at-a-time).`
+    : v > 0.1 ? `At this budget cap, WASL projects <b>${num(v, 1)}% more ${state.scenario === "hub" ? "trips" : "riders"}</b> than the one-at-a-time rule.`
+    : v < -0.1 ? "WASL trades some ridership for the equity and safety terms in its objective."
     : "Both methods project the same gain at this budget.";
-  drawCandidates(tier);
+  drawCandidates(tier, selected, routes);
   drawCatchment();
-  renderAccess(tier);
+  renderAccess(tier, access15);
+  renderInclusion(tier, pol);
   post3d();
   renderSynergy(tier);
   $("money-block").hidden = state.scenario === "hub";
@@ -404,15 +490,184 @@ function renderSynergy(tier) {
     : `<p class="note">Joint gain adds ${num(difference, 1)} ${unit} beyond the standalone gains.</p>`);
 }
 
-// Share of each persona's commuters within a 15-minute trip, today vs with this tier's fixes (idea from teammate 1)
-function renderAccess(tier) {
-  const box = $("access"), a0 = R.baseline.access_15m_pct || {}, a1 = tier.access_15m_pct || {};
-  const rows = [["std_08", "Commuter, 08:00"], ["std_13", "Commuter, 13:30 heat"], ["fem_19", "Woman, after dark"], ["whl_13", "Wheelchair user"]]
+function renderAccess(tier, overrideAccess) {
+  const box = $("access"), a0 = R.baseline.access_15m_pct || {}, a1 = overrideAccess || tier.access_15m_pct || {};
+  const rows = [["std_08", "Commuter, 08:00"], ["std_13", "Commuter, 13:30 heat"], ["fem_19", "Woman, 19:30 after dark"], ["whl_13", "Wheelchair / elderly, 13:30"]]
     .filter(([k]) => k in a0 && k in a1);
   box.innerHTML = rows.length ? `<dl class="kv">${rows.map(([k, lab]) =>
     `<dt>${lab}</dt><dd>${num(a0[k], 1)}% → <b>${num(a1[k], 1)}%</b></dd>`).join("")}</dl>
-    <p class="note">The 15-minute threshold uses modeled travel time. The effect of proposed evening lighting is a planning assumption.</p>` : "";
+    <p class="note">The 15-minute threshold uses modeled travel time. The effect of proposed evening lighting is a planning assumption. Switch the policy priority above to compare.</p>` : "";
   $("access-block").hidden = !rows.length;
+}
+
+// ---------------------------------------------------------------- Inclusion, Equity, ADA Scanner & Citizen Pinning
+function initPolicy() {
+  if (!INC || !INC.equity_frontiers) return;
+  $("policy-wrap").hidden = false;
+  $("policy-modes").addEventListener("click", (e) => {
+    const p = e.target.dataset.policy;
+    if (!p) return;
+    state.policy = p;
+    render();
+  });
+}
+
+function renderInclusion(tier, pol) {
+  if (!INC) return;
+  $("inclusion-block").hidden = false;
+  const trow = INC.equity_frontiers && INC.equity_frontiers.tiers[String(tier.budget_egp)];
+  if (pol && trow) {
+    const bEq = INC.equity_frontiers.baseline_equity_ratios;
+    const er = pol.equity_ratios;
+    const eqMode = trow.equity_first;
+    const ridMode = trow.ridership;
+    const trade = trow.tradeoff_vs_ridership_pct;
+    $("equity-scorecard").innerHTML = `
+      <div class="eq-cards">
+        <div class="eq-card">
+          <div class="eq-k">Women Night Equity Ratio</div>
+          <div class="eq-v">${num(er.women_to_morning_ratio * 100, 0)}%</div>
+          <div class="eq-s">Today ${num(bEq.women_to_morning_ratio * 100, 0)}% · +${num(pol.unlocked_by_persona.evening_female, 1)} women/day</div>
+        </div>
+        <div class="eq-card">
+          <div class="eq-k">Wheelchair / Elderly Ratio</div>
+          <div class="eq-v">${num(er.wheelchair_to_morning_ratio * 100, 0)}%</div>
+          <div class="eq-s">Today ${num(bEq.wheelchair_to_morning_ratio * 100, 0)}% · +${num(pol.unlocked_by_persona.wheelchair, 1)} riders/day</div>
+        </div>
+      </div>
+      <div class="eq-tradeoff">
+        <b>Equity Trade-Off at ${egpShort(tier.budget_egp)}:</b>
+        <b>No One Left Behind</b> lifts Women 19:30 to <b>${num(eqMode.access_15m_pct.fem_19, 1)}%</b> &amp;
+        Wheelchair 13:30 to <b>${num(eqMode.access_15m_pct.whl_13, 1)}%</b>
+        (+${num(eqMode.equity_unlocked_riders, 1)} inclusive riders/day vs. +${num(ridMode.equity_unlocked_riders, 1)} in Max Riders)
+        with a total-ridership delta of <b>${trade >= 0 ? "+" : ""}${num(trade, 1)}%</b>.
+      </div>`;
+  }
+  const wb = INC.wheelchair_bottlenecks;
+  if (wb) {
+    const cuts = (wb.bottlenecks || []).slice(0, 4);
+    $("wheelchair-cuts").innerHTML = `
+      <p class="note"><b>Wheelchair Barrier-Cut Finder:</b> ${num(wb.summary.n_blocked_edges)} fragmented-ramp edges isolate residential blocks
+        (${num(wb.summary.baseline_wheelchair_15m_pct, 1)}% walk reach today; ${num(wb.summary.n_boundary_chokepoints)} station-core choke-points).
+        Because 13:30 heat + distance cap pure walking, pairing ADA curb kits with <b>Accessible EV Micro-Shuttles</b> unlocks far neighborhoods.</p>
+      <ul class="cut-list">${cuts.map((c) => `
+        <li data-lat="${c.lat}" data-lon="${c.lon}" data-id="${c.id}">
+          <div class="cut-top"><span>${c.id} · ${num(c.length_m)} m choke-point</span><span>${egp(c.fix_cost_egp)}</span></div>
+          <div class="cut-sub">${c.reason}</div>
+        </li>`).join("")}</ul>`;
+    $("wheelchair-cuts").querySelectorAll("li").forEach((li) => li.addEventListener("click", () => {
+      if (!map) return;
+      state.lens = "wheelchair"; $("lens").value = "wheelchair"; drawStreets();
+      map.setView([+li.dataset.lat, +li.dataset.lon], 17);
+    }));
+  }
+  const th = INC.thermal_audit;
+  if (th && INC.cpted_summary) {
+    const cs = INC.cpted_summary;
+    const thNow = state.policy === "equity_first" ? th.equity_first_headline : th.balanced_headline;
+    $("thermal-audit").innerHTML = `
+      <p class="note" style="margin-top:10px"><b>Night safety (estimate):</b> ${cs.social_zones} isolated frontages &amp; ${cs.dog_zones} vacant-land zones estimated from building density and mapped shops (GlobalBuildingAtlas + OSM), not field-checked (${cs.grave_danger_edges} links in the worst band).</p>
+      <p class="note"><b>Midday Heat (&gt;${num(th.threshold_m)} m unbroken sun at 13:30):</b>
+        Standard walkers ${num(th.baseline.choice.pct_exposed_over_200m, 1)}% → <b>${num(thNow.choice.pct_exposed_over_200m, 1)}%</b>
+        (mean ${num(th.baseline.choice.mean_max_unbroken_sun_m)} m → <b>${num(thNow.choice.mean_max_unbroken_sun_m)} m</b>).</p>`;
+  }
+}
+
+function initAdaScanner() {
+  if (!INC || !INC.ada_scanner || !INC.ada_scanner.scans || !INC.ada_scanner.scans.length) return;
+  const sc = INC.ada_scanner;
+  $("ada-scan-sub").textContent = `${sc.method}. ${sc.scalability} (${sc.cross_clip_agreement_pct}% cross-clip metric agreement).`;
+  const tabs = $("ada-scan-tabs"), view = $("ada-scan-view");
+  let cur = 0;
+  const show = () => {
+    const s = sc.scans[cur];
+    tabs.querySelectorAll("button").forEach((b, i) => b.classList.toggle("on", i === cur));
+    view.innerHTML = `<div class="ada-card">
+      <img src="${s.image}" alt="${s.title}">
+      <div class="ada-meta">
+        <div><span class="ada-fail">${s.status}</span><b>${s.title}</b></div>
+        <div style="margin-top:3px"><b>Check:</b> ${s.ada_check}</div>
+        <div><b>Measured:</b> ${s.measured}</div>
+        <div><b>Prescribed fix:</b> ${s.fix_type}</div>
+        <div style="color:var(--ink-3);margin-top:2px">${s.source}</div>
+      </div></div>`;
+  };
+  sc.scans.forEach((s, i) => tabs.insertAdjacentHTML("beforeend", `<button data-i="${i}">Scan ${i + 1}</button>`));
+  tabs.addEventListener("click", (e) => { if (e.target.dataset.i != null) { cur = +e.target.dataset.i; show(); } });
+  show();
+  $("ada-scan-block").hidden = false;
+}
+
+const PIN_META = {
+  dark: { label: "Dark / Unsafe at Night", color: "#d98218", kind: "social", deduction: 7 },
+  dogs: { label: "Stray Dogs Pack", color: "#8e44ad", kind: "dogs", deduction: 6 },
+  ramp: { label: "Blocked Sidewalk / No Ramp", color: "#c8423b", kind: "wheelchair", deduction: 10 },
+  cross: { label: "Dangerous Fast Crossing", color: "#b8292f", kind: "crossing", deduction: 8 },
+};
+
+function estimateAffected(lat, lon) {
+  if (!INC || !INC.commuter_grid) return { commuters: 0, women: 0, wheelchair: 0 };
+  const cosLat = Math.cos(lat * Math.PI / 180);
+  let total = 0;
+  for (const [glat, glon, comm] of INC.commuter_grid) {
+    const dx = (glon - lon) * 111320 * cosLat, dy = (glat - lat) * 110540;
+    if (dx * dx + dy * dy <= 250 * 250) total += comm;
+  }
+  return { commuters: total, women: Math.round(total * 0.9 * 0.23), wheelchair: Math.round(total * 0.1) };
+}
+
+function initPinTool() {
+  const btn = $("pin-mode-btn"), drawer = $("pin-drawer");
+  if (!btn || !drawer) return;
+  const setPinMode = (on) => {
+    state.pinMode = on;
+    btn.classList.toggle("on", on);
+    drawer.hidden = !on;
+    if (map) map.getContainer().style.cursor = on ? "crosshair" : "";
+  };
+  btn.addEventListener("click", () => setPinMode(!state.pinMode));
+  $("pin-close").addEventListener("click", () => setPinMode(false));
+  $("pin-kinds").addEventListener("click", (e) => {
+    if (!e.target.dataset.kind) return;
+    state.pinKind = e.target.dataset.kind;
+    $("pin-kinds").querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.kind === state.pinKind));
+  });
+  const renderPins = () => {
+    $("pin-list").innerHTML = citizenPins.length
+      ? citizenPins.map((p, i) => `<div class="pin-item"><b>#${i + 1} ${p.label}</b><br>
+          ~${num(p.impact.commuters)} nearby commuters (${num(p.impact.women)} evening women · ${num(p.impact.wheelchair)} wheelchair/elderly)</div>`).join("")
+      : `<div class="pin-hint" style="margin:0">No pins yet — click any street on the map.</div>`;
+    $("pin-export").disabled = $("pin-clear").disabled = citizenPins.length === 0;
+  };
+  renderPins();
+  if (map) {
+    map.on("click", (ev) => {
+      if (!state.pinMode) return;
+      const meta = PIN_META[state.pinKind];
+      const impact = estimateAffected(ev.latlng.lat, ev.latlng.lng);
+      const pin = { lat: ev.latlng.lat, lon: ev.latlng.lng, ...meta, impact };
+      citizenPins.push(pin);
+      L.circle([pin.lat, pin.lon], { radius: 250, color: meta.color, weight: 1, dashArray: "4 4", fillOpacity: 0.08 }).addTo(layers.pins);
+      L.circleMarker([pin.lat, pin.lon], { radius: 7, color: "#fff", weight: 2, fillColor: meta.color, fillOpacity: 1 })
+        .bindPopup(`<b>Citizen Report: ${meta.label}</b><br>Within 250 m: ~${num(impact.commuters)} commuters<br>(${num(impact.women)} women at 19:30 · ${num(impact.wheelchair)} wheelchair/elderly)`)
+        .addTo(layers.pins).openPopup();
+      renderPins();
+    });
+  }
+  $("pin-clear").addEventListener("click", () => { citizenPins.length = 0; if (layers.pins) layers.pins.clearLayers(); renderPins(); });
+  $("pin-export").addEventListener("click", () => {
+    const fc = {
+      type: "FeatureCollection",
+      features: citizenPins.map((p, i) => ({
+        type: "Feature",
+        geometry: { type: "Point", coordinates: [p.lon, p.lat] },
+        properties: { zone_id: `CITIZEN-${i + 1}`, kind: p.kind, deduction: p.deduction, verified: false,
+          label: p.label, affected_commuters_250m: p.impact.commuters },
+      })),
+    };
+    const blob = new Blob([JSON.stringify(fc, null, 2)], { type: "application/geo+json" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "wasl_citizen_barriers.geojson"; a.click();
+  });
 }
 
 function renderMoney(tier) {
