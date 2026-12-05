@@ -40,6 +40,7 @@ ap.add_argument("--u-to", type=float, default=86.0)
 ap.add_argument("--stills-only", action="store_true")
 ap.add_argument("--frames", default="", help="comma list of paths: write unlabelled before/after/ref PNGs and exit")
 ap.add_argument("--u-step", type=float, default=0.2)
+ap.add_argument("--cams-out", default="", help="write cameras of every path (npz) + out/splat_concept.ply and exit")
 ap.add_argument("--width", type=int, default=960)
 ap.add_argument("--ar", action="store_true",
                 help="composite the concept onto the real (AI-inpainted) dashcam frames instead of splat renders")
@@ -377,6 +378,23 @@ if a.ar:
     print("AR video", len(ks), "frames", flush=True)
     json.dump(dict(crop=dict(resize_h=Hr, offset=oy, mse=e), frames=len(ks), u_cross=uc), open(f"{OUT}/concept_ar.json", "w"))
     print("DONE concept3d AR", flush=True)
+    sys.exit(0)
+
+if a.cams_out:
+    # ---- cameras of every --frames path (same u grid) + the 'after' splat, for gs_refine.py; no rendering
+    us = np.arange(a.u_from, a.u_to, a.u_step)
+    cams = {}
+    for name, fn in PATHS.items():
+        cams[f"{name}_view"] = np.stack([fn(u) for u in us]).astype(np.float32)
+        cams[f"{name}_K"] = np.stack([Kall[int(round(u))] for u in us]).astype(np.float32)
+    np.savez(a.cams_out, us=us, W=W, H=Hh, up=up, **cams)
+    nsh0 = (new_rgb - 0.5) / C0
+    A = dict(means=np.concatenate([G["means"][keep], new_means]), sh0=np.concatenate([G["sh0"][keep], nsh0]),
+             shN=np.concatenate([G["shN"][keep], np.zeros((len(new_means), 15, 3), np.float32)]),
+             opacity=np.concatenate([G["opacity"][keep], np.log(new_op / (1 - new_op))]),
+             scales=np.concatenate([G["scales"][keep], np.log(new_sc)]), quats=np.concatenate([G["quats"][keep], new_q]))
+    save_ply(f"{OUT}/splat_concept.ply", {k: v.astype(np.float32) for k, v in A.items()})
+    print("DONE concept3d cams", flush=True)
     sys.exit(0)
 
 if a.frames:

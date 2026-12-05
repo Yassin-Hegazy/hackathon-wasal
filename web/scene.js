@@ -3,7 +3,11 @@
 // World = metres east / north of the station point (UTM 36N); three.js: x = east, y = up, z = -north.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { mergeGeometries } from "three/addons/utils/BufferGeometryUtils.js";
+import { mergeGeometries, mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { EffectComposer } from "three/addons/postprocessing/EffectComposer.js";
+import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
+import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
+import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 
 const DIR = "media/scene/";
 const QS = new URLSearchParams(location.search);
@@ -128,14 +132,15 @@ function placeSun(target, wide) {
 // ---------- ground: wide satellite + near ground (satellite with the road fused from the video)
 const texLoader = new THREE.TextureLoader();
 function groundPlane(g, y, order) {
-  const t = texLoader.load(DIR + g.file + "?v=2"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
+  const t = texLoader.load(DIR + g.file + "?v=3"); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = renderer.capabilities.getMaxAnisotropy();
   const w = g.east - g.west, h = g.north - g.south;
   const m = new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshLambertMaterial({ map: t, polygonOffset: true, polygonOffsetFactor: order, polygonOffsetUnits: 4 * order }));
   m.rotation.x = -Math.PI / 2; m.position.set((g.west + g.east) / 2, y, -(g.south + g.north) / 2);
-  m.receiveShadow = true; scene.add(m); return m;
+  m.receiveShadow = true; scene.add(m); return t;
 }
-groundPlane(S.ground_far, -0.12, 2);           // pushed back in depth: whatever is drawn on the ground wins
-groundPlane(S.ground_near, -0.04, 1);
+const TEX_FAR = groundPlane(S.ground_far, -0.12, 2);   // pushed back in depth: whatever is drawn on the ground wins
+const TEX_NEAR = groundPlane(S.ground_near, -0.04, 1);
+const bounds = (g) => new THREE.Vector4(g.west, g.south, g.east, g.north);
 
 // ---------- road proxy: the splat's road surface smears, so the eastbound carriageway, the median kerb and the footway
 // are drawn along the drive at the measured width (concept3d.py: kerb to kerb x -8.6..+6.6 in splat units = 19 m)
@@ -206,21 +211,68 @@ const ROAD = (() => {
   strip(xr, 0.16, xr + 3.6, 0.16, lam(pave, [3.6 / 2, 1]), 2);                    // footway, 0.5 m slabs
   strip(xl, 0.02, xl, 0.2, lam(kerbTex, [1, 1]), 4);                             // median kerb face
   strip(xl - 3.2, 0.2, xl, 0.2, lam(pave, [3.2 / 2, 1], { color: "#cfcac0" }), 2); // median under the viaduct
-  // street trees along the outer edge of the footway, every ~9 m (the splat's trees smear when seen off the drive line)
+  // street trees along the outer edge of the footway, every ~9 m (the splat's trees smear when seen off the drive line):
+  // broad ficus crowns built from lumpy blobs, and a date palm every third tree, as on the dashcam footage
   {
-    const trunks = [], crowns = [], rnd = (i) => (Math.sin(i * 12.9898) * 43758.5453) % 1;
-    let acc = 0;
+    const trunks = [], crowns = [], fronds = [], rnd = (i) => Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1);
+    const leaf = new THREE.Color(), lumpy = (r, seed) => {
+      const g = new THREE.IcosahedronGeometry(r, 3), p = g.attributes.position, c = new Float32Array(p.count * 3);
+      for (let k = 0; k < p.count; k++) {
+        const x = p.getX(k), y = p.getY(k), z = p.getZ(k);
+        const n = 1 + 0.16 * Math.sin(x * 3.1 + seed) * Math.sin(y * 2.7 + seed * 1.7) * Math.sin(z * 3.3 + seed * 0.3)
+                    + 0.07 * Math.sin(x * 9.0 + y * 7.0 + seed);
+        p.setXYZ(k, x * n, y * n * 0.82, z * n);
+        const top = 0.5 + 0.5 * y / r;
+        leaf.setRGB(0.20 + 0.10 * top, 0.33 + 0.14 * top + 0.04 * Math.sin(seed), 0.13 + 0.05 * top);
+        c.set([leaf.r, leaf.g, leaf.b], k * 3);
+      }
+      g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.deleteAttribute("uv"); g.deleteAttribute("normal");
+      const m = mergeVertices(g, 1e-4); m.computeVertexNormals(); g.dispose();
+      return m.toNonIndexed();
+    };
+    let acc = 0, idx = 0;
     for (let i = 2; i < line.length - 2; i++) {
-      acc += sdist[i] - sdist[i - 1]; if (acc < 9) continue; acc = 0;
+      acc += sdist[i] - sdist[i - 1]; if (acc < 9) continue; acc = 0; idx++;
       const r = [fr[i][1], -fr[i][0]], x = xr + 3.0, e = line[i][0] + r[0] * x, nn = line[i][1] + r[1] * x;
-      const h = 3.2 + 1.4 * Math.abs(rnd(i)), cr = 1.9 + 0.7 * Math.abs(rnd(i + 7));
-      const t = new THREE.CylinderGeometry(0.12, 0.17, h, 6); t.translate(e, 0.16 + h / 2, -nn); trunks.push(t);
-      const c = new THREE.IcosahedronGeometry(cr, 1); c.scale(1, 0.8, 1); c.translate(e, 0.16 + h + cr * 0.55, -nn); crowns.push(c);
+      if (idx % 3 === 0) {                                   // date palm
+        const h = 6.5 + 2.0 * rnd(i), lean = 0.25 * (rnd(i + 3) - 0.5);
+        const t = new THREE.CylinderGeometry(0.2, 0.28, h, 8, 6); t.translate(0, h / 2, 0);
+        const tp = t.attributes.position;
+        for (let k = 0; k < tp.count; k++) { const y = tp.getY(k); tp.setX(k, tp.getX(k) + lean * (y / h) ** 2 * h * 0.15); }
+        t.translate(e, 0.16, -nn); trunks.push(t);
+        for (let f = 0; f < 16; f++) {
+          const L = 3.0 + 0.6 * rnd(i * 31 + f), g = new THREE.PlaneGeometry(0.55, L, 1, 8); g.translate(0, L / 2, 0);
+          const gp = g.attributes.position;
+          for (let k = 0; k < gp.count; k++) {                 // arch each frond up and over, narrowing to the tip
+            const s = gp.getY(k) / L, w = gp.getX(k) * (1 - 0.8 * s);
+            gp.setXYZ(k, w, Math.sin(s * 2.2) * L * 0.42 - s * s * L * 0.35, s * L * 0.85);
+          }
+          g.rotateY((f / 16) * Math.PI * 2 + rnd(f + i)); g.rotateX(0);
+          g.translate(e + lean * h * 0.15, 0.16 + h, -nn);
+          const c = new Float32Array(gp.count * 3);
+          for (let k = 0; k < gp.count; k++) c.set([0.22, 0.36 + 0.06 * rnd(f), 0.15], k * 3);
+          g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.deleteAttribute("uv");
+          fronds.push(g);
+        }
+      } else {                                               // ficus: a broad crown of 5 lumps on a short trunk
+        const h = 2.6 + 1.0 * rnd(i), cr = 1.7 + 0.6 * rnd(i + 7);
+        const t = new THREE.CylinderGeometry(0.13, 0.2, h + 0.6, 7); t.translate(e, 0.16 + (h + 0.6) / 2, -nn); trunks.push(t);
+        for (let b = 0; b < 5; b++) {
+          const a = b * 1.3 + rnd(i + b), d = b === 0 ? 0 : cr * 0.55;
+          const g = lumpy(cr * (b === 0 ? 1.0 : 0.72), i * 7 + b);
+          g.translate(e + Math.cos(a) * d, 0.16 + h + cr * (b === 0 ? 0.75 : 0.45 + 0.3 * rnd(b + i)), -nn + Math.sin(a) * d);
+          crowns.push(g);
+        }
+      }
     }
     if (trunks.length) {
-      const tm = new THREE.Mesh(mergeGeometries(trunks), new THREE.MeshStandardMaterial({ color: "#6b5a48", roughness: 1 }));
-      const cm = new THREE.Mesh(mergeGeometries(crowns), new THREE.MeshStandardMaterial({ color: "#5d7a45", roughness: 0.9, flatShading: true }));
+      const tm = new THREE.Mesh(mergeGeometries(trunks), new THREE.MeshStandardMaterial({ color: "#7a6650", roughness: 1 }));
+      const cm = new THREE.Mesh(mergeGeometries(crowns), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.95 }));
       for (const m of [tm, cm]) { m.castShadow = m.receiveShadow = true; scene.add(m); }
+      if (fronds.length) {
+        const pm = new THREE.Mesh(mergeGeometries(fronds), new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, side: THREE.DoubleSide }));
+        pm.castShadow = pm.receiveShadow = true; scene.add(pm);
+      }
     }
   }
   return { xl, xr, line, fr };
@@ -231,6 +283,7 @@ const pathXY = S.path.map((p) => [p[0], p[1]]);
 const nearPath = (x, y, r) => pathXY.some((p) => (p[0] - x) ** 2 + (p[1] - y) ** 2 < r * r);
 const buildingRanges = [];
 let buildingColors, architecturalColors, lastBuildingState;
+const BUILDING_U = { uArch: { value: 1 } };
 {
   const geoms = [];
   const col = new THREE.Color();
@@ -241,11 +294,14 @@ let buildingColors, architecturalColors, lastBuildingState;
     const shape = new THREE.Shape(pts);
     const g = new THREE.ExtrudeGeometry(shape, { depth: Math.max(3, h), bevelEnabled: false });
     g.rotateX(-Math.PI / 2);                  // shape xy -> x, -z ; extrusion along +y
-    const n = g.attributes.position.count, c = new Float32Array(n * 3);
+    const n = g.attributes.position.count, c = new Float32Array(n * 3), bc = new Float32Array(n * 3);
     const tone = 0.86 + 0.08 * Math.sin(flat[0] * 0.37 + flat[1] * 0.11);
     col.setRGB(0.93 * tone, 0.9 * tone, 0.85 * tone);
-    for (let i = 0; i < n; i++) c.set([col.r, col.g, col.b], i * 3);
+    let cx = 0, cy = 0; for (const p of pts) { cx += p.x; cy += p.y; } cx /= pts.length; cy /= pts.length;
+    const seed = (Math.sin(cx * 12.9898 + cy * 78.233) * 43758.5453) % 1;
+    for (let i = 0; i < n; i++) { c.set([col.r, col.g, col.b], i * 3); bc.set([cx, cy, Math.abs(seed)], i * 3); }
     g.setAttribute("color", new THREE.BufferAttribute(c, 3));
+    g.setAttribute("bc", new THREE.BufferAttribute(bc, 3));
     g.deleteAttribute("uv");
     geoms.push(g);
     buildingRanges.push([index, offset, offset + n * 3]);
@@ -255,26 +311,60 @@ let buildingColors, architecturalColors, lastBuildingState;
   buildingColors = merged.attributes.color.setUsage(THREE.DynamicDrawUsage);
   architecturalColors = buildingColors.array.slice();
   geoms.forEach(g => g.dispose());
-  const bmat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.92, metalness: 0 });
-  // facades: window bays every 3.6 m, floors every 3.1 m, shop band on the ground floor; fades out where it would alias
+  const bmat = new THREE.MeshStandardMaterial({ vertexColors: true, roughness: 0.9, metalness: 0 });
+  // roofs: the satellite image itself (Esri World Imagery), sampled a little toward the footprint's centre because the
+  // imagery leans; walls: plaster tinted by that building's own roof colour, window bays every 3.6 m, floors every
+  // 3.1 m, some windows shuttered, a shop band on the ground floor, darker at the foot (ambient occlusion by hand)
+  BUILDING_U.uNear = { value: TEX_NEAR }; BUILDING_U.uFar = { value: TEX_FAR };
+  BUILDING_U.uNearB = { value: bounds(S.ground_near) }; BUILDING_U.uFarB = { value: bounds(S.ground_far) };
   bmat.onBeforeCompile = (sh) => {
-    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP; varying vec3 vWN;")
-      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * normal);");
-    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", "#include <common>\nvarying vec3 vWP; varying vec3 vWN;")
+    Object.assign(sh.uniforms, BUILDING_U);
+    const U = "uniform sampler2D uNear, uFar; uniform vec4 uNearB, uFarB; uniform float uArch;";
+    sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 bc; varying vec3 vWP; varying vec3 vWN; varying vec3 vBC;")
+      .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * normal); vBC = bc;");
+    sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
+      varying vec3 vWP; varying vec3 vWN; varying vec3 vBC; ${U}
+      vec3 sat(vec2 en) {            // east, north (m) -> satellite colour; near strip where it has data
+        vec2 un = (en - uNearB.xy) / (uNearB.zw - uNearB.xy);
+        if (all(greaterThan(un, vec2(0.002))) && all(lessThan(un, vec2(0.998)))) return texture2D(uNear, un).rgb;
+        return texture2D(uFar, (en - uFarB.xy) / (uFarB.zw - uFarB.xy)).rgb;
+      }
+      float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
       .replace("#include <color_fragment>", `#include <color_fragment>
-      if (abs(vWN.y) < 0.5) {
-        vec3 tg = normalize(cross(vec3(0.0, 1.0, 0.0), vWN));
-        vec2 q = vec2(dot(vWP, tg) / 3.6, vWP.y / 3.1);
-        vec2 f = fract(q), fw = fwidth(q);
-        float aa = clamp(1.0 - 3.0 * max(fw.x, fw.y), 0.0, 1.0);
-        float upper = step(1.0, q.y);
-        float win = upper * step(0.24, f.x) * step(f.x, 0.76) * step(0.3, f.y) * step(f.y, 0.8);
-        float shop = (1.0 - upper) * step(0.08, f.x) * step(f.x, 0.92) * step(0.12, f.y) * step(f.y, 0.72);
-        float slab = upper * (1.0 - step(0.05, f.y));
-        float k = mix(0.2, win + 0.8 * shop, aa);
-        diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.24, 0.29, 0.33), 0.8 * k);
-        diffuseColor.rgb *= 1.0 - 0.08 * slab * aa;
-      } else { diffuseColor.rgb *= 0.95; }`);
+      if (uArch > 0.5) {
+        vec2 en = vec2(vWP.x, -vWP.z), cen = vBC.xy;
+        vec3 roof = sat(mix(en, cen, 0.15));
+        vec3 tint = sat(cen);
+        float lum = dot(tint, vec3(0.299, 0.587, 0.114));
+        vec3 plaster = mix(vec3(0.80, 0.72, 0.60), vec3(0.88, 0.85, 0.79), vBC.z);   // sand ... off-white
+        plaster = mix(plaster, tint / max(lum, 0.05) * 0.78, 0.22);
+        if (vWN.y > 0.5) {
+          vec3 pr = plaster * vec3(0.92, 0.90, 0.86);
+          diffuseColor.rgb = max(mix(roof, pr, 0.3), pr * 0.62);   // the imagery's leaning shadows must not paint roofs black
+        }
+        else {
+          diffuseColor.rgb = plaster;
+          vec3 tg = normalize(cross(vec3(0.0, 1.0, 0.0), vWN));
+          vec2 q = vec2(dot(vWP, tg) / 3.6, vWP.y / 3.1);
+          vec2 f = fract(q), fw = fwidth(q), id = floor(q);
+          float aa = clamp(1.0 - 3.0 * max(fw.x, fw.y), 0.0, 1.0);
+          float upper = step(1.0, q.y);
+          float win = upper * step(0.26, f.x) * step(f.x, 0.74) * step(0.28, f.y) * step(f.y, 0.80);
+          float frame = upper * step(0.22, f.x) * step(f.x, 0.78) * step(0.24, f.y) * step(f.y, 0.84) - win;
+          float shop = (1.0 - upper) * step(0.08, f.x) * step(f.x, 0.92) * step(0.12, f.y) * step(f.y, 0.72);
+          float slab = upper * (1.0 - step(0.06, f.y));
+          float r = h21(id + vBC.xy);
+          vec3 glass = mix(vec3(0.16, 0.20, 0.24), vec3(0.42, 0.52, 0.60), 0.35 + 0.35 * f.y);
+          vec3 shutter = mix(vec3(0.47, 0.36, 0.26), vec3(0.60, 0.55, 0.46), step(0.5, fract(r * 7.0)));
+          vec3 wcol = r < 0.28 ? shutter * (0.85 + 0.15 * step(0.5, fract(f.y * 9.0))) : glass;
+          diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.82, frame * aa);
+          diffuseColor.rgb = mix(diffuseColor.rgb, wcol, win * aa + 0.15 * (1.0 - aa) * upper);
+          diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.24, 0.27), 0.85 * shop * aa);
+          diffuseColor.rgb *= 1.0 - 0.10 * slab * aa;
+          diffuseColor.rgb *= 0.70 + 0.30 * smoothstep(0.0, 5.0, vWP.y);
+          diffuseColor.rgb *= 0.94 + 0.12 * (0.5 + 0.5 * vWN.x);
+        }
+      } else if (abs(vWN.y) < 0.5) { diffuseColor.rgb *= 0.92; }`);
   };
   const mesh = new THREE.Mesh(merged, bmat);
   mesh.castShadow = mesh.receiveShadow = true;
@@ -290,6 +380,7 @@ function colorBuildings() {
   const choice = ACCESS?.modes[scenario]?.[tier]?.[activeTime];
   const colors = buildingColors.array;
   colors.set(architecturalColors);
+  BUILDING_U.uArch.value = showReach ? 0 : 1;
   $("scene-reach-key").hidden = !showReach;
   if (showReach && choice) {
     $("scene-reach-key").textContent = `Teal · newly within 15 min · ${ACCESS.times[activeTime]}`;
@@ -432,12 +523,21 @@ void main () {
 const SPLAT_FS = `
 precision highp float;
 in vec4 vColor; in vec2 vPos; out vec4 fragColor;
+uniform float uExposure;
+// the frame goes through ACES + sRGB at the end (OutputPass); splat colours are already display colours, so undo both
+// (per channel: the inverse of three's RRT/ODT fit, ignoring its small colour matrices)
+vec3 undisplay(vec3 c) {
+  vec3 y = clamp(mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)), 0.0, 0.93);
+  vec3 A = y * 0.983729 - 1.0, B = y * 0.4329510 - 0.0245786, C = y * 0.238081 + 0.000090537;
+  vec3 v = (-B - sqrt(max(B * B - 4.0 * A * C, 0.0))) / (2.0 * A);
+  return clamp(v, 0.0, 3.0) * 0.6 / uExposure;
+}
 void main () {
   float r = dot(vPos, vPos);
   if (r > 9.0) discard;
   float al = min(0.99, exp(-0.5 * r) * vColor.a);
   if (al < 2.0 / 255.0) discard;
-  fragColor = vec4(vColor.rgb * al, al);
+  fragColor = vec4(undisplay(vColor.rgb) * al, al);
 }`;
 class SplatLayer {
   constructor(parts) {
@@ -453,7 +553,7 @@ class SplatLayer {
     g.setAttribute("splatIndex", this.attr); g.instanceCount = n;
     this.mat = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: SPLAT_VS, fragmentShader: SPLAT_FS,
-      uniforms: { uTex: { value: dt }, uViewport: { value: new THREE.Vector2(1, 1) }, uAniso: { value: 6 }, uBig: { value: 140 }, uFade: { value: 1 } },
+      uniforms: { uTex: { value: dt }, uViewport: { value: new THREE.Vector2(1, 1) }, uAniso: { value: 6 }, uBig: { value: 140 }, uFade: { value: 1 }, uExposure: { value: renderer.toneMappingExposure } },
       transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
       blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
@@ -708,9 +808,27 @@ function drawMeasure() {
 }
 
 // ---------- loop
+// ambient occlusion (GTAO) for contact shadows between buildings, trees and the ground; the splats are left out of its
+// depth pass (they would be drawn as opaque quads there). ?ao=0 turns it off.
+const composer = new EffectComposer(renderer);
+composer.addPass(new RenderPass(scene, camera));
+const gtao = QS.get("ao") === "0" ? null : new GTAOPass(scene, camera, 800, 600);
+if (gtao) {
+  gtao.updateGtaoMaterial({ radius: 6, distanceExponent: 1.4, thickness: 3, scale: 1.0, samples: 16 });
+  gtao.blendIntensity = 0.85;
+  const inner = gtao.render.bind(gtao);
+  gtao.render = (...args) => {
+    const hidden = Object.values(LAYERS).map((L) => [L.mesh, L.mesh.visible]);
+    hidden.forEach(([m]) => { m.visible = false; });
+    try { inner(...args); } finally { hidden.forEach(([m, v]) => { m.visible = v; }); }
+  };
+  composer.addPass(gtao);
+}
+composer.addPass(new OutputPass());
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
   for (const L of Object.values(LAYERS)) L.mat.uniforms.uViewport.value.set(w, h);
 }
 addEventListener("resize", resize); resize();
@@ -746,7 +864,7 @@ function frame(now) {
   });
   const L = LAYERS[mode];
   if (now - lastSort > 80) { L.sort(camera); lastSort = now; }
-  renderer.render(scene, camera);
+  composer.render();
   drawLabels(); drawMeasure();
   requestAnimationFrame(frame);
 }
