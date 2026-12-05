@@ -1,0 +1,14 @@
+{
+ "A": {
+  "src": "F19.jpg",
+  "prompt": "Add a signalised pedestrian crossing across this wide arterial road just ahead of the monorail station: crisp white zebra stripes across all lanes, a raised concrete refuge island in the middle with low curbs, gentle wheelchair ramps and yellow tactile paving, a slim pedestrian signal on a pole at each side, and a 2 m green-painted e-scooter lane along the right curb separated from traffic by short white flexible posts. A few pedestrians are waiting on the refuge. Keep the monorail viaduct and station exactly as they are. Keep the camera viewpoint, the perspective, the sky, the buildings and the road geometry exactly as they are; photorealistic, same daylight and colours, no text, no logos, no watermark."
+ },
+ "B": {
+  "src": "H15.jpg",
+  "prompt": "Turn the right side of this residential street into a continuous safe sidewalk: a level light-grey paved sidewalk 3 m wide running without steps across the driveways, dark grey steel bollards every 2 m along the curb so no car can park on it, and young shade trees in square tree pits. The two people standing in the road now walk on the new sidewalk. Keep every parked car exactly where it is, in the street lane. Do not add any bridge, viaduct, overpass or monorail. Keep the camera viewpoint, the perspective, the sky, the buildings and the road geometry exactly as they are; photorealistic, same daylight and colours, no text, no logos, no watermark."
+ },
+ "C": {
+  "src": "B14.jpg",
+  "prompt": "Make it early evening just after sunset, deep blue sky, street lights on. Under the station on the right sidewalk add a slim steel shade canopy with warm LED strip lights underneath, a row of 8 parked shared e-scooters in a small dock with a sign post, and two people walking under the lit canopy toward the station stairs. Keep the monorail viaduct and station exactly as they are. Keep the camera viewpoint, the perspective, the sky, the buildings and the road geometry exactly as they are; photorealistic, same daylight and colours, no text, no logos, no watermark."
+ }
+}

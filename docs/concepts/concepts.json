@@ -1,0 +1,76 @@
+{
+ "A": {
+  "title": "Refuge crossing + protected scooter lane, at the station",
+  "src": "F19.jpg",
+  "fix": "X-06 · signalised crossing with a refuge island",
+  "prompt": "Add a signalised pedestrian crossing across this wide arterial road just ahead of the monorail station: crisp white zebra stripes across all lanes, a raised concrete refuge island in the middle with low curbs, gentle wheelchair ramps and yellow tactile paving, a slim pedestrian signal on a pole at each side, and a 2 m green-painted e-scooter lane along the right curb separated from traffic by short white flexible posts. A few pedestrians are waiting on the refuge. Keep the monorail viaduct and station exactly as they are. Keep the camera viewpoint, the perspective, the sky, the buildings and the road geometry exactly as they are; photorealistic, same daylight and colours, no text, no logos, no watermark.",
+  "model": "Qwen/Qwen-Image-Edit-2509",
+  "seeds": [
+   7,
+   11
+  ],
+  "steps": 40,
+  "true_cfg": 4.0,
+  "quant": "nf4 4-bit transformer + text encoder",
+  "bf16_modules": [
+   "img_in",
+   "txt_in",
+   "norm_out",
+   "proj_out",
+   "time_text_embed",
+   "transformer_blocks.0.img_mod",
+   "transformer_blocks.0.txt_mod"
+  ],
+  "picked_seed": 11
+ },
+ "B": {
+  "title": "Continuous sidewalk: bollards, level driveways, shade",
+  "src": "H15.jpg",
+  "fix": "Sidewalk fix (SW type) · continuous sidewalk with bollards and level driveways, plus shade trees",
+  "prompt": "Turn the right side of this residential street into a continuous safe sidewalk: a level light-grey paved sidewalk 3 m wide running without steps across the driveways, dark grey steel bollards every 2 m along the curb so no car can park on it, and young shade trees in square tree pits. The two people standing in the road now walk on the new sidewalk. Keep every parked car exactly where it is, in the street lane. Do not add any bridge, viaduct, overpass or monorail. Keep the camera viewpoint, the perspective, the sky, the buildings and the road geometry exactly as they are; photorealistic, same daylight and colours, no text, no logos, no watermark.",
+  "model": "Qwen/Qwen-Image-Edit-2509",
+  "seeds": [
+   7,
+   11,
+   23
+  ],
+  "steps": 40,
+  "true_cfg": 4.0,
+  "quant": "nf4 4-bit transformer + text encoder",
+  "bf16_modules": [
+   "img_in",
+   "txt_in",
+   "norm_out",
+   "proj_out",
+   "time_text_embed",
+   "transformer_blocks.0.img_mod",
+   "transformer_blocks.0.txt_mod"
+  ],
+  "picked_seed": 23,
+  "note": "2026-12-05 redo with prompts_v2 (no invented viaduct; people moved onto the sidewalk; parked cars kept). Seeds 7 and 11 left people in the road. First version in seeds/B_v1/."
+ },
+ "C": {
+  "title": "Evening: lit shade canopy + scooter dock under the station",
+  "src": "B14.jpg",
+  "fix": "Shade + scooter fixes (SH, M types) · lit shade canopy and a scooter dock, at 19:30",
+  "prompt": "Make it early evening just after sunset, deep blue sky, street lights on. Under the station on the right sidewalk add a slim steel shade canopy with warm LED strip lights underneath, a row of 8 parked shared e-scooters in a small dock with a sign post, and two people walking under the lit canopy toward the station stairs. Keep the monorail viaduct and station exactly as they are. Keep the camera viewpoint, the perspective, the sky, the buildings and the road geometry exactly as they are; photorealistic, same daylight and colours, no text, no logos, no watermark.",
+  "model": "Qwen/Qwen-Image-Edit-2509",
+  "seeds": [
+   7,
+   11
+  ],
+  "steps": 40,
+  "true_cfg": 4.0,
+  "quant": "nf4 4-bit transformer + text encoder",
+  "bf16_modules": [
+   "img_in",
+   "txt_in",
+   "norm_out",
+   "proj_out",
+   "time_text_embed",
+   "transformer_blocks.0.img_mod",
+   "transformer_blocks.0.txt_mod"
+  ],
+  "picked_seed": 11
+ }
+}

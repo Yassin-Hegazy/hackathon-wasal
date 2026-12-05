@@ -1,0 +1,64 @@
+{
+ "A": {
+  "model": "Qwen/Qwen-Image-Edit-2509",
+  "seeds": [
+   7,
+   11
+  ],
+  "steps": 40,
+  "true_cfg": 4.0,
+  "quant": "nf4 4-bit transformer + text encoder",
+  "bf16_modules": [
+   "img_in",
+   "txt_in",
+   "norm_out",
+   "proj_out",
+   "time_text_embed",
+   "transformer_blocks.0.img_mod",
+   "transformer_blocks.0.txt_mod"
+  ],
+  "picked_seed": 11
+ },
+ "B": {
+  "model": "Qwen/Qwen-Image-Edit-2509",
+  "seeds": [
+   7,
+   11,
+   23
+  ],
+  "steps": 40,
+  "true_cfg": 4.0,
+  "quant": "nf4 4-bit transformer + text encoder",
+  "bf16_modules": [
+   "img_in",
+   "txt_in",
+   "norm_out",
+   "proj_out",
+   "time_text_embed",
+   "transformer_blocks.0.img_mod",
+   "transformer_blocks.0.txt_mod"
+  ],
+  "picked_seed": 23,
+  "note": "2026-12-05 redo with prompts_v2 (no invented viaduct; people moved onto the sidewalk; parked cars kept). Seeds 7 and 11 left people in the road. First version in seeds/B_v1/."
+ },
+ "C": {
+  "model": "Qwen/Qwen-Image-Edit-2509",
+  "seeds": [
+   7,
+   11
+  ],
+  "steps": 40,
+  "true_cfg": 4.0,
+  "quant": "nf4 4-bit transformer + text encoder",
+  "bf16_modules": [
+   "img_in",
+   "txt_in",
+   "norm_out",
+   "proj_out",
+   "time_text_embed",
+   "transformer_blocks.0.img_mod",
+   "transformer_blocks.0.txt_mod"
+  ],
+  "picked_seed": 11
+ }
+}
