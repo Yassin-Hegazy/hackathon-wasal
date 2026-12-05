@@ -128,6 +128,11 @@ class Params:
     max_exhaustive: int = 20_000             # more feasible bundles -> local search instead
     tier_exhaustive: int = 3_000             # in local search: a tier this small is still searched exhaustively
     single_starts: int = 3                   # best stand-alone fixes also used as local-search starts
+    terrain: bool = False                    # street grades from Copernicus GLO-30 (wasl.terrain); off = as before
+    grade_ok: float = 0.05                   # wheelchair: no slope penalty up to 5 % (walkway limit)
+    grade_block: float = 0.10                # wheelchair: closed above 10 % (ramp max 8.33 % + DEM margin)
+    grade_wheel_k: float = 8.0               # wheelchair time x (1 + k (grade - grade_ok)) above grade_ok
+    min_grade_run: float = 40.0              # metres: shortest run a grade is measured over (30 m DEM)
     robustness_draws: int = 50               # demand draws: re-routed, costs fixed
     robustness_top_k: int = 20               # bundles per tier re-scored in each demand draw
     cost_draws: int = 1000                   # cost draws: no routing, demand fixed
@@ -276,11 +281,18 @@ SOURCES = {
     "lighting_fix_dogs": "Not used: lighting is not assumed to change the stray-dog score",
     "shuttle_speed_m_per_min": "Accessible low-floor EV neighborhood shuttle (15 km/h on LTS 1-2 loops, akin to Rehab/Madinaty feeders)",
     "shuttle_wait_min": "ASSUMED 2.5 min average wait (5-min peak headway with 2 small 8-seat EV pods)",
+    "grade_ok": "ASSUMED 5 %: the usual maximum running slope of an accessible walkway (ADA 2010 sec. 403.3, "
+                "UK Inclusive Mobility); steeper needs ramp detailing",
+    "grade_block": "ASSUMED 10 %: ramps max out at 8.33 % (1:12, ADA sec. 405.2); the margin absorbs the 30 m "
+                   "surface model's error, so only clearly steep streets are closed",
+    "grade_wheel_k": "ASSUMED: +8 % wheelchair time per extra percent of grade above 5 % (manual-wheelchair "
+                     "effort rises steeply with slope; a team planning value, not fitted)",
+    "min_grade_run": "Setting from the data: a 30 m DEM cannot resolve a slope over less than about 40 m",
     "known_limitations": "Model scope: what the robustness checks and the parameters don't cover",
 }
 # Params fields that are settings or plumbing, not assumptions about the world.
 NOT_ASSUMED = ("use_shadows", "speed_class", "jaywalk_count_personas", "route_runs", "budget_tiers",
-               "headline_budget", "max_exhaustive", "tier_exhaustive", "single_starts", "robustness_draws", "robustness_top_k",
+               "headline_budget", "max_exhaustive", "tier_exhaustive", "single_starts", "terrain", "robustness_draws", "robustness_top_k",
                "cost_draws", "metric_draws", "snap_tol_m", "station_warn_m", "epsilon")
 
 

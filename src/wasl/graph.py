@@ -106,6 +106,7 @@ class Network:
     suns: dict = None
     transit_stops: tuple = ()
     scooter_hubs: tuple = ()
+    grade: np.ndarray = None     # |slope| per edge, filled by load_network when params.terrain
 
     @property
     def sources(self) -> list:
@@ -192,6 +193,10 @@ def load_network(data_dir, params: Params = None, include_unverified: bool = Fal
     net.zones = _load_zones(data_dir, include_unverified)
     net.social, net.dogs = safety_scores(net, net.geoms, params)
     net.station = _find_station(net, station, params)
+    if params.terrain:
+        from wasl.terrain import DEM_FILE, edge_grades, fetch_dem, ground_heights
+        dem = Path(__file__).resolve().parents[2] / DEM_FILE       # repo root
+        net.grade = edge_grades(net, ground_heights(fetch_dem(dem), net.xy), params.min_grade_run)
     return net
 
 
@@ -498,7 +503,8 @@ class CostModel:
         self.table = self._table(
             length=net.length, sigma=net.sigma, sidewalk=net.sidewalk,
             is_stairs=net.is_stairs, crossing_type=net.crossing_type, lts=net.lts,
-            social=social, dogs=net.dogs)
+            social=social, dogs=net.dogs,
+            grade=net.grade if net.grade is not None else np.zeros(len(net.length)))
         self._base = {}
         self._demand_routes = lru_cache(maxsize=192)(self._route_with_ids)
 
@@ -547,6 +553,10 @@ class CostModel:
                    + w["social"] * p.night[time] * social_v
                    + w["dogs"] * p.night[time] * dogs_v)
         walk = t["length"] / p.speed_of(persona) * (1 + np.minimum(penalty, p.penalty_cap))
+        steep = None
+        if p.terrain and persona == "wheelchair" and "grade" in t:
+            walk = walk * (1 + p.grade_wheel_k * np.maximum(t["grade"] - p.grade_ok, 0.0))
+            steep = t["grade"] > p.grade_block
 
         jay = t["crossing_type"] == "jaywalk"
         waits = (np.where(t["crossing_type"] == "signalized", p.wait["signalized"], 0.0)
@@ -562,6 +572,8 @@ class CostModel:
             keep &= ~t["is_stairs"] & ~np.isin(t["sidewalk"], bad_sidewalks)
         if (persona, time) in p.grave_social_block:
             keep &= social_v < 1.0
+        if steep is not None:
+            keep &= ~steep
         return walk + waits + risk, keep
 
     def base(self, persona: str, time: str):
@@ -619,7 +631,8 @@ class CostModel:
             crossing_type=np.full(n, crossing_type, dtype=object),
             lts=np.full(n, lts, dtype=int),
             social=np.array([c["social"] for c in links], dtype=int),
-            dogs=np.array([c["dogs"] for c in links], dtype=int))
+            dogs=np.array([c["dogs"] for c in links], dtype=int),
+            grade=np.zeros(n))                     # new links are built to standard
 
     def edge_costs(self, persona: str, time: str, fixes: "Overrides" = None) -> EdgeCosts:
         """Costs of every edge for this persona/time, with the given fixes applied.

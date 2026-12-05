@@ -1,0 +1,209 @@
+{
+ "note": "Street grades from Copernicus GLO-30 (30 m; 3x3 minimum filter + blur as a ground proxy). Wheelchair only: no penalty up to 5 %, time x (1 + 8 (grade - 5 %)) above it, closed above 10 %. New links are built level. Off by default: the headline numbers are flat-map.",
+ "dem": "Copernicus GLO-30 DSM tile N30 E031 (ESA, free licence), window 31.425-31.495 E, 29.995-30.055 N",
+ "relief_m": 109.1,
+ "street_km": 278.8,
+ "grade_distribution": [
+  {
+   "bin": "< 2 %",
+   "km": 215.19,
+   "pct": 77.2
+  },
+  {
+   "bin": "2-5 %",
+   "km": 57.72,
+   "pct": 20.7
+  },
+  {
+   "bin": "5-8.3 %",
+   "km": 5.41,
+   "pct": 1.9
+  },
+  {
+   "bin": "8.3-10 %",
+   "km": 0.42,
+   "pct": 0.2
+  },
+  {
+   "bin": "> 10 %",
+   "km": 0.09,
+   "pct": 0.0
+  }
+ ],
+ "wheelchair_edges_slowed": 87,
+ "wheelchair_edges_closed": 2,
+ "steepest_pct": 10.9,
+ "baseline": {
+  "flat": {
+   "selected": [],
+   "riders": 974.6,
+   "unlocked": 0.0,
+   "wheelchair_unlocked": 0.0,
+   "whl_13_access_pct": 0.5,
+   "std_08_access_pct": 16.9
+  },
+  "with_slopes": {
+   "selected": [],
+   "riders": 974.6,
+   "unlocked": 0.0,
+   "wheelchair_unlocked": 0.0,
+   "whl_13_access_pct": 0.5,
+   "std_08_access_pct": 16.9
+  }
+ },
+ "tiers": [
+  {
+   "budget_egp": 1000000,
+   "flat": {
+    "selected": [
+     "M-02"
+    ],
+    "riders": 1183.5,
+    "unlocked": 209.0,
+    "wheelchair_unlocked": 0.0,
+    "whl_13_access_pct": 0.5,
+    "std_08_access_pct": 21.2
+   },
+   "frozen_plan_with_slopes": {
+    "selected": [
+     "M-02"
+    ],
+    "riders": 1183.5,
+    "unlocked": 209.0,
+    "wheelchair_unlocked": 0.0,
+    "whl_13_access_pct": 0.5,
+    "std_08_access_pct": 21.2
+   },
+   "repicked_with_slopes": {
+    "selected": [
+     "M-02"
+    ],
+    "riders": 1183.5,
+    "unlocked": 209.0,
+    "wheelchair_unlocked": 0.0,
+    "whl_13_access_pct": 0.5,
+    "std_08_access_pct": 21.2
+   }
+  },
+  {
+   "budget_egp": 2000000,
+   "flat": {
+    "selected": [
+     "EV-01"
+    ],
+    "riders": 1361.2,
+    "unlocked": 386.6,
+    "wheelchair_unlocked": 13.4,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 25.7
+   },
+   "frozen_plan_with_slopes": {
+    "selected": [
+     "EV-01"
+    ],
+    "riders": 1361.2,
+    "unlocked": 386.6,
+    "wheelchair_unlocked": 13.4,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 25.7
+   },
+   "repicked_with_slopes": {
+    "selected": [
+     "EV-01"
+    ],
+    "riders": 1361.2,
+    "unlocked": 386.6,
+    "wheelchair_unlocked": 13.4,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 25.7
+   }
+  },
+  {
+   "budget_egp": 3000000,
+   "flat": {
+    "selected": [
+     "M-01",
+     "M-02",
+     "M-05",
+     "M-11"
+    ],
+    "riders": 1655.1,
+    "unlocked": 680.5,
+    "wheelchair_unlocked": 0.0,
+    "whl_13_access_pct": 0.5,
+    "std_08_access_pct": 33.4
+   },
+   "frozen_plan_with_slopes": {
+    "selected": [
+     "M-01",
+     "M-02",
+     "M-05",
+     "M-11"
+    ],
+    "riders": 1655.1,
+    "unlocked": 680.5,
+    "wheelchair_unlocked": 0.0,
+    "whl_13_access_pct": 0.5,
+    "std_08_access_pct": 33.4
+   },
+   "repicked_with_slopes": {
+    "selected": [
+     "M-01",
+     "M-02",
+     "M-05",
+     "M-11"
+    ],
+    "riders": 1655.1,
+    "unlocked": 680.5,
+    "wheelchair_unlocked": 0.0,
+    "whl_13_access_pct": 0.5,
+    "std_08_access_pct": 33.4
+   }
+  },
+  {
+   "budget_egp": 5000000,
+   "flat": {
+    "selected": [
+     "M-01",
+     "M-02",
+     "M-05",
+     "M-11",
+     "EV-01"
+    ],
+    "riders": 2032.4,
+    "unlocked": 1057.8,
+    "wheelchair_unlocked": 13.4,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 42.2
+   },
+   "frozen_plan_with_slopes": {
+    "selected": [
+     "M-01",
+     "M-02",
+     "M-05",
+     "M-11",
+     "EV-01"
+    ],
+    "riders": 2032.4,
+    "unlocked": 1057.8,
+    "wheelchair_unlocked": 13.4,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 42.2
+   },
+   "repicked_with_slopes": {
+    "selected": [
+     "M-01",
+     "M-02",
+     "M-05",
+     "M-11",
+     "EV-01"
+    ],
+    "riders": 2032.4,
+    "unlocked": 1057.8,
+    "wheelchair_unlocked": 13.4,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 42.2
+   }
+  }
+ ]
+}
