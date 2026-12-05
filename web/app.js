@@ -60,6 +60,7 @@ async function main() {
   initFare();
   initPilot();
   initScooter();
+  initTerrain();
   render();
 }
 
@@ -815,6 +816,20 @@ async function initFare() {
   $("fare-block").hidden = false;
 }
 
+async function initTerrain() {
+  let T;
+  try { T = await getJSON("data/terrain.json"); } catch { return; }
+  const flat = T.grade_distribution.slice(0, 2).reduce((a, d) => a + d.pct, 0);
+  const t5 = T.tiers.find((t) => t.budget_egp === 5_000_000);
+  const same = T.tiers.every((t) => JSON.stringify(t.flat) === JSON.stringify(t.repicked_with_slopes));
+  $("terrain-note").innerHTML = `<b>Slopes checked.</b> Every street graded from the Copernicus 30 m elevation model
+    (${T.relief_m} m of relief): ${Math.round(flat)}% of ${Math.round(T.street_km)} km is under 5%, the walkway limit.
+    With wheelchair routes slowed above 5% and closed above 10%, ${same ? "no budget's pick changes" : "some picks change"}
+    and wheelchair access at EGP 5M stays ${t5.repicked_with_slopes.whl_13_access_pct}%.
+    Details: <code>docs/TERRAIN.md</code>.`;
+  $("terrain-note").hidden = false;
+}
+
 async function initScooter() {
   let S;
   try { S = await getJSON("data/scooter_willingness.json"); } catch { return; }
@@ -840,8 +855,13 @@ function initVideo() {
   const c3 = $("concept-3d");
   c3.addEventListener("error", () => { c3.hidden = true; $("concept-3d-cap").hidden = true; }, { once: true });
   const v = $("street-video");
-  v.src = "media/street_raised_ai_enhanced.mp4";
-  v.addEventListener("error", () => { v.hidden = true; $("street-missing").hidden = false; }, { once: true });
+  const srcs = ["media/street_photoreal.mp4", "media/street_raised_ai_enhanced.mp4"];   // newest first
+  let k = 0;
+  v.src = srcs[k];
+  v.addEventListener("error", () => {
+    if (++k < srcs.length) v.src = srcs[k];
+    else { v.hidden = true; $("street-missing").hidden = false; }
+  });
 }
 
 main().catch((e) => {

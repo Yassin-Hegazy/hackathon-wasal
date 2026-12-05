@@ -156,6 +156,7 @@
     <section class="block" id="access-block">
       <h2>Who can reach the monorail in 15 minutes</h2>
       <div id="access"></div>
+      <p class="note" id="terrain-note" hidden></p>
     </section>
 
     <section class="block" id="inclusion-block" hidden>
@@ -210,8 +211,10 @@
       <p><button class="link3d" data-open3d="street">See South 90th in 3D</button> the street rebuilt from a real drive,
         placed among the real buildings: today vs the proposed crossing, with a tape measure.
         <a href="scene.html">Full screen →</a></p>
-      <p class="note">Gaussian splat of South 90th from one dashcam pass, depth from Depth Anything 3. Frames marked
-        <i>AI-enhanced</i> went through NVIDIA Difix.</p>
+      <p class="note">Gaussian splat of South 90th from one dashcam pass, depth from Depth Anything 3. The video wipes
+        from today to the proposal at three heights (1.5, 4 and 9 m); every frame went through NVIDIA Difix, a one-step
+        diffusion model that cleans splat renders using today's real-looking view as reference. Detail away from the
+        driven line is <i>AI-enhanced</i>: plausible, not surveyed.</p>
       <video id="street-video" controls muted playsinline preload="metadata"></video>
       <p class="note" id="street-missing" hidden>Put the renders in <code>web/media/</code> (see README) to show them here.</p>
     </section>
@@ -225,7 +228,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=19"></script>
+<script src="app.js?v=21"></script>
 <script src="video.js?v=3"></script>
 </body>
 </html>
