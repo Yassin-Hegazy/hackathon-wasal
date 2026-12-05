@@ -576,7 +576,7 @@ function renderInclusion(tier, pol) {
 function initAdaScanner() {
   if (!INC || !INC.ada_scanner || !INC.ada_scanner.scans || !INC.ada_scanner.scans.length) return;
   const sc = INC.ada_scanner;
-  $("ada-scan-sub").textContent = `${sc.method}. ${sc.scalability} (${sc.cross_clip_agreement_pct}% cross-clip metric agreement).`;
+  $("ada-scan-sub").textContent = `${sc.method}. ${sc.scalability}`;
   const tabs = $("ada-scan-tabs"), view = $("ada-scan-view");
   let cur = 0;
   const show = () => {
