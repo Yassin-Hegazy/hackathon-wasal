@@ -58,6 +58,7 @@ async function main() {
   initConcepts();
   initTransit();
   initFare();
+  initPilot();
   render();
 }
 
@@ -780,6 +781,23 @@ async function initTransit() {
     ${f(b["total_gain_r1.0"])} together (synergy ${f(b["total_synergy_r1.0"])}). At Narges the docks and the crossings mostly
     serve different people, so most pairs just add up.`;
   $("transit-block").hidden = false;
+}
+
+async function initPilot() {
+  let P;
+  try { P = await getJSON("data/pilot.json"); } catch { return; }
+  const n = (v) => Math.round(v).toLocaleString("en-US"), a = P.access_15m_pct;
+  $("pilot-note").innerHTML = `<b>${P.id}</b>: ${P.title}. EGP ${egpShort(P.build_egp)} to build and EGP ${egpShort(P.running_egp_year)}
+    a year to run (vans and drivers, ASSUMED). ${P.best_at_2m_for_every_scooter_share ? `It is the best single fix at EGP 2M whatever share of
+    people would use a scooter, so the pilot doesn't rest on that unmeasured number.` : ""}
+    ${P.site_checked ? "" : `<span class="rej" style="background:#fff4d6;color:#6b4b00;display:inline-block;margin-top:4px">Desk estimate · the loop is not site-checked yet</span>`}`;
+  const row = (k, label) => `<tr><td>${label}</td><td>${a.today[k]}%</td><td><b>${a.pilot[k]}%</b></td></tr>`;
+  $("pilot").innerHTML = `<tr><th>Within 15 min of the station</th><th>Today</th><th>With the pilot</th></tr>` +
+    row("std_08", "Commuters, 08:00") + row("fem_19", "Women, 19:30") + row("whl_13", "Wheelchair users, 13:30") +
+    `<tr><td>New daily riders (modelled)</td><td></td><td><b>+${n(P.added_riders)}</b></td></tr>
+     <tr><td>New fares a year</td><td></td><td>EGP ${egpShort(P.new_fares_egp_year)}${P.fares_cover_running ? ", more than its running cost" : ""}</td></tr>`;
+  $("pilot-go").innerHTML = `<b>Go / no-go:</b> ${P.go_rule.text} We count: ${P.measure.join("; ")}.`;
+  $("pilot-block").hidden = false;
 }
 
 async function initFare() {

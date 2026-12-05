@@ -1,5 +1,8 @@
 # WASL | وصل · Six-minute submission voice-over
 
+> **Note (2026-12-05 evening):** this is the script of the submitted video, made with the old model (100% scooter uptake, M-02 pilot). The finals numbers, the EV-01 shuttle pilot and the Q&A are in `docs/FINALS_PITCH.md`.
+
+
 One narrator in Egyptian Arabic and English, over the credited footage and app capture. Leave the last eight seconds for credits. Start in Monorail mode and use the same exported app for all recordings.
 
 | Live figure | Captured value |

@@ -1,0 +1,210 @@
+{
+ "note": "Each tier re-picked at each share of commuters who would use a shared e-scooter at all. Default 35% (US pilot surveys); 100% = everyone whose scooter route is faster takes it.",
+ "default": 0.35,
+ "scenarios": [
+  {
+   "scooter_willing": 0.18,
+   "baseline_riders": 974.6,
+   "tiers": [
+    {
+     "budget_egp": 1000000,
+     "selected": [
+      "M-02"
+     ],
+     "cost_egp": 924000,
+     "unlocked_riders": 37.6,
+     "scooter_riders": 42.9,
+     "access_std_08_pct": 17.7
+    },
+    {
+     "budget_egp": 2000000,
+     "selected": [
+      "EV-01"
+     ],
+     "cost_egp": 1905000,
+     "unlocked_riders": 386.6,
+     "scooter_riders": 0.0,
+     "access_std_08_pct": 25.7
+    },
+    {
+     "budget_egp": 3000000,
+     "selected": [
+      "M-11",
+      "ADA-03-1",
+      "EV-01"
+     ],
+     "cost_egp": 2966000,
+     "unlocked_riders": 424.9,
+     "scooter_riders": 52.2,
+     "access_std_08_pct": 26.5
+    },
+    {
+     "budget_egp": 5000000,
+     "selected": [
+      "M-11",
+      "ADA-03-1",
+      "EV-01",
+      "EV-03"
+     ],
+     "cost_egp": 4847000,
+     "unlocked_riders": 788.2,
+     "scooter_riders": 52.2,
+     "access_std_08_pct": 33.7
+    }
+   ]
+  },
+  {
+   "scooter_willing": 0.35,
+   "baseline_riders": 974.6,
+   "tiers": [
+    {
+     "budget_egp": 1000000,
+     "selected": [
+      "M-02"
+     ],
+     "cost_egp": 924000,
+     "unlocked_riders": 73.1,
+     "scooter_riders": 83.3,
+     "access_std_08_pct": 18.4
+    },
+    {
+     "budget_egp": 2000000,
+     "selected": [
+      "EV-01"
+     ],
+     "cost_egp": 1905000,
+     "unlocked_riders": 386.6,
+     "scooter_riders": 0.0,
+     "access_std_08_pct": 25.7
+    },
+    {
+     "budget_egp": 3000000,
+     "selected": [
+      "M-02",
+      "EV-01"
+     ],
+     "cost_egp": 2829000,
+     "unlocked_riders": 456.5,
+     "scooter_riders": 80.8,
+     "access_std_08_pct": 27.2
+    },
+    {
+     "budget_egp": 5000000,
+     "selected": [
+      "M-05",
+      "ADA-02-1",
+      "EV-01",
+      "EV-03"
+     ],
+     "cost_egp": 4981000,
+     "unlocked_riders": 818.9,
+     "scooter_riders": 83.3,
+     "access_std_08_pct": 34.7
+    }
+   ]
+  },
+  {
+   "scooter_willing": 0.6,
+   "baseline_riders": 974.6,
+   "tiers": [
+    {
+     "budget_egp": 1000000,
+     "selected": [
+      "M-02"
+     ],
+     "cost_egp": 924000,
+     "unlocked_riders": 125.4,
+     "scooter_riders": 142.9,
+     "access_std_08_pct": 19.5
+    },
+    {
+     "budget_egp": 2000000,
+     "selected": [
+      "EV-01"
+     ],
+     "cost_egp": 1905000,
+     "unlocked_riders": 386.6,
+     "scooter_riders": 0.0,
+     "access_std_08_pct": 25.7
+    },
+    {
+     "budget_egp": 3000000,
+     "selected": [
+      "M-02",
+      "EV-01"
+     ],
+     "cost_egp": 2829000,
+     "unlocked_riders": 506.4,
+     "scooter_riders": 138.5,
+     "access_std_08_pct": 28.2
+    },
+    {
+     "budget_egp": 5000000,
+     "selected": [
+      "M-05",
+      "ADA-02-1",
+      "EV-01",
+      "EV-03"
+     ],
+     "cost_egp": 4981000,
+     "unlocked_riders": 867.8,
+     "scooter_riders": 142.7,
+     "access_std_08_pct": 35.9
+    }
+   ]
+  },
+  {
+   "scooter_willing": 1.0,
+   "baseline_riders": 974.6,
+   "tiers": [
+    {
+     "budget_egp": 1000000,
+     "selected": [
+      "M-02"
+     ],
+     "cost_egp": 924000,
+     "unlocked_riders": 209.0,
+     "scooter_riders": 238.1,
+     "access_std_08_pct": 21.2
+    },
+    {
+     "budget_egp": 2000000,
+     "selected": [
+      "EV-01"
+     ],
+     "cost_egp": 1905000,
+     "unlocked_riders": 386.6,
+     "scooter_riders": 0.0,
+     "access_std_08_pct": 25.7
+    },
+    {
+     "budget_egp": 3000000,
+     "selected": [
+      "M-01",
+      "M-02",
+      "M-05",
+      "M-11"
+     ],
+     "cost_egp": 2958897,
+     "unlocked_riders": 680.5,
+     "scooter_riders": 875.3,
+     "access_std_08_pct": 33.4
+    },
+    {
+     "budget_egp": 5000000,
+     "selected": [
+      "M-01",
+      "M-02",
+      "M-05",
+      "M-11",
+      "EV-01"
+     ],
+     "cost_egp": 4863897,
+     "unlocked_riders": 1057.8,
+     "scooter_riders": 868.0,
+     "access_std_08_pct": 42.2
+    }
+   ]
+  }
+ ]
+}

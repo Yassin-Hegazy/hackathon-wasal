@@ -165,9 +165,9 @@ dl#assumptions dd { margin: 2px 0 0; color: var(--ink-2); line-height: 1.4; }
   cursor: ew-resize; direction: rtl; touch-action: pan-y; }
 
 #concept-3d { width: 100%; border-radius: 8px; display: block; margin: 4px 0 6px; background: #111; }
-#transit { width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; margin:6px 0; }
-#transit th, #transit td { text-align:right; padding:3px 6px; border-bottom:1px solid #e3e7ea; }
-#transit th:first-child, #transit td:first-child { text-align:left; }
+#transit, #pilot, #fare { width:100%; border-collapse:collapse; font-size:12.5px; font-variant-numeric:tabular-nums; margin:6px 0; }
+#transit th, #transit td, #pilot th, #pilot td, #fare th, #fare td { text-align:right; padding:3px 6px; border-bottom:1px solid #e3e7ea; }
+#transit th:first-child, #transit td:first-child, #pilot th:first-child, #pilot td:first-child, #fare th:first-child, #fare td:first-child { text-align:left; }
 
 .view-switch { position: absolute; top: 10px; left: 56px; z-index: 600; }   /* right of the Leaflet zoom buttons */
 #scene3d { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #e9eef0; }

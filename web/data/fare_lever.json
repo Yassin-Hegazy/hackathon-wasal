@@ -1,0 +1,65 @@
+{
+ "note": "Fare cut vs WASL street fixes at Narges. Elasticities ASSUMED (Paulley et al. 2006: metro about -0.3 short run, -0.6 long run). Station-area riders only: a real fare cut applies to the whole line, so its lost revenue is far larger.",
+ "fare_egp_today": 10.0,
+ "baseline_riders": 974.6,
+ "headline_budget_egp": 5000000,
+ "wasl_selected": [
+  "M-05",
+  "ADA-02-1",
+  "EV-01",
+  "EV-03"
+ ],
+ "wasl_added_riders": 818.9,
+ "wasl_cost_egp": 4981000,
+ "wasl_added_fare_revenue_egp_year": 4258280,
+ "scenarios": [
+  {
+   "elasticity": "short_run",
+   "elasticity_value": -0.3,
+   "fare_cut_pct": 25,
+   "fare_egp": 7.5,
+   "riders_factor": 1.09,
+   "fare_cut_alone_added_riders": 87.8,
+   "fare_cut_alone_lost_revenue_egp_year": 924370,
+   "lost_revenue_per_added_rider_egp_year": 10522,
+   "wasl_plus_fare_cut_added_riders": 980.6,
+   "stacking_bonus_riders": 73.8
+  },
+  {
+   "elasticity": "short_run",
+   "elasticity_value": -0.3,
+   "fare_cut_pct": 50,
+   "fare_egp": 5.0,
+   "riders_factor": 1.231,
+   "fare_cut_alone_added_riders": 225.3,
+   "fare_cut_alone_lost_revenue_egp_year": 1948249,
+   "lost_revenue_per_added_rider_egp_year": 8648,
+   "wasl_plus_fare_cut_added_riders": 1233.5,
+   "stacking_bonus_riders": 189.3
+  },
+  {
+   "elasticity": "long_run",
+   "elasticity_value": -0.6,
+   "fare_cut_pct": 25,
+   "fare_egp": 7.5,
+   "riders_factor": 1.188,
+   "fare_cut_alone_added_riders": 183.6,
+   "fare_cut_alone_lost_revenue_egp_year": 550877,
+   "lost_revenue_per_added_rider_egp_year": 3000,
+   "wasl_plus_fare_cut_added_riders": 1156.8,
+   "stacking_bonus_riders": 154.3
+  },
+  {
+   "elasticity": "long_run",
+   "elasticity_value": -0.6,
+   "fare_cut_pct": 50,
+   "fare_egp": 5.0,
+   "riders_factor": 1.516,
+   "fare_cut_alone_added_riders": 502.6,
+   "fare_cut_alone_lost_revenue_egp_year": 1227155,
+   "lost_revenue_per_added_rider_egp_year": 2442,
+   "wasl_plus_fare_cut_added_riders": 1743.8,
+   "stacking_bonus_riders": 422.3
+  }
+ ]
+}

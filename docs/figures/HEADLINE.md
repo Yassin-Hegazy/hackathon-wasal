@@ -2,33 +2,33 @@
 
 # WASL headline numbers (Gate 2)
 
-From `web/data/wasl_results.json`, generated 2026-12-05T15:50:17+00:00, 4993 buildings, 17,488 commuters, search local_search (684 bundles scored).
+From `web/data/wasl_results.json`, generated 2026-12-05T17:25:48+00:00, 4993 buildings, 17,488 commuters, search local_search (1,111 bundles scored).
 
 | Number | Value | 5-95% range |
 |---|---|---|
 | Headline budget | 5,000,000 EGP |  |
-| WASL picks | M-01, M-02, M-05, M-11, EV-01 (4,863,897 EGP) |  |
-| Naive picks (riders per EGP) | M-01, M-02, M-05, M-11, EV-01 (4,863,897 EGP) |  |
-| Unlocked riders, WASL | 1,057.8 |  |
-| Unlocked riders, naive | 1,057.8 |  |
-| WASL vs naive | +0.0% |  |
-| Synergy bonus, headline bundle | -62.8 riders |  |
-| Synergy bonus, trio M-01 + M-02 + M-11 | -2.1 riders |  |
+| WASL picks | M-05, ADA-02-1, EV-01, EV-03 (4,981,000 EGP) |  |
+| Naive picks (riders per EGP) | M-11, ADA-03-1, EV-01, EV-03 (4,847,000 EGP) |  |
+| Unlocked riders, WASL | 818.9 |  |
+| Unlocked riders, naive | 817.4 |  |
+| WASL vs naive | +0.2% |  |
+| Synergy bonus, headline bundle | -11.5 riders |  |
+| Synergy bonus, trio M-05 + ADA-02-1 + EV-01 | 0.0 riders |  |
 | Jaywalk risk cut | n/a |  |
-| Jaywalks per trip, today → WASL | 0.000 → 0.012 |  |
-| 15-min access, Standard 8 AM, today → WASL | 16.9% → 42.2% |  |
-| 15-min access, Standard 1:30 PM, today → WASL | 8.6% → 24.3% |  |
-| 15-min access, Women 7:30 PM, today → WASL | 16.9% → 25.7% |  |
-| 15-min access, Wheelchair 1:30 PM, today → WASL | 0.5% → 3.7% |  |
-| EGP per rider, WASL | 4,598 | 4,034 to 5,148 |
-| EGP per rider, naive | 4,598 | 4,034 to 5,148 |
-| Payback months, WASL | 10.5 (5.2 at the full EGP 20 ticket) | 8.2 to 13.7 |
-| Payback months, naive | 10.5 | 8.2 to 13.7 |
-| Cars off the road per day, WASL | 335.7 | 257.8 to 411.6 |
-| CO2 avoided, tonnes per year, WASL | 593.5 | 370.4 to 853.4 |
-| Demand retention (same bundle wins) | 83.3% of 12 draws |  |
-| Cost retention (same bundle wins) | 40.9% of 1,000 draws |  |
-| Pareto knee | 7.5M EGP (+10.4 riders per extra 100k EGP before it, +4.5 after) |  |
+| Jaywalks per trip, today → WASL | 0.000 → 0.000 |  |
+| 15-min access, Standard 8 AM, today → WASL | 16.9% → 34.7% |  |
+| 15-min access, Standard 1:30 PM, today → WASL | 8.6% → 22.2% |  |
+| 15-min access, Women 7:30 PM, today → WASL | 16.9% → 33.0% |  |
+| 15-min access, Wheelchair 1:30 PM, today → WASL | 0.5% → 7.6% |  |
+| EGP per rider, WASL | 6,083 | 5,268 to 6,884 |
+| EGP per rider, naive | 5,930 | 5,108 to 6,728 |
+| Payback months, WASL | 13.8 (6.9 at the full EGP 20 ticket) | 10.6 to 18.3 |
+| Payback months, naive | 13.5 | 10.3 to 17.7 |
+| Cars off the road per day, WASL | 243.1 | 186.7 to 298.1 |
+| CO2 avoided, tonnes per year, WASL | 429.8 | 268.3 to 618.0 |
+| Demand retention (same bundle wins) | 50.0% of 12 draws |  |
+| Cost retention (same bundle wins) | 16.9% of 1,000 draws |  |
+| Pareto knee | 2M EGP (+31.4 riders per extra 100k EGP before it, +7.0 after) |  |
 
 ## Known limitations
 
@@ -55,6 +55,7 @@ From `web/data/wasl_results.json`, generated 2026-12-05T15:50:17+00:00, 4993 bui
 | `sidewalk_block` | wheelchair: (fragmented_ramps, stairs_blocked) | Team rule: wheelchairs can't use garage ramps or stairs |
 | `grave_social_block` | (evening_female, 19:30) | Team rule: a woman walking at 19:30 avoids grave social danger |
 | `scooter_personas` | captive, choice | Team rule: only captive and choice riders may scoot |
+| `scooter_willing` | 0.35 | ASSUMED 35%, from US pilot surveys of shared e-scooter users: 34% (San Francisco) and 18% (Arlington, VA) used them to reach transit; >60% of LA/DC respondents put off by the last mile had considered e-scooters. No Cairo survey found; scenarios 18% / 60% / 100% |
 | `shade_fix_sigma` | 0.9 | Team assumption: a shade fix leaves an edge at least 90% shaded at 13:30 |
 | `shadow_date` | 2026-07-15 | Team scenario: building shadows on a hot July day (Cairo local time, UTC+3), sun position from pvlib |
 | `max_shadow_m` | 300 | Team assumption: shadows are capped at 300 m when the sun is low |

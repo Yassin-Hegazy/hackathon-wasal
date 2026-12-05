@@ -1,0 +1,48 @@
+{
+ "id": "EV-01",
+ "title": "Accessible EV Micro-Shuttle Loop 1 (14 stops, 1865 m LTS 1-2 feeder)",
+ "target_funder": "Compound HOAs / Developers (Rehab-Madinaty EV feeder model) + NUCA accessible boarding bay",
+ "site_checked": false,
+ "audit_evidence": "Bay at the satellite-checked dock site M-04; the loop and its 14 hail-and-ride stops are a desk estimate, not site-checked. Vans and drivers are an assumed running cost (EGP 1.3 M a year), not in the capex.",
+ "cost_first_year_egp": 1905000,
+ "build_egp": 605000,
+ "running_egp_year": 1300000,
+ "added_riders": 386.6,
+ "added_by_persona": {
+  "captive": 138.6,
+  "choice": 207.9,
+  "wheelchair": 13.4,
+  "evening_female": 26.7
+ },
+ "access_15m_pct": {
+  "today": {
+   "std_08": 16.9,
+   "std_13": 8.6,
+   "fem_19": 16.9,
+   "whl_13": 0.5
+  },
+  "pilot": {
+   "std_08": 25.7,
+   "std_13": 15.5,
+   "fem_19": 25.7,
+   "whl_13": 3.7
+  }
+ },
+ "new_fares_egp_year": 2041438,
+ "fares_cover_running": true,
+ "cars_removed_day": 114.4,
+ "co2_tons_year": 202.2,
+ "egp_per_rider": 4927,
+ "best_at_2m_for_every_scooter_share": true,
+ "go_rule": {
+  "months": 3,
+  "min_daily_riders": 193,
+  "text": "Count boardings for three months. At 193+ new riders a day (half the modelled 387), build the rest of the plan; below that, re-fit the model to what was counted before spending more."
+ },
+ "measure": [
+  "daily boardings at each of the loop's stops, by hour",
+  "wheelchair and walker boardings",
+  "women boarding after 18:00",
+  "a 10-question exit survey: where from, what they did before, why"
+ ]
+}
