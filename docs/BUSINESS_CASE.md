@@ -39,6 +39,20 @@ Generated from `wasl_results.json`. Method and every number's source: `src/wasl/
 | M-09 (micromobility) | 1,161,000 | 767,976 | **1,161,204** | 1,966,140 | 1.0x |
 | M-10 (micromobility) | 877,000 | 578,688 | **877,272** | 1,492,920 | 1.0x |
 | M-11 (micromobility) | 646,000 | 424,248 | **645,612** | 1,106,820 | 1.0x |
+| L-01 (lighting) | 383,000 | 237,600 | **382,800** | 646,800 | 1.0x |
+| L-02 (lighting) | 719,000 | 448,800 | **719,400** | 1,227,600 | 1.0x |
+| L-03 (lighting) | 383,000 | 237,600 | **382,800** | 646,800 | 1.0x |
+| L-04 (lighting) | 719,000 | 448,800 | **719,400** | 1,227,600 | 1.0x |
+| L-05 (lighting) | 561,000 | 349,800 | **561,000** | 950,400 | 1.0x |
+| ADA-01 (sidewalk) | 1,316,000 | 819,786 | **1,315,842** | 2,168,232 | 1.0x |
+| ADA-02 (sidewalk) | 379,000 | 235,752 | **379,104** | 624,360 | 1.0x |
+| ADA-03 (sidewalk) | 1,306,000 | 813,054 | **1,305,678** | 2,152,260 | 1.0x |
+| ADA-04 (sidewalk) | 493,000 | 305,910 | **492,690** | 809,292 | 1.0x |
+| ADA-05 (sidewalk) | 508,000 | 315,942 | **508,134** | 834,504 | 1.0x |
+| EV-01 (shuttle) | 605,000 | 387,552 | **605,088** | 1,008,480 | 1.0x |
+| EV-02 (shuttle) | 577,000 | 368,544 | **576,576** | 960,960 | 1.0x |
+| EV-03 (shuttle) | 581,000 | 371,712 | **581,328** | 968,880 | 1.0x |
+| EV-04 (shuttle) | 528,000 | 336,072 | **527,868** | 879,780 | 1.0x |
 
 Recipes (bill of quantities per fix):
 
@@ -46,48 +60,51 @@ Recipes (bill of quantities per fix):
 - **shade / tree_canopy**: 150 m shade corridor: 60 m of PV canopy at the exposed station approach, 25 trees on the rest, 4 solar lights.
 - **sidewalk / bollard_level_ramps**: 300 m sidewalk spine: bollards every 2 m along the curb, 8 garage ramps levelled as raised tables, 20% of the paving relaid.
 - **micromobility / lts_safe_hub**: Dock site for a 15-unit operator dock + 250 m protected connector (delineators every 2.5 m) + signage.
+- **lighting / safe_night_spine**: 250 m Safe Night Spine: solar LED poles every 25 m, 2 solar SOS/CCTV beacons, 1 active micro-kiosk pad.
+- **sidewalk / ada_curb_kit**: 120 m ADA Step-Free Choke-Point Kit: 1:12 curb ramps, tactile paving, bollards, audible units, shaded rest bench.
+- **shuttle / accessible_ev_feeder**: Accessible low-floor EV neighborhood shuttle hub: shaded ADA boarding bay + protected corridor markings + wayfinding.
 
 ## 2. Ten-year cost-benefit, WASL bundle vs naive
 
-Real discount rate 10%, life 10 years, upkeep per year crossing 5%, shade 4%, sidewalk 2%, micromobility 3%, gate 3% of capital.
+Real discount rate 10%, life 10 years, upkeep per year crossing 5%, shade 4%, sidewalk 2%, micromobility 3%, gate 3%, lighting 4%, shuttle 15% of capital.
 
 | | WASL (recipe costs) | Naive (recipe costs) | WASL (file costs) |
 |---|---:|---:|---:|
-| Fixes | M-01 + M-02 + M-04 + M-05 + M-11 | M-01 + M-02 + M-04 + M-05 + M-11 | M-01 + M-02 + M-04 + M-05 + M-11 |
-| Capital cost (EGP) | 4,222,416 | 4,222,416 | 4,223,000 |
-| Upkeep / year | 126,672 | 126,672 | 126,690 |
-| Unlocked daily riders | 861 | 861 | 861 |
-| Fare money / year (operator) | 4,477,720 | 4,477,720 | 4,477,720 |
-| Car costs avoided / year (riders) | 7,886,667 | 7,886,667 | 7,886,667 |
-| CO2 avoided (t / year) | 502 | 502 | 502 |
-| CO2 value / year (society) | 1,395,719 | 1,395,719 | 1,395,719 |
-| of which car switchers' fares (transfer, counted once) | 1,476,904 | 1,476,904 | 1,476,904 |
-| Social benefit / year | 12,283,202 | 12,283,202 | 12,283,202 |
-| Operator payback (years, discounted) | 1.07 | 1.07 | 1.07 |
-| Operator NPV | 22,512,887 | 22,512,887 | 22,512,196 |
-| Social benefit-cost ratio | 15.09 | 15.09 | 15.09 |
-| Social NPV | 70,474,195 | 70,474,195 | 70,473,503 |
-| EGP per unlocked daily rider | 4,904 | 4,904 | 4,904 |
+| Fixes | M-05 + M-11 + L-04 + ADA-02 + EV-01 + EV-02 + EV-03 + EV-04 | M-01 + M-05 + M-11 + L-03 + EV-01 + EV-02 + EV-03 + EV-04 | M-05 + M-11 + L-04 + ADA-02 + EV-01 + EV-02 + EV-03 + EV-04 |
+| Capital cost (EGP) | 4,990,656 | 4,938,384 | 4,991,000 |
+| Upkeep / year | 428,026 | 426,883 | 428,050 |
+| Unlocked daily riders | 1,290 | 1,288 | 1,290 |
+| Fare money / year (operator) | 6,705,920 | 6,695,520 | 6,705,920 |
+| Car costs avoided / year (riders) | 10,762,460 | 10,751,770 | 10,762,460 |
+| CO2 avoided (t / year) | 685 | 685 | 685 |
+| CO2 value / year (society) | 1,904,653 | 1,902,761 | 1,904,653 |
+| of which car switchers' fares (transfer, counted once) | 2,015,442 | 2,013,440 | 2,015,442 |
+| Social benefit / year | 17,357,591 | 17,336,611 | 17,357,591 |
+| Operator payback (years, discounted) | 0.87 | 0.87 | 0.87 |
+| Operator NPV | 33,584,286 | 33,579,678 | 33,583,793 |
+| Social benefit-cost ratio | 14.00 | 14.09 | 13.99 |
+| Social NPV | 99,034,196 | 98,964,575 | 99,033,703 |
+| EGP per unlocked daily rider | 3,870 | 3,835 | 3,870 |
 
-For scale: the two monorail lines cost about EGP 408,750 per design daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP 4,904 per rider it adds.
+For scale: the two monorail lines cost about EGP 408,750 per design daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP 3,870 per rider it adds.
 
 ## 3. Safety, as a break-even
 
-Value of a statistical life (iRAP: 70 x GDP per capita) = EGP 11,773,090. The WASL bundle pays for itself on safety alone if it prevents **0.047 deaths a year** (one every 21.28 years) or **0.19 serious injuries a year**. The engine counts jaywalking exposure, not crashes, so this is a threshold for a road-safety authority to judge, not a claim.
+Value of a statistical life (iRAP: 70 x GDP per capita) = EGP 11,773,090. The WASL bundle pays for itself on safety alone if it prevents **0.079 deaths a year** (one every 12.66 years) or **0.31 serious injuries a year**. The engine counts jaywalking exposure, not crashes, so this is a threshold for a road-safety authority to judge, not a claim.
 
 ## 4. Sensitivity (WASL bundle)
 
 | Case | Result |
 |---|---|
-| unit_costs_low | capex 2,784,144, social_bcr 22.89, operator_payback_years 0.70 |
-| unit_costs_high | capex 7,191,360, social_bcr 8.86, operator_payback_years 1.94 |
-| capex_-25pct | capex 3,166,812, social_bcr 20.12, operator_payback_years 0.79 |
-| capex_+25pct | capex 5,278,020, social_bcr 12.07, operator_payback_years 1.38 |
-| riders_-25pct | social_bcr 11.32, operator_payback_years 1.48 |
-| riders_+25pct | social_bcr 18.87, operator_payback_years 0.85 |
-| worst_case_capex+25_riders-25 | capex 5,278,020, social_bcr 9.06, operator_payback_years 1.90 |
-| discount_6pct | social_npv 85,250,699, social_bcr 17.54 |
-| discount_14pct | social_npv 59,187,448, social_bcr 13.12 |
+| unit_costs_low | capex 3,203,640, social_bcr 21.83, operator_payback_years 0.55 |
+| unit_costs_high | capex 8,400,480, social_bcr 8.33, operator_payback_years 1.60 |
+| capex_-25pct | capex 3,742,992, social_bcr 18.66, operator_payback_years 0.64 |
+| capex_+25pct | capex 6,238,320, social_bcr 11.20, operator_payback_years 1.12 |
+| riders_-25pct | social_bcr 10.50, operator_payback_years 1.21 |
+| riders_+25pct | social_bcr 17.49, operator_payback_years 0.69 |
+| worst_case_capex+25_riders-25 | capex 6,238,320, social_bcr 8.40, operator_payback_years 1.58 |
+| discount_6pct | social_npv 119,612,421, social_bcr 15.69 |
+| discount_14pct | social_npv 83,315,916, social_bcr 12.53 |
 
 ## 5. Who pays
 
@@ -96,6 +113,8 @@ Value of a statistical life (iRAP: 70 x GDP per capita) = EGP 11,773,090. The WA
 - **sidewalk**: NUCA street works budget; frontage owners whose garage ramps get levelled
 - **micromobility**: Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector
 - **gate**: The compound's owners' association: a station-side gate raises their units' value; NUCA approves
+- **lighting**: NUCA street-lighting budget + licensed kiosk operator / nearby commercial & compound co-sponsorship
+- **shuttle**: Compound HOAs & developers (same model as Rehab / Madinaty internal EV shuttles) + NUCA accessible boarding bay
 
 ## 6. Sources and assumptions
 

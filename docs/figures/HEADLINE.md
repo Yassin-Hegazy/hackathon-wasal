@@ -2,33 +2,33 @@
 
 # WASL headline numbers (Gate 2)
 
-From `web/data/wasl_results.json`, generated 2026-12-05T14:43:57+00:00, 4993 buildings, 17,488 commuters, search local_search (191 bundles scored).
+From `web/data/wasl_results.json`, generated 2026-12-05T15:19:41+00:00, 4993 buildings, 17,488 commuters, search local_search (1,047 bundles scored).
 
 | Number | Value | 5-95% range |
 |---|---|---|
 | Headline budget | 5,000,000 EGP |  |
-| WASL picks | M-01, M-02, M-04, M-05, M-11 (4,223,000 EGP) |  |
-| Naive picks (riders per EGP) | M-01, M-02, M-04, M-05, M-11 (4,223,000 EGP) |  |
-| Unlocked riders, WASL | 861.1 |  |
-| Unlocked riders, naive | 861.1 |  |
-| WASL vs naive | +0.0% |  |
-| Synergy bonus, headline bundle | -59.2 riders |  |
-| Synergy bonus, trio M-01 + M-04 + M-11 | -2.1 riders |  |
+| WASL picks | M-05, M-11, L-04, ADA-02, EV-01, EV-02, EV-03, EV-04 (4,991,000 EGP) |  |
+| Naive picks (riders per EGP) | M-01, M-05, M-11, L-03, EV-01, EV-02, EV-03, EV-04 (4,939,000 EGP) |  |
+| Unlocked riders, WASL | 1,289.6 |  |
+| Unlocked riders, naive | 1,287.6 |  |
+| WASL vs naive | +0.1% |  |
+| Synergy bonus, headline bundle | -110.0 riders |  |
+| Synergy bonus, trio M-05 + L-04 + ADA-02 | 0.0 riders |  |
 | Jaywalk risk cut | n/a |  |
-| Jaywalks per trip, today → WASL | 0.000 → 0.012 |  |
-| 15-min access, Standard 8 AM, today → WASL | 16.9% → 37.0% |  |
-| 15-min access, Standard 1:30 PM, today → WASL | 8.6% → 18.0% |  |
-| 15-min access, Women 7:30 PM, today → WASL | 16.9% → 16.9% |  |
-| 15-min access, Wheelchair 1:30 PM, today → WASL | 0.5% → 0.5% |  |
-| EGP per rider, WASL | 4,904 | 4,376 to 5,413 |
-| EGP per rider, naive | 4,904 | 4,376 to 5,413 |
-| Payback months, WASL | 11.1 (5.6 at the full EGP 20 ticket) | 8.8 to 14.4 |
-| Payback months, naive | 11.1 | 8.8 to 14.4 |
-| Cars off the road per day, WASL | 284.0 | 218.1 to 348.2 |
-| CO2 avoided, tonnes per year, WASL | 502.1 | 313.4 to 722.0 |
-| Demand retention (same bundle wins) | 100.0% of 50 draws |  |
-| Cost retention (same bundle wins) | 99.7% of 1,000 draws |  |
-| Pareto knee | 7.5M EGP (+7.4 riders per extra 100k EGP before it, +1.1 after) |  |
+| Jaywalks per trip, today → WASL | 0.000 → 0.021 |  |
+| 15-min access, Standard 8 AM, today → WASL | 16.6% → 45.4% |  |
+| 15-min access, Standard 1:30 PM, today → WASL | 8.5% → 29.9% |  |
+| 15-min access, Women 7:30 PM, today → WASL | 16.4% → 36.4% |  |
+| 15-min access, Wheelchair 1:30 PM, today → WASL | 0.5% → 9.5% |  |
+| EGP per rider, WASL | 3,870 | 3,528 to 4,192 |
+| EGP per rider, naive | 3,836 | 3,509 to 4,157 |
+| Payback months, WASL | 8.8 (4.4 at the full EGP 20 ticket) | 7.0 to 11.4 |
+| Payback months, naive | 8.7 | 6.9 to 11.4 |
+| Cars off the road per day, WASL | 387.6 | 297.6 to 475.2 |
+| CO2 avoided, tonnes per year, WASL | 685.2 | 427.7 to 985.3 |
+| Demand retention (same bundle wins) | 70.0% of 30 draws |  |
+| Cost retention (same bundle wins) | 48.7% of 1,000 draws |  |
+| Pareto knee | 3M EGP (+21.6 riders per extra 100k EGP before it, +7.7 after) |  |
 
 ## Known limitations
 
@@ -83,3 +83,7 @@ From `web/data/wasl_results.json`, generated 2026-12-05T14:43:57+00:00, 4993 bui
 | `metrics.car_trip_km_one_way` | 20 | Conservative; the crowdsourced Numbeo Cairo car commute average is 29.7 km |
 | `metrics.car_gco2_per_km` | 170 | EU JRC in-use fleet estimate (166 petrol / 170 diesel) |
 | `monorail_marginal_gco2` | 0 | ASSUMED 0: the trains run on the same timetable either way |
+| `lighting_fix_social` | 9 | CPTED assumption: a lit Safe Night Spine with active kiosk pad restores social safety to >= 9/10 |
+| `lighting_fix_dogs` | 8 | Team assumption: continuous lighting and active frontage deter stray-dog packs (score >= 8/10) |
+| `shuttle_speed_m_per_min` | 250 | Accessible low-floor EV neighborhood shuttle (15 km/h on LTS 1-2 loops, akin to Rehab/Madinaty feeders) |
+| `shuttle_wait_min` | 2.5 | ASSUMED 2.5 min average wait (5-min peak headway with 2 small 8-seat EV pods) |

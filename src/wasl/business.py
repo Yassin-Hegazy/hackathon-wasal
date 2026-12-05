@@ -82,6 +82,16 @@ UNIT_COSTS = {
     "wall_opening_gate": (120_000, 250_000, 500_000, "each",
                           "Pedestrian opening in a compound wall: cut + lintel, steel turnstile gate with card reader, "
                           "small canopy. PLANNING ESTIMATE"),
+    "emergency_beacon": (35_000, 55_000, 90_000, "each",
+                         "Solar SOS / CCTV visibility beacon pole on isolated night corridors. PLANNING ESTIMATE"),
+    "micro_kiosk_pad": (45_000, 75_000, 120_000, "each",
+                        "Serviced concrete pad + power stub for a licensed coffee/security kiosk ('eyes on the street'). PLANNING ESTIMATE"),
+    "audible_ped_unit": (18_000, 30_000, 50_000, "each",
+                         "Audible/vibro-tactile pedestrian crossing push-button unit for visually impaired commuters. PLANNING ESTIMATE"),
+    "rest_bench_shade": (25_000, 40_000, 65_000, "each",
+                         "Shaded accessible rest bench with wheelchair companion space along hot corridors. PLANNING ESTIMATE"),
+    "ev_shuttle_bay": (120_000, 190_000, 300_000, "each",
+                       "Shaded level-boarding accessible EV shuttle bay + ADA ramp + charging bollard (EV pod leased by HOA/operator). PLANNING ESTIMATE"),
 }
 SOFT_COST = dict(design_engineering=0.12, contingency=0.20)   # on the hard cost; NCHRP PHB estimates use 10-50% + 20%
 
@@ -103,9 +113,20 @@ RECIPES = {
     ("micromobility", "lts_safe_hub"): dict(
         spec="Dock site for a 15-unit operator dock + 250 m protected connector (delineators every 2.5 m) + signage",
         items={"dock_site_prep": 1, "delineator_post": 100, "signage": 4}),
+    ("lighting", "safe_night_spine"): dict(
+        spec="250 m Safe Night Spine: solar LED poles every 25 m, 2 solar SOS/CCTV beacons, 1 active micro-kiosk pad",
+        items={"solar_led_pole": 10, "emergency_beacon": 2, "micro_kiosk_pad": 1}),
+    ("sidewalk", "ada_curb_kit"): dict(
+        spec="120 m ADA Step-Free Choke-Point Kit: 1:12 curb ramps, tactile paving, bollards, audible units, shaded rest bench",
+        items={"ada_ramp": 4, "tactile_m2": 20, "steel_bollard": 35, "raised_driveway_crossing": 2,
+               "interlock_paving_m2": 100, "audible_ped_unit": 2, "rest_bench_shade": 1}),
+    ("shuttle", "accessible_ev_feeder"): dict(
+        spec="Accessible low-floor EV neighborhood shuttle hub: shaded ADA boarding bay + protected corridor markings + wayfinding",
+        items={"ev_shuttle_bay": 1, "delineator_post": 120, "signage": 6, "solar_led_pole": 2}),
 }
-# Upkeep per year, as a share of capital cost (signals and lights need the most)
-OM_SHARE = {"crossing": 0.05, "shade": 0.04, "sidewalk": 0.02, "micromobility": 0.03, "gate": 0.03}
+# Upkeep per year, as a share of capital cost (signals, lights and EV feeder lease need the most)
+OM_SHARE = {"crossing": 0.05, "shade": 0.04, "sidewalk": 0.02, "micromobility": 0.03, "gate": 0.03,
+            "lighting": 0.04, "shuttle": 0.15}
 LIFE_YEARS = 10
 REAL_DISCOUNT = 0.10       # ASSUMED real social discount rate for Egypt (sensitivity 6-14%)
 
@@ -119,6 +140,8 @@ BUYERS = {
     "micromobility": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and "
                      "the protected connector",
     "gate": "The compound's owners' association: a station-side gate raises their units' value; NUCA approves",
+    "lighting": "NUCA street-lighting budget + licensed kiosk operator / nearby commercial & compound co-sponsorship",
+    "shuttle": "Compound HOAs & developers (same model as Rehab / Madinaty internal EV shuttles) + NUCA accessible boarding bay",
 }
 
 
@@ -196,6 +219,27 @@ def site_items(category: str, length_m: float = 0.0, width_m: float = 0.0) -> tu
     elif category == "gate":
         items = {"wall_opening_gate": 1, "interlock_paving_m2": 30, "solar_led_pole": 2}
         spec = "Pedestrian gate in the compound wall: opening + steel turnstile with resident card reader, paving, 2 lights"
+    elif category == "lighting":
+        n_poles = max(4, math.ceil(length_m / 35.0))
+        n_beacons = max(1, math.ceil(length_m / 180.0))
+        items = {"solar_led_pole": n_poles, "emergency_beacon": n_beacons, "micro_kiosk_pad": 1}
+        spec = (f"{length_m:.0f} m Safe Night Spine: {n_poles} solar LED poles (every 35 m), "
+                f"{n_beacons} SOS/CCTV beacon(s), 1 active kiosk pad ('eyes on the street')")
+    elif category == "ada_curb_kit":
+        n_ramps = max(2, math.ceil(length_m / 35.0) * 2)
+        n_bol = max(12, math.ceil(length_m / 3.0))
+        n_drv = max(1, round(length_m / 45.0))
+        items = {"ada_ramp": n_ramps, "tactile_m2": max(12, round(length_m * 0.25)), "steel_bollard": n_bol,
+                 "raised_driveway_crossing": n_drv, "interlock_paving_m2": max(40, round(length_m * 2.5 * 0.35)),
+                 "audible_ped_unit": 2, "rest_bench_shade": max(1, round(length_m / 150.0))}
+        spec = (f"{length_m:.0f} m ADA Step-Free Choke-Point Kit: {n_ramps} 1:12 curb ramps, tactile guide strip, "
+                f"audible crossing units, anti-parking bollards, levelled driveways + shaded rest bench")
+    elif category == "shuttle":
+        # Shared-corridor route markings on key pinch points (30% of route length needs physical delineators)
+        n_del = max(40, math.ceil(length_m * 0.25 / 3.0))
+        items = {"ev_shuttle_bay": 1, "delineator_post": n_del, "signage": 6, "solar_led_pole": 2}
+        spec = (f"Accessible low-floor EV shuttle feeder bay + {length_m:.0f} m LTS 1-2 quiet-street loop "
+                f"(wheelchair ramp, shaded lit shelter, 5-min peak headway)")
     else:
         return None, None
     return spec, items

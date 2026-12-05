@@ -9,6 +9,8 @@
   --shade: #2f7d4f;
   --sidewalk: #36618f;
   --micromobility: #7a55b0;
+  --lighting: #d98218;
+  --shuttle: #009688;
   --route: #0f7c8c;
   --warn-bg: #fff4d6;
   --warn-ink: #6b4b00;
@@ -135,3 +137,54 @@ dl#assumptions dd { margin: 2px 0 0; color: var(--ink-2); line-height: 1.4; }
 .mapwrap.is3d .map-controls, .mapwrap.is3d .legend { display: none; }
 .link3d { font: inherit; font-weight: 600; color: var(--route, #0f7c8c); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }
 @media (max-width: 900px) { .view-switch { top: auto; bottom: 10px; left: auto; right: 10px; } }
+
+/* Inclusive & Equity UI additions */
+.policy-wrap { margin-top: 12px; padding-top: 10px; border-top: 1px dashed var(--line); }
+.policy-head { font-size: 11.5px; text-transform: uppercase; letter-spacing: 0.06em; color: var(--ink-3); font-weight: 600;
+  margin-bottom: 6px; display: flex; align-items: center; gap: 6px; }
+.badge-new { background: #e6f6f4; color: #0b6e65; border: 1px solid #b5e3de; border-radius: 999px;
+  padding: 1px 7px; font-size: 10px; letter-spacing: 0.04em; text-transform: uppercase; }
+.policy-seg { display: flex; width: 100%; box-shadow: none; }
+.policy-seg button { flex: 1 1 0; padding: 5px 6px; font-size: 12px; }
+.policy-seg button[data-policy="equity_first"].on { background: #00796b; color: #fff; }
+
+.eq-cards { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
+.eq-card { background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; }
+.eq-card .eq-k { font-size: 11px; color: var(--ink-3); text-transform: uppercase; letter-spacing: 0.04em; }
+.eq-card .eq-v { font-size: 18px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; margin-top: 2px; }
+.eq-card .eq-s { font-size: 11.5px; color: var(--ink-2); }
+.eq-tradeoff { background: #eef8f6; border: 1px solid #bee3de; color: #124e47; border-radius: 6px;
+  padding: 8px 10px; font-size: 12.2px; line-height: 1.45; margin-bottom: 10px; }
+
+.cut-list { list-style: none; padding: 0; margin: 6px 0 0; display: grid; gap: 5px; }
+.cut-list li { background: #fff8f7; border: 1px solid #f1d4d1; border-radius: 5px; padding: 6px 8px;
+  font-size: 12px; cursor: pointer; transition: border-color .15s; }
+.cut-list li:hover { border-color: #c8423b; }
+.cut-list .cut-top { display: flex; justify-content: space-between; font-weight: 600; color: var(--ink); }
+.cut-list .cut-sub { color: var(--ink-2); font-size: 11.5px; margin-top: 2px; }
+
+.ada-tabs { display: flex; flex-wrap: wrap; margin: 8px 0; box-shadow: none; }
+.ada-tabs button { flex: 1 0 auto; font-size: 11.5px; padding: 4px 8px; }
+.ada-card img { width: 100%; border-radius: 6px; border: 1px solid var(--line); display: block; margin-bottom: 6px; }
+.ada-meta { font-size: 12px; line-height: 1.45; color: var(--ink-2); }
+.ada-fail { display: inline-block; background: #c8423b; color: #fff; font-weight: 700; font-size: 10.5px;
+  padding: 1px 6px; border-radius: 3px; letter-spacing: 0.05em; margin-right: 6px; }
+
+.pin-btn { font: inherit; font-size: 12.5px; font-weight: 600; background: #fff; color: #b53830;
+  border: 1px solid #e7b5b1; border-radius: 6px; padding: 5px 10px; cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.08); }
+.pin-btn.on { background: #c8423b; color: #fff; border-color: #c8423b; }
+.pin-drawer { position: absolute; top: 54px; right: 12px; z-index: 600; width: 290px; background: rgba(255,255,255,.97);
+  border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; box-shadow: 0 6px 20px rgba(0,0,0,.14); font-size: 12px; }
+.pin-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 4px; }
+.pin-head button { border: 0; background: transparent; font-size: 18px; line-height: 1; cursor: pointer; color: var(--ink-3); }
+.pin-hint { color: var(--ink-2); margin-bottom: 8px; line-height: 1.35; }
+.pin-kinds { display: grid; grid-template-columns: 1fr 1fr; width: 100%; box-shadow: none; margin-bottom: 8px; }
+.pin-kinds button { font-size: 11.5px; padding: 4px 6px; border-bottom: 1px solid var(--line); }
+.pin-list { max-height: 145px; overflow-y: auto; display: grid; gap: 4px; margin-bottom: 8px; }
+.pin-item { background: var(--bg-2); border-radius: 4px; padding: 5px 7px; line-height: 1.35; }
+.pin-item b { color: var(--ink); }
+.pin-actions { display: flex; gap: 6px; }
+.pin-actions button { flex: 1; font: inherit; font-size: 11.5px; padding: 5px 8px; border: 1px solid var(--line);
+  border-radius: 5px; background: #fff; cursor: pointer; }
+.pin-actions button:disabled { opacity: 0.45; cursor: default; }
+.mapwrap.is3d .pin-drawer { display: none; }

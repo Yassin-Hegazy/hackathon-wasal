@@ -157,6 +157,10 @@ class Params:
 
     # Technical constants (not perturbed).
     shade_fix_sigma: float = 0.9      # a shade fix makes an edge at least 90% shaded
+    lighting_fix_social: int = 9      # a Safe Night Spine raises social score to at least 9 (safe)
+    lighting_fix_dogs: int = 8        # lit active frontage deters stray-dog packs (score >= 8)
+    shuttle_speed_m_per_min: float = 250.0  # 15 km/h accessible low-floor EV neighborhood feeder
+    shuttle_wait_min: float = 2.5           # avg headway wait (5-min loop with 2 small EV pods)
     snap_tol_m: float = 15.0
     station_warn_m: float = 100.0
     epsilon: float = 1e-6             # zero-weight edges vanish from sparse matrices
@@ -254,6 +258,10 @@ SOURCES = {
                                    "average is 29.7 km",
     "metrics.car_gco2_per_km": "EU JRC in-use fleet estimate (166 petrol / 170 diesel)",
     "monorail_marginal_gco2": "ASSUMED 0: the trains run on the same timetable either way",
+    "lighting_fix_social": "CPTED assumption: a lit Safe Night Spine with active kiosk pad restores social safety to >= 9/10",
+    "lighting_fix_dogs": "Team assumption: continuous lighting and active frontage deter stray-dog packs (score >= 8/10)",
+    "shuttle_speed_m_per_min": "Accessible low-floor EV neighborhood shuttle (15 km/h on LTS 1-2 loops, akin to Rehab/Madinaty feeders)",
+    "shuttle_wait_min": "ASSUMED 2.5 min average wait (5-min peak headway with 2 small 8-seat EV pods)",
     "known_limitations": "Model scope: what the robustness checks and the parameters don't cover",
 }
 # Params fields that are settings or plumbing, not assumptions about the world.

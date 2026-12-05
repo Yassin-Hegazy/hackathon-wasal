@@ -335,17 +335,9 @@ class Optimizer:
 # ---------------------------------------------------------------------------
 
 def connector_routes(model: CostModel, ids) -> list:
-    """GeoJSON LineStrings (WGS84 [lon, lat]) from each active dock to the station.
-
-    One choice-rider routing at 08:00 with the bundle on; the route is traced
-    back from the dock through the predecessor tree, and each step is drawn with
-    the exact link the routing picked (two links can join the same two nodes).
-    Empty list if no dock. Properties: from (the dock's id), via (the first new
-    crossing on the way, or None), to ("station"), mode ("e-scooter" or "walk"),
-    minutes, and the older id / via_scooter.
-    """
+    """GeoJSON LineStrings (WGS84 [lon, lat]) from each active dock or EV shuttle bay to the station."""
     fixes = model.overrides(ids)
-    if fixes.docks.size == 0:
+    if fixes.docks.size == 0 and fixes.shuttle_hubs.size == 0:
         return []
     net = model.net
     n = net.n_nodes
@@ -353,7 +345,12 @@ def connector_routes(model: CostModel, ids) -> list:
     crossing_ids = {c["fix_id"] for c in fixes.crossings}
     features = []
     for cid in fixes.used:
-        for dock in model.fixes[cid].docks:
+        fx = model.fixes[cid]
+        hub_list = [(int(d), "dock") for d in fx.docks]
+        if fx.shuttle_hubs.size > 0:
+            # Trace from the primary (first) boarding stop of the EV shuttle loop
+            hub_list.append((int(fx.shuttle_hubs[0]), "shuttle"))
+        for dock, kind in hub_list:
             if not np.isfinite(route.time[dock]):
                 continue                             # no way to the station at all
             path = route.path(int(dock))
@@ -361,18 +358,18 @@ def connector_routes(model: CostModel, ids) -> list:
             for a, b in zip(path, path[1:]):
                 e = route.edge_between(a, b)
                 if e < 0:
-                    continue                         # a dock link: same spot, other layer
+                    continue                         # a dock/shuttle transfer link: same spot, other layer
                 geom, fix_id = model.link(fixes, e)
                 coords += _leg(geom, net.xy[a % n], net.xy[b % n])[1:]
                 if fix_id in crossing_ids:
                     via.append(fix_id)
             lonlat = [list(_TO_WGS.transform(x, y)) for x, y in coords]
             scoots = bool(route.via_scooter[dock])
+            mode = "ev-shuttle" if kind == "shuttle" else ("e-scooter" if scoots else "walk")
             features.append(dict(
                 type="Feature", geometry=dict(type="LineString", coordinates=lonlat),
                 properties={"from": cid, "via": via[0] if via else None, "to": "station",
-                            "mode": "e-scooter" if scoots else "walk",
-                            "minutes": float(route.time[dock]), "id": cid,
+                            "mode": mode, "minutes": float(route.time[dock]), "id": cid,
                             "via_scooter": scoots}))
     return features
 
