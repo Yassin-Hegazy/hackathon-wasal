@@ -110,7 +110,11 @@ function setSun(index) {
   scene.fog.color.copy(SKY);
   sun.color.set(elevation > 18 ? "#fff2de" : "#ffc38f");
   sun.intensity = elevation > 0 ? 1.8 + light * 0.7 : 0;
-  ambient.intensity = 0.9 + light * 0.7;
+  ambient.intensity = 0.55 + light * 1.05;
+  ambient.color.set("#3f5277").lerp(new THREE.Color("#eaf2fb"), light);
+  ambient.groundColor.set("#2b2a33").lerp(new THREE.Color("#b8ab95"), light);
+  BUILDING_U.uNight.value = 1 - light;
+  scene.fog.near = 900 + 1600 * (1 - light); scene.fog.far = 3200 + 3800 * (1 - light);   // clear evening air
   if (ACCESS) {
     const minute = minuteOfDay(time);
     activeTime = ACCESS.times.reduce((closest, sample, i) =>
@@ -283,7 +287,7 @@ const pathXY = S.path.map((p) => [p[0], p[1]]);
 const nearPath = (x, y, r) => pathXY.some((p) => (p[0] - x) ** 2 + (p[1] - y) ** 2 < r * r);
 const buildingRanges = [];
 let buildingColors, architecturalColors, lastBuildingState;
-const BUILDING_U = { uArch: { value: 1 } };
+const BUILDING_U = { uArch: { value: 1 }, uNight: { value: 0 } };
 {
   const geoms = [];
   const col = new THREE.Color();
@@ -319,7 +323,7 @@ const BUILDING_U = { uArch: { value: 1 } };
   BUILDING_U.uNearB = { value: bounds(S.ground_near) }; BUILDING_U.uFarB = { value: bounds(S.ground_far) };
   bmat.onBeforeCompile = (sh) => {
     Object.assign(sh.uniforms, BUILDING_U);
-    const U = "uniform sampler2D uNear, uFar; uniform vec4 uNearB, uFarB; uniform float uArch;";
+    const U = "uniform sampler2D uNear, uFar; uniform vec4 uNearB, uFarB; uniform float uArch, uNight; float gGlow;";
     sh.vertexShader = sh.vertexShader.replace("#include <common>", "#include <common>\nattribute vec3 bc; varying vec3 vWP; varying vec3 vWN; varying vec3 vBC;")
       .replace("#include <begin_vertex>", "#include <begin_vertex>\nvWP = (modelMatrix * vec4(transformed, 1.0)).xyz; vWN = normalize(mat3(modelMatrix) * normal); vBC = bc;");
     sh.fragmentShader = sh.fragmentShader.replace("#include <common>", `#include <common>
@@ -331,6 +335,7 @@ const BUILDING_U = { uArch: { value: 1 } };
       }
       float h21(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }`)
       .replace("#include <color_fragment>", `#include <color_fragment>
+      gGlow = 0.0;
       if (uArch > 0.5) {
         vec2 en = vec2(vWP.x, -vWP.z), cen = vBC.xy;
         vec3 roof = sat(mix(en, cen, 0.15));
@@ -360,11 +365,14 @@ const BUILDING_U = { uArch: { value: 1 } };
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.82, frame * aa);
           diffuseColor.rgb = mix(diffuseColor.rgb, wcol, win * aa + 0.15 * (1.0 - aa) * upper);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.24, 0.27), 0.85 * shop * aa);
+          gGlow = (win * step(0.42, fract(r * 13.0)) + shop * 0.8) * max(aa, 0.35);   // lit rooms and shopfronts after dark
           diffuseColor.rgb *= 1.0 - 0.10 * slab * aa;
           diffuseColor.rgb *= 0.70 + 0.30 * smoothstep(0.0, 5.0, vWP.y);
           diffuseColor.rgb *= 0.94 + 0.12 * (0.5 + 0.5 * vWN.x);
         }
-      } else if (abs(vWN.y) < 0.5) { diffuseColor.rgb *= 0.92; }`);
+      } else if (abs(vWN.y) < 0.5) { diffuseColor.rgb *= 0.92; }`)
+      .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
+      totalEmissiveRadiance += gGlow * uNight * vec3(1.0, 0.70, 0.40) * 2.6;`);
   };
   const mesh = new THREE.Mesh(merged, bmat);
   mesh.castShadow = mesh.receiveShadow = true;
