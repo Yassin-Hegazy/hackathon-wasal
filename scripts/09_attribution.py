@@ -62,13 +62,18 @@ def main(argv=None) -> int:
     ap.add_argument("--max-n", type=int, default=6, help="largest bundle to attribute exactly")
     ap.add_argument("--exact-up-to", type=float, default=5e6,
                     help="score every affordable bundle for tiers up to this budget (optimality check)")
+    ap.add_argument("--max-bundles", type=int, default=40000, help="skip the exact check above this many bundles")
     args = ap.parse_args(argv)
 
     t0 = time.perf_counter()
     R = json.loads(args.results.read_text(encoding="utf-8"))
     tiers = tuple(b["budget_egp"] for b in R["budgets"])
     p = Params(budget_tiers=tiers, headline_budget=R["meta"].get("headline_budget_egp") or tiers[len(tiers) // 2])
-    net, buildings, candidates, _ = run03.load_inputs(args.data_dir, p)
+    modular = bool(R["meta"].get("modular"))           # 03 --showcase: sections + shared connectors
+    try:
+        net, buildings, candidates, _ = run03.load_inputs(args.data_dir, p, modular)
+    except TypeError:                                   # older 03 without the showcase flag
+        net, buildings, candidates, _ = run03.load_inputs(args.data_dir, p)
     opt = Optimizer(CostModel(net, p, candidates), assign_buildings(net, buildings, p), candidates, p)
     v = lambda ids: opt.score(ids).unlocked
     base = opt.score(())
@@ -103,7 +108,11 @@ def main(argv=None) -> int:
         if t > args.exact_up_to:
             continue
         t1 = time.perf_counter()
-        bundles = list(opt.feasible_bundles(t))
+        bundles = opt.feasible_bundles(t, limit=args.max_bundles)
+        if bundles is None:
+            print(f"exact {t:>10,}: more than {args.max_bundles:,} affordable bundles, skipped")
+            continue
+        bundles = list(bundles)
         js = sorted((opt.J(x) for x in bundles), reverse=True)
         top = opt.best(bundles)
         wasl, naive = frozenset(b["wasl_selected"]), frozenset(b["naive_selected"])

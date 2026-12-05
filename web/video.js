@@ -141,7 +141,7 @@
       ? `<div class="cert ${c.wasl_is_optimal ? "ok" : ""}">${c.wasl_is_optimal ? "✓ Checked against all" : "Checked against all"}
           <b>${fmt(c.n_bundles)}</b> affordable bundles at this budget: ${c.wasl_is_optimal ? "WASL's pick is the <b>global best</b>" : `best is ${c.best.join(", ")}`}.
           One-at-a-time's pick ranks <b>#${fmt(c.naive_rank)}</b>.</div>`
-      : `<div class="cert">Above EGP 5 M there are too many bundles to check them all; WASL uses local search there.</div>`;
+      : `<div class="cert">At this budget there are more than 40,000 affordable bundles, too many to check one by one; WASL uses local search with paired swaps here.</div>`;
   }
 
   // ---------------------------------------------------------------- wiring
