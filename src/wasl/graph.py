@@ -758,7 +758,10 @@ def _snap_one(net: Network, c: dict, params: Params):
             if a is None or b is None or a == b:
                 reason = reason or "the connector's ends don't land on two street nodes"
             else:
-                geom = LineString([_utm(*pt) for pt in line])
+                # the connector follows streets: score its full saved path, not the straight
+                # line between its ends (that cut across blocks and was ~half as long)
+                path = c.get("connector_wgs84") or line
+                geom = LineString([_utm(*pt) for pt in path])
                 fx.connectors = [_new_link(net, a, b, geom, params, c["id"])]
     elif cat == "gate":
         compound = clean_id(c.get("compound_id"))

@@ -443,3 +443,23 @@ def test_shortest_tree_with_no_edges_left():
     assert not r.via_scooter.any() and r.path(2) == [2]
     two = shortest_tree(6, [], [], [], [], [0, 3], n_walk=3, count_jaywalks=False)
     assert two.time.tolist() == [0, np.inf, np.inf] and two.jaywalks is None
+
+
+def test_dock_connector_is_scored_along_its_street_path(city, tmp_path):
+    # The sweep saves a connector's ends in coords_wgs84 and its full street path in
+    # connector_wgs84. The engine must score the path: the straight line between the
+    # ends cuts across blocks and was about half as long on real Narges data.
+    m01 = next(c for c in city.candidates["candidates"] if c["id"] == "M-01")
+    a, b = m01["coords_wgs84"][0], m01["coords_wgs84"][-1]
+    to_utm = Transformer.from_crs("EPSG:4326", CRS, always_xy=True)
+    (ax, ay), (bx, by) = to_utm.transform(*a), to_utm.transform(*b)
+    mx, my = (ax + bx) / 2 + 300, (ay + by) / 2              # a 300 m detour off the straight line
+    detour = [a, list(_TO_WGS.transform(mx, my)), b]
+    m05 = dict(m01, id="M-05", connector_wgs84=detour)
+    d = write_city(city, tmp_path, [m05])
+    model = CostModel(load_network(d), candidates=load_candidates(d))
+    straight = model.overrides(["M-01"]).connectors[0]["length"]
+    on_street = model.overrides(["M-05"]).connectors[0]["length"]
+    expected = LineString([(ax, ay), (mx, my), (bx, by)]).length
+    assert on_street == pytest.approx(expected, rel=1e-3)
+    assert on_street > straight + 100

@@ -308,7 +308,7 @@ function packSplats(parts) {
 }
 const SPLAT_VS = `
 precision highp float; precision highp int; precision highp usampler2D;
-uniform usampler2D uTex; uniform vec2 uViewport; uniform float uAniso, uBig;
+uniform usampler2D uTex; uniform vec2 uViewport; uniform float uAniso, uBig, uFade;
 in vec3 position; in float splatIndex;
 uniform mat4 modelViewMatrix, projectionMatrix;
 out vec4 vColor; out vec2 vPos;
@@ -339,7 +339,7 @@ void main () {
   vec2 dg = normalize(vec2(c2[0][1], l1 - c2[0][0]));
   vec2 major = min(3.0 * sqrt(l1), 1024.0) * dg, minor = min(3.0 * sqrt(l2), 1024.0) * vec2(dg.y, -dg.x);
   vColor = vec4(float(c.w & 0xffu), float((c.w >> 8) & 0xffu), float((c.w >> 16) & 0xffu), float(c.w >> 24)) / 255.0;
-  vColor.a *= keep;
+  vColor.a *= keep * uFade;
   vPos = position.xy * 3.0;
   vec2 off = (position.x * major + position.y * minor) / uViewport * 2.0;
   gl_Position = vec4(clip.xy + off * clip.w, clip.z, clip.w);
@@ -368,7 +368,7 @@ class SplatLayer {
     g.setAttribute("splatIndex", this.attr); g.instanceCount = n;
     this.mat = new THREE.RawShaderMaterial({
       glslVersion: THREE.GLSL3, vertexShader: SPLAT_VS, fragmentShader: SPLAT_FS,
-      uniforms: { uTex: { value: dt }, uViewport: { value: new THREE.Vector2(1, 1) }, uAniso: { value: 6 }, uBig: { value: 140 } },
+      uniforms: { uTex: { value: dt }, uViewport: { value: new THREE.Vector2(1, 1) }, uAniso: { value: 6 }, uBig: { value: 140 }, uFade: { value: 1 } },
       transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
       blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
       blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
@@ -614,6 +614,8 @@ function resize() {
 addEventListener("resize", resize); resize();
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 let lastSort = 0, lastAerial = null;
+const _look = new THREE.Vector3();
+function nearestU(p) { let b = 1e18, k = 0; P.forEach((q, i) => { const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < b) { b = d; k = i; } }); return k; }
 function frame(now) {
   if (fly) {
     const t = Math.min(1, (now - fly.t0) / fly.ms), k = ease(t);
@@ -628,9 +630,14 @@ function frame(now) {
   camera.updateMatrixWorld();
   const aerial = camera.position.y > 45;                  // map overlays only from above; at street level they clutter
   if (aerial !== lastAerial) { lastAerial = aerial; overlay.children.forEach((o) => { if (o.userData.aerial) o.visible = aerial; }); }
+  // the splat is one eastbound drive: it holds up looking ahead, not looking back. Looking against the drive (or from
+  // above 35 m) it fades out and the drawn viaduct, road and buildings take over.
   const high = camera.position.y > 35;
-  LAYERS.today.mesh.visible = !high && mode === "today"; LAYERS.prop.mesh.visible = !high && mode === "prop";
-  if (VIADUCT_NEAR) VIADUCT_NEAR.visible = high;
+  camera.getWorldDirection(_look); _look.y = 0; _look.normalize();
+  const fwd = pathAt(nearestU(camera.position)).f, c = _look.dot(fwd);
+  const fade = high ? 0 : THREE.MathUtils.smoothstep(c, -0.45, 0.15);
+  for (const k of ["today", "prop"]) { LAYERS[k].mat.uniforms.uFade.value = fade; LAYERS[k].mesh.visible = fade > 0.02 && mode === k; }
+  if (VIADUCT_NEAR) VIADUCT_NEAR.visible = fade < 0.5;
   placeSun(controls.target);
   const L = LAYERS[mode];
   if (now - lastSort > 80) { L.sort(camera); lastSort = now; }

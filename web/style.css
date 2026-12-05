@@ -130,7 +130,7 @@ dl#assumptions dd { margin: 2px 0 0; color: var(--ink-2); line-height: 1.4; }
 #transit th, #transit td { text-align:right; padding:3px 6px; border-bottom:1px solid #e3e7ea; }
 #transit th:first-child, #transit td:first-child { text-align:left; }
 
-.view-switch { position: absolute; top: 12px; left: 12px; z-index: 600; }
+.view-switch { position: absolute; top: 10px; left: 56px; z-index: 600; }   /* right of the Leaflet zoom buttons */
 #scene3d { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #e9eef0; }
 .mapwrap.is3d .map-controls, .mapwrap.is3d .legend { display: none; }
 .link3d { font: inherit; font-weight: 600; color: var(--route, #0f7c8c); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; }

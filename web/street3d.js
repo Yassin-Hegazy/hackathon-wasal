@@ -255,7 +255,7 @@ void main () {
     bT.classList.toggle("on", m === "today"); bP.classList.toggle("on", m === "prop");
     tag.className = "tag" + (m === "prop" ? " prop" : "");
     tag.innerHTML = m === "prop" ? "Proposed Civil Concept · 3D mock-up<small>Crossing, refuge, HAWK signals, scooter lane added as Gaussians</small>"
-      : "Today<small>Reconstructed from our dashcam</small>";
+      : "Today<small>Reconstructed from a public dashcam video</small>";
   }
   bT.onclick = () => { stopFlip(); setMode("today"); };
   bP.onclick = () => { stopFlip(); setMode("prop"); };

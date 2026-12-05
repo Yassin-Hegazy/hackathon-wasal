@@ -49,12 +49,17 @@ OSM maps one unsignalised crossing of South 90th. People cross it all along. `02
 
 | Budget | WASL picks | New daily riders | Same as one-at-a-time? |
 |---:|---|---:|---|
-| 1 M | M-02 | 340 | yes |
-| 2 M | M-02, M-04 | 737 | yes |
-| **3 M (knee)** | M-01, M-02, M-04 | **910** | yes |
-| 5 M (headline) | SW-04, M-01–M-04 | 1,040 | yes |
-| 7.5 M | SW-02, SW-03, M-01–M-04 | 1,060 | yes |
-| 10 M | SH-02, SW-02, SW-03, M-01–M-04 | 1,079 | yes |
+| 1 M | M-02 | 209 | no: one-at-a-time gets 155 (WASL +34 %) |
+| 2 M | M-02, M-04 | 390 | no: one-at-a-time gets 364 (+7 %) |
+| **3 M (knee)** | M-01, M-02, M-04 | **545** | yes |
+| 5 M (headline) | SW-04, M-01–M-04 | 607 | yes |
+| 7.5 M | SW-02, SW-03, M-01–M-04 | 627 | yes |
+| 10 M | SH-02, SW-02, SW-03, M-01–M-04 | 647 | yes |
+
+*Rerun 2026-12-05 evening: the engine now scores each scooter connector along its saved street path
+(`connector_wgs84`), not the straight line between its ends. The straight line cut across blocks and was about half as
+long (M-04: 1.02 km straight vs 1.86 km on the street), so the shipped figures (340 / 910 / 1,040) were too high.
+Same docks win at the knee; 3 M gives ~90 % of the 5 M gain for 54 % of the spend.*
 
 Baseline: 975 daily riders. 16.9% of commuters reach the station within 15 minutes at 08:00, 8.6% at 13:30, and 0.5% of wheelchair users.
 
@@ -63,13 +68,13 @@ Baseline: 975 daily riders. 16.9% of commuters reach the station within 15 minut
 1. **The road isn't the barrier here. Distance is.**
    - The station lands on both sides of South 90th, so no one needs to cross it to get in.
    - The best crossing, X-06 under the station (step-free instead of the stairs), unlocks about 15 riders. The other eight unlock none.
-   - Scooter docks with protected connectors reach the homes 1–2 km out and roughly double the station's riders for EGP 2.6 M.
-2. **No synergy at Narges.**
-   - The three-fix synergy test gives −0.6 riders. Each dock serves its own cluster of homes, so buying the best fix one at a time is already optimal.
+   - Scooter docks with protected connectors reach the homes 1–2 km out: three docks add about 545 riders (+56 % on 975) for EGP 2.62 M.
+2. **Little synergy at Narges.**
+   - Each dock serves its own cluster of homes, so from 3 M up buying the best fix one at a time ties WASL. At 1 M and 2 M WASL wins (+34 %, +7 %): the best rider-per-pound fix isn't the best use of a small budget.
    - The "WASL beats the simple rule" story from the synthetic city doesn't hold on this station. It needs a station where a crossing and a dock are in series: a dock on the far side of an arterial from every entrance. We should say that plainly.
 3. **The pick is stable.**
-   - 100% of the 50 demand worlds (every demand input ±25%) keep the same bundle at 5 M.
-   - Under ±25% prices, 33% keep the exact bundle and the mean overlap is 0.80. The docks are always in it; the 5th fix swaps.
+   - Every demand input ±25 %, 50 worlds: the same bundle in 100 % of them at 3 M and 98 % at 5 M.
+   - Every price ±25 %: the exact bundle holds in 93 % of draws at 3 M and 33 % at 5 M. The docks are always in it; the 5th fix swaps.
 
 ## Business case (bottom-up, each site priced from its own measured bill)
 
@@ -78,9 +83,10 @@ At the 3 M knee:
 | Measure | Value |
 |---|---|
 | Capex | EGP 2.62 M |
-| Operator discounted payback | 0.6 years |
-| Social benefit per pound (10 y) | 25.7× |
-| Cost per new daily rider | EGP 2,880 |
+| Operator discounted payback | 1.05 years |
+| Social benefit per pound (10 y) | 15.4× |
+| Cost per new daily rider | EGP 4,809 |
+| CO2 avoided | 318 t / year |
 | Monorail's own capital cost per design rider | EGP 408,750 |
 
 At the 5 M headline:
@@ -127,12 +133,12 @@ the destination switched to each bus stop (`docs/TRANSIT_SCENARIO.md`):
 
 - **X-06 (the crossing under the station): +115 people reach the north bus stop**, against +15 for the monorail alone.
   Counting bus riders at half (each direction), X-06 is worth about +73 riders a day instead of +15. X-07 is about +58.
-  At EGP 4.1 M it still trails the docks (EGP 0.7–1.0 M for +130 to +420 each).
+  At EGP 4.1 M it still trails the docks (EGP 0.7–1.0 M for +100 to +343 each, buses counted at half).
 - **Scooter riders can hand back at the station dock** (an opt-in `net.scooter_hubs` in `graph.py`, off in the main
-  run) and walk on to the bus stop. With it, the docks also feed the buses: M-04 +412 riders to the north stop and +148 to the
+  run) and walk on to the bus stop. With it, the docks also feed the buses: M-04 +184 riders to the north stop and +53 to the
   south one. Without it (`--no-hubs`), dock riders could only return a scooter at the bus stop itself.
-- **1+1 > 2, but small at Narges:** the best crossing × dock pair is X-01 + M-01: +1.9 and +297 alone, +319 together
-  (**synergy +21 riders**; +17 to +29 for an assumed bus ratio of 0.5–2). Every other pair adds up to its parts. The
+- **1+1 > 2, but small at Narges:** the best crossing × dock pair is X-01 + M-01: +1.9 and +265 alone, +283 together
+  (**synergy +16 riders**; +13 to +23 for an assumed bus ratio of 0.5–2). Every other pair adds up to its parts. The
   docks and the crossings serve different people here: dock riders come from 1–2 km out, and the crossing's riders
   live within walking distance on the far side.
 - **Not modelled:** microbus/Suzuki stops (OSM has a "Suzuki" stand 1.5 km east), bus frequency, and transfer

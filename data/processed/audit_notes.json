@@ -21,7 +21,7 @@
  },
  "X-06": {
   "pass": true,
-  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th at the station, 68.1 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m; runs under the station box between its stair towers: a step-free alternative to the ~100 m stairs-and-concourse route."
+  "evidence": "Esri World Imagery check (2026-12-05) + OSM: South 90th at the station, 68.1 m from the frontage road on one side to the other (both frontage roads, both main carriageways and the monorail median). Clear median between viaduct piers for the refuge; no footbridge within 150 m other than the station's own stair concourse, which X-06 crosses under; runs under the station box between its stair towers: a step-free alternative to the ~100 m stairs-and-concourse route. EXCEPTION, kept on purpose: it duplicates a grade-separated route, justified only as the step-free option. To verify on site: whether the station has working lifts, the landing space at both curbs, and clearance between the piers."
  },
  "X-07": {
   "pass": true,

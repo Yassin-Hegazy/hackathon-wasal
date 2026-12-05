@@ -28,7 +28,10 @@ async function main() {
   if (R.meta.synthetic) $("synthetic-banner").hidden = false;
   $("station-name").textContent = R.meta.station_name || "the station";
   state.tier = R.meta.headline_budget_egp || R.budgets[Math.floor(R.budgets.length / 2)].budget_egp;
-  initMap();
+  try { initMap(); } catch (e) {          // e.g. the Leaflet CDN is blocked: keep the panel working
+    console.error(e); map = null;
+    $("map").innerHTML = `<p class="note" style="padding:16px">The map couldn't load (no connection to the map library). The numbers on the right still work.</p>`;
+  }
   initTiers();
   initAssumptions();
   initVideo();
@@ -72,6 +75,7 @@ function shadeColor(s) {           // 0 = full sun (warm) -> 1 = fully shaded (c
 const LTS = { 1: "#3b8f5a", 2: "#8bbf6a", 3: "#e0a43a", 4: "#c8423b" };
 
 function drawStreets() {
+  if (!map) return;
   layers.streets.clearLayers();
   const lens = state.lens;
   L.geoJSON(STREETS, {
@@ -112,11 +116,13 @@ function drawLegend() {
 }
 
 function candLatLngs(c) {
-  if (c.coords_wgs84 && c.coords_wgs84.length > 1) return c.coords_wgs84.map(([x, y]) => [y, x]);
+  const line = c.connector_wgs84 || c.coords_wgs84;          // docks: the full street path of the connector
+  if (line && line.length > 1) return line.map(([x, y]) => [y, x]);
   return null;
 }
 
 function drawCandidates(tier) {
+  if (!map) return;
   layers.cands.clearLayers(); layers.route.clearLayers();
   const picked = new Set(tier.wasl_selected), naive = new Set(tier.naive_selected);
   const recipe = new Map((BC ? BC.cost_check : []).map((r) => [r.id, r]));
@@ -178,7 +184,9 @@ function fixList(el, ids) {
     const li = document.createElement("li");
     li.innerHTML = `<span class="chip" style="background:${(CAT[c.category] || {}).hex || "#777"}"></span>
       <span class="id">${id}</span><span class="t">${c.title.replace(/^.*? - /, "")}</span>`;
-    li.addEventListener("click", () => { if (c._layer) { c._layer.openPopup(); map.panTo(c._layer.getBounds ? c._layer.getBounds().getCenter() : c._layer.getLatLng()); } });
+    li.tabIndex = 0; li.setAttribute("role", "button"); li.title = "Show on the map";
+    li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); li.click(); } });
+    li.addEventListener("click", () => { if (map && c._layer) { c._layer.openPopup(); map.panTo(c._layer.getBounds ? c._layer.getBounds().getCenter() : c._layer.getLatLng()); } });
     el.appendChild(li);
   }
 }
@@ -299,7 +307,8 @@ async function initConcepts() {
     const c = C[cur];
     img.src = c[when];
     img.alt = when === "after" ? `Proposed civil concept, AI-generated: ${c.title}` : `Dashcam frame today: ${c.title}`;
-    $("concept-cap").textContent = `${c.title}. ${c.fix}.`;
+    const credit = { A: "خروجة 5roga", B: "Gawla / جولة", C: "Explore with sami" }[cur];
+    $("concept-cap").textContent = `${c.title}. ${c.fix}.` + (credit ? ` Before: frame from a public YouTube drive (${credit}).` : "");
     pick.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.id === cur));
     whenSeg.querySelectorAll("button").forEach((b) => b.classList.toggle("on", b.dataset.when === when));
   };

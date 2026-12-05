@@ -51,20 +51,20 @@ Real discount rate 10%, life 10 years, upkeep per year crossing 5%, shade 4%, si
 | Fixes | SW-04 + M-01 + M-02 + M-03 + M-04 | SW-04 + M-01 + M-02 + M-03 + M-04 | SW-04 + M-01 + M-02 + M-03 + M-04 |
 | Capital cost (EGP) | 4,816,680 | 4,816,680 | 4,817,000 |
 | Upkeep / year | 131,555 | 131,555 | 131,560 |
-| Unlocked daily riders | 1,040 | 1,040 | 1,040 |
-| Fare money / year (operator) | 5,405,920 | 5,405,920 | 5,405,920 |
-| Car costs avoided / year (riders) | 9,510,123 | 9,510,123 | 9,510,123 |
-| CO2 avoided (t / year) | 606 | 606 | 606 |
-| CO2 value / year (society) | 1,683,025 | 1,683,025 | 1,683,025 |
-| of which car switchers' fares (transfer, counted once) | 1,780,922 | 1,780,922 | 1,780,922 |
-| Social benefit / year | 14,818,146 | 14,818,146 | 14,818,146 |
-| Operator payback (years, discounted) | 1.01 | 1.01 | 1.01 |
-| Operator NPV | 27,592,009 | 27,592,009 | 27,591,659 |
-| Social benefit-cost ratio | 16.19 | 16.19 | 16.19 |
-| Social NPV | 85,426,064 | 85,426,064 | 85,425,714 |
-| EGP per unlocked daily rider | 4,633 | 4,633 | 4,634 |
+| Unlocked daily riders | 607 | 607 | 607 |
+| Fare money / year (operator) | 3,154,840 | 3,154,840 | 3,154,840 |
+| Car costs avoided / year (riders) | 5,549,990 | 5,549,990 | 5,549,990 |
+| CO2 avoided (t / year) | 353 | 353 | 353 |
+| CO2 value / year (society) | 982,192 | 982,192 | 982,192 |
+| of which car switchers' fares (transfer, counted once) | 1,039,324 | 1,039,324 | 1,039,324 |
+| Social benefit / year | 8,647,699 | 8,647,699 | 8,647,699 |
+| Operator payback (years, discounted) | 1.83 | 1.83 | 1.83 |
+| Operator NPV | 13,760,097 | 13,760,097 | 13,759,747 |
+| Social benefit-cost ratio | 9.45 | 9.45 | 9.45 |
+| Social NPV | 47,511,334 | 47,511,334 | 47,510,985 |
+| EGP per unlocked daily rider | 7,939 | 7,939 | 7,940 |
 
-For scale: the two monorail lines cost about EGP 408,750 per design daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP 4,633 per rider it adds.
+For scale: the two monorail lines cost about EGP 408,750 per design daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP 7,939 per rider it adds.
 
 ## 3. Safety, as a break-even
 
@@ -74,15 +74,15 @@ Value of a statistical life (iRAP: 70 x GDP per capita) = EGP 11,773,090. The WA
 
 | Case | Result |
 |---|---|
-| unit_costs_low | capex 3,130,116, social_bcr 24.89, operator_payback_years 0.65 |
-| unit_costs_high | capex 8,232,444, social_bcr 9.47, operator_payback_years 1.82 |
-| capex_-25pct | capex 3,612,510, social_bcr 21.58, operator_payback_years 0.75 |
-| capex_+25pct | capex 6,020,850, social_bcr 12.95, operator_payback_years 1.29 |
-| riders_-25pct | social_bcr 12.14, operator_payback_years 1.39 |
-| riders_+25pct | social_bcr 20.23, operator_payback_years 0.80 |
-| worst_case_capex+25_riders-25 | capex 6,020,850, social_bcr 9.71, operator_payback_years 1.77 |
-| discount_6pct | social_npv 103,277,909, social_bcr 18.85 |
-| discount_14pct | social_npv 71,790,277, social_bcr 14.05 |
+| unit_costs_low | capex 3,130,116, social_bcr 14.53, operator_payback_years 1.13 |
+| unit_costs_high | capex 8,232,444, social_bcr 5.53, operator_payback_years 3.47 |
+| capex_-25pct | capex 3,612,510, social_bcr 12.60, operator_payback_years 1.33 |
+| capex_+25pct | capex 6,020,850, social_bcr 7.56, operator_payback_years 2.37 |
+| riders_-25pct | social_bcr 7.08, operator_payback_years 2.56 |
+| riders_+25pct | social_bcr 11.81, operator_payback_years 1.43 |
+| worst_case_capex+25_riders-25 | capex 6,020,850, social_bcr 5.67, operator_payback_years 3.36 |
+| discount_6pct | social_npv 57,862,876, social_bcr 11.00 |
+| discount_14pct | social_npv 39,604,509, social_bcr 8.20 |
 
 ## 5. Who pays
 

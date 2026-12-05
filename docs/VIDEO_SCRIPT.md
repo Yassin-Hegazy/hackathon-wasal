@@ -1,3 +1,5 @@
+> **Superseded** by [`VIDEO_SCRIPT_6MIN.md`](VIDEO_SCRIPT_6MIN.md) (final 6-minute cut, corrected numbers, footage credited, no "our dashcam").
+
 # WASL — 10-minute video, shot by shot
 
 Draft 2026-12-05, built on the storyboard in `SURVEY_AND_VIDEO.md` §2 with these changes:

@@ -508,27 +508,27 @@
    ],
    "capex": 4816680,
    "om_per_year": 131555,
-   "riders": 1039.6,
-   "choice_riders": 622.7,
+   "riders": 606.7,
+   "choice_riders": 363.4,
    "benefits_per_year": {
-    "fare": 5405920,
-    "fare_from_car_switchers": 1780922,
-    "car_costs_avoided": 9510123,
-    "co2_value": 1683025,
-    "social_total": 14818146
+    "fare": 3154840,
+    "fare_from_car_switchers": 1039324,
+    "car_costs_avoided": 5549990,
+    "co2_value": 982192,
+    "social_total": 8647699
    },
-   "co2_t_per_year": 605.5,
+   "co2_t_per_year": 353.4,
    "operator_view": {
-    "npv": 27592009,
-    "bcr": 5.91,
-    "payback_years": 1.01
+    "npv": 13760097,
+    "bcr": 3.45,
+    "payback_years": 1.83
    },
    "social_view": {
-    "npv": 85426064,
-    "bcr": 16.19,
-    "payback_years": 0.36
+    "npv": 47511334,
+    "bcr": 9.45,
+    "payback_years": 0.62
    },
-   "egp_per_daily_rider": 4633,
+   "egp_per_daily_rider": 7939,
    "monorail_egp_per_daily_rider": 408750,
    "safety_break_even": {
     "vsl_egp": 11773090,
@@ -578,27 +578,27 @@
    ],
    "capex": 4817000,
    "om_per_year": 131560,
-   "riders": 1039.6,
-   "choice_riders": 622.7,
+   "riders": 606.7,
+   "choice_riders": 363.4,
    "benefits_per_year": {
-    "fare": 5405920,
-    "fare_from_car_switchers": 1780922,
-    "car_costs_avoided": 9510123,
-    "co2_value": 1683025,
-    "social_total": 14818146
+    "fare": 3154840,
+    "fare_from_car_switchers": 1039324,
+    "car_costs_avoided": 5549990,
+    "co2_value": 982192,
+    "social_total": 8647699
    },
-   "co2_t_per_year": 605.5,
+   "co2_t_per_year": 353.4,
    "operator_view": {
-    "npv": 27591659,
-    "bcr": 5.9,
-    "payback_years": 1.01
+    "npv": 13759747,
+    "bcr": 3.45,
+    "payback_years": 1.83
    },
    "social_view": {
-    "npv": 85425714,
-    "bcr": 16.19,
-    "payback_years": 0.36
+    "npv": 47510985,
+    "bcr": 9.45,
+    "payback_years": 0.62
    },
-   "egp_per_daily_rider": 4634,
+   "egp_per_daily_rider": 7940,
    "monorail_egp_per_daily_rider": 408750,
    "safety_break_even": {
     "vsl_egp": 11773090,
@@ -648,27 +648,27 @@
    ],
    "capex": 4816680,
    "om_per_year": 131555,
-   "riders": 1039.6,
-   "choice_riders": 622.7,
+   "riders": 606.7,
+   "choice_riders": 363.4,
    "benefits_per_year": {
-    "fare": 5405920,
-    "fare_from_car_switchers": 1780922,
-    "car_costs_avoided": 9510123,
-    "co2_value": 1683025,
-    "social_total": 14818146
+    "fare": 3154840,
+    "fare_from_car_switchers": 1039324,
+    "car_costs_avoided": 5549990,
+    "co2_value": 982192,
+    "social_total": 8647699
    },
-   "co2_t_per_year": 605.5,
+   "co2_t_per_year": 353.4,
    "operator_view": {
-    "npv": 27592009,
-    "bcr": 5.91,
-    "payback_years": 1.01
+    "npv": 13760097,
+    "bcr": 3.45,
+    "payback_years": 1.83
    },
    "social_view": {
-    "npv": 85426064,
-    "bcr": 16.19,
-    "payback_years": 0.36
+    "npv": 47511334,
+    "bcr": 9.45,
+    "payback_years": 0.62
    },
-   "egp_per_daily_rider": 4633,
+   "egp_per_daily_rider": 7939,
    "monorail_egp_per_daily_rider": 408750,
    "safety_break_even": {
     "vsl_egp": 11773090,
@@ -718,27 +718,27 @@
    ],
    "capex": 4817000,
    "om_per_year": 131560,
-   "riders": 1039.6,
-   "choice_riders": 622.7,
+   "riders": 606.7,
+   "choice_riders": 363.4,
    "benefits_per_year": {
-    "fare": 5405920,
-    "fare_from_car_switchers": 1780922,
-    "car_costs_avoided": 9510123,
-    "co2_value": 1683025,
-    "social_total": 14818146
+    "fare": 3154840,
+    "fare_from_car_switchers": 1039324,
+    "car_costs_avoided": 5549990,
+    "co2_value": 982192,
+    "social_total": 8647699
    },
-   "co2_t_per_year": 605.5,
+   "co2_t_per_year": 353.4,
    "operator_view": {
-    "npv": 27591659,
-    "bcr": 5.9,
-    "payback_years": 1.01
+    "npv": 13759747,
+    "bcr": 3.45,
+    "payback_years": 1.83
    },
    "social_view": {
-    "npv": 85425714,
-    "bcr": 16.19,
-    "payback_years": 0.36
+    "npv": 47510985,
+    "bcr": 9.45,
+    "payback_years": 0.62
    },
-   "egp_per_daily_rider": 4634,
+   "egp_per_daily_rider": 7940,
    "monorail_egp_per_daily_rider": 408750,
    "safety_break_even": {
     "vsl_egp": 11773090,
@@ -749,44 +749,44 @@
   "wasl_sensitivity": {
    "unit_costs_low": {
     "capex": 3130116,
-    "social_bcr": 24.89,
-    "operator_payback_years": 0.65
+    "social_bcr": 14.53,
+    "operator_payback_years": 1.13
    },
    "unit_costs_high": {
     "capex": 8232444,
-    "social_bcr": 9.47,
-    "operator_payback_years": 1.82
+    "social_bcr": 5.53,
+    "operator_payback_years": 3.47
    },
    "capex_-25pct": {
     "capex": 3612510,
-    "social_bcr": 21.58,
-    "operator_payback_years": 0.75
+    "social_bcr": 12.6,
+    "operator_payback_years": 1.33
    },
    "capex_+25pct": {
     "capex": 6020850,
-    "social_bcr": 12.95,
-    "operator_payback_years": 1.29
+    "social_bcr": 7.56,
+    "operator_payback_years": 2.37
    },
    "riders_-25pct": {
-    "social_bcr": 12.14,
-    "operator_payback_years": 1.39
+    "social_bcr": 7.08,
+    "operator_payback_years": 2.56
    },
    "riders_+25pct": {
-    "social_bcr": 20.23,
-    "operator_payback_years": 0.8
+    "social_bcr": 11.81,
+    "operator_payback_years": 1.43
    },
    "worst_case_capex+25_riders-25": {
     "capex": 6020850,
-    "social_bcr": 9.71,
-    "operator_payback_years": 1.77
+    "social_bcr": 5.67,
+    "operator_payback_years": 3.36
    },
    "discount_6pct": {
-    "social_npv": 103277909,
-    "social_bcr": 18.85
+    "social_npv": 57862876,
+    "social_bcr": 11.0
    },
    "discount_14pct": {
-    "social_npv": 71790277,
-    "social_bcr": 14.05
+    "social_npv": 39604509,
+    "social_bcr": 8.2
    }
   }
  },
@@ -807,27 +807,27 @@
     ],
     "capex": 923604,
     "om_per_year": 27708,
-    "riders": 339.7,
-    "choice_riders": 203.8,
+    "riders": 209.0,
+    "choice_riders": 125.4,
     "benefits_per_year": {
-     "fare": 1766440,
-     "fare_from_car_switchers": 582868,
-     "car_costs_avoided": 3112515,
-     "co2_value": 550828,
-     "social_total": 4846915
+     "fare": 1086800,
+     "fare_from_car_switchers": 358644,
+     "car_costs_avoided": 1915159,
+     "co2_value": 338929,
+     "social_total": 2982244
     },
-    "co2_t_per_year": 198.2,
+    "co2_t_per_year": 121.9,
     "operator_view": {
-     "npv": 9760151,
-     "bcr": 9.92,
-     "payback_years": 0.58
+     "npv": 5584057,
+     "bcr": 6.1,
+     "payback_years": 0.96
     },
     "social_view": {
-     "npv": 28688335,
-     "bcr": 27.23,
-     "payback_years": 0.21
+     "npv": 17230742,
+     "bcr": 16.75,
+     "payback_years": 0.34
     },
-    "egp_per_daily_rider": 2719,
+    "egp_per_daily_rider": 4419,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -849,27 +849,27 @@
     ],
     "capex": 924000,
     "om_per_year": 27720,
-    "riders": 339.7,
-    "choice_riders": 203.8,
+    "riders": 209.0,
+    "choice_riders": 125.4,
     "benefits_per_year": {
-     "fare": 1766440,
-     "fare_from_car_switchers": 582868,
-     "car_costs_avoided": 3112515,
-     "co2_value": 550828,
-     "social_total": 4846915
+     "fare": 1086800,
+     "fare_from_car_switchers": 358644,
+     "car_costs_avoided": 1915159,
+     "co2_value": 338929,
+     "social_total": 2982244
     },
-    "co2_t_per_year": 198.2,
+    "co2_t_per_year": 121.9,
     "operator_view": {
-     "npv": 9759682,
-     "bcr": 9.92,
-     "payback_years": 0.58
+     "npv": 5583588,
+     "bcr": 6.1,
+     "payback_years": 0.96
     },
     "social_view": {
-     "npv": 28687866,
-     "bcr": 27.22,
-     "payback_years": 0.21
+     "npv": 17230273,
+     "bcr": 16.75,
+     "payback_years": 0.34
     },
-    "egp_per_daily_rider": 2720,
+    "egp_per_daily_rider": 4421,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -879,86 +879,86 @@
    },
    "naive_recipe": {
     "ids": [
-     "M-02"
+     "M-01"
     ],
     "lines": [
      {
-      "id": "M-02",
+      "id": "M-01",
       "category": "micromobility",
-      "capex": 923604,
+      "capex": 663432,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 923604,
-    "om_per_year": 27708,
-    "riders": 339.7,
-    "choice_riders": 203.8,
+    "capex": 663432,
+    "om_per_year": 19903,
+    "riders": 155.4,
+    "choice_riders": 92.8,
     "benefits_per_year": {
-     "fare": 1766440,
-     "fare_from_car_switchers": 582868,
-     "car_costs_avoided": 3112515,
-     "co2_value": 550828,
-     "social_total": 4846915
+     "fare": 808080,
+     "fare_from_car_switchers": 265408,
+     "car_costs_avoided": 1417279,
+     "co2_value": 250819,
+     "social_total": 2210769
     },
-    "co2_t_per_year": 198.2,
+    "co2_t_per_year": 90.2,
     "operator_view": {
-     "npv": 9760151,
-     "bcr": 9.92,
-     "payback_years": 0.58
+     "npv": 4179575,
+     "bcr": 6.32,
+     "payback_years": 0.93
     },
     "social_view": {
-     "npv": 28688335,
-     "bcr": 27.23,
-     "payback_years": 0.21
+     "npv": 12798493,
+     "bcr": 17.29,
+     "payback_years": 0.33
     },
-    "egp_per_daily_rider": 2719,
+    "egp_per_daily_rider": 4269,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.01,
-     "serious_injuries_per_year": 0.04
+     "deaths_per_year": 0.007,
+     "serious_injuries_per_year": 0.03
     }
    },
    "naive_file": {
     "ids": [
-     "M-02"
+     "M-01"
     ],
     "lines": [
      {
-      "id": "M-02",
+      "id": "M-01",
       "category": "micromobility",
-      "capex": 924000,
+      "capex": 663000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 924000,
-    "om_per_year": 27720,
-    "riders": 339.7,
-    "choice_riders": 203.8,
+    "capex": 663000,
+    "om_per_year": 19890,
+    "riders": 155.4,
+    "choice_riders": 92.8,
     "benefits_per_year": {
-     "fare": 1766440,
-     "fare_from_car_switchers": 582868,
-     "car_costs_avoided": 3112515,
-     "co2_value": 550828,
-     "social_total": 4846915
+     "fare": 808080,
+     "fare_from_car_switchers": 265408,
+     "car_costs_avoided": 1417279,
+     "co2_value": 250819,
+     "social_total": 2210769
     },
-    "co2_t_per_year": 198.2,
+    "co2_t_per_year": 90.2,
     "operator_view": {
-     "npv": 9759682,
-     "bcr": 9.92,
-     "payback_years": 0.58
+     "npv": 4180086,
+     "bcr": 6.32,
+     "payback_years": 0.93
     },
     "social_view": {
-     "npv": 28687866,
-     "bcr": 27.22,
-     "payback_years": 0.21
+     "npv": 12799005,
+     "bcr": 17.3,
+     "payback_years": 0.33
     },
-    "egp_per_daily_rider": 2720,
+    "egp_per_daily_rider": 4266,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.01,
-     "serious_injuries_per_year": 0.04
+     "deaths_per_year": 0.007,
+     "serious_injuries_per_year": 0.03
     }
    }
   },
@@ -985,27 +985,27 @@
     ],
     "capex": 1957692,
     "om_per_year": 58731,
-    "riders": 736.7,
-    "choice_riders": 442.0,
+    "riders": 389.6,
+    "choice_riders": 233.7,
     "benefits_per_year": {
-     "fare": 3830840,
-     "fare_from_car_switchers": 1264120,
-     "car_costs_avoided": 6750401,
-     "co2_value": 1194631,
-     "social_total": 10511752
+     "fare": 2025920,
+     "fare_from_car_switchers": 668382,
+     "car_costs_avoided": 3569160,
+     "co2_value": 631641,
+     "social_total": 5558339
     },
-    "co2_t_per_year": 429.8,
+    "co2_t_per_year": 227.2,
     "operator_view": {
-     "npv": 21220286,
-     "bcr": 10.15,
-     "payback_years": 0.57
+     "npv": 10129834,
+     "bcr": 5.37,
+     "payback_years": 1.1
     },
     "social_view": {
-     "npv": 62271599,
-     "bcr": 27.86,
-     "payback_years": 0.21
+     "npv": 31835019,
+     "bcr": 14.73,
+     "payback_years": 0.39
     },
-    "egp_per_daily_rider": 2657,
+    "egp_per_daily_rider": 5025,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1034,27 +1034,27 @@
     ],
     "capex": 1958000,
     "om_per_year": 58740,
-    "riders": 736.7,
-    "choice_riders": 442.0,
+    "riders": 389.6,
+    "choice_riders": 233.7,
     "benefits_per_year": {
-     "fare": 3830840,
-     "fare_from_car_switchers": 1264120,
-     "car_costs_avoided": 6750401,
-     "co2_value": 1194631,
-     "social_total": 10511752
+     "fare": 2025920,
+     "fare_from_car_switchers": 668382,
+     "car_costs_avoided": 3569160,
+     "co2_value": 631641,
+     "social_total": 5558339
     },
-    "co2_t_per_year": 429.8,
+    "co2_t_per_year": 227.2,
     "operator_view": {
-     "npv": 21219922,
-     "bcr": 10.15,
-     "payback_years": 0.57
+     "npv": 10129470,
+     "bcr": 5.37,
+     "payback_years": 1.1
     },
     "social_view": {
-     "npv": 62271234,
-     "bcr": 27.85,
-     "payback_years": 0.21
+     "npv": 31834655,
+     "bcr": 14.73,
+     "payback_years": 0.39
     },
-    "egp_per_daily_rider": 2658,
+    "egp_per_daily_rider": 5026,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1064,100 +1064,100 @@
    },
    "naive_recipe": {
     "ids": [
-     "M-02",
-     "M-04"
+     "M-01",
+     "M-02"
     ],
     "lines": [
+     {
+      "id": "M-01",
+      "category": "micromobility",
+      "capex": 663432,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
      {
       "id": "M-02",
       "category": "micromobility",
       "capex": 923604,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-     },
-     {
-      "id": "M-04",
-      "category": "micromobility",
-      "capex": 1034088,
-      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 1957692,
-    "om_per_year": 58731,
-    "riders": 736.7,
-    "choice_riders": 442.0,
+    "capex": 1587036,
+    "om_per_year": 47611,
+    "riders": 364.4,
+    "choice_riders": 218.2,
     "benefits_per_year": {
-     "fare": 3830840,
-     "fare_from_car_switchers": 1264120,
-     "car_costs_avoided": 6750401,
-     "co2_value": 1194631,
-     "social_total": 10511752
+     "fare": 1894880,
+     "fare_from_car_switchers": 624052,
+     "car_costs_avoided": 3332438,
+     "co2_value": 589748,
+     "social_total": 5193014
     },
-    "co2_t_per_year": 429.8,
+    "co2_t_per_year": 212.2,
     "operator_view": {
-     "npv": 21220286,
-     "bcr": 10.15,
-     "payback_years": 0.57
+     "npv": 9763632,
+     "bcr": 6.19,
+     "payback_years": 0.95
     },
     "social_view": {
-     "npv": 62271599,
-     "bcr": 27.86,
-     "payback_years": 0.21
+     "npv": 30029235,
+     "bcr": 16.98,
+     "payback_years": 0.34
     },
-    "egp_per_daily_rider": 2657,
+    "egp_per_daily_rider": 4355,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.022,
-     "serious_injuries_per_year": 0.09
+     "deaths_per_year": 0.018,
+     "serious_injuries_per_year": 0.07
     }
    },
    "naive_file": {
     "ids": [
-     "M-02",
-     "M-04"
+     "M-01",
+     "M-02"
     ],
     "lines": [
+     {
+      "id": "M-01",
+      "category": "micromobility",
+      "capex": 663000,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
      {
       "id": "M-02",
       "category": "micromobility",
       "capex": 924000,
       "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
-     },
-     {
-      "id": "M-04",
-      "category": "micromobility",
-      "capex": 1034000,
-      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
      }
     ],
-    "capex": 1958000,
-    "om_per_year": 58740,
-    "riders": 736.7,
-    "choice_riders": 442.0,
+    "capex": 1587000,
+    "om_per_year": 47610,
+    "riders": 364.4,
+    "choice_riders": 218.2,
     "benefits_per_year": {
-     "fare": 3830840,
-     "fare_from_car_switchers": 1264120,
-     "car_costs_avoided": 6750401,
-     "co2_value": 1194631,
-     "social_total": 10511752
+     "fare": 1894880,
+     "fare_from_car_switchers": 624052,
+     "car_costs_avoided": 3332438,
+     "co2_value": 589748,
+     "social_total": 5193014
     },
-    "co2_t_per_year": 429.8,
+    "co2_t_per_year": 212.2,
     "operator_view": {
-     "npv": 21219922,
-     "bcr": 10.15,
-     "payback_years": 0.57
+     "npv": 9763674,
+     "bcr": 6.19,
+     "payback_years": 0.95
     },
     "social_view": {
-     "npv": 62271234,
-     "bcr": 27.85,
-     "payback_years": 0.21
+     "npv": 30029277,
+     "bcr": 16.98,
+     "payback_years": 0.34
     },
-    "egp_per_daily_rider": 2658,
+    "egp_per_daily_rider": 4355,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.022,
-     "serious_injuries_per_year": 0.09
+     "deaths_per_year": 0.018,
+     "serious_injuries_per_year": 0.07
     }
    }
   },
@@ -1191,27 +1191,27 @@
     ],
     "capex": 2621124,
     "om_per_year": 78634,
-    "riders": 910.2,
-    "choice_riders": 545.2,
+    "riders": 545.0,
+    "choice_riders": 326.5,
     "benefits_per_year": {
-     "fare": 4733040,
-     "fare_from_car_switchers": 1559272,
-     "car_costs_avoided": 8326512,
-     "co2_value": 1473559,
-     "social_total": 12973839
+     "fare": 2834000,
+     "fare_from_car_switchers": 933790,
+     "car_costs_avoided": 4986439,
+     "co2_value": 882460,
+     "social_total": 7769108
     },
-    "co2_t_per_year": 530.2,
+    "co2_t_per_year": 317.5,
     "operator_view": {
-     "npv": 25978188,
-     "bcr": 9.37,
-     "payback_years": 0.62
+     "npv": 14309409,
+     "bcr": 5.61,
+     "payback_years": 1.05
     },
     "social_view": {
-     "npv": 76614332,
-     "bcr": 25.68,
-     "payback_years": 0.22
+     "npv": 44633512,
+     "bcr": 15.38,
+     "payback_years": 0.37
     },
-    "egp_per_daily_rider": 2880,
+    "egp_per_daily_rider": 4809,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1247,27 +1247,27 @@
     ],
     "capex": 2621000,
     "om_per_year": 78630,
-    "riders": 910.2,
-    "choice_riders": 545.2,
+    "riders": 545.0,
+    "choice_riders": 326.5,
     "benefits_per_year": {
-     "fare": 4733040,
-     "fare_from_car_switchers": 1559272,
-     "car_costs_avoided": 8326512,
-     "co2_value": 1473559,
-     "social_total": 12973839
+     "fare": 2834000,
+     "fare_from_car_switchers": 933790,
+     "car_costs_avoided": 4986439,
+     "co2_value": 882460,
+     "social_total": 7769108
     },
-    "co2_t_per_year": 530.2,
+    "co2_t_per_year": 317.5,
     "operator_view": {
-     "npv": 25978335,
-     "bcr": 9.37,
-     "payback_years": 0.62
+     "npv": 14309556,
+     "bcr": 5.61,
+     "payback_years": 1.05
     },
     "social_view": {
-     "npv": 76614479,
-     "bcr": 25.68,
-     "payback_years": 0.22
+     "npv": 44633659,
+     "bcr": 15.38,
+     "payback_years": 0.37
     },
-    "egp_per_daily_rider": 2880,
+    "egp_per_daily_rider": 4809,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1303,27 +1303,27 @@
     ],
     "capex": 2621124,
     "om_per_year": 78634,
-    "riders": 910.2,
-    "choice_riders": 545.2,
+    "riders": 545.0,
+    "choice_riders": 326.5,
     "benefits_per_year": {
-     "fare": 4733040,
-     "fare_from_car_switchers": 1559272,
-     "car_costs_avoided": 8326512,
-     "co2_value": 1473559,
-     "social_total": 12973839
+     "fare": 2834000,
+     "fare_from_car_switchers": 933790,
+     "car_costs_avoided": 4986439,
+     "co2_value": 882460,
+     "social_total": 7769108
     },
-    "co2_t_per_year": 530.2,
+    "co2_t_per_year": 317.5,
     "operator_view": {
-     "npv": 25978188,
-     "bcr": 9.37,
-     "payback_years": 0.62
+     "npv": 14309409,
+     "bcr": 5.61,
+     "payback_years": 1.05
     },
     "social_view": {
-     "npv": 76614332,
-     "bcr": 25.68,
-     "payback_years": 0.22
+     "npv": 44633512,
+     "bcr": 15.38,
+     "payback_years": 0.37
     },
-    "egp_per_daily_rider": 2880,
+    "egp_per_daily_rider": 4809,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1359,27 +1359,27 @@
     ],
     "capex": 2621000,
     "om_per_year": 78630,
-    "riders": 910.2,
-    "choice_riders": 545.2,
+    "riders": 545.0,
+    "choice_riders": 326.5,
     "benefits_per_year": {
-     "fare": 4733040,
-     "fare_from_car_switchers": 1559272,
-     "car_costs_avoided": 8326512,
-     "co2_value": 1473559,
-     "social_total": 12973839
+     "fare": 2834000,
+     "fare_from_car_switchers": 933790,
+     "car_costs_avoided": 4986439,
+     "co2_value": 882460,
+     "social_total": 7769108
     },
-    "co2_t_per_year": 530.2,
+    "co2_t_per_year": 317.5,
     "operator_view": {
-     "npv": 25978335,
-     "bcr": 9.37,
-     "payback_years": 0.62
+     "npv": 14309556,
+     "bcr": 5.61,
+     "payback_years": 1.05
     },
     "social_view": {
-     "npv": 76614479,
-     "bcr": 25.68,
-     "payback_years": 0.22
+     "npv": 44633659,
+     "bcr": 15.38,
+     "payback_years": 0.37
     },
-    "egp_per_daily_rider": 2880,
+    "egp_per_daily_rider": 4809,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1432,27 +1432,27 @@
     ],
     "capex": 4816680,
     "om_per_year": 131555,
-    "riders": 1039.6,
-    "choice_riders": 622.7,
+    "riders": 606.7,
+    "choice_riders": 363.4,
     "benefits_per_year": {
-     "fare": 5405920,
-     "fare_from_car_switchers": 1780922,
-     "car_costs_avoided": 9510123,
-     "co2_value": 1683025,
-     "social_total": 14818146
+     "fare": 3154840,
+     "fare_from_car_switchers": 1039324,
+     "car_costs_avoided": 5549990,
+     "co2_value": 982192,
+     "social_total": 8647699
     },
-    "co2_t_per_year": 605.5,
+    "co2_t_per_year": 353.4,
     "operator_view": {
-     "npv": 27592009,
-     "bcr": 5.91,
-     "payback_years": 1.01
+     "npv": 13760097,
+     "bcr": 3.45,
+     "payback_years": 1.83
     },
     "social_view": {
-     "npv": 85426064,
-     "bcr": 16.19,
-     "payback_years": 0.36
+     "npv": 47511334,
+     "bcr": 9.45,
+     "payback_years": 0.62
     },
-    "egp_per_daily_rider": 4633,
+    "egp_per_daily_rider": 7939,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1502,27 +1502,27 @@
     ],
     "capex": 4817000,
     "om_per_year": 131560,
-    "riders": 1039.6,
-    "choice_riders": 622.7,
+    "riders": 606.7,
+    "choice_riders": 363.4,
     "benefits_per_year": {
-     "fare": 5405920,
-     "fare_from_car_switchers": 1780922,
-     "car_costs_avoided": 9510123,
-     "co2_value": 1683025,
-     "social_total": 14818146
+     "fare": 3154840,
+     "fare_from_car_switchers": 1039324,
+     "car_costs_avoided": 5549990,
+     "co2_value": 982192,
+     "social_total": 8647699
     },
-    "co2_t_per_year": 605.5,
+    "co2_t_per_year": 353.4,
     "operator_view": {
-     "npv": 27591659,
-     "bcr": 5.9,
-     "payback_years": 1.01
+     "npv": 13759747,
+     "bcr": 3.45,
+     "payback_years": 1.83
     },
     "social_view": {
-     "npv": 85425714,
-     "bcr": 16.19,
-     "payback_years": 0.36
+     "npv": 47510985,
+     "bcr": 9.45,
+     "payback_years": 0.62
     },
-    "egp_per_daily_rider": 4634,
+    "egp_per_daily_rider": 7940,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1572,27 +1572,27 @@
     ],
     "capex": 4816680,
     "om_per_year": 131555,
-    "riders": 1039.6,
-    "choice_riders": 622.7,
+    "riders": 606.7,
+    "choice_riders": 363.4,
     "benefits_per_year": {
-     "fare": 5405920,
-     "fare_from_car_switchers": 1780922,
-     "car_costs_avoided": 9510123,
-     "co2_value": 1683025,
-     "social_total": 14818146
+     "fare": 3154840,
+     "fare_from_car_switchers": 1039324,
+     "car_costs_avoided": 5549990,
+     "co2_value": 982192,
+     "social_total": 8647699
     },
-    "co2_t_per_year": 605.5,
+    "co2_t_per_year": 353.4,
     "operator_view": {
-     "npv": 27592009,
-     "bcr": 5.91,
-     "payback_years": 1.01
+     "npv": 13760097,
+     "bcr": 3.45,
+     "payback_years": 1.83
     },
     "social_view": {
-     "npv": 85426064,
-     "bcr": 16.19,
-     "payback_years": 0.36
+     "npv": 47511334,
+     "bcr": 9.45,
+     "payback_years": 0.62
     },
-    "egp_per_daily_rider": 4633,
+    "egp_per_daily_rider": 7939,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1642,27 +1642,27 @@
     ],
     "capex": 4817000,
     "om_per_year": 131560,
-    "riders": 1039.6,
-    "choice_riders": 622.7,
+    "riders": 606.7,
+    "choice_riders": 363.4,
     "benefits_per_year": {
-     "fare": 5405920,
-     "fare_from_car_switchers": 1780922,
-     "car_costs_avoided": 9510123,
-     "co2_value": 1683025,
-     "social_total": 14818146
+     "fare": 3154840,
+     "fare_from_car_switchers": 1039324,
+     "car_costs_avoided": 5549990,
+     "co2_value": 982192,
+     "social_total": 8647699
     },
-    "co2_t_per_year": 605.5,
+    "co2_t_per_year": 353.4,
     "operator_view": {
-     "npv": 27591659,
-     "bcr": 5.9,
-     "payback_years": 1.01
+     "npv": 13759747,
+     "bcr": 3.45,
+     "payback_years": 1.83
     },
     "social_view": {
-     "npv": 85425714,
-     "bcr": 16.19,
-     "payback_years": 0.36
+     "npv": 47510985,
+     "bcr": 9.45,
+     "payback_years": 0.62
     },
-    "egp_per_daily_rider": 4634,
+    "egp_per_daily_rider": 7940,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1673,44 +1673,44 @@
    "wasl_sensitivity": {
     "unit_costs_low": {
      "capex": 3130116,
-     "social_bcr": 24.89,
-     "operator_payback_years": 0.65
+     "social_bcr": 14.53,
+     "operator_payback_years": 1.13
     },
     "unit_costs_high": {
      "capex": 8232444,
-     "social_bcr": 9.47,
-     "operator_payback_years": 1.82
+     "social_bcr": 5.53,
+     "operator_payback_years": 3.47
     },
     "capex_-25pct": {
      "capex": 3612510,
-     "social_bcr": 21.58,
-     "operator_payback_years": 0.75
+     "social_bcr": 12.6,
+     "operator_payback_years": 1.33
     },
     "capex_+25pct": {
      "capex": 6020850,
-     "social_bcr": 12.95,
-     "operator_payback_years": 1.29
+     "social_bcr": 7.56,
+     "operator_payback_years": 2.37
     },
     "riders_-25pct": {
-     "social_bcr": 12.14,
-     "operator_payback_years": 1.39
+     "social_bcr": 7.08,
+     "operator_payback_years": 2.56
     },
     "riders_+25pct": {
-     "social_bcr": 20.23,
-     "operator_payback_years": 0.8
+     "social_bcr": 11.81,
+     "operator_payback_years": 1.43
     },
     "worst_case_capex+25_riders-25": {
      "capex": 6020850,
-     "social_bcr": 9.71,
-     "operator_payback_years": 1.77
+     "social_bcr": 5.67,
+     "operator_payback_years": 3.36
     },
     "discount_6pct": {
-     "social_npv": 103277909,
-     "social_bcr": 18.85
+     "social_npv": 57862876,
+     "social_bcr": 11.0
     },
     "discount_14pct": {
-     "social_npv": 71790277,
-     "social_bcr": 14.05
+     "social_npv": 39604509,
+     "social_bcr": 8.2
     }
    }
   },
@@ -1765,27 +1765,27 @@
     ],
     "capex": 6930792,
     "om_per_year": 173837,
-    "riders": 1059.8,
-    "choice_riders": 632.5,
+    "riders": 627.4,
+    "choice_riders": 373.5,
     "benefits_per_year": {
-     "fare": 5510960,
-     "fare_from_car_switchers": 1808950,
-     "car_costs_avoided": 9659793,
-     "co2_value": 1709512,
-     "social_total": 15071315
+     "fare": 3262480,
+     "fare_from_car_switchers": 1068210,
+     "car_costs_avoided": 5704241,
+     "co2_value": 1009490,
+     "social_total": 8908002
     },
-    "co2_t_per_year": 615.0,
+    "co2_t_per_year": 363.2,
     "operator_view": {
-     "npv": 25863516,
-     "bcr": 4.23,
-     "payback_years": 1.47
+     "npv": 12047580,
+     "bcr": 2.51,
+     "payback_years": 2.68
     },
     "social_view": {
-     "npv": 84607759,
-     "bcr": 11.58,
-     "payback_years": 0.51
+     "npv": 46736868,
+     "bcr": 6.84,
+     "payback_years": 0.87
     },
-    "egp_per_daily_rider": 6540,
+    "egp_per_daily_rider": 11047,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1842,27 +1842,27 @@
     ],
     "capex": 6931000,
     "om_per_year": 173840,
-    "riders": 1059.8,
-    "choice_riders": 632.5,
+    "riders": 627.4,
+    "choice_riders": 373.5,
     "benefits_per_year": {
-     "fare": 5510960,
-     "fare_from_car_switchers": 1808950,
-     "car_costs_avoided": 9659793,
-     "co2_value": 1709512,
-     "social_total": 15071315
+     "fare": 3262480,
+     "fare_from_car_switchers": 1068210,
+     "car_costs_avoided": 5704241,
+     "co2_value": 1009490,
+     "social_total": 8908002
     },
-    "co2_t_per_year": 615.0,
+    "co2_t_per_year": 363.2,
     "operator_view": {
-     "npv": 25863292,
-     "bcr": 4.23,
-     "payback_years": 1.47
+     "npv": 12047356,
+     "bcr": 2.51,
+     "payback_years": 2.68
     },
     "social_view": {
-     "npv": 84607535,
-     "bcr": 11.58,
-     "payback_years": 0.51
+     "npv": 46736644,
+     "bcr": 6.84,
+     "payback_years": 0.87
     },
-    "egp_per_daily_rider": 6540,
+    "egp_per_daily_rider": 11047,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1919,27 +1919,27 @@
     ],
     "capex": 6930792,
     "om_per_year": 173837,
-    "riders": 1059.8,
-    "choice_riders": 632.5,
+    "riders": 627.4,
+    "choice_riders": 373.5,
     "benefits_per_year": {
-     "fare": 5510960,
-     "fare_from_car_switchers": 1808950,
-     "car_costs_avoided": 9659793,
-     "co2_value": 1709512,
-     "social_total": 15071315
+     "fare": 3262480,
+     "fare_from_car_switchers": 1068210,
+     "car_costs_avoided": 5704241,
+     "co2_value": 1009490,
+     "social_total": 8908002
     },
-    "co2_t_per_year": 615.0,
+    "co2_t_per_year": 363.2,
     "operator_view": {
-     "npv": 25863516,
-     "bcr": 4.23,
-     "payback_years": 1.47
+     "npv": 12047580,
+     "bcr": 2.51,
+     "payback_years": 2.68
     },
     "social_view": {
-     "npv": 84607759,
-     "bcr": 11.58,
-     "payback_years": 0.51
+     "npv": 46736868,
+     "bcr": 6.84,
+     "payback_years": 0.87
     },
-    "egp_per_daily_rider": 6540,
+    "egp_per_daily_rider": 11047,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -1996,27 +1996,27 @@
     ],
     "capex": 6931000,
     "om_per_year": 173840,
-    "riders": 1059.8,
-    "choice_riders": 632.5,
+    "riders": 627.4,
+    "choice_riders": 373.5,
     "benefits_per_year": {
-     "fare": 5510960,
-     "fare_from_car_switchers": 1808950,
-     "car_costs_avoided": 9659793,
-     "co2_value": 1709512,
-     "social_total": 15071315
+     "fare": 3262480,
+     "fare_from_car_switchers": 1068210,
+     "car_costs_avoided": 5704241,
+     "co2_value": 1009490,
+     "social_total": 8908002
     },
-    "co2_t_per_year": 615.0,
+    "co2_t_per_year": 363.2,
     "operator_view": {
-     "npv": 25863292,
-     "bcr": 4.23,
-     "payback_years": 1.47
+     "npv": 12047356,
+     "bcr": 2.51,
+     "payback_years": 2.68
     },
     "social_view": {
-     "npv": 84607535,
-     "bcr": 11.58,
-     "payback_years": 0.51
+     "npv": 46736644,
+     "bcr": 6.84,
+     "payback_years": 0.87
     },
-    "egp_per_daily_rider": 6540,
+    "egp_per_daily_rider": 11047,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -2083,27 +2083,27 @@
     ],
     "capex": 9319992,
     "om_per_year": 269405,
-    "riders": 1079.4,
-    "choice_riders": 642.0,
+    "riders": 647.2,
+    "choice_riders": 383.1,
     "benefits_per_year": {
-     "fare": 5612880,
-     "fare_from_car_switchers": 1836120,
-     "car_costs_avoided": 9804881,
-     "co2_value": 1735188,
-     "social_total": 15316829
+     "fare": 3365440,
+     "fare_from_car_switchers": 1095666,
+     "car_costs_avoided": 5850856,
+     "co2_value": 1035437,
+     "social_total": 9156068
     },
-    "co2_t_per_year": 624.3,
+    "co2_t_per_year": 372.5,
     "operator_view": {
-     "npv": 23513346,
-     "bcr": 3.14,
-     "payback_years": 2.01
+     "npv": 9703800,
+     "bcr": 1.88,
+     "payback_years": 3.77
     },
     "social_view": {
-     "npv": 83139914,
-     "bcr": 8.58,
-     "payback_years": 0.68
+     "npv": 45284701,
+     "bcr": 5.13,
+     "payback_years": 1.17
     },
-    "egp_per_daily_rider": 8634,
+    "egp_per_daily_rider": 14400,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -2167,27 +2167,27 @@
     ],
     "capex": 9320000,
     "om_per_year": 269400,
-    "riders": 1079.4,
-    "choice_riders": 642.0,
+    "riders": 647.2,
+    "choice_riders": 383.1,
     "benefits_per_year": {
-     "fare": 5612880,
-     "fare_from_car_switchers": 1836120,
-     "car_costs_avoided": 9804881,
-     "co2_value": 1735188,
-     "social_total": 15316829
+     "fare": 3365440,
+     "fare_from_car_switchers": 1095666,
+     "car_costs_avoided": 5850856,
+     "co2_value": 1035437,
+     "social_total": 9156068
     },
-    "co2_t_per_year": 624.3,
+    "co2_t_per_year": 372.5,
     "operator_view": {
-     "npv": 23513371,
-     "bcr": 3.14,
-     "payback_years": 2.01
+     "npv": 9703826,
+     "bcr": 1.88,
+     "payback_years": 3.77
     },
     "social_view": {
-     "npv": 83139939,
-     "bcr": 8.58,
-     "payback_years": 0.68
+     "npv": 45284726,
+     "bcr": 5.13,
+     "payback_years": 1.17
     },
-    "egp_per_daily_rider": 8634,
+    "egp_per_daily_rider": 14400,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -2251,27 +2251,27 @@
     ],
     "capex": 9319992,
     "om_per_year": 269405,
-    "riders": 1079.4,
-    "choice_riders": 642.0,
+    "riders": 647.2,
+    "choice_riders": 383.1,
     "benefits_per_year": {
-     "fare": 5612880,
-     "fare_from_car_switchers": 1836120,
-     "car_costs_avoided": 9804881,
-     "co2_value": 1735188,
-     "social_total": 15316829
+     "fare": 3365440,
+     "fare_from_car_switchers": 1095666,
+     "car_costs_avoided": 5850856,
+     "co2_value": 1035437,
+     "social_total": 9156068
     },
-    "co2_t_per_year": 624.3,
+    "co2_t_per_year": 372.5,
     "operator_view": {
-     "npv": 23513346,
-     "bcr": 3.14,
-     "payback_years": 2.01
+     "npv": 9703800,
+     "bcr": 1.88,
+     "payback_years": 3.77
     },
     "social_view": {
-     "npv": 83139914,
-     "bcr": 8.58,
-     "payback_years": 0.68
+     "npv": 45284701,
+     "bcr": 5.13,
+     "payback_years": 1.17
     },
-    "egp_per_daily_rider": 8634,
+    "egp_per_daily_rider": 14400,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -2335,27 +2335,27 @@
     ],
     "capex": 9320000,
     "om_per_year": 269400,
-    "riders": 1079.4,
-    "choice_riders": 642.0,
+    "riders": 647.2,
+    "choice_riders": 383.1,
     "benefits_per_year": {
-     "fare": 5612880,
-     "fare_from_car_switchers": 1836120,
-     "car_costs_avoided": 9804881,
-     "co2_value": 1735188,
-     "social_total": 15316829
+     "fare": 3365440,
+     "fare_from_car_switchers": 1095666,
+     "car_costs_avoided": 5850856,
+     "co2_value": 1035437,
+     "social_total": 9156068
     },
-    "co2_t_per_year": 624.3,
+    "co2_t_per_year": 372.5,
     "operator_view": {
-     "npv": 23513371,
-     "bcr": 3.14,
-     "payback_years": 2.01
+     "npv": 9703826,
+     "bcr": 1.88,
+     "payback_years": 3.77
     },
     "social_view": {
-     "npv": 83139939,
-     "bcr": 8.58,
-     "payback_years": 0.68
+     "npv": 45284726,
+     "bcr": 5.13,
+     "payback_years": 1.17
     },
-    "egp_per_daily_rider": 8634,
+    "egp_per_daily_rider": 14400,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
