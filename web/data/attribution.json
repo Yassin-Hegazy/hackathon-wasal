@@ -1,0 +1,201 @@
+{
+ "meta": {
+  "note": "Exact Shapley credit (new daily riders) per fix of each WASL bundle, and pairwise interaction v(a+b) - v(a) - v(b). Same engine and inputs as wasl_results.json.",
+  "baseline_riders": 974.6
+ },
+ "tiers": [
+  {
+   "budget_egp": 1000000,
+   "ids": [
+    "M-02"
+   ],
+   "joint": 209.0,
+   "shapley": {
+    "M-02": 209.0
+   },
+   "alone": {
+    "M-02": 209.0
+   },
+   "sum_alone": 209.0,
+   "naive_ids": [
+    "M-11"
+   ],
+   "naive_joint": 173.9,
+   "naive_sum_alone": 173.9
+  },
+  {
+   "budget_egp": 2000000,
+   "ids": [
+    "M-02",
+    "M-05"
+   ],
+   "joint": 404.7,
+   "shapley": {
+    "M-02": 209.0,
+    "M-05": 195.7
+   },
+   "alone": {
+    "M-02": 209.0,
+    "M-05": 195.7
+   },
+   "sum_alone": 404.7,
+   "naive_ids": [
+    "M-01",
+    "M-11"
+   ],
+   "naive_joint": 327.1,
+   "naive_sum_alone": 329.3
+  },
+  {
+   "budget_egp": 3000000,
+   "ids": [
+    "M-02",
+    "M-04",
+    "M-05"
+   ],
+   "joint": 585.3,
+   "shapley": {
+    "M-02": 206.1,
+    "M-04": 183.4,
+    "M-05": 195.7
+   },
+   "alone": {
+    "M-02": 209.0,
+    "M-04": 186.3,
+    "M-05": 195.7
+   },
+   "sum_alone": 591.0,
+   "naive_ids": [
+    "M-01",
+    "M-02",
+    "M-11"
+   ],
+   "naive_joint": 536.1,
+   "naive_sum_alone": 538.2
+  },
+  {
+   "budget_egp": 5000000,
+   "ids": [
+    "M-01",
+    "M-02",
+    "M-04",
+    "M-05",
+    "M-11"
+   ],
+   "joint": 861.1,
+   "shapley": {
+    "M-01": 145.1,
+    "M-02": 206.1,
+    "M-04": 183.4,
+    "M-05": 169.7,
+    "M-11": 156.7
+   },
+   "alone": {
+    "M-01": 155.4,
+    "M-02": 209.0,
+    "M-04": 186.3,
+    "M-05": 195.7,
+    "M-11": 173.9
+   },
+   "sum_alone": 920.3,
+   "naive_ids": [
+    "M-01",
+    "M-02",
+    "M-04",
+    "M-05",
+    "M-11"
+   ],
+   "naive_joint": 861.1,
+   "naive_sum_alone": 920.3
+  }
+ ],
+ "pairs": {
+  "ids": [
+   "M-02",
+   "M-05",
+   "M-04",
+   "M-11",
+   "M-01"
+  ],
+  "alone": {
+   "M-02": 209.0,
+   "M-05": 195.7,
+   "M-04": 186.3,
+   "M-11": 173.9,
+   "M-01": 155.4
+  },
+  "interaction": {
+   "M-02|M-05": 0.0,
+   "M-02|M-04": -5.7,
+   "M-02|M-11": -0.0,
+   "M-02|M-01": 0.0,
+   "M-05|M-04": 0.0,
+   "M-05|M-11": -33.6,
+   "M-05|M-01": -19.9,
+   "M-04|M-11": 0.0,
+   "M-04|M-01": 0.0,
+   "M-11|M-01": -2.1
+  }
+ },
+ "certificate": [
+  {
+   "budget_egp": 1000000,
+   "n_bundles": 7,
+   "best": [
+    "M-02"
+   ],
+   "best_J": 209.0,
+   "wasl_J": 209.0,
+   "wasl_is_optimal": true,
+   "naive_J": 173.9,
+   "naive_rank": 3,
+   "seconds": 0.0
+  },
+  {
+   "budget_egp": 2000000,
+   "n_bundles": 46,
+   "best": [
+    "M-02",
+    "M-05"
+   ],
+   "best_J": 404.7,
+   "wasl_J": 404.7,
+   "wasl_is_optimal": true,
+   "naive_J": 323.9,
+   "naive_rank": 10,
+   "seconds": 0.7
+  },
+  {
+   "budget_egp": 3000000,
+   "n_bundles": 236,
+   "best": [
+    "M-02",
+    "M-04",
+    "M-05"
+   ],
+   "best_J": 585.3,
+   "wasl_J": 585.3,
+   "wasl_is_optimal": true,
+   "naive_J": 532.9,
+   "naive_rank": 6,
+   "seconds": 5.9
+  },
+  {
+   "budget_egp": 5000000,
+   "n_bundles": 3457,
+   "best": [
+    "M-01",
+    "M-02",
+    "M-04",
+    "M-05",
+    "M-11"
+   ],
+   "best_J": 858.7,
+   "wasl_J": 858.7,
+   "wasl_is_optimal": true,
+   "naive_J": 858.7,
+   "naive_rank": 1,
+   "seconds": 121.5
+  }
+ ]
+}
