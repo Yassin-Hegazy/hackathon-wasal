@@ -31,7 +31,7 @@ Branch `t3/finals`. Every number below comes from `web/data/*.json` after the 20
 | Wheelchair users within 15 min, 13:30 | 0.5% | **7.6%** |
 | Cost (incl. the shuttles' first year of running) | | EGP 4.98M |
 | Cars off the road / CO2 | | ~243 a day / ~430 t a year |
-| Operator payback | | ~14 months |
+| Operator payback (after the shuttles' running costs, discounted) | | ~1.9 years |
 
 Robustness at 5M: in 12 demand worlds (every input ±25%) WASL picked the exact same bundle in 6 and was never
 worse than ranking fixes one at a time; the two shuttle loops are the stable core.

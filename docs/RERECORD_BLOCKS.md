@@ -21,8 +21,8 @@ as recorded. Record each block as its own voice note with about a second of sile
 > Two shuttle loops, a scooter dock, a ramp kit and their lanes cost just under five million pounds, including
 > the shuttles' first year of running. Access to the station within fifteen minutes goes from seventeen to
 > thirty-five percent of commuters. For women walking after dark, from seventeen to thirty-three percent, almost
-> double. For wheelchair users, from under one percent to almost eight. Payback is about fourteen months, and it
-> saves about four hundred and thirty tonnes of CO2 a year, around two hundred and forty cars off the road every
+> double. For wheelchair users, from under one percent to almost eight. Counting the shuttles' running costs, the
+> operator earns it back in about two years, and it saves about four hundred and thirty tonnes of CO2 a year, around two hundred and forty cars off the road every
 > day. What about the fare? Cutting it in half would add two to five hundred riders here, and lose up to two
 > million pounds of fares a year at this station alone. WASL adds more riders, once, and brings fares in. And the
 > two stack. We wouldn't build it all at once. Start with one shuttle loop, EV-01: six hundred thousand pounds to
@@ -41,6 +41,7 @@ as recorded. Record each block as its own voice note with about a second of sile
 | fifteen to seventy-three | X-06: +14.9 → +72.5 | `web/data/transit_scenario.json` |
 | just under five million | EGP 4.98M | `web/data/wasl_results.json` |
 | 17 → 35%, women 17 → 33%, wheelchair under 1 → almost 8 | 16.9 → 34.7, 16.9 → 33.0, 0.5 → 7.6 | same |
-| about fourteen months, 430 t, 240 cars | 13.8 mo, 429.8 t, 243.1 | same |
+| about two years (operator, after running costs) | 1.89 y discounted | `web/data/business_case.json` (app tile "1.9 y") |
+| 430 t, 240 cars | 429.8 t, 243.1 | `web/data/wasl_results.json` |
 | half fare: 200–500 riders, up to 2M a year lost | +225 / +503, EGP 1.95M / 1.23M | `web/data/fare_lever.json` |
 | 600k to build, fares cover running, about 200 a day | 605k, 2.04M vs 1.3M, 193 | `web/data/pilot.json` |

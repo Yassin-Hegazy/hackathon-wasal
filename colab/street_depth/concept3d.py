@@ -38,6 +38,8 @@ ap.add_argument("--x-right", type=float, default=6.6)
 ap.add_argument("--u-from", type=float, default=40.0)
 ap.add_argument("--u-to", type=float, default=86.0)
 ap.add_argument("--stills-only", action="store_true")
+ap.add_argument("--frames", default="", help="comma list of paths: write unlabelled before/after/ref PNGs and exit")
+ap.add_argument("--u-step", type=float, default=0.2)
 ap.add_argument("--width", type=int, default=960)
 ap.add_argument("--ar", action="store_true",
                 help="composite the concept onto the real (AI-inpainted) dashcam frames instead of splat renders")
@@ -375,6 +377,25 @@ if a.ar:
     print("AR video", len(ks), "frames", flush=True)
     json.dump(dict(crop=dict(resize_h=Hr, offset=oy, mse=e), frames=len(ks), u_cross=uc), open(f"{OUT}/concept_ar.json", "w"))
     print("DONE concept3d AR", flush=True)
+    sys.exit(0)
+
+if a.frames:
+    # ---- unlabelled frames for the Difix photoreal pass: <path>_before / _after, plus _ref = today's render from the
+    # dashcam's own pose at the same u (the view the splat was trained on, so it looks like the real street)
+    us = np.arange(a.u_from, a.u_to, a.u_step)
+    with torch.no_grad():
+        for name in a.frames.split(","):
+            fn = PATHS[name]
+            for sub in ("before", "after", "ref"):
+                os.makedirs(f"{OUT}/frames/{name}_{sub}", exist_ok=True)
+            for k, u in enumerate(us):
+                K = Kall[int(round(u))]
+                vm = fn(u)
+                Image.fromarray(draw(False, vm, K)).save(f"{OUT}/frames/{name}_before/{k:05d}.png")
+                Image.fromarray(draw(True, vm, K)).save(f"{OUT}/frames/{name}_after/{k:05d}.png")
+                Image.fromarray(draw(False, PATHS["drive"](u), K)).save(f"{OUT}/frames/{name}_ref/{k:05d}.png")
+            print("frames", name, len(us), flush=True)
+    print("DONE concept3d frames", flush=True)
     sys.exit(0)
 
 still_us = [uc - 14, uc - 8, uc - 4]

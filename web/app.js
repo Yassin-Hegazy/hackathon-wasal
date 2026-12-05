@@ -59,6 +59,7 @@ async function main() {
   initTransit();
   initFare();
   initPilot();
+  initScooter();
   render();
 }
 
@@ -812,6 +813,27 @@ async function initFare() {
       <td>+${n(r.fare_cut_alone_added_riders)}</td><td>EGP ${egpShort(r.fare_cut_alone_lost_revenue_egp_year)}</td>
       <td><b>+${n(r.wasl_plus_fare_cut_added_riders)}</b></td></tr>`).join("");
   $("fare-block").hidden = false;
+}
+
+async function initScooter() {
+  let S;
+  try { S = await getJSON("data/scooter_willingness.json"); } catch { return; }
+  const n = (v) => Math.round(v).toLocaleString("en-US");
+  const budgets = [2_000_000, 5_000_000];
+  $("scooter").innerHTML = `<tr><th>Would ride a scooter</th>${budgets.map((b) => `<th>EGP ${egpShort(b)}</th>`).join("")}</tr>` +
+    S.scenarios.map((sc) => {
+      const on = Math.abs(sc.scooter_willing - S.default) < 1e-9;
+      const cells = budgets.map((b) => {
+        const t = sc.tiers.find((x) => x.budget_egp === b);
+        return t ? `<td>${on ? "<b>" : ""}+${n(t.unlocked_riders)}${on ? "</b>" : ""}<br><small>${t.selected.join(", ")}</small></td>` : "<td>–</td>";
+      }).join("");
+      return `<tr${on ? ' class="on"' : ""}><td>${Math.round(100 * sc.scooter_willing)}%${on ? " (plan)" : ""}</td>${cells}</tr>`;
+    }).join("");
+  const at = (w) => S.scenarios.find((s) => Math.abs(s.scooter_willing - w) < 1e-9)?.tiers.find((t) => t.budget_egp === 5_000_000);
+  const lo = at(0.18), hi = at(0.6);
+  if (lo && hi) $("scooter-note").innerHTML = `From a fifth to more than half, the EGP 5M result moves only between
+    <b>+${n(lo.unlocked_riders)}</b> and <b>+${n(hi.unlocked_riders)}</b> riders: below 60%, WASL puts the money into shuttles.`;
+  $("scooter-block").hidden = false;
 }
 
 function initVideo() {
