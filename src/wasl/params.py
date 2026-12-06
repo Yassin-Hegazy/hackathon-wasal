@@ -133,6 +133,10 @@ class Params:
     grade_block: float = 0.10                # wheelchair: closed above 10 % (ramp max 8.33 % + DEM margin)
     grade_wheel_k: float = 8.0               # wheelchair time x (1 + k (grade - grade_ok)) above grade_ok
     min_grade_run: float = 40.0              # metres: shortest run a grade is measured over (30 m DEM)
+    canopy: bool = False                     # tree + viaduct shade (wasl.canopy) on top of buildings; off = as before
+    tree_height_m: float = 6.0               # WorldCover tree-cover pixels cast shade as 6 m canopy blocks
+    viaduct_deck_m: tuple = (10.0, 13.0)     # monorail deck underside / top above the street (m)
+    viaduct_halfwidth_m: float = 1.5         # half-width of each OSM track line: guideway beam + walkway (m)
     robustness_draws: int = 50               # demand draws: re-routed, costs fixed
     robustness_top_k: int = 20               # bundles per tier re-scored in each demand draw
     cost_draws: int = 1000                   # cost draws: no routing, demand fixed
@@ -288,11 +292,17 @@ SOURCES = {
     "grade_wheel_k": "ASSUMED: +8 % wheelchair time per extra percent of grade above 5 % (manual-wheelchair "
                      "effort rises steeply with slope; a team planning value, not fitted)",
     "min_grade_run": "Setting from the data: a 30 m DEM cannot resolve a slope over less than about 40 m",
+    "tree_height_m": "ASSUMED 6 m: typical height of Cairo street trees (ficus, casuarina, 5-8 m); canopy from "
+                     "ESA WorldCover 2021 (10 m, class 'tree cover')",
+    "viaduct_deck_m": "ASSUMED 10-13 m: deck underside and top of the elevated Cairo monorail through Narges "
+                      "(read off the dashcam footage against 3 m storeys; not surveyed)",
+    "viaduct_halfwidth_m": "ASSUMED 1.5 m either side of each OSM track line (OSM maps the two tracks ~9-10 m "
+                           "apart): a guideway beam plus its walkway; the gap between the tracks lets sun through",
     "known_limitations": "Model scope: what the robustness checks and the parameters don't cover",
 }
 # Params fields that are settings or plumbing, not assumptions about the world.
 NOT_ASSUMED = ("use_shadows", "speed_class", "jaywalk_count_personas", "route_runs", "budget_tiers",
-               "headline_budget", "max_exhaustive", "tier_exhaustive", "single_starts", "terrain", "robustness_draws", "robustness_top_k",
+               "headline_budget", "max_exhaustive", "tier_exhaustive", "single_starts", "terrain", "canopy", "robustness_draws", "robustness_top_k",
                "cost_draws", "metric_draws", "snap_tol_m", "station_warn_m", "epsilon")
 
 

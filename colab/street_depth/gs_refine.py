@@ -34,7 +34,12 @@ ap.add_argument("--scale", type=float, default=0.5, help="training resolution as
 ap.add_argument("--w-pseudo", type=float, default=0.6)
 ap.add_argument("--anchor-every", type=int, default=2)
 ap.add_argument("--min-opacity", type=float, default=0.01)
+ap.add_argument("--sky", default="", help="skyfix.py masks dir: in pseudo views, sky pixels get the background sky as "
+                "target and an alpha penalty (pushes the white roof-line halos out of the splat)")
+ap.add_argument("--w-sky", type=float, default=0.5)
 a = ap.parse_args()
+while os.environ.get("SKY_WAIT", "/content/sky_ok") and not os.path.exists(os.environ.get("SKY_WAIT", "/content/sky_ok")):
+    time.sleep(10)          # wait until the sky masks are final (skyfix.py rerun), see photoreal_v3.sh
 dev = "cuda"
 torch.manual_seed(0)
 C = np.load(a.cams)
@@ -89,21 +94,27 @@ def ssim(x, y):
     return (((2 * mx * my + c1) * (2 * cxy + c2)) / ((mx ** 2 + my ** 2 + c1) * (vx + vy + c2))).mean()
 
 
-views = []   # (viewmat, K, sky, target (H,W,3) float16 on GPU, weight, kind)
+views = []   # (viewmat, K, sky, target (H,W,3) float16 on GPU, weight, kind, sky mask (H,W) or None)
 with torch.no_grad():
     vd, Kd = C["drive_view"], C["drive_K"]
     for k in range(0, len(vd), a.anchor_every):
         K = Ks(Kd[k]); s = sky(vd[k], K)
         rgb, al = render(vd[k], K)
         tgt = (rgb + (1 - al) * torch.tensor(s, device=dev)).clamp(0, 1)
-        views.append((vd[k], K, s, tgt.half(), 1.0, "anchor"))
+        views.append((vd[k], K, s, tgt.half(), 1.0, "anchor", None))
     for name in a.views.split(","):
         files = sorted(glob.glob(f"{a.difix}/{name}_{a.mode}/*.png"))
         for f in files:
             k = int(os.path.basename(f)[:-4])
             K = Ks(C[f"{name}_K"][k]); vm = C[f"{name}_view"][k]
             im = np.asarray(Image.open(f).convert("RGB").resize((W, H), Image.BICUBIC), np.float32) / 255
-            views.append((vm, K, sky(vm, K), t(im).half(), a.w_pseudo, name))
+            s = sky(vm, K); m = None
+            mf = f"{a.sky}/{name}_{a.mode}/{os.path.basename(f)}"
+            if a.sky and os.path.exists(mf):
+                m = np.asarray(Image.open(mf).resize((W, H), Image.NEAREST), np.float32)[..., None] / 255
+                im = im * (1 - m) + s * m
+                m = t(m[..., 0]).half()
+            views.append((vm, K, s, t(im).half(), a.w_pseudo, name, m))
 kinds = [v[5] for v in views]
 held = [i for i, v in enumerate(views) if v[5] != "anchor"][7::23]     # held-out pseudo views for PSNR
 train = [i for i in range(len(views)) if i not in set(held)]
@@ -114,7 +125,7 @@ def psnr(ids):
     with torch.no_grad():
         e = []
         for i in ids:
-            vm, K, s, tgt, _, _ = views[i]
+            vm, K, s, tgt, _, _, _ = views[i]
             rgb, al = render(vm, K)
             img = (rgb + (1 - al) * torch.tensor(s, device=dev)).clamp(0, 1)
             e.append(float(10 * torch.log10(1 / Fnn.mse_loss(img, tgt.float()))))
@@ -127,11 +138,13 @@ print("before:", info["psnr_held_before"], info["psnr_anchor_before"], flush=Tru
 t0 = time.time()
 for it in range(a.iters):
     i = train[np.random.randint(len(train))]
-    vm, K, s, tgt, w, _ = views[i]
+    vm, K, s, tgt, w, _, m = views[i]
     rgb, al = render(vm, K)
     img = rgb + (1 - al) * torch.tensor(s, device=dev)
     tg = tgt.float()
     loss = w * (0.8 * (img - tg).abs().mean() + 0.2 * (1 - ssim(img, tg)))
+    if m is not None:
+        loss = loss + a.w_sky * (al[..., 0] * m.float()).sum() / (m.float().sum() + 1.0)
     loss = loss + 1e-3 * torch.sigmoid(P["opacity"]).mean()          # mild push to drop floaters
     opt.zero_grad(set_to_none=True); loss.backward(); opt.step()
     if it % 500 == 0:

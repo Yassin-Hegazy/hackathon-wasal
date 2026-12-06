@@ -1,0 +1,202 @@
+{
+ "note": "Extra 13:30 shade from trees (ESA WorldCover 2021, 10 m tree cover, as 6 m canopy blocks) and the monorail viaduct (OSM tracks, deck 10-13 m) on top of building shadows. Off by default: the headline numbers count building shade only.",
+ "sources": {
+  "tree_cover_km2": 0.636,
+  "viaduct_track_km": 11.52
+ },
+ "shade_1330": {
+  "buildings_only_pct": 1.6,
+  "with_trees_viaduct_pct": 2.3,
+  "street_km": 278.8,
+  "km_gaining_20pts": 1.11,
+  "km_mostly_shaded_before": 1.97,
+  "km_mostly_shaded_after": 2.07
+ },
+ "baseline": {
+  "buildings_only": {
+   "selected": [],
+   "riders": 974.6,
+   "unlocked": 0.0,
+   "std_13_access_pct": 8.6,
+   "whl_13_access_pct": 0.5,
+   "std_08_access_pct": 16.9
+  },
+  "with_canopy": {
+   "selected": [],
+   "riders": 975.5,
+   "unlocked": 0.0,
+   "std_13_access_pct": 8.7,
+   "whl_13_access_pct": 0.5,
+   "std_08_access_pct": 16.9
+  }
+ },
+ "tiers": [
+  {
+   "budget_egp": 1000000,
+   "buildings_only": {
+    "selected": [
+     "M-02"
+    ],
+    "riders": 1047.7,
+    "unlocked": 73.1,
+    "std_13_access_pct": 9.1,
+    "whl_13_access_pct": 0.5,
+    "std_08_access_pct": 18.4
+   },
+   "frozen_plan_with_canopy": {
+    "selected": [
+     "M-02"
+    ],
+    "riders": 1048.6,
+    "unlocked": 73.1,
+    "std_13_access_pct": 9.2,
+    "whl_13_access_pct": 0.5,
+    "std_08_access_pct": 18.4
+   },
+   "repicked_with_canopy": {
+    "selected": [
+     "M-02"
+    ],
+    "riders": 1048.6,
+    "unlocked": 73.1,
+    "std_13_access_pct": 9.2,
+    "whl_13_access_pct": 0.5,
+    "std_08_access_pct": 18.4
+   }
+  },
+  {
+   "budget_egp": 2000000,
+   "buildings_only": {
+    "selected": [
+     "EV-01"
+    ],
+    "riders": 1361.2,
+    "unlocked": 386.6,
+    "std_13_access_pct": 15.5,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 25.7
+   },
+   "frozen_plan_with_canopy": {
+    "selected": [
+     "EV-01"
+    ],
+    "riders": 1362.1,
+    "unlocked": 386.7,
+    "std_13_access_pct": 15.5,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 25.7
+   },
+   "repicked_with_canopy": {
+    "selected": [
+     "EV-01"
+    ],
+    "riders": 1362.1,
+    "unlocked": 386.7,
+    "std_13_access_pct": 15.5,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 25.7
+   }
+  },
+  {
+   "budget_egp": 3000000,
+   "buildings_only": {
+    "selected": [
+     "M-02",
+     "EV-01"
+    ],
+    "riders": 1431.1,
+    "unlocked": 456.5,
+    "std_13_access_pct": 16.0,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 27.2
+   },
+   "frozen_plan_with_canopy": {
+    "selected": [
+     "M-02",
+     "EV-01"
+    ],
+    "riders": 1432.0,
+    "unlocked": 456.5,
+    "std_13_access_pct": 16.0,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 27.2
+   },
+   "repicked_with_canopy": {
+    "selected": [
+     "M-02",
+     "EV-01"
+    ],
+    "riders": 1432.0,
+    "unlocked": 456.5,
+    "std_13_access_pct": 16.0,
+    "whl_13_access_pct": 3.7,
+    "std_08_access_pct": 27.2
+   }
+  },
+  {
+   "budget_egp": 5000000,
+   "buildings_only": {
+    "selected": [
+     "M-05",
+     "ADA-02-1",
+     "EV-01",
+     "EV-03"
+    ],
+    "riders": 1793.5,
+    "unlocked": 818.9,
+    "std_13_access_pct": 22.2,
+    "whl_13_access_pct": 7.6,
+    "std_08_access_pct": 34.7
+   },
+   "frozen_plan_with_canopy": {
+    "selected": [
+     "M-05",
+     "ADA-02-1",
+     "EV-01",
+     "EV-03"
+    ],
+    "riders": 1794.4,
+    "unlocked": 818.9,
+    "std_13_access_pct": 22.3,
+    "whl_13_access_pct": 7.6,
+    "std_08_access_pct": 34.7
+   },
+   "repicked_with_canopy": {
+    "selected": [
+     "M-05",
+     "ADA-02-1",
+     "EV-01",
+     "EV-03"
+    ],
+    "riders": 1794.4,
+    "unlocked": 818.9,
+    "std_13_access_pct": 22.3,
+    "whl_13_access_pct": 7.6,
+    "std_08_access_pct": 34.7
+   }
+  }
+ ],
+ "shade_candidates": [
+  "SH-01-1",
+  "SH-01-2",
+  "SH-01-3",
+  "SH-02-1",
+  "SH-02-2",
+  "SH-02-3",
+  "SH-03-1",
+  "SH-03-2",
+  "SH-03-3",
+  "SH-04-1",
+  "SH-04-2",
+  "SH-05-1",
+  "SH-05-2",
+  "SH-06-1",
+  "SH-06-2",
+  "SH-07-1",
+  "SH-07-2",
+  "SH-07-3",
+  "SH-08-1",
+  "SH-08-2",
+  "SH-08-3"
+ ]
+}

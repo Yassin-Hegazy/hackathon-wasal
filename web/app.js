@@ -61,6 +61,7 @@ async function main() {
   initPilot();
   initScooter();
   initTerrain();
+  initCanopy();
   render();
 }
 
@@ -800,6 +801,105 @@ async function initPilot() {
      <tr><td>New fares a year</td><td></td><td>EGP ${egpShort(P.new_fares_egp_year)}${P.fares_cover_running ? ", more than its running cost" : ""}</td></tr>`;
   $("pilot-go").innerHTML = `<b>Go / no-go:</b> ${P.go_rule.text} We count: ${P.measure.join("; ")}.`;
   $("pilot-block").hidden = false;
+  let F = null;
+  try { F = await getJSON("data/fare_lever.json"); } catch { /* the plan projection is skipped */ }
+  initTracker(P, F);
+}
+
+// ---- Pilot tracker: what the counted boardings say about the model ------------------------------------------
+// theta = counted riders / modelled riders. Prior Gamma(K0, K0): mean 1, +-50 % (the model is uncalibrated for
+// Cairo). Daily counts are Poisson around theta x modelled, with day-to-day swings PHI times wider than Poisson
+// (weather, school days, word of mouth), so the counts weigh 1/PHI as much. Posterior Gamma(K0 + N/PHI,
+// K0 + days x modelled / PHI). All ASSUMED settings; the call follows the pilot's own go rule.
+const PT = { K0: 4, PHI: 8, MIN_DAYS: 28, SURE: 0.9 };
+
+function lnGamma(x) {                                   // Lanczos, |error| < 1e-10 for x > 0
+  const g = [676.5203681218851, -1259.1392167224028, 771.32342877765313, -176.61502916214059,
+    12.507343278686905, -0.13857109526572012, 9.9843695780195716e-6, 1.5056327351493116e-7];
+  if (x < 0.5) return Math.log(Math.PI / Math.sin(Math.PI * x)) - lnGamma(1 - x);
+  x -= 1; let a = 0.99999999999980993; const t = x + 7.5;
+  g.forEach((c, i) => { a += c / (x + i + 1); });
+  return 0.5 * Math.log(2 * Math.PI) + (x + 0.5) * Math.log(t) - t + Math.log(a);
+}
+
+function gammaP(a, x) {                                 // regularized lower incomplete gamma P(a, x)
+  if (x <= 0) return 0;
+  const lead = -x + a * Math.log(x) - lnGamma(a);
+  if (x < a + 1) {                                      // series
+    let sum = 1 / a, term = sum;
+    for (let n = 1; n < 500; n++) { term *= x / (a + n); sum += term; if (term < sum * 1e-14) break; }
+    return Math.min(1, sum * Math.exp(lead));
+  }
+  let b = x + 1 - a, c = 1e300, d = 1 / b, h = d;       // continued fraction for Q
+  for (let i = 1; i < 500; i++) {
+    const an = -i * (i - a); b += 2;
+    d = an * d + b; if (Math.abs(d) < 1e-300) d = 1e-300;
+    c = b + an / c; if (Math.abs(c) < 1e-300) c = 1e-300;
+    d = 1 / d; const del = d * c; h *= del; if (Math.abs(del - 1) < 1e-14) break;
+  }
+  return Math.max(0, 1 - Math.exp(lead) * h);
+}
+
+function gammaQ(a, p) {                                 // quantile of Gamma(a, rate 1), by bisection
+  let lo = 0, hi = Math.max(10, a * 10);
+  for (let i = 0; i < 100; i++) { const m = (lo + hi) / 2; if (gammaP(a, m) < p) lo = m; else hi = m; }
+  return (lo + hi) / 2;
+}
+
+function initTracker(P, F) {
+  const model = P.added_riders, goDaily = P.go_rule.min_daily_riders, goShare = goDaily / model;
+  const n = (v) => Math.round(v).toLocaleString("en-US");
+  $("pt-model").textContent = n(model);
+  const ids = ["pt-days", "pt-n", "pt-w", "pt-f"];
+  const val = (id) => { const v = parseFloat($(id).value); return Number.isFinite(v) && v >= 0 ? v : null; };
+  const fill = (vals) => { ids.forEach((id, i) => { $(id).value = vals[i] ?? ""; }); update(); };
+
+  function update() {
+    const days = val("pt-days"), N = val("pt-n"), out = $("pt-out");
+    if (!days || N === null) {
+      out.innerHTML = `Before any counts the model's ${n(model)} a day is a guess with a wide range; the go rule needs
+        ${n(goDaily)}+ a day over ${P.go_rule.months} months.`;
+      return;
+    }
+    const A = PT.K0 + N / PT.PHI, B = PT.K0 + days * model / PT.PHI;
+    const q = (p) => gammaQ(A, p) / B;
+    const med = q(0.5), lo = q(0.1), hi = q(0.9);
+    const pGo = 1 - gammaP(A, goShare * B);
+    const perDay = N / days;
+    let call, cls;
+    if (days < PT.MIN_DAYS) { call = "Too early to call"; cls = "wait"; }
+    else if (pGo >= PT.SURE) { call = "On track: build the rest of the plan"; cls = "go"; }
+    else if (pGo <= 1 - PT.SURE) { call = "Below the go line: re-fit the model before spending more"; cls = "stop"; }
+    else { call = "Keep counting"; cls = "wait"; }
+    if (days >= P.go_rule.months * 30 && cls === "wait")
+      call = perDay >= goDaily ? "Three months in, just above the line: go, and keep counting" : "Three months in, below the line: re-fit";
+    const max = Math.max(model * 1.6, hi * model * 1.1), x = (v) => `${Math.min(100, 100 * v / max).toFixed(1)}%`;
+    const bar = `<div class="pt-bar" role="img" aria-label="80% range ${n(lo * model)} to ${n(hi * model)} riders a day">
+        <div class="rng" style="left:${x(lo * model)};width:calc(${x(hi * model)} - ${x(lo * model)})"></div>
+        <div class="go-line" style="left:${x(goDaily)}" title="go line ${n(goDaily)}"></div>
+        <div class="model-line" style="left:${x(model)}" title="model ${n(model)}"></div>
+        <div class="med" style="left:${x(med * model)}"></div></div>
+      <div class="pt-scale"><span>0</span><span>dashed: go line ${n(goDaily)} · blue: model ${n(model)}</span><span>${n(max)}</span></div>`;
+    const sub = [];
+    const w = val("pt-w"), f = val("pt-f");
+    if (w !== null) sub.push(`wheelchair / walker ${(w / days).toFixed(1)} a day (model ${P.added_by_persona.wheelchair.toFixed(1)})`);
+    if (f !== null) sub.push(`women after 18:00 ${(f / days).toFixed(1)} a day (model ${P.added_by_persona.evening_female.toFixed(1)})`);
+    const plan = F ? `<br>If the rest of the plan is off by the same factor, EGP ${egpShort(F.headline_budget_egp)} would add about
+      <b>${n(med * F.wasl_added_riders)}</b> riders a day (${n(lo * F.wasl_added_riders)}-${n(hi * F.wasl_added_riders)}), not ${n(F.wasl_added_riders)}.` : "";
+    out.innerHTML = `<span class="pt-call ${cls}">${call}</span><br>
+      Counted ${n(perDay)} new riders a day over ${n(days)} days. Best estimate <b>${n(med * model)}</b> a day
+      (80% range ${n(lo * model)}-${n(hi * model)}), ${Math.round(100 * med)}% of what the model said.
+      Chance the pilot clears the go line of ${n(goDaily)}: <b>${pGo > 0.99 ? "over 99" : pGo < 0.01 ? "under 1" : Math.round(100 * pGo)}%</b>.${bar}
+      ${sub.length ? `By group: ${sub.join("; ")}.` : ""}${plan}`;
+  }
+
+  ids.forEach((id) => $(id).addEventListener("input", update));
+  // Illustrative numbers only, to show how the tracker reads; not counts.
+  $("pt-ex-good").addEventListener("click", () => fill([42, 42 * 262, 42 * 9, 42 * 21]));
+  $("pt-ex-weak").addEventListener("click", () => fill([42, 42 * 131, 42 * 3, 42 * 6]));
+  $("pt-clear").addEventListener("click", () => fill([]));
+  $("pilot-tracker").hidden = false;
+  update();
 }
 
 async function initFare() {
@@ -828,6 +928,49 @@ async function initTerrain() {
     and wheelchair access at EGP 5M stays ${t5.repicked_with_slopes.whl_13_access_pct}%.
     Details: <code>docs/TERRAIN.md</code>.`;
   $("terrain-note").hidden = false;
+}
+
+async function initCanopy() {
+  let C;
+  try { C = await getJSON("data/canopy.json"); } catch { return; }
+  const sh = C.shade_1330, t5 = C.tiers.find((t) => t.budget_egp === 5_000_000);
+  const same = C.tiers.every((t) => JSON.stringify(t.buildings_only.selected) === JSON.stringify(t.repicked_with_canopy.selected));
+  $("canopy-note").innerHTML = `<b>Trees and the viaduct checked.</b> Adding the shade of existing trees (ESA WorldCover
+    satellite map, ${C.sources.tree_cover_km2} km² of canopy) and of the monorail deck: at 13:30 in July the sun is so high that the
+    shaded share of the streets only goes from ${sh.buildings_only_pct}% to ${sh.with_trees_viaduct_pct}%.
+    ${same ? "No budget's pick changes" : "Some picks change"}; at EGP 5M, ${t5.repicked_with_canopy.std_13_access_pct}% of commuters
+    reach the station within 15 min at 13:30 (${t5.buildings_only.std_13_access_pct}% with building shade only).
+    Midday walking here is in the sun, so shade has to be built. Details: <code>docs/CANOPY.md</code>.`;
+  $("canopy-note").hidden = false;
+  initTreeShade();
+}
+
+async function initTreeShade() {
+  let T;
+  try { T = await getJSON("data/tree_shade.json"); } catch { return; }
+  const egp = (v) => (v >= 1e6 ? `EGP ${(v / 1e6).toFixed(1)}M` : `EGP ${Math.round(v / 1000)}k`);
+  const costs = Object.values(T.shade_costs);
+  const lo = (k) => Math.min(...costs.map((c) => c[k])), hi = (k) => Math.max(...costs.map((c) => c[k]));
+  const [head, mature, young] = T.scenarios;
+  const shadeIn = (s) => s.tiers.filter((t) => t.selected.some((id) => id.startsWith("SH-")))
+    .map((t) => `EGP ${t.budget_egp / 1e6}M`);
+  const said = (s) => {
+    const tiers = shadeIn(s);
+    return tiers.length ? `the search buys a tree row at ${tiers.join(", ")}` : "the search still buys none";
+  };
+  const t5 = (s) => s.tiers.find((t) => t.budget_egp === 5_000_000);
+  const dropped = t5(head).selected.filter((id) => !t5(mature).selected.includes(id));
+  $("tree-note").innerHTML = `<b>What if shade were just trees?</b> Each shade fix in the model is a solar canopy with trees
+    (${egp(lo("canopy_egp"))}–${egp(hi("canopy_egp"))} a corridor). A plain row of trees, one every ${T.tree_spacing_m} m on both sides
+    at EGP ${T.tree_egp.toLocaleString("en-US")} a tree with three years of care, costs ${egp(lo("trees_egp"))}–${egp(hi("trees_egp"))}.
+    Grown trees (shading ~60% of the walk): ${said(mature)}; the best single row adds
+    +${Math.round(mature.best_single_shade.unlocked)} riders a day, and at EGP 5M ${t5(mature).std_13_access_pct}% of commuters reach the
+    station within 15 min at 13:30 (${t5(head).std_13_access_pct}% in the headline plan). Young trees (~30%): ${said(young)}.
+    ${dropped.length ? `The catch: at EGP 5M the trees take the place of ${dropped.join(", ")}, and wheelchair access at 13:30 dips
+    from ${t5(head).whl_13_access_pct}% to ${t5(mature).whl_13_access_pct}%. For +${Math.round(t5(mature).unlocked - t5(head).unlocked)}
+    riders a day the headline plan keeps it; trees are a cheap add-on once there is money left over.` : ""}
+    Shade percentages are assumptions. Details: <code>docs/TREE_SHADE.md</code>.`;
+  $("tree-note").hidden = false;
 }
 
 async function initScooter() {

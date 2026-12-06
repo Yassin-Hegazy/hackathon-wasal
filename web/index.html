@@ -143,6 +143,23 @@
       <p class="note" id="pilot-note"></p>
       <table class="tbl" id="pilot"></table>
       <p class="note" id="pilot-go"></p>
+      <div class="tracker" id="pilot-tracker" hidden>
+        <h3>Pilot tracker</h3>
+        <p class="note">Type in what the pilot has counted so far. The app checks it against the model's
+          <span id="pt-model"></span> new riders a day and updates the estimate as the days add up.</p>
+        <div class="pt-grid">
+          <label>Days counted <input type="number" id="pt-days" min="0" max="365" step="1" inputmode="numeric"></label>
+          <label>New-rider boardings, all days <input type="number" id="pt-n" min="0" step="1" inputmode="numeric"></label>
+          <label>Wheelchair / walker boardings <input type="number" id="pt-w" min="0" step="1" inputmode="numeric"></label>
+          <label>Women boarding after 18:00 <input type="number" id="pt-f" min="0" step="1" inputmode="numeric"></label>
+        </div>
+        <div class="pt-actions">
+          <button type="button" id="pt-ex-good">Example: a strong start</button>
+          <button type="button" id="pt-ex-weak">Example: a weak start</button>
+          <button type="button" id="pt-clear">Clear</button>
+        </div>
+        <div id="pt-out" class="pt-out" aria-live="polite"></div>
+      </div>
     </section>
 
     <section class="block" id="fare-block" hidden>
@@ -157,6 +174,8 @@
       <h2>Who can reach the monorail in 15 minutes</h2>
       <div id="access"></div>
       <p class="note" id="terrain-note" hidden></p>
+      <p class="note" id="canopy-note" hidden></p>
+      <p class="note" id="tree-note" hidden></p>
     </section>
 
     <section class="block" id="inclusion-block" hidden>
@@ -228,7 +247,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=21"></script>
+<script src="app.js?v=23"></script>
 <script src="video.js?v=3"></script>
 </body>
 </html>

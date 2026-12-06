@@ -1,0 +1,303 @@
+{
+ "tree_spacing_m": 7.5,
+ "tree_egp": 5000,
+ "shade_candidates": [
+  "SH-01-1",
+  "SH-01-2",
+  "SH-01-3",
+  "SH-02-1",
+  "SH-02-2",
+  "SH-02-3",
+  "SH-03-1",
+  "SH-03-2",
+  "SH-03-3",
+  "SH-04-1",
+  "SH-04-2",
+  "SH-05-1",
+  "SH-05-2",
+  "SH-06-1",
+  "SH-06-2",
+  "SH-07-1",
+  "SH-07-2",
+  "SH-07-3",
+  "SH-08-1",
+  "SH-08-2",
+  "SH-08-3"
+ ],
+ "shade_costs": {
+  "SH-01-1": {
+   "canopy_egp": 1399000,
+   "length_m": 111,
+   "trees_egp": 150000
+  },
+  "SH-01-2": {
+   "canopy_egp": 1399000,
+   "length_m": 111,
+   "trees_egp": 150000
+  },
+  "SH-01-3": {
+   "canopy_egp": 1399000,
+   "length_m": 111,
+   "trees_egp": 150000
+  },
+  "SH-02-1": {
+   "canopy_egp": 1505000,
+   "length_m": 120,
+   "trees_egp": 160000
+  },
+  "SH-02-2": {
+   "canopy_egp": 1505000,
+   "length_m": 120,
+   "trees_egp": 160000
+  },
+  "SH-02-3": {
+   "canopy_egp": 1505000,
+   "length_m": 120,
+   "trees_egp": 160000
+  },
+  "SH-03-1": {
+   "canopy_egp": 1452000,
+   "length_m": 114,
+   "trees_egp": 160000
+  },
+  "SH-03-2": {
+   "canopy_egp": 1452000,
+   "length_m": 114,
+   "trees_egp": 160000
+  },
+  "SH-03-3": {
+   "canopy_egp": 1452000,
+   "length_m": 114,
+   "trees_egp": 160000
+  },
+  "SH-04-1": {
+   "canopy_egp": 1703000,
+   "length_m": 132,
+   "trees_egp": 180000
+  },
+  "SH-04-2": {
+   "canopy_egp": 1703000,
+   "length_m": 132,
+   "trees_egp": 180000
+  },
+  "SH-05-1": {
+   "canopy_egp": 1729000,
+   "length_m": 135,
+   "trees_egp": 180000
+  },
+  "SH-05-2": {
+   "canopy_egp": 1729000,
+   "length_m": 135,
+   "trees_egp": 180000
+  },
+  "SH-06-1": {
+   "canopy_egp": 1756000,
+   "length_m": 138,
+   "trees_egp": 190000
+  },
+  "SH-06-2": {
+   "canopy_egp": 1756000,
+   "length_m": 138,
+   "trees_egp": 190000
+  },
+  "SH-07-1": {
+   "canopy_egp": 1254000,
+   "length_m": 98,
+   "trees_egp": 140000
+  },
+  "SH-07-2": {
+   "canopy_egp": 1254000,
+   "length_m": 98,
+   "trees_egp": 140000
+  },
+  "SH-07-3": {
+   "canopy_egp": 1254000,
+   "length_m": 98,
+   "trees_egp": 140000
+  },
+  "SH-08-1": {
+   "canopy_egp": 1287000,
+   "length_m": 101,
+   "trees_egp": 140000
+  },
+  "SH-08-2": {
+   "canopy_egp": 1287000,
+   "length_m": 101,
+   "trees_egp": 140000
+  },
+  "SH-08-3": {
+   "canopy_egp": 1287000,
+   "length_m": 101,
+   "trees_egp": 140000
+  }
+ },
+ "scenarios": [
+  {
+   "name": "canopy (headline)",
+   "shade_cost_egp_min": 1254000,
+   "shade_sigma": 0.9,
+   "tiers": [
+    {
+     "budget_egp": 1000000,
+     "selected": [
+      "M-02"
+     ],
+     "cost_egp": 924000,
+     "unlocked": 73.1,
+     "std_13_access_pct": 9.1,
+     "whl_13_access_pct": 0.5
+    },
+    {
+     "budget_egp": 2000000,
+     "selected": [
+      "EV-01"
+     ],
+     "cost_egp": 1905000,
+     "unlocked": 386.6,
+     "std_13_access_pct": 15.5,
+     "whl_13_access_pct": 3.7
+    },
+    {
+     "budget_egp": 3000000,
+     "selected": [
+      "M-02",
+      "EV-01"
+     ],
+     "cost_egp": 2829000,
+     "unlocked": 456.5,
+     "std_13_access_pct": 16.0,
+     "whl_13_access_pct": 3.7
+    },
+    {
+     "budget_egp": 5000000,
+     "selected": [
+      "M-05",
+      "ADA-02-1",
+      "EV-01",
+      "EV-03"
+     ],
+     "cost_egp": 4981000,
+     "unlocked": 818.9,
+     "std_13_access_pct": 22.2,
+     "whl_13_access_pct": 7.6
+    }
+   ],
+   "best_single_shade": {
+    "id": "SH-02-1",
+    "unlocked": 14.4
+   }
+  },
+  {
+   "name": "trees, mature",
+   "shade_cost_egp_min": 140000,
+   "shade_sigma": 0.6,
+   "tiers": [
+    {
+     "budget_egp": 1000000,
+     "selected": [
+      "M-02"
+     ],
+     "cost_egp": 924000,
+     "unlocked": 73.1,
+     "std_13_access_pct": 9.1,
+     "whl_13_access_pct": 0.5
+    },
+    {
+     "budget_egp": 2000000,
+     "selected": [
+      "EV-01"
+     ],
+     "cost_egp": 1905000,
+     "unlocked": 386.6,
+     "std_13_access_pct": 15.5,
+     "whl_13_access_pct": 3.7
+    },
+    {
+     "budget_egp": 3000000,
+     "selected": [
+      "SH-02-1",
+      "M-02",
+      "EV-01"
+     ],
+     "cost_egp": 2989000,
+     "unlocked": 465.9,
+     "std_13_access_pct": 16.3,
+     "whl_13_access_pct": 3.8
+    },
+    {
+     "budget_egp": 5000000,
+     "selected": [
+      "SH-02-1",
+      "M-05",
+      "EV-01",
+      "EV-03"
+     ],
+     "cost_egp": 4902000,
+     "unlocked": 827.8,
+     "std_13_access_pct": 22.6,
+     "whl_13_access_pct": 7.5
+    }
+   ],
+   "best_single_shade": {
+    "id": "SH-02-1",
+    "unlocked": 9.4
+   }
+  },
+  {
+   "name": "trees, first years",
+   "shade_cost_egp_min": 140000,
+   "shade_sigma": 0.3,
+   "tiers": [
+    {
+     "budget_egp": 1000000,
+     "selected": [
+      "M-02"
+     ],
+     "cost_egp": 924000,
+     "unlocked": 73.1,
+     "std_13_access_pct": 9.1,
+     "whl_13_access_pct": 0.5
+    },
+    {
+     "budget_egp": 2000000,
+     "selected": [
+      "EV-01"
+     ],
+     "cost_egp": 1905000,
+     "unlocked": 386.6,
+     "std_13_access_pct": 15.5,
+     "whl_13_access_pct": 3.7
+    },
+    {
+     "budget_egp": 3000000,
+     "selected": [
+      "SH-02-1",
+      "M-02",
+      "EV-01"
+     ],
+     "cost_egp": 2989000,
+     "unlocked": 461.1,
+     "std_13_access_pct": 16.1,
+     "whl_13_access_pct": 3.7
+    },
+    {
+     "budget_egp": 5000000,
+     "selected": [
+      "SH-02-1",
+      "M-05",
+      "EV-01",
+      "EV-03"
+     ],
+     "cost_egp": 4902000,
+     "unlocked": 823.0,
+     "std_13_access_pct": 22.4,
+     "whl_13_access_pct": 7.5
+    }
+   ],
+   "best_single_shade": {
+    "id": "SH-02-1",
+    "unlocked": 4.6
+   }
+  }
+ ]
+}

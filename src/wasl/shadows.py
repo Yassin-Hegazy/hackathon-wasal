@@ -167,7 +167,13 @@ def compute_shade(edge_geoms, highways, buildings, lat: float, lon: float,
     suns = sun_positions(lat, lon, p)
     sigma, shadows = {}, {}
     for t, sun in suns.items():
-        sigma[t], shadows[t] = shade_at(sun, edge_geoms, highways, footprints, heights, p)
+        if getattr(p, "canopy", False) and sun.is_up:
+            # trees + monorail viaduct on top of the buildings (wasl.canopy; opt-in)
+            from wasl.canopy import canopy_shadows
+            sh = np.concatenate([building_shadows(footprints, heights, sun, p.max_shadow_m), canopy_shadows(sun, p)])
+            sigma[t], shadows[t] = street_sigma(edge_geoms, highways, sh, p), sh
+        else:
+            sigma[t], shadows[t] = shade_at(sun, edge_geoms, highways, footprints, heights, p)
     return sigma, shadows, suns
 
 

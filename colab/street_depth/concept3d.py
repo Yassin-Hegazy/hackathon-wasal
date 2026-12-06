@@ -304,11 +304,18 @@ def label(im, title, sub, colour):
 
 TODAY = ("Today", "South 90th at Narges station (3D reconstruction from public dashcam footage)")
 PROP = ("Proposed Civil Concept · 3D mock-up", "Refuge crossing + protected scooter lane, placed in the AI-reconstructed street")
+def _ease(x):
+    x = min(max(x, 0.0), 1.0)
+    return x * x * (3 - 2 * x)
+
+
 PATHS = {
     "drive": lambda u: pose_at(u),
     "raised": lambda u: pose_at(u, 1.5, 0.0, 6.0),
     "high": lambda u: pose_at(u, 4.0, 0.0, 16.0),
     "crane": lambda u: pose_at(u, 9.0, -1.5, 30.0),
+    # dashcam pose at u 40, easing up to the raised view by u 48 (a match dissolve from the real footage)
+    "rise": lambda u: pose_at(u, 1.5 * _ease((u - 40) / 8), 0.0, 6.0 * _ease((u - 40) / 8)),
 }
 if a.ar:
     # ---- AR composite: real frame + concept objects rendered from the frame's own pose, occluded by the splat's depth
