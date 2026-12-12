@@ -1,3 +1,5 @@
+> **GIW26 archive.** These figures predate the revised feeder model. See the [WFEO review](WFEO.md) for current scenario results.
+
 # WASL finals (16 Dec): what changed since the video, the pitch, and the hard questions
 
 Branch `t3/finals`. Every number below comes from `web/data/*.json` after the 2026-12-05 evening rerun

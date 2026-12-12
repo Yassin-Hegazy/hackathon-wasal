@@ -77,7 +77,7 @@ def main():
         "",
         f"Today: about **{base:,.0f}** daily riders around Narges at **EGP {fare:g}** a trip (half the cheapest "
         f"ticket, the subscription price). WASL at EGP {hl['budget_egp'] / 1e6:g}M ({', '.join(hl['wasl_selected'])}) "
-        f"adds **{wasl:,.0f}** riders for a one-off EGP {hl['wasl_cost_egp'] / 1e6:.2f}M, and those riders bring "
+        f"adds **{wasl:,.0f}** riders for a first-year budget of EGP {hl['wasl_cost_egp'] / 1e6:.2f}M, and those riders bring "
         f"**EGP {year(wasl, fare) / 1e6:.2f}M** of fares a year.",
         "",
         "| Elasticity | Fare cut | Riders added by the cut alone | Fares lost a year (this station only) | "

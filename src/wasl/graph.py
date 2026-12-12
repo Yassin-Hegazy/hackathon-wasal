@@ -20,7 +20,7 @@ THE COST OF ONE STREET SEGMENT (edge), in perceived minutes
   we count their jaywalks instead, as crash risk).
 
 Some edges are simply left out of a persona's network ("blocked"): jaywalking for
-choice riders, wheelchairs and scooters; stairs and broken sidewalks for
+choice riders, wheelchairs and scooters; stairs for
 wheelchairs; grave social danger for a woman walking at 19:30. We never use
 infinite costs.
 
@@ -495,6 +495,23 @@ class CostModel:
         self.p = params or Params()
         # {id: Overrides}; candidates that don't snap fully are left out and listed.
         self.fixes, self.snap_failures = snap_candidates(net, candidates or [], self.p)
+        self.services = {}
+        from wasl.shuttle import streets, schedule
+        roads = None
+        for cid, fix in list(self.fixes.items()):
+            if not fix.shuttle_hubs.size:
+                continue
+            # In the combined scenario vans serve the rail station only.
+            # Do not allocate the same fleet again to each bus destination.
+            if net.scooter_hubs is not None and len(net.scooter_hubs):
+                continue
+            if roads is None:
+                roads = streets(net)
+            try:
+                self.services[cid] = schedule(net, roads, fix, self.p)
+            except ValueError as exc:
+                self.snap_failures.append(dict(id=cid, category="shuttle", reason=str(exc)))
+                del self.fixes[cid]
         social = net.social.copy()
         if net.zones is None:
             # Planning assumption for the explicitly costed lighting proposals only.
@@ -552,6 +569,8 @@ class CostModel:
                    + w["sidewalk"] * t["phi"]
                    + w["social"] * p.night[time] * social_v
                    + w["dogs"] * p.night[time] * dogs_v)
+        if persona == "wheelchair":
+            penalty += p.fragmented_penalty * (t["sidewalk"] == "fragmented_ramps")
         walk = t["length"] / p.speed_of(persona) * (1 + np.minimum(penalty, p.penalty_cap))
         steep = None
         if p.terrain and persona == "wheelchair" and "grade" in t:
@@ -712,47 +731,27 @@ class CostModel:
                 edge_of_row.append(np.full(hubs.size, -1))
             next_offset += n
             scooter_end = next_offset
+        # A separate terminal source per service. Each stop has just its
+        # scheduled remaining time, so no routing shortcut or reverse trip.
+        terminals = {}
         if has_shuttle:
-            # Accessible low-floor EV neighborhood feeder: open to ALL personas (incl. wheelchair & evening_female),
-            # rides quiet LTS 1-2 streets + signalized crossings + connectors with zero heat/sidewalk/social exposure.
-            ride_ev = self.edge_costs("scooter", time, fixes)
-            ev_len = np.concatenate([
-                self.net.length,
-                np.array([c["length"] for c in fixes.crossings], dtype=float) if fixes.crossings else np.array([], dtype=float),
-                np.array([c["length"] for c in fixes.connectors], dtype=float) if fixes.connectors else np.array([], dtype=float),
-            ])
-            ev_ctype = np.concatenate([
-                self.table["crossing_type"],
-                np.full(len(fixes.crossings), "signalized", dtype=object) if fixes.crossings else np.array([], dtype=object),
-                np.full(len(fixes.connectors), "", dtype=object) if fixes.connectors else np.array([], dtype=object),
-            ])
-            ev_lts = np.concatenate([
-                self.table["lts"],
-                np.full(len(fixes.crossings), 1, dtype=int) if fixes.crossings else np.array([], dtype=int),
-                np.full(len(fixes.connectors), 2, dtype=int) if fixes.connectors else np.array([], dtype=int),
-            ])
-            ev_stairs = np.concatenate([
-                self.table["is_stairs"],
-                np.zeros(len(fixes.crossings) + len(fixes.connectors), dtype=bool),
-            ])
-            # Enclosed EV shuttle traverses neighborhood streets & collectors (LTS <= 3),
-            # signalized crossings, and protected connectors (never un-protected LTS 4 highways or stairs).
-            ev_mask = (~ev_stairs) & (((ev_ctype == "") & (ev_lts <= 3)) | (ev_ctype == "signalized"))
-            ev_cost = ev_len[ev_mask] / p.shuttle_speed_m_per_min + np.where(
-                ev_ctype[ev_mask] == "signalized", p.wait["signalized"], 0.0)
-            no_jay = lambda size: np.zeros(size, dtype=bool)
-            parts += [
-                (ride_ev.u[ev_mask] + next_offset, ride_ev.v[ev_mask] + next_offset, ev_cost, no_jay(ev_mask.sum())),
-                (shuttle_hubs, shuttle_hubs + next_offset, np.full(shuttle_hubs.size, p.shuttle_wait_min),
-                 no_jay(shuttle_hubs.size)),
-            ]
-            sources = sources + [s + next_offset for s in self.net.sources]
-            edge_of_row += [np.flatnonzero(ev_mask), np.full(shuttle_hubs.size, -1)]
-            next_offset += n
+            for cid in sorted(fixes.used):
+                service = self.services.get(cid)
+                if service is None:
+                    continue
+                size = len(service.stops)
+                parts.append((np.array(service.stops), np.full(size, next_offset),
+                              np.array(service.minutes), np.zeros(size, bool)))
+                edge_of_row.append(np.full(size, -1))
+                terminals[next_offset] = cid
+                sources = sources + [next_offset]
+                next_offset += 1
         u, v, w, jay = (np.concatenate(col) for col in zip(*parts))
         result = shortest_tree(next_offset, u, v, w, jay, sources, n_walk=n,
                                count_jaywalks=persona in p.jaywalk_count_personas,
                                epsilon=p.epsilon, scooter_end=scooter_end)
+        if terminals:
+            result.shuttle = {cid: result.origin == node for node, cid in terminals.items()}
         result.row_edge = np.concatenate(edge_of_row)
         return result
 
@@ -782,6 +781,7 @@ class Overrides:
     crossings: list = field(default_factory=list)           # new signalized links (dicts)
     connectors: list = field(default_factory=list)          # new ride-only links (dicts)
     docks: np.ndarray = field(default_factory=_EMPTY)       # nodes with an active scooter dock
+    shuttle_link: dict = None
     shuttle_hubs: np.ndarray = field(default_factory=_EMPTY)  # nodes with an accessible EV shuttle bay
     # New compound gates: dicts with compound_id, node (the street node just
     # outside) and xy (the wall opening, EPSG:32636). Used by demand.evaluate.
@@ -861,9 +861,9 @@ def _snap_one(net: Network, c: dict, params: Params):
                 fx.docks = np.array([dock])
         else:
             hub_pts = c.get("hub_coords_wgs84") or [[c["lon"], c["lat"]]]
-            snapped_hubs = sorted({n for pt in hub_pts if (n := _snap_node(net, pt[0], pt[1], tol)) is not None})
-            if not snapped_hubs:
-                reason = f"the shuttle bay is {far}"
+            snapped_hubs = list(dict.fromkeys(_snap_node(net, *pt, tol) for pt in hub_pts))
+            if None in snapped_hubs or len(snapped_hubs) != len(hub_pts):
+                reason = "missing or duplicate shuttle stop"
             else:
                 fx.shuttle_hubs = np.array(snapped_hubs, dtype=int)
         if len(line) >= 2:          # the protected connector: one new ride-only link
@@ -875,7 +875,11 @@ def _snap_one(net: Network, c: dict, params: Params):
                 # line between its ends (that cut across blocks and was ~half as long)
                 path = c.get("connector_wgs84") or line
                 geom = LineString([_utm(*pt) for pt in path])
-                fx.connectors = [_new_link(net, a, b, geom, params, c["id"])]
+                link = _new_link(net, a, b, geom, params, c["id"])
+                if cat == "shuttle":
+                    fx.shuttle_link = link
+                else:
+                    fx.connectors = [link]
     elif cat == "gate":
         compound = clean_id(c.get("compound_id"))
         node = _snap_node(net, c["lon"], c["lat"], tol)
@@ -996,6 +1000,8 @@ class RouteResult:
     pair_key: np.ndarray = None
     pair_row: np.ndarray = None
     row_edge: np.ndarray = None
+    origin: np.ndarray = None
+    shuttle: dict = field(default_factory=dict)
 
     def path(self, node: int) -> list:
         """Nodes from `node` to the station. Ride-layer nodes are >= n_nodes."""
@@ -1061,8 +1067,8 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
     pick = order[first]
 
     graph = csr_matrix((w[pick], (lo[pick], hi[pick])), shape=(n_total, n_total))
-    dist, pred = dijkstra(graph, directed=False, indices=sources, return_predecessors=True,
-                          min_only=True)[:2]
+    dist, pred, origin = dijkstra(graph, directed=False, indices=sources, return_predecessors=True,
+                          min_only=True)
 
     jaywalks, via_scooter = None, np.zeros(n_walk, dtype=bool)
     if count_jaywalks or two_layer:
@@ -1087,4 +1093,4 @@ def shortest_tree(n_total: int, u, v, w, jaywalk, sources, n_walk: int,
         if two_layer:
             via_scooter = np.array(rode[:n_walk])
     return RouteResult(time=dist[:n_walk], jaywalks=jaywalks, via_scooter=via_scooter,
-                       pred=pred, n_total=n_total, pair_key=key[pick], pair_row=pick)
+                       pred=pred, origin=origin[:n_walk], n_total=n_total, pair_key=key[pick], pair_row=pick)

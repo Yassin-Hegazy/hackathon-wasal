@@ -196,9 +196,12 @@ def test_official_wheelchair_south_cluster(net, model, assignment):
         T = evaluate(model, assignment, ids).T["wheelchair", "13:30"][south]
         return 100 * (assignment.commuters[south] * (T <= 15)).sum() / assignment.commuters[south].sum()
 
-    for ids in ([], ["X-01", "X-02", "X-03"], ["SH-01", "M-01"]):
-        assert south_access(ids) == 0, ids
-    assert south_access(["SW-01"]) > 0
+    assert 0 < south_access([]) < 100
+    for ids in (["X-01", "X-02", "X-03"], ["SH-01", "M-01"]):
+        assert south_access(ids) == south_access([]), ids
+    run = ("wheelchair", "13:30")
+    assert np.all(evaluate(model, assignment, ["SW-01"]).T[run][south] <
+                  evaluate(model, assignment).T[run][south])
 
 
 def test_monotonic_more_fixes_never_lose_riders(model, assignment):

@@ -4,6 +4,12 @@
 
 ---
 
+## WFEO review · December 2026
+
+Open [the offline budget explorer](web/wfeo.html) after downloading it. Read [the revised pitch and evidence](docs/WFEO.md) and [the six-budget scenario results](web/data/narges_replay.json). The scenario reconstructs Narges from the December 5 exports. The original graph, building polygons and gated-compound assignments are unavailable.
+
+The earlier GIW26 dashboard, figures, scripts for narration and business report are historical. The revised service model changes the recommended plan. Use the WFEO files above for review.
+
 ## 1. The Problem
 Egypt has invested billions in Greater Cairo’s transit backbone — Metro Lines 1–4, New Cairo Monorail, LRT, and Ring Road BRT — yet **hundreds of thousands of nearby residents remain cut off in the last 600–2,000 meters**.
 

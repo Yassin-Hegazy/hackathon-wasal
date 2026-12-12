@@ -38,13 +38,13 @@ def test_lighting_does_not_override_a_recorded_severe_block(net, assignment):
 
 
 def test_ev_shuttle_serves_wheelchair_and_women_at_night(net, candidates, assignment):
-    # Place an accessible EV shuttle hub at the far north dock (0, 1000) + connector to (0, 500)
+    # Place an accessible EV shuttle hub at the far north dock (0, 1000) + a proposed station connector
     m01 = next(c for c in candidates if c["id"] == "M-01")
     ev_cand = dict(
         id="EV-01", category="shuttle", subtype="accessible_ev_feeder",
         title="Accessible EV Micro-Shuttle", cost_egp=550_000, audit_pass=True,
         lon=m01["lon"], lat=m01["lat"],
-        coords_wgs84=m01["coords_wgs84"],
+        coords_wgs84=[wgs_at(net, 0, 1000), wgs_at(net, 0, 0)],
         hub_coords_wgs84=[[m01["lon"], m01["lat"]], wgs_at(net, 0, 900)],
     )
     all_cands = list(candidates) + [ev_cand]
@@ -70,7 +70,12 @@ def test_cpted_safety_zones_are_deterministic(net, buildings):
 
 
 def test_wheelchair_barrier_cut_finds_south_spine_chokepoint(net, buildings):
-    rep = find_wheelchair_bottlenecks(net, buildings, top_k=3)
+    # No synthetic households cross the 15-minute threshold. With an 18-minute
+    # threshold, the next row of homes can benefit from leveling the spine.
+    base = find_wheelchair_bottlenecks(net, buildings, top_k=3)
+    assert base["summary"]["trapped_wheelchair_commuters"] == 0
+    assert base["summary"]["n_fragmented_edges"] == 8
+    rep = find_wheelchair_bottlenecks(net, buildings, Params(access_minutes=18), top_k=3)
     assert rep["summary"]["n_blocked_edges"] > 0
     assert rep["summary"]["potential_step_free_15m_pct"] >= rep["summary"]["baseline_wheelchair_15m_pct"]
     assert len(rep["candidates"]) >= 1

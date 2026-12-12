@@ -1,3 +1,5 @@
+> **GIW26 archive.** These figures predate the revised feeder model. See the [WFEO review](WFEO.md) for current scenario results.
+
 > **Superseded** by [`VIDEO_SCRIPT_6MIN.md`](VIDEO_SCRIPT_6MIN.md) (final 6-minute cut, corrected numbers, footage credited, no "our dashcam").
 
 # WASL — 10-minute video, shot by shot

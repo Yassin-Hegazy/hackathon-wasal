@@ -43,12 +43,14 @@ corridor ranking (each crossing alone, and swapped into the headline bundle),
 the synergy trio (all 8 on/off subsets), connector routes for the map, and
 robustness, in two separate checks:
   * demand: 50 worlds with every Params magnitude +-25% (costs fixed), each
-    re-routed, re-scoring only a shortlist of the base run's best bundles;
+    re-routed, scoring a shortlist plus greedy picks. The Narges showcase
+    repeats the optimizer search and includes its entire evaluated pool;
   * cost: 1,000 draws of each cost_egp x U(0.75, 1.25) (demand fixed), re-picked
     from the base run's cache with no routing at all.
 """
 
 from dataclasses import dataclass, field
+from concurrent.futures import ProcessPoolExecutor
 from functools import lru_cache
 from itertools import combinations, product
 import logging
@@ -343,7 +345,8 @@ class Optimizer:
             jaywalk_risk_cut_pct=s.jaywalk_risk_cut_pct, jaywalks_per_trip=s.jaywalks_per_trip,
             access_15m_pct=s.access_15m_pct,
             connector_routes_geojson=connector_routes(self.model, self.sorted(wasl)),
-            wasl_shared_savings_egp=sum(self.shared.savings(self.sorted(wasl)).values()))
+            wasl_shared_savings_egp=sum(self.shared.savings(self.sorted(wasl)).values()),
+            selected_inputs=[c for c in self.candidates if c["id"] in wasl or c["id"] in naive])
 
     def corridor_ranking(self, headline: frozenset) -> list:
         """Every crossing alone, and swapped into the headline bundle (see module docstring)."""
@@ -437,11 +440,18 @@ def connector_routes(model: CostModel, ids) -> list:
     features = []
     for cid in fixes.used:
         fx = model.fixes[cid]
-        hub_list = [(int(d), "dock") for d in fx.docks]
-        if fx.shuttle_hubs.size > 0:
-            # Trace from the primary (first) boarding stop of the EV shuttle loop
-            hub_list.append((int(fx.shuttle_hubs[0]), "shuttle"))
-        for dock, kind in hub_list:
+        if cid in model.services:
+            service = model.services[cid]
+            coords = [list(_TO_WGS.transform(*pt)) for pt in service.coordinates]
+            features.append(dict(
+                type="Feature", geometry=dict(type="LineString", coordinates=coords),
+                properties={"from": cid, "id": cid, "mode": "ev-shuttle", "via": None,
+                            "to": "station", "via_scooter": False, "minutes": service.minutes[0],
+                            "cycle_m": service.cycle_m, "cycle_min": service.cycle_min,
+                            "wait_min": service.wait_min, "seats_per_hour": service.seats_per_hour,
+                            "stop_minutes": list(service.minutes),
+                            "stop_lonlat": [list(_TO_WGS.transform(*net.xy[k])) for k in service.stops]}))
+        for dock in map(int, fx.docks):
             if not np.isfinite(route.time[dock]):
                 continue                             # no way to the station at all
             path = route.path(int(dock))
@@ -456,7 +466,7 @@ def connector_routes(model: CostModel, ids) -> list:
                     via.append(fix_id)
             lonlat = [list(_TO_WGS.transform(x, y)) for x, y in coords]
             scoots = bool(route.via_scooter[dock])
-            mode = "ev-shuttle" if kind == "shuttle" else ("e-scooter" if scoots else "walk")
+            mode = "e-scooter" if scoots else "walk"
             features.append(dict(
                 type="Feature", geometry=dict(type="LineString", coordinates=lonlat),
                 properties={"from": cid, "via": via[0] if via else None, "to": "station",
@@ -482,39 +492,70 @@ def _overlap(a: frozenset, b: frozenset) -> float:
     return len(a & b) / len(a | b) if a | b else 1.0
 
 
-def demand_retention(opt: Optimizer, winners: dict, net, buildings, n_draws: int = None,
-                     seed: int = 0, top_k: int = None) -> dict:
-    """Costs FIXED, every Params magnitude perturbed +-25%: re-route and re-score.
+def _demand_world(args):
+    net, buildings, candidates, pd, costs, hub, winners, shortlist, search = args
+    world = Optimizer(CostModel(net, pd, candidates), assign_buildings(net, buildings, pd),
+                      candidates, pd, costs, hub=hub)
+    if search:
+        world.search()
+    # Include all feasible bundles evaluated during this world's search,
+    # the original shortlist and the one-at-a-time alternative.
+    greedy = {t: world.naive(t) for t in winners}
+    pool = set(world.cache) | shortlist | set(greedy.values())
+    result = {}
+    for t, base in winners.items():
+        affordable = [b for b in pool if world.fits(b, t)]
+        win = world.best(affordable)
+        best = max(world.score(b).unlocked for b in affordable)
+        chosen = world.score(base).unlocked
+        result[t] = (win, chosen, best, world.J(win) >= world.J(greedy[t]) - 1e-9)
+    return result
 
-    Each draw builds a new CostModel and assignment with params.perturbed(rng),
-    then picks the best bundle from a shortlist (the base run's top bundles per
-    budget). The full search is never re-run per draw. Costs don't move, so a
-    bundle that fit its budget still does.
+
+def demand_retention(opt: Optimizer, winners: dict, net, buildings, n_draws: int = None,
+                     seed: int = 0, top_k: int = None, *, reoptimize=False, workers=1) -> dict:
+    """Re-route each seeded demand world. The showcase repeats the search.
+    The fast check scores a fixed shortlist and each world's greedy picks.
+    Loss compares ridership, while exact retention uses the policy objective.
     """
     p = opt.p
     n_draws = p.robustness_draws if n_draws is None else n_draws
     top_k = p.robustness_top_k if top_k is None else top_k
-    shortlist = {frozenset()}
+    shortlist = {frozenset(), *winners.values()}
+    losses = {t: [] for t in winners}
     for t in winners:
         affordable = [b for b in opt.cache if opt.fits(b, t)]
         shortlist |= set(sorted(affordable, key=opt.rank_key)[:top_k])
 
     rng = np.random.default_rng(seed)
     kept, overlap, ge_naive = (dict.fromkeys(winners, 0.0) for _ in range(3))
-    for _ in range(n_draws):
-        pd = p.perturbed(rng)
-        world = Optimizer(CostModel(net, pd, opt.candidates),
-                          assign_buildings(net, buildings, pd), opt.candidates, pd, opt.cost, hub=opt.hub)
-        for t, base_win in winners.items():
-            win = world.best([b for b in shortlist if world.fits(b, t)])
-            kept[t] += win == base_win
-            overlap[t] += _overlap(win, base_win)
-            ge_naive[t] += world.J(win) >= world.J(world.naive(t)) - 1e-9
+    jobs = [(net, buildings, opt.candidates, p.perturbed(rng), opt.cost, opt.hub,
+             winners, shortlist, reoptimize) for _ in range(n_draws)]
+    if workers > 1 and jobs:
+        with ProcessPoolExecutor(max_workers=workers) as executor:
+            draws = list(executor.map(_demand_world, jobs))
+    else:
+        draws = list(map(_demand_world, jobs))
+    for draw in draws:
+        for t, (win, chosen, best, beats_greedy) in draw.items():
+            losses[t].append(best - chosen)
+            kept[t] += win == winners[t]
+            overlap[t] += _overlap(win, winners[t])
+            ge_naive[t] += beats_greedy
     share = lambda x: x / n_draws if n_draws else 0.0
     return dict(
         perturbation="every Params magnitude +-25%, costs fixed (re-routed)",
         n_draws=n_draws, seed=seed, shortlist_size=len(shortlist),
+        reoptimized=reoptimize,
+        benchmark=("Most riders among affordable bundles evaluated in each fresh search, shortlist and greedy picks"
+                   if reoptimize else "Most riders among affordable shortlisted bundles and greedy picks"),
+        worlds=[{str(t): [round(chosen, 4), round(best, 4)] for t, (_, chosen, best, _) in draw.items()}
+                for draw in draws],
+        world_columns=["fixed_plan_added_riders", "best_evaluated_added_riders"],
         tiers={t: dict(exact_retention_pct=100 * share(kept[t]), mean_jaccard=share(overlap[t]),
+                       mean_riders_lost=float(np.mean(losses[t])) if n_draws else None,
+                       p95_riders_lost=float(np.percentile(losses[t], 95)) if n_draws else None,
+                       worst_riders_lost=max(losses[t], default=None),
                        wasl_ge_naive_pct=100 * share(ge_naive[t])) for t in winners})
 
 
@@ -579,6 +620,7 @@ class TierResult:
     access_15m_pct: dict
     connector_routes_geojson: list
     wasl_shared_savings_egp: float = 0.0
+    selected_inputs: list = field(default_factory=list, repr=False)
 
 
 @dataclass
@@ -597,7 +639,8 @@ class OptimizerResult:
 
 
 def optimize(net, buildings, candidates: list, params: Params = None, n_draws: int = None,
-             seed: int = 0, top_k: int = None, n_cost_draws: int = None, hub: bool = False) -> OptimizerResult:
+             seed: int = 0, top_k: int = None, n_cost_draws: int = None, hub: bool = False,
+             reoptimize=False, workers=1) -> OptimizerResult:
     """Search, then every output. n_draws / n_cost_draws default to params (50 / 1,000)."""
     p = params or Params()
     if p.headline_budget not in p.budget_tiers:
@@ -616,7 +659,8 @@ def optimize(net, buildings, candidates: list, params: Params = None, n_draws: i
         budgets=[opt.tier(t, winners[t]) for t in sorted(winners)],
         synergy_trio=opt.synergy_trio(winners),
         robustness=dict(
-            demand_retention=demand_retention(opt, winners, net, buildings, n_draws, seed, top_k),
+            demand_retention=demand_retention(opt, winners, net, buildings, n_draws, seed, top_k,
+                                              reoptimize=reoptimize, workers=workers),
             cost_retention=cost_retention(opt, winners, n_cost_draws, seed)),
         gamma_sensitivity=opt.gamma_sensitivity(winners),
         winners=winners)

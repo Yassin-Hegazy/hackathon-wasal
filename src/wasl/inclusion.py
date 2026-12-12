@@ -390,7 +390,7 @@ def find_wheelchair_bottlenecks(net: Network, buildings: gpd.GeoDataFrame,
     """Identify the exact choke-point street segments trapping elderly & wheelchair riders.
 
     Compares:
-      * Today's wheelchair subgraph (where `fragmented_ramps` and `stairs_blocked` are cut)
+      * Today's wheelchair subgraph (where ramp gaps add time and stairs are cut)
       * Step-free potential subgraph (if `fragmented_ramps` were levelled to continuous)
     Traces trapped commuter demand along the shortest step-free paths into the station's
     reachable core and generates targeted 90-180 m ADA Step-Free Curb-Cut Kits (`ADA-xx`).
@@ -448,21 +448,21 @@ def find_wheelchair_bottlenecks(net: Network, buildings: gpd.GeoDataFrame,
             e = G_pot[a][bb]["edge"]
             trapped_flow[e] += comm[i]
 
-    # Identify blocked boundary edges (fragmented_ramps touching the baseline reachable core!)
-    is_blocked = np.isin(net.sidewalk, list(p.sidewalk_block.get("wheelchair", ())))
+    # Rank ramp gaps on routes that could newly meet the access threshold.
+    is_fragmented = (net.sidewalk == "fragmented_ramps") & ~net.is_stairs
     boundary_edges = []
     for e in range(net.n_edges):
-        if not is_blocked[e] or trapped_flow[e] <= 0:
+        if not is_fragmented[e] or trapped_flow[e] <= 0:
             continue
         u, v = int(net.u[e]), int(net.v[e])
         if (u in base_reachable_nodes) or (v in base_reachable_nodes):
             boundary_edges.append(e)
 
-    # Sort boundary edges by trapped commuter flow descending, then fall back to highest trapped blocked edges
+    # Sort boundary edges by trapped commuter flow descending, then fall back to other ramp gaps by affected demand
     boundary_edges.sort(key=lambda e: -trapped_flow[e])
-    other_blocked = [int(e) for e in np.argsort(-trapped_flow)
-                     if is_blocked[e] and trapped_flow[e] > 0 and e not in boundary_edges]
-    seed_order = boundary_edges + other_blocked
+    other_fragmented = [int(e) for e in np.argsort(-trapped_flow)
+                     if is_fragmented[e] and trapped_flow[e] > 0 and e not in boundary_edges]
+    seed_order = boundary_edges + other_fragmented
 
     used = set()
     bottlenecks = []
@@ -473,7 +473,7 @@ def find_wheelchair_bottlenecks(net: Network, buildings: gpd.GeoDataFrame,
         if e in used or trapped_flow[e] <= 0:
             continue
         # Grow a focused 90-180 m ADA step-free chain outward from the reachable boundary
-        chain = _trace_chain_from_seed(net, G_pot, trapped_flow, dist_pot, int(e), is_blocked,
+        chain = _trace_chain_from_seed(net, G_pot, trapped_flow, dist_pot, int(e), is_fragmented,
                                        used, target_m=175.0, min_m=20.0)
         if chain is None:
             continue
@@ -532,7 +532,8 @@ def find_wheelchair_bottlenecks(net: Network, buildings: gpd.GeoDataFrame,
             baseline_wheelchair_15m_pct=round(baseline_pct, 2),
             potential_step_free_15m_pct=round(potential_pct, 2),
             trapped_wheelchair_commuters=int(round(trapped_whl_commuters)),
-            n_blocked_edges=int(is_blocked.sum()),
+            n_blocked_edges=int((~cm.base("wheelchair", "13:30")[1]).sum()),
+            n_fragmented_edges=int(is_fragmented.sum()),
             n_boundary_chokepoints=len(boundary_edges),
         ),
         bottlenecks=bottlenecks,
@@ -548,15 +549,16 @@ def generate_ev_shuttle_candidates(net: Network, buildings: gpd.GeoDataFrame,
                                    audited_docks: list, max_candidates: int = 4) -> list:
     """Build Accessible EV Micro-Shuttle Feeder candidates (`EV-xx`) for far neighborhoods.
 
-    Uses the top satellite-audited far residential clusters (`M-xx`), adding an 8-12 stop
+    Uses the top satellite-audited far residential clusters (`M-xx`), adding up to 14 stops on a
     hail-and-ride loop along quiet residential (LTS 1-2) streets inside each cluster so
     wheelchair users, elderly riders, and women at 19:30 can board step-free near home
-    and ride straight into Narges station in a lit, air-conditioned low-floor EV pod.
+    and ride the scheduled route to Narges station in a lit, air-conditioned low-floor EV pod.
     """
     # Build neighborhood-collector graph (LTS 1-3, non-crossing, non-stairs)
     Gq = nx.Graph()
     for e in range(net.n_edges):
-        if net.is_crossing[e] or net.is_stairs[e] or net.lts[e] > 3:
+        if (net.is_crossing[e] or net.is_stairs[e] or net.lts[e] > 3
+                or (net.highway is not None and net.highway[e] in {"footway", "path", "pedestrian", "cycleway", "steps"})):
             continue
         u, v = int(net.u[e]), int(net.v[e])
         Gq.add_edge(u, v, w=float(net.length[e]))
@@ -613,7 +615,7 @@ def generate_ev_shuttle_candidates(net: Network, buildings: gpd.GeoDataFrame,
             id=f"EV-{idx:02d}",
             category="shuttle",
             subtype="accessible_ev_feeder",
-            title=f"Accessible EV Micro-Shuttle Loop {idx} ({len(hub_nodes)} stops, {length_m:.0f} m LTS 1-2 feeder)",
+            title=f"Accessible EV Micro-Shuttle Loop {idx} ({len(hub_nodes)} stops, {length_m:.0f} m station leg)",
             length_m=round(length_m),
             n_stops=len(hub_nodes),
             far_commuters=d.get("far_commuters", 0),

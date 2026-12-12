@@ -6,10 +6,8 @@ Plain arithmetic on the optimizer's results. No routing. Per bundle:
     car trips avoided/day  = cars removed per day x trips per rider per day (2)
     CO2 tonnes per year    = car trips avoided/day x one-way car trip km (20)
                              x gCO2 per km (170) x working days per year (260) / 1,000,000
-    monthly fare revenue   = unlocked riders x trips per day x fare (EGP 10)
-                             x working days per month (22)
-    payback months         = bundle cost / monthly fare revenue
-                             (also with the full EGP 20 ticket: payback_months_upper)
+    monthly fare revenue   = annual fare revenue / 12 (260 workdays per year)
+    payback months         = 12 x discounted operator years after service and upkeep
     EGP per rider          = bundle cost / unlocked riders
 
 ASSUMPTION: the monorail's extra emissions per new rider are 0, because the
@@ -28,7 +26,7 @@ knee() finds the Pareto knee of the budget curve: the tier after which an extra
 
 import numpy as np
 
-from wasl.business import SharedConnectorCosts
+from wasl.business import SharedConnectorCosts, annual_costs, discounted_years
 from wasl.graph import candidate_cost
 from wasl.params import Params
 
@@ -42,7 +40,7 @@ RANGE_INPUTS = ("fare_egp_per_trip", "car_shift_share", "car_trip_km_one_way",
 RANGE_OUTPUTS = ("cars_removed_day", "co2_tons_year", "payback_months", "egp_per_rider")
 
 
-def _compute(riders: float, choice: float, cost: float, m: dict) -> dict:
+def _compute(riders: float, choice: float, cost: float, m: dict, capital, annual) -> dict:
     """The formulas. Values in m, and cost, may be numpy arrays (one entry per
     draw): then the answers are arrays too. riders and choice are plain numbers."""
     nobody = riders <= _NOBODY
@@ -51,19 +49,39 @@ def _compute(riders: float, choice: float, cost: float, m: dict) -> dict:
     car_trips = cars * m["trips_per_rider_per_day"]
     co2 = (car_trips * m["car_trip_km_one_way"] * m["car_gco2_per_km"]
            * m["working_days_per_year"] / 1e6)
-    monthly_trips = riders * m["trips_per_rider_per_day"] * m["working_days_per_month"]
-    revenue = monthly_trips * m["fare_egp_per_trip"]
-    revenue_upper = monthly_trips * m["fare_egp_per_trip_upper"]
+    revenue = riders * m["trips_per_rider_per_day"] * m["working_days_per_year"] * m["fare_egp_per_trip"]
+    months = 12 * discounted_years(capital, revenue - annual)
+    if np.ndim(months) == 0:
+        months = float(months) if np.isfinite(months) and not nobody else None
     return dict(cars_removed_day=cars, car_trips_avoided_day=car_trips, co2_tons_year=co2,
-                monthly_fare_revenue_egp=revenue, payback_months=per(cost, revenue),
-                payback_months_upper=per(cost, revenue_upper),
+                monthly_fare_revenue_egp=revenue / 12, payback_months=months,
+                capital_egp=capital, annual_expenses_egp=annual,
                 egp_per_rider=per(cost, riders))
 
 
 def bundle_metrics(unlocked_riders: float, unlocked_choice: float, cost_egp: float,
-                   params: Params = None) -> dict:
-    """Cars, CO2, revenue and payback for one bundle (see the module docstring)."""
-    return _compute(unlocked_riders, unlocked_choice, cost_egp, (params or Params()).metrics)
+                   params: Params = None, selected=None) -> dict:
+    """Use the optimizer's prices net of shared work. Without item data
+    the standalone calculator assumes civil works with 3% upkeep."""
+    if selected:
+        shared = SharedConnectorCosts(selected).savings([c["id"] for c in selected])
+        capital, annual = _expenses(selected, shared)
+    else:
+        capital, annual = annual_costs({}, cost_egp)
+    return _compute(unlocked_riders, unlocked_choice, cost_egp, (params or Params()).metrics, capital, annual)
+
+
+def _expenses(selected, shared, draws=None):
+    capital, annual = 0., 0.
+    for c in selected:
+        cid = c["id"]
+        base = candidate_cost(c)
+        cap, om = annual_costs(c, base - shared.get(cid, 0.))
+        # The same scenario multiplier applies to service and construction.
+        factor = 1. if draws is None else draws[cid] / base
+        capital += cap * factor
+        annual += om * factor
+    return capital, annual
 
 
 def _sides(tier) -> dict:
@@ -74,9 +92,14 @@ def _sides(tier) -> dict:
                        tier.naive_cost_egp))
 
 
-def tier_metrics(tier, params: Params = None) -> dict:
+def tier_metrics(tier, params: Params = None, candidates=None) -> dict:
     """{"wasl": ..., "naive": ...} for one optimizer TierResult."""
-    return {side: bundle_metrics(*args, params) for side, args in _sides(tier).items()}
+    if candidates is None:
+        candidates = getattr(tier, "selected_inputs", None) or None
+    lookup = {c["id"]: c for c in candidates or []}
+    return {side: bundle_metrics(*args, params, [lookup[i] for i in getattr(tier, side + "_selected")]
+                                 if candidates is not None else None)
+            for side, args in _sides(tier).items()}
 
 
 def draw_metric_inputs(params: Params = None, n_draws: int = None, seed: int = 0) -> dict:
@@ -125,6 +148,11 @@ def _band(values, n: int):
     if values is None or n == 0:
         return None
     a = np.broadcast_to(values, (n,))       # an output no draw touches is one number
+    if np.isinf(a).any():
+        # Keep unrecovered draws in the denominator. A censored percentile
+        # cannot be presented as a finite number of months.
+        q = np.percentile(a, [5, 95], method="inverted_cdf")
+        return dict(zip(("p5", "p95"), [float(v) if np.isfinite(v) else None for v in q]))
     return dict(p5=float(np.percentile(a, 5)), p95=float(np.percentile(a, 95)))
 
 
@@ -137,6 +165,7 @@ def metric_ranges(tiers, candidates: list, params: Params = None, n_draws: int =
     bundle's drawn cost; egp_per_rider with the drawn cost only."""
     m = draw_metric_inputs(params, n_draws, seed)
     costs = draw_fix_costs(candidates, params, n_draws, seed)
+    lookup = {c["id"]: c for c in candidates}
     base_costs = {c["id"]: candidate_cost(c) for c in candidates if c["id"] in costs}
     shared = SharedConnectorCosts(c for c in candidates if c["id"] in costs)
     n = len(m[RANGE_INPUTS[0]])
@@ -148,7 +177,10 @@ def metric_ranges(tiers, candidates: list, params: Params = None, n_draws: int =
             cost = _bundle_cost(ids, costs, n)
             for cid, saving in shared.savings(ids).items():
                 cost -= saving * costs[cid] / base_costs[cid]
-            raw = _compute(riders, choice, cost, m)
+            capital, annual = _expenses([lookup[i] for i in ids], shared.savings(ids), costs)
+            raw = _compute(riders, choice, cost, m, capital, annual)
+            if riders <= _NOBODY:
+                raw["payback_months"] = None
             row[side] = {k: _band(raw[k], n) for k in RANGE_OUTPUTS}
         out.append(row)
     return out

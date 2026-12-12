@@ -1,9 +1,7 @@
 """The pilot: one accessible EV shuttle loop (EV-01), run for three months and measured.
 
-Why EV-01: it is the best single fix at EGP 2M at every scooter-uptake share we tried
-(docs/SCOOTER_WILLINGNESS.md), so the pilot doesn't rest on the number nobody has
-measured for Cairo. It serves wheelchair users and women after dark, whom the scooter
-docks don't.
+EV-01 is the original hackathon pilot. Reassess its rank and validate
+the timetable and ridership before committing funds.
 
 Writes web/data/pilot.json.
 
@@ -39,7 +37,7 @@ def main():
     s, base = opt.score({PILOT}), opt.score(())
     cost = opt.bundle_cost({PILOT})
     running = float(c.get("first_year_service_egp") or 0)
-    m = bundle_metrics(s.unlocked, s.unlocked_by_persona["choice"], cost, p)
+    m = bundle_metrics(s.unlocked, s.unlocked_by_persona["choice"], cost, p, [c])
     fares_year = 12 * m["monthly_fare_revenue_egp"]
 
     sens = json.loads((REPO / "web" / "data" / "scooter_willingness.json").read_text(encoding="utf-8"))
@@ -58,8 +56,8 @@ def main():
         egp_per_rider=round(cost / s.unlocked) if s.unlocked else None,
         best_at_2m_for_every_scooter_share=same_everywhere,
         go_rule=dict(months=3, min_daily_riders=round(GO_SHARE * s.unlocked),
-                     text=f"Count boardings for three months. At {round(GO_SHARE * s.unlocked)}+ new riders a day "
-                          f"(half the modelled {round(s.unlocked)}), build the rest of the plan; below that, "
+                     text=f"Estimate additional rail riders from before/after counts and surveys over three months. At {round(GO_SHARE * s.unlocked)}+ new riders a day "
+                          f"(half the modelled {round(s.unlocked)}), review expansion costs. Below that, "
                           "re-fit the model to what was counted before spending more."),
         measure=["daily boardings at each of the loop's stops, by hour",
                  "wheelchair and walker boardings", "women boarding after 18:00",

@@ -80,7 +80,7 @@ class Params:
     # Hard blocks (edge removed from that persona's network).
     # Persona -> sidewalk qualities it cannot use (stairs edges are blocked too).
     sidewalk_block: dict = field(default_factory=lambda: {
-        "wheelchair": ("fragmented_ramps", "stairs_blocked")})
+        "wheelchair": ("stairs_blocked",)})
     # (persona, time) pairs for which social grave danger (score 0-1) is a wall.
     grave_social_block: tuple = (("evening_female", "19:30"),)
     # Personas who may walk to a dock and ride the rest of the way.
@@ -151,7 +151,7 @@ class Params:
     # numbers in CALENDAR_METRICS (trips per day, working days). ------------------
     # Marginal monorail emissions are taken as 0: the trains run anyway.
     metrics: dict = field(default_factory=lambda: {
-        # Half the cheapest EGP 20 monorail ticket: subscriptions are 50% off
+        # Assumed yield at half the EGP 20 minimum. Subscription discounts reach 50% off
         # (Ministry of Transport, 2026).
         "fare_egp_per_trip": 10.0,
         "fare_egp_per_trip_upper": 20.0,     # the full single ticket, as an upper case
@@ -178,7 +178,11 @@ class Params:
     lighting_fix_social: int = 8      # assumed: lit links feel like 8/10 after dark (same as the lighting scenario)
     lighting_fix_dogs: int = 8        # lit active frontage deters stray-dog packs (score >= 8)
     shuttle_speed_m_per_min: float = 250.0  # 15 km/h accessible low-floor EV neighborhood feeder
-    shuttle_wait_min: float = 2.5           # avg headway wait (5-min loop with 2 small EV pods)
+    shuttle_vans: int = 2
+    shuttle_seats: int = 8
+    shuttle_dwell_min: float = 20 / 60
+    shuttle_hours: dict = field(default_factory=lambda: {"08:00": 2., "13:30": 4., "19:30": 3.})
+    fragmented_penalty: float = 1.5
     snap_tol_m: float = 15.0
     station_warn_m: float = 100.0
     epsilon: float = 1e-6             # zero-weight edges vanish from sparse matrices
@@ -199,6 +203,9 @@ class Params:
             for k in group:
                 group[k] = fn(group[k])
         p.penalty_cap = fn(p.penalty_cap)
+        p.shuttle_speed_m_per_min = fn(p.shuttle_speed_m_per_min)
+        p.shuttle_dwell_min = fn(p.shuttle_dwell_min)
+        p.fragmented_penalty = fn(p.fragmented_penalty)
         if p.scooter_willing < 1:             # 1.0 means "no willingness share": nothing to perturb
             p.scooter_willing = min(max(fn(p.scooter_willing), 0.0), 1.0)
         # A share can't leave 0-1, and a straight line is the shortest walk, so only
@@ -238,7 +245,7 @@ SOURCES = {
     "penalty_cap": "Team assumption: a street never feels worse than 3.5x its walking time",
     "wait": "Team assumptions: 0.4 min average HAWK signal wait, 1.5 min waiting for a gap "
             "in 80 km/h traffic, 1.5 min to unlock a scooter",
-    "sidewalk_block": "Team rule: wheelchairs can't use garage ramps or stairs",
+    "sidewalk_block": "Stairs remain inaccessible. Inferred ramp fragmentation adds time.",
     "grave_social_block": "Team rule: a woman walking at 19:30 avoids grave social danger",
     "scooter_personas": "Team rule: only captive and choice riders may scoot",
     "scooter_willing": "ASSUMED 35%, from US pilot surveys of shared e-scooter users: 34% (San Francisco) "
@@ -269,9 +276,9 @@ SOURCES = {
     "cost_spread": "Robustness: each cost_egp drawn from x U(0.75, 1.25)",
     "metric_spread": "Metrics ranges: fare, car shift share, car trip km, gCO2/km and each "
                      "selected fix's cost_egp drawn from x U(0.75, 1.25)",
-    "metrics.fare_egp_per_trip": "Half the cheapest EGP 20 monorail ticket: subscriptions are "
+    "metrics.fare_egp_per_trip": "Assumed yield at half the EGP 20 minimum. Subscription discounts reach "
                                  "50% off (Ministry of Transport, 2026)",
-    "metrics.fare_egp_per_trip_upper": "Full single monorail ticket, reported as an upper case",
+    "metrics.fare_egp_per_trip_upper": "Minimum single fare for context, excluded from payback",
     "metrics.trips_per_rider_per_day": "Team assumption: there and back",
     "metrics.working_days_per_month": "Team assumption",
     "metrics.working_days_per_year": "Team assumption",
@@ -283,8 +290,12 @@ SOURCES = {
     "monorail_marginal_gco2": "ASSUMED 0: the trains run on the same timetable either way",
     "lighting_fix_social": "ASSUMED planning effect, not measured: lit links score 8/10 after dark; recorded severe blocks are kept",
     "lighting_fix_dogs": "Not used: lighting is not assumed to change the stray-dog score",
-    "shuttle_speed_m_per_min": "Accessible low-floor EV neighborhood shuttle (15 km/h on LTS 1-2 loops, akin to Rehab/Madinaty feeders)",
-    "shuttle_wait_min": "ASSUMED 2.5 min average wait (5-min peak headway with 2 small 8-seat EV pods)",
+    "shuttle_speed_m_per_min": "Accessible low-floor EV neighborhood shuttle (15 km/h on LTS 1-3 local streets, akin to Rehab/Madinaty feeders)",
+    "shuttle_vans": "Assumed vans per independently funded line",
+    "shuttle_seats": "Assumed usable passenger places per vehicle",
+    "shuttle_dwell_min": "Assumed dwell per pickup and station stop, in minutes",
+    "shuttle_hours": "Assumed inbound hours per demand period, uniformly distributed arrivals",
+    "fragmented_penalty": "Extra wheelchair time in multiples of free-flow walk time on inferred ramp gaps",
     "grade_ok": "ASSUMED 5 %: the usual maximum running slope of an accessible walkway (ADA 2010 sec. 403.3, "
                 "UK Inclusive Mobility); steeper needs ramp detailing",
     "grade_block": "ASSUMED 10 %: ramps max out at 8.33 % (1:12, ADA sec. 405.2); the margin absorbs the 30 m "
@@ -313,7 +324,7 @@ def known_limitations(p: "Params") -> list:
         "prices (the ones the search scored): a bundle that would only fit once costs "
         "fall is never considered.",
         f"Demand robustness re-scores a shortlist (the top {p.robustness_top_k} bundles "
-        f"per tier) in each draw, not every feasible bundle.",
+        f"per tier) in each draw. Showcase runs also repeat the bounded search, which may miss better plans.",
         "Behavioral parameters (S-curve, persona shares and sensitivities, time weights) "
         "come from the literature and team assumptions; they are not calibrated to "
         "observed Narges ridership.",

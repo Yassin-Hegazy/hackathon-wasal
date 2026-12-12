@@ -142,7 +142,7 @@ def test_budgets_shape_and_rounding(data):
             assert set(b[side]) == {"unlocked", "equity", "safety", "J"}
         for side in ("wasl_metrics", "naive_metrics"):
             assert {"cars_removed_day", "co2_tons_year", "payback_months",
-                    "payback_months_upper", "egp_per_rider"} <= set(b[side])
+                    "capital_egp", "annual_expenses_egp", "egp_per_rider"} <= set(b[side])
         assert "jaywalks_per_trip" in b
         assert b["cars_removed_day"] == b["wasl_metrics"]["cars_removed_day"]
     empty = data["budgets"][0]

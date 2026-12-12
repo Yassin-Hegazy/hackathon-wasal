@@ -1,3 +1,5 @@
+> **GIW26 archive.** These figures predate the revised feeder model. See the [WFEO review](WFEO.md) for current scenario results.
+
 # WASL business case (budget tier EGP 5,000,000)
 
 Generated from `wasl_results.json`. Method and every number's source: `src/wasl/business.py`.

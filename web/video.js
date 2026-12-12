@@ -21,13 +21,15 @@
     const b0 = base.access_15m_pct ? base.access_15m_pct.std_08 : null;
     const b1 = tier.access_15m_pct ? tier.access_15m_pct.std_08 : null;
     const bc = bcTier(tier.budget_egp);
-    const pay = bc && bc.wasl_recipe && bc.wasl_recipe.operator_view ? bc.wasl_recipe.operator_view.payback_years : null;
+    const pay = tier.wasl_metrics?.annual_expenses_egp != null
+      ? (tier.payback_months == null ? null : tier.payback_months / 12)
+      : bc?.wasl_recipe?.operator_view?.payback_years;
     const m = tier.wasl_metrics || {};
     const pct = base.riders ? Math.round(100 * tier.wasl_unlocked_riders / base.riders) : null;
     ribbon.innerHTML = `
       <div class="k"><b>+${fmt(tier.wasl_unlocked_riders)}</b><small>riders a day${pct != null ? ` (+${pct}%)` : ""}</small></div>
       <div class="k"><b>${fmt(b0, 0)}% → ${fmt(b1, 0)}%</b><small>reach the station in 15 min</small></div>
-      <div class="k"><b>${pay != null ? fmt(pay, 1) + " y" : "–"}</b><small>operator payback</small></div>
+      <div class="k"><b>${pay != null ? fmt(pay, 1) + " y" : "–"}</b><small>discounted operator payback</small></div>
       <div class="k"><b>${fmt(m.co2_tons_year)} t</b><small>CO₂ avoided a year</small></div>
       <div class="k"><b>${fmt(m.cars_removed_day)}</b><small>cars off the road a day</small></div>
       <div class="k tag"><small>EGP ${fmt(tier.budget_egp / 1e6, 1)} M · modelled</small></div>`;
