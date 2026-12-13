@@ -1,0 +1,41 @@
+# Rules for the overnight network design (written 2026-12-14, before any search ran)
+
+The search may change **what we build and where**. It may not change how people behave or what things cost.
+
+## Fixed before the search
+
+| Item | Value | Why |
+|---|---|---|
+| Demand curve, walking speeds, heat, safety, personas | `Params()` as in `wfeo/model-validation` | Same model as the audit |
+| People willing to use a shared scooter | 35% (stress: 18%, 60%) | Same as the audit |
+| Scooter speed, unlock time | 14 km/h, 1.5 min | Same as the audit |
+| Protected lane | EGP 900 per post every 2.5 m, +32% design and contingency | `business.py` unit costs |
+| Dock site | Pad EGP 80k + 2 signs, +32% | `business.py` unit costs |
+| Dock size | 15 scooters per pad. A dock that needs more pays for another pad | Closes a gap in the audit: docks had no limit |
+| Scooters needed | One scooter serves 2 inbound trips in the 2-hour morning peak, with rebalancing | ASSUMED |
+| Scooter running cost | EGP 22,000 a year each (EGP 30k scooter over 3 years, plus charging, repairs, rebalancing) | ASSUMED, stress ±50% |
+| Shuttle van | EGP 650,000 a year for a full day (lease 300k, two shifts of drivers 288k, energy and upkeep 62k), 8 seats | The team's EGP 1.3M for 2 vans |
+| Peak-only van | EGP 475,000 a year (one driver shift, half the energy), no midday service | Same source, scaled |
+| Van speed, stop time | 15 km/h, 20 s per stop | Same as the audit |
+| Van routes | Real one-way streets from OpenStreetMap | Closes a gap in the audit: routes ignored one-way streets |
+
+## Who pays for the scooters
+
+Two accounts, always reported together:
+
+1. **Operator supplies the scooters** (the team's original rule, and the audit's).
+2. **Everything on the bill**: the plan also pays for the scooters' first year, exactly as it already does for shuttles.
+
+## Where scooters may go
+
+* On quiet streets (LTS 1-2): no lane needed. The engine already lets them ride there.
+* On busy streets (LTS 3-4): only inside a protected lane that the plan pays for.
+* Arterials (LTS 4) count four times their length when choosing a route, so the design avoids them.
+
+## What counts as a success
+
+* Every headline number comes from the full engine, not from the fast search model.
+* The design is compared with the audit's plan at the same budget, under the same assumptions, in both accounts.
+* The plan is re-tested in 50 demand worlds (every behaviour input ±25%).
+* New dock sites and shortcuts are desk designs. They stay labelled "not site-checked".
+* If a result is worse or no better, it is reported that way.
