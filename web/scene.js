@@ -186,10 +186,11 @@ const ROAD = (() => {
   const raw = S.path.map((p) => [p[0], p[1]]), n = raw.length, sm = [];
   for (let i = 0; i < n; i++) {
     let a = 0, b = 0, c = 0; for (let j = Math.max(0, i - 5); j <= Math.min(n - 1, i + 5); j++) { a += raw[j][0]; b += raw[j][1]; c++; }
-    sm.push([a / c, b / c]);
+    const x=a/c, k=THREE.MathUtils.smoothstep(x,-80,-8);
+    sm.push([x,THREE.MathUtils.lerp(b/c,-11.6-.014*x,k)]);
   }
   const ext = (p, q, d) => { const L = Math.hypot(q[0] - p[0], q[1] - p[1]); return [p[0] + (p[0] - q[0]) / L * d, p[1] + (p[1] - q[1]) / L * d]; };
-  const line = [ext(sm[0], sm[6], 40), ext(sm[0], sm[6], 20), ...sm, ext(sm[n - 1], sm[n - 7], 20), ext(sm[n - 1], sm[n - 7], 40)];
+  const line = [ext(sm[0], sm[6], 40), ext(sm[0], sm[6], 20), ...sm, ...Array.from({length:24},(_,i)=>[50+i*13,-11.6-.014*(50+i*13)])];
   const fr = line.map((_, i) => { const a = line[Math.max(0, i - 2)], b = line[Math.min(line.length - 1, i + 2)]; const L = Math.hypot(b[0] - a[0], b[1] - a[1]); return [(b[0] - a[0]) / L, (b[1] - a[1]) / L]; });
   const sdist = [0]; for (let i = 1; i < line.length; i++) sdist.push(sdist[i - 1] + Math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]));
   // strip between cross-section points (xa, ya) and (xb, yb); x = metres right of the drive line
@@ -212,6 +213,17 @@ const ROAD = (() => {
   strip(xr, 0.16, xr + 3.6, 0.16, lam(pave, [3.6 / 2, 1]), 2);                    // footway, 0.5 m slabs
   strip(xl, 0.02, xl, 0.2, lam(kerbTex, [1, 1]), 4);                             // median kerb face
   strip(xl - 3.2, 0.2, xl, 0.2, lam(pave, [3.2 / 2, 1], { color: "#cfcac0" }), 2); // median under the viaduct
+  // Opposite carriageway, planted median and service lanes
+  const surface=lam(tex,[1,1]), walk=lam(pave,[2,1]);
+  strip(xl-8,.17,xl-3.2,.17,walk,2);
+  strip(xl-27,.02,xl-8,.02,surface,TILE);
+  strip(xl-30,.16,xl-27,.16,walk,2);
+  strip(xl-27,.16,xl-27,.02,lam(kerbTex,[1,1]),4);
+  const asphalt=new THREE.MeshStandardMaterial({color:0x646361,side:THREE.DoubleSide});
+  strip(xr+3.6,.12,xr+8.7,.12,walk,2);
+  strip(xr+8.7,.04,xr+16,.04,asphalt,4);
+  strip(xr+16,.15,xr+19,.15,walk,2);
+  strip(xl-38,.04,xl-30,.04,asphalt,4);
   // street trees along the outer edge of the footway, every ~9 m (the splat's trees smear when seen off the drive line):
   // broad ficus crowns built from lumpy blobs, and a date palm every third tree, as on the dashcam footage
   {
@@ -403,7 +415,7 @@ function colorBuildings() {
   buildingColors.needsUpdate = true;
 }
 
-const model=station(scene,S,geo);
+const model=station(scene,S,geo,ROAD);
 let mode="today";
 function setMode(m) {
   mode=m;
@@ -439,10 +451,11 @@ function drawOverlay() {
     const [x, n] = geo(lon, lat);
     labelDefs.push({ cls: "bus", t: `Bus stop ${k.endsWith("north") ? "N" : "S"}`, s: k.endsWith("north") ? "westbound" : "eastbound", p: v3(x, n, 4) });
     const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 4, 8), new THREE.MeshBasicMaterial({ color: "#b8461b" }));
-    pole.position.copy(v3(x, n, 2)); overlay.add(pole);
+    pole.position.copy(v3(x, n, 2)); pole.userData.aerial=true;overlay.add(pole);
   }
   if (!R) return;
   const b = R.budgets.find((x) => x.budget_egp === tier) || R.budgets[0];
+  model.routes(b.connector_routes_geojson || []);
   const chosen = new Set(b.wasl_selected);
   for (const c of R.candidates) {
     if (!c.audit_pass) continue;
@@ -479,7 +492,7 @@ function drawLabels() {
   const camPos = camera.position;
   const street = camPos.y < 45;
   const concept = mode === "prop" ? S.concept_labels.map((L) => ({ cls: "", t: L.t, s: L.s, p: v3(L.p[0], L.p[1], L.p[2]), near: true })) : [];
-  const defs = street ? concept : labelDefs.concat(concept);
+  const defs = street ? [] : labelDefs.concat(concept);
   const placed = [];
   for (const L of defs) {
     const d = camPos.distanceTo(L.p);
@@ -665,7 +678,7 @@ $("scene-sun").disabled = !sunTrack.length;
 $("scene-sun").addEventListener("input", () => { setSun(Number($("scene-sun").value)); colorBuildings(); });
 $("building-mode").disabled = !ACCESS;
 $("building-mode").addEventListener("change", colorBuildings);
-setSun(sunTrack.findIndex(([time]) => time === (QS.get("time") || "13:30")));
+setSun(sunTrack.findIndex(([time]) => time === (QS.get("time") || "15:45")));
 drawOverlay();
 setMode("today");
 goChapter(CH.some((c) => c.id === QS.get("ch")) ? QS.get("ch") : "catch");

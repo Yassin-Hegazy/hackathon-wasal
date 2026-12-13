@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>WASL | وصل · Narges in 3D</title>
-<link rel="stylesheet" href="scene.css?v=3">
+<link rel="stylesheet" href="scene.css?v=5">
 <script type="importmap">
 { "imports": {
   "three": "./vendor/three/build/three.module.js",
@@ -16,7 +16,7 @@
 <aside id="panel">
   <h1>WASL | <span>وصل</span> · Narges in 3D</h1>
   <p class="sub">GlobalBuildingAtlas buildings at their heights, Esri satellite ground, and South 90th rebuilt from a
-    real drive as a Gaussian splat, placed on the map. Numbers come from the WASL engine run on Narges.</p>
+    real drive with a fitted 3D station. Numbers come from the WASL engine run on Narges.</p>
   <div class="badges"><span>REAL FOOTPRINTS + HEIGHTS</span><span>STREET RECONSTRUCTED FROM VIDEO</span>
     <span>ROAD, KERBS, TREES DRAWN</span><span class="warn">PROPOSED OBJECTS = 3D MOCK-UP</span></div>
   <div id="chapters"></div>
@@ -42,12 +42,13 @@
   <div id="load">Loading Narges…</div>
   <div class="bar">
     <span class="seg"><button id="b-today" class="on">Today</button><button id="b-prop">Proposed</button></span>
+    <button id="film" title="Play 40-second flight (C)">▶ Flight · C</button>
     <button id="b-meas">Measure</button>
     <span id="m-out" class="num"></span>
     <span class="hint">drag: orbit · right-drag: pan · wheel: zoom</span>
   </div>
 </main>
-<script type="module" src="scene.js?v=24"></script>
+<script type="module" src="scene.js?v=31"></script>
 <script src="scene_video.js?v=3"></script>
 </body>
 </html>

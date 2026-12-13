@@ -4,7 +4,7 @@ import * as T from "three";
 // Only this group converts them to the map. See tools/station3d/NOTES.md.
 const V=(...p)=>new T.Vector3(...p), up=V(0,1,0), pi=Math.PI;
 const cube=new T.BoxGeometry(), cylinder=new T.CylinderGeometry(.5,.5,1,24);
-const ivory=0xe4dfd3, pearl=0xd4d5d2, stone=0xb7afa1, steel=0x65737b, ink=0x25333c, glass=0x304959;
+const ivory=0xe4dfd3, pearl=0xd4d5d2, stone=0xc4bfb7, steel=0x65737b, ink=0x25333c, glass=0x304959;
 const clamp=x=>Math.min(1,Math.max(0,x));
 function group(parent){
   const g=new T.Group(); parent.add(g); return g;
@@ -35,7 +35,7 @@ function kit(parent){
   return {box,bar,pole,put,finish};
 }
 
-export function station(scene,S,geo){
+export function station(scene,S,geo,road){
   const root=group(scene);
   root.scale.setScalar(1.2); root.position.set(52,0,-3.2);root.rotation.y=-.014;
   root.updateMatrixWorld();
@@ -56,7 +56,8 @@ export function station(scene,S,geo){
   for(const z of [-11.7,-6,-2,2,6,11.4])box(stone,mid,7.64,z,len,2,.62);
   for(let i=0;i<6;i++){
     const x=-82.7+i*15.5;
-    box(stone,x,3.45,-.2,3.55,6.9,4.6);
+    box(stone,x,3.85,-.2,3.55,6.1,4.6);
+    box(0x918d87,x,.405,-.2,3.78,.81,4.87);
     box(stone,x,7.62,-.35,2.5,2.1,24.6);
     for(const s of [-1,1]){
       bar(stone,[x,5.9,s*1.8],[x,8,s*9],1.3);
@@ -90,13 +91,14 @@ export function station(scene,S,geo){
       }
     }
     for(const y of [9.26,13.64,17.42,20.9])box(ivory,mid,y,z,len,.16,.45);
-    box(0x928878,mid,16.63,s*8.4,len,.5,6.1);
-    box(0xf3ba48,mid,16.92,s*5.65,len,.046,.23);
+    const lip=s<0?-5.87:4.27;
+    box(0x928878,mid,16.63,(s*11.6+lip)/2,len,.5,11.6-Math.abs(lip));
+    box(0xf3ba48,mid,16.92,lip+s*.2,len,.046,.23);
     for(let i=0;i<=12;i++){
       const x=west+i*len/12;
-      box(steel,x,15,s*6.8,.23,12,.24);
-      bar(steel,[x,19.5,s*6.8],[x,23.45,0],.19);
-      bar(steel,[x,19.5,s*6.8],[x,21,s*12],.19);
+      box(steel,x,15,s*10.4,.23,12,.24);
+      bar(steel,[x,19.5,s*10.4],[x,23.45,0],.19);
+      bar(steel,[x,19.5,s*10.4],[x,21,s*12],.19);
       light.box(0xffffff,x,20.28,s*8,5,.08,.16);
     }
     for(let j=0;j<14;j++){
@@ -231,26 +233,29 @@ export function station(scene,S,geo){
       bar(steel,[xx,11.98,0],[xx,11.98,s*edge],.19);
       bar(steel,[xx,9,0],[xx,9,s*edge],.2);
     }
-    box(stone,2,8.48,s*(edge+2.55),45.8,1.1,5.1);
-    box(ivory,2,12.81,s*(edge+2.55),46,.23,5.5);
+    box(stone,5,8.48,s*(edge+2.55),40,1.1,5.1);
+    box(ivory,5,12.81,s*(edge+2.55),40,.23,5.5);
     for(let i=0;i<16;i++){
-      const a=-20.8+i*3;
+      const a=-14.9+i*2.65;
       for(const off of [0,5]){
         box(steel,a,10.8,s*(edge+off),.12,3.8,.12);
-        if(a<4||a>10)rail([a,9,s*(edge+off)],[a+3,9,s*(edge+off)]);
+        if(a<4||a>10)rail([a,9,s*(edge+off)],[a+2.65,9,s*(edge+off)]);
       }
       if(i%3===0)for(const off of [.65,4.45])box(stone,a,4,s*(edge+off),.84,8,.84);
     }
+    box(stone,-18,8.47,s*(edge+2.55),6,1.14,5.1);
+    box(ivory,-18,12.81,s*(edge+2.55),6,.23,5.5);
     for(const dir of [-1,1]){
       const top=dir<0?-20.9:24.9, foot=top+dir*18;
       for(let k=0;k<54;k++){
         const u=(k+.5)/54,xx=top+dir*u*18,y=9*(1-u);
         box(stone,xx,y,s*(edge+2.6),.35,.19,4.93);
-        box(ivory,xx,y+3.85,s*(edge+2.6),.39,.24,5.35);
+        box(0xb8afa2,xx,y+3.94,s*(edge+2.6),.043,.085,5.32);
         for(const off of [0,5.1]){
           box(k%3?pearl:0xc6c5bf,xx,y+1.6,s*(edge+off),.326,4.35,.145);
         }
       }
+      bar(ivory,[foot,3.84,s*(edge+2.6)],[top,12.84,s*(edge+2.6)],.23,5.36);
       for(const off of [0,2.58,5.1]){
         const z=s*(edge+off);
         bar(steel,[foot,.88,z],[top,9.88,z],.103);
@@ -269,7 +274,45 @@ export function station(scene,S,geo){
   pole(steel,[-40.26,0,20.93],[-40.26,4.65,20.93],.116);
   pole(0x245971,[-40.36,4.65,20.93],[-40.2,4.65,20.93],1.26);
   pole(0xf0d794,[-40.38,4.65,20.93],[-40.36,4.65,20.93],1.11);
-  finish();light.finish(glow);
+
+  // Walkway grids, maintenance gantry, cabling and fascia
+  for(let x=-156;x<-86;x+=2.5){
+    for(const z of [-2.85,1.25]){
+      bar(steel,[x,15,z],[x+2.5,17,z],.085);
+      for(const dy of [15.45,16.45])bar(steel,[x,dy,z],[x+2.5,dy,z],.07);
+      for(let j=0;j<5;j++)box(steel,x+j*.5,14.82,z,.11,.09,1.12);
+    }
+    box(steel,x,14.57,-.8,.12,.16,7.8);
+    for(const z of [-4,2.4])bar(steel,[x,14.57,z],[x+1.23,15.15,z],.078);
+  }
+  for(const s of [-1,1]){
+    for(let x=-85;x<-2;x+=2.95){
+      box(steel,x,8.78,12*s,.11,.12,1.8);
+      bar(steel,[x,7.53,s*11.3],[x,8.8,s*12.85],.11);
+      box(0x515a5c,x,8.34,8*s,.2,.6,.34);
+      light.box(0xffffff,x,8.01,8*s,.18,.045,.32);
+    }
+    for(let x=-85;x<-2;x+=7.5){
+      box(0x616b70,x,8.4,s*7.5,.19,.4,9);
+      box(0x7f8888,x,6.53,s*8,.11,.085,6);
+    }
+    for(const y of [10.92,13.1,15.48,17.55,19.6])
+      box(steel,-86.16,y,s*8.3,.045,.027,7.1);
+  }
+  const concrete=new T.MeshStandardMaterial({roughness:.72});
+  concrete.onBeforeCompile=shader=>{
+    shader.vertexShader='varying vec3 localP;\n'+shader.vertexShader.replace('#include <begin_vertex>',
+      '#include <begin_vertex>\nlocalP=(instanceMatrix*vec4(position,1.)).xyz;');
+    shader.fragmentShader='varying vec3 localP;\n'+shader.fragmentShader.replace('#include <color_fragment>',`
+      #include <color_fragment>
+      float cover=smoothstep(-89.,-83.,localP.x)*(1.-smoothstep(-4.,2.,localP.x))
+        *(1.-smoothstep(7.,13.,abs(localP.z)))*(1.-smoothstep(8.7,9.6,localP.y));
+      float grain=fract(sin(dot(floor(localP*38.),vec3(41.2,11.5,21.8)))*5413.27);
+      diffuseColor.rgb*=mix(vec3(1.),vec3(.29,.33,.39),cover)*(.96+grain*.08)
+        *mix(.63,1.,smoothstep(0.,1.2,localP.y));
+    `);
+  };
+  finish(concrete);light.finish(glow);
   return {root,update(){},routes(){}};
 }
 

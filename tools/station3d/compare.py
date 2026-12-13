@@ -4,7 +4,7 @@ from PIL import Image, ImageDraw
 from fit import labels, project, np
 run=sys.argv[1]
 points=dict(deck=(-87.7,-12.12,9.23),eave=(-86,-12,21),peak=(-86,0,25.1),
- base=(-82.7,.2,0),cap=(-109.7,.8,14.9),tower=(-20.9,-20.31,12.91),
+ base=(-82.7,.2,.81),cap=(-109.7,.8,14.9),tower=(-20.9,-20.31,12.91),
  bridge=(5.55,-20.31,7.97),end=(-1.75,-13.15,6.64),sign=(-40.26,-20.93,4.65))
 if run=='blind':
  from blind import labels
