@@ -158,7 +158,7 @@ RECIPES = {
         items={"ev_shuttle_bay": 1, "delineator_post": 120, "signage": 6, "solar_led_pole": 2}),
 }
 # Upkeep per year, as a share of capital cost (signals, lights and EV feeder lease need the most)
-OM_SHARE = {"crossing": 0.05, "shade": 0.04, "sidewalk": 0.02, "micromobility": 0.03, "gate": 0.03,
+OM_SHARE = {"lane": 0.03, "crossing": 0.05, "shade": 0.04, "sidewalk": 0.02, "micromobility": 0.03, "gate": 0.03,
             "lighting": 0.04, "shuttle": 0.15}
 # ASSUMED yearly cost of RUNNING one shuttle loop (the capex above is only the bay): 2 leased 8-seat EV vans
 # (~EGP 25k/month each), 4 drivers for two shifts (~EGP 12k/month each), energy and upkeep (~EGP 124k/yr).

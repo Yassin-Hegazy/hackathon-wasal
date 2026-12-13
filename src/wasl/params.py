@@ -89,6 +89,8 @@ class Params:
     # whose scooter route is faster takes it (the synthetic tests, and the model
     # before 2026-12-05). Real Narges runs use REAL_SCOOTER_WILLING.
     scooter_willing: float = 1.0
+    # False = scooters may not use footways and paths unless a fix pays for a lane there (the network design runs).
+    scooter_footways: bool = True
     # Personas whose jaywalk links we count (crash-risk tally). Only captive riders
     # jaywalk at all without a penalty, and counting costs time, so only them.
     jaywalk_count_personas: tuple = ("captive",)
@@ -312,7 +314,7 @@ SOURCES = {
     "known_limitations": "Model scope: what the robustness checks and the parameters don't cover",
 }
 # Params fields that are settings or plumbing, not assumptions about the world.
-NOT_ASSUMED = ("use_shadows", "speed_class", "jaywalk_count_personas", "route_runs", "budget_tiers",
+NOT_ASSUMED = ("scooter_footways", "use_shadows", "speed_class", "jaywalk_count_personas", "route_runs", "budget_tiers",
                "headline_budget", "max_exhaustive", "tier_exhaustive", "single_starts", "terrain", "canopy", "robustness_draws", "robustness_top_k",
                "cost_draws", "metric_draws", "snap_tol_m", "station_warn_m", "epsilon")
 

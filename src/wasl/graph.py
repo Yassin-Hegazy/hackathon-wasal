@@ -470,6 +470,9 @@ def _take(table: dict, idx) -> dict:
             for k, v in table.items()}
 
 
+FOOTWAYS = ("footway", "path", "pedestrian", "cycleway", "steps", "footbridge")
+
+
 @dataclass
 class EdgeCosts:
     """Everything routing needs: base edges, then new crossings, then new connectors."""
@@ -496,7 +499,7 @@ class CostModel:
         # {id: Overrides}; candidates that don't snap fully are left out and listed.
         self.fixes, self.snap_failures = snap_candidates(net, candidates or [], self.p)
         self.services = {}
-        from wasl.shuttle import streets, schedule
+        from wasl.shuttle import designed, streets, schedule
         roads = None
         for cid, fix in list(self.fixes.items()):
             if not fix.shuttle_hubs.size:
@@ -508,7 +511,7 @@ class CostModel:
             if roads is None:
                 roads = streets(net)
             try:
-                self.services[cid] = schedule(net, roads, fix, self.p)
+                self.services[cid] = (designed(net, fix, self.p) if fix.service else schedule(net, roads, fix, self.p))
             except ValueError as exc:
                 self.snap_failures.append(dict(id=cid, category="shuttle", reason=str(exc)))
                 del self.fixes[cid]
@@ -521,7 +524,8 @@ class CostModel:
             length=net.length, sigma=net.sigma, sidewalk=net.sidewalk,
             is_stairs=net.is_stairs, crossing_type=net.crossing_type, lts=net.lts,
             social=social, dogs=net.dogs,
-            grade=net.grade if net.grade is not None else np.zeros(len(net.length)))
+            grade=net.grade if net.grade is not None else np.zeros(len(net.length)),
+            foot=(np.isin(net.highway, FOOTWAYS) if net.highway is not None else np.zeros(len(net.length), bool)))
         self._base = {}
         self._demand_routes = lru_cache(maxsize=192)(self._route_with_ids)
 
@@ -537,7 +541,7 @@ class CostModel:
             fix = self.fixes[cid]
             if (fix.crossings or fix.sidewalk.size or (fix.shade.size and self.p.heat_on[time])
                     or (fix.lighting.size and time == "19:30")
-                    or (fix.docks.size and persona in self.p.scooter_personas and not walk_only)
+                    or ((fix.docks.size or fix.lanes.size) and persona in self.p.scooter_personas and not walk_only)
                     or fix.shuttle_hubs.size):              # the EV shuttle is open to every persona
                 relevant.append(cid)
         return self._demand_routes(persona, time, tuple(sorted(relevant)), walk_only)
@@ -546,7 +550,7 @@ class CostModel:
         fixes = self.overrides(ids) if ids else None
         if walk_only and fixes is not None:
             fixes = copy.copy(fixes)
-            fixes.docks = _EMPTY()
+            fixes.docks = fixes.lanes = _EMPTY()
         return self.route_times(persona, time, fixes)
 
     def _table(self, **cols) -> dict:
@@ -610,6 +614,8 @@ class CostModel:
         """
         ctype = t["crossing_type"]
         quiet_street = (ctype == "") & (t["lts"] <= 2)
+        if not self.p.scooter_footways:
+            quiet_street = quiet_street & ~t["foot"]
         return keep_scooter & ~t["is_stairs"] & (quiet_street | (ctype == "signalized"))
 
     def _base_ride(self, time: str) -> np.ndarray:
@@ -651,7 +657,8 @@ class CostModel:
             lts=np.full(n, lts, dtype=int),
             social=np.array([c["social"] for c in links], dtype=int),
             dogs=np.array([c["dogs"] for c in links], dtype=int),
-            grade=np.zeros(n))                     # new links are built to standard
+            grade=np.zeros(n),                     # new links are built to standard
+            foot=np.zeros(n, dtype=bool))
 
     def edge_costs(self, persona: str, time: str, fixes: "Overrides" = None) -> EdgeCosts:
         """Costs of every edge for this persona/time, with the given fixes applied.
@@ -672,6 +679,9 @@ class CostModel:
             cost[changed], keep[changed] = self._cost_and_keep(persona, time, rows)
             _, scooter_keep = self._cost_and_keep("scooter", time, rows)
             ride[changed] = self._ride_mask(rows, scooter_keep)
+        if fixes.lanes.size:                         # protected lanes on existing busy streets
+            t, lanes = self.table, fixes.lanes
+            ride[lanes] = self.base("scooter", time)[1][lanes] & ~t["is_stairs"][lanes] & (t["crossing_type"][lanes] != "jaywalk")
 
         for links, ctype, lts, walkable in ((fixes.crossings, "signalized", 1, True),
                                             (fixes.connectors, "", 2, False)):
@@ -737,7 +747,7 @@ class CostModel:
         if has_shuttle:
             for cid in sorted(fixes.used):
                 service = self.services.get(cid)
-                if service is None:
+                if service is None or (service.peak_only and time == "13:30"):
                     continue
                 size = len(service.stops)
                 parts.append((np.array(service.stops), np.full(size, next_offset),
@@ -780,7 +790,9 @@ class Overrides:
     lighting: np.ndarray = field(default_factory=_EMPTY)    # assumed evening lighting coverage
     crossings: list = field(default_factory=list)           # new signalized links (dicts)
     connectors: list = field(default_factory=list)          # new ride-only links (dicts)
+    lanes: np.ndarray = field(default_factory=_EMPTY)       # existing edges that get a protected scooter lane
     docks: np.ndarray = field(default_factory=_EMPTY)       # nodes with an active scooter dock
+    service: dict = None                                    # a designed shuttle service (wasl.design.Line)
     shuttle_link: dict = None
     shuttle_hubs: np.ndarray = field(default_factory=_EMPTY)  # nodes with an accessible EV shuttle bay
     # New compound gates: dicts with compound_id, node (the street node just
@@ -866,6 +878,7 @@ def _snap_one(net: Network, c: dict, params: Params):
                 reason = "missing or duplicate shuttle stop"
             else:
                 fx.shuttle_hubs = np.array(snapped_hubs, dtype=int)
+                fx.service = c.get("service")
         if len(line) >= 2:          # the protected connector: one new ride-only link
             a, b = (_snap_node(net, *p, tol) for p in (line[0], line[-1]))
             if a is None or b is None or a == b:
@@ -880,6 +893,13 @@ def _snap_one(net: Network, c: dict, params: Params):
                     fx.shuttle_link = link
                 else:
                     fx.connectors = [link]
+    elif cat == "lane":
+        # a shared lane network: every listed piece must sit on a street of its own
+        found = [_edges_along(net, piece, 2.0) for piece in c.get("segments_wgs84") or []]
+        if not found or any(e.size == 0 for e in found):
+            reason = "a lane piece does not run along a street"
+        else:
+            fx.lanes = np.unique(np.concatenate(found))
     elif cat == "gate":
         compound = clean_id(c.get("compound_id"))
         node = _snap_node(net, c["lon"], c["lat"], tol)
@@ -969,7 +989,7 @@ def combine_fixes(snapped: dict, active_ids) -> Overrides:
         shade=cat("shade"), sidewalk=cat("sidewalk"), lighting=cat("lighting"),
         crossings=[c for f in active for c in f.crossings],
         connectors=[c for f in active for c in f.connectors], docks=cat("docks"),
-        shuttle_hubs=cat("shuttle_hubs"),
+        shuttle_hubs=cat("shuttle_hubs"), lanes=cat("lanes"),
         gates=[g for f in active for g in f.gates], used=[i for f in active for i in f.used])
 
 

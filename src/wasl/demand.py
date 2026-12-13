@@ -334,12 +334,12 @@ def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline) -> DemandR
 
         rejected = {}
         for cid, requested in requests.items():
-            seats = services[cid].seats_per_hour * p.shuttle_hours[time]
+            seats = 0.0 if services[cid].peak_only and time == "13:30" else services[cid].seats_per_hour * p.shuttle_hours[time]
             if seats < 0:
                 raise ValueError('Negative shuttle service window')
             served = min(requested, seats)
             loads[cid][time] = dict(requested=requested, seats=seats, served=served)
-            if requested > served:
+            if requested > served + 1e-9:
                 rejected[cid] = 1 - served / requested
 
         slot = 0.

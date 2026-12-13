@@ -5,6 +5,9 @@ from dataclasses import dataclass
 
 import networkx as nx
 import numpy as np
+from pyproj import Transformer
+
+_TO_UTM = Transformer.from_crs(4326, 32636, always_xy=True)
 
 
 @dataclass(frozen=True)
@@ -16,6 +19,7 @@ class Service:
     cycle_min: float
     wait_min: float
     seats_per_hour: float
+    peak_only: bool = False
 
 
 def streets(net):
@@ -85,6 +89,26 @@ def schedule(net, roads, fix, p):
                   for i, (_, at) in enumerate(visits))
     return Service(tuple(s for s, _ in visits), times, tuple(coords), float(metres),
                    float(cycle), float(headway / 2), float(60 * p.shuttle_seats / headway))
+
+
+def designed(net, fix, p):
+    """A service drawn by wasl.design: its driven legs (metres, on one-way streets) are given, its timing is not.
+
+    service = dict(legs_m=[station->first stop, ..., last stop->station], vans, peak_only, station_walk_min, path)
+    with the stops in driving order (fix.shuttle_hubs). Speed, dwell and seats come from Params, so the demand
+    worlds stress them like every other shuttle.
+    """
+    s, legs = fix.service, np.array(fix.service["legs_m"], float)
+    stops, speed, dwell = list(map(int, fix.shuttle_hubs)), p.shuttle_speed_m_per_min, p.shuttle_dwell_min
+    if len(legs) != len(stops) + 1 or (legs < 0).any() or s["vans"] < 1:
+        raise ValueError("a designed shuttle needs one leg more than it has stops, and at least one van")
+    cycle = legs.sum() / speed + (len(stops) + 1) * dwell
+    headway = cycle / s["vans"]
+    times = tuple(float(headway / 2 + legs[i + 1:].sum() / speed + (len(stops) - i) * dwell + s["station_walk_min"])
+                  for i in range(len(stops)))
+    xy = tuple(tuple(_TO_UTM.transform(*pt)) for pt in s["path"])
+    return Service(tuple(stops), times, xy, float(legs.sum()), float(cycle), float(headway / 2),
+                   float(60 * p.shuttle_seats / headway), bool(s["peak_only"]))
 
 
 def _points(net, roads, path):
