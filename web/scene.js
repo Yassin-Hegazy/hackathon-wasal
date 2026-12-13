@@ -421,7 +421,7 @@ function setMode(m) {
   mode=m;
   $("b-today").classList.toggle("on", m === "today"); $("b-prop").classList.toggle("on", m === "prop");
   $("tag").className = "tag" + (m === "prop" ? " prop" : "");
-  $("tag").innerHTML = m === "prop" ? "Proposed Civil Concept · 3D mock-up<small>crossing, refuge, HAWK signals, scooter lane</small>"
+  $("tag").innerHTML = m === "prop" ? "Proposed crossing · concept<small id=\"beacon-status\">Protected scooter lane and refuge</small>"
     : "Today<small>South 90th reconstructed from a real drive</small>";
   labelsDirty = true;
 }
@@ -491,7 +491,7 @@ function drawLabels() {
   let html = "";
   const camPos = camera.position;
   const street = camPos.y < 45;
-  const concept = mode === "prop" ? S.concept_labels.map((L) => ({ cls: "", t: L.t, s: L.s, p: v3(L.p[0], L.p[1], L.p[2]), near: true })) : [];
+  const concept = mode === "prop" ? S.concept_labels.map((L,i) => ({ cls: "", t: i===0?"Illustrative crossing":L.t, s: L.s, p: v3(L.p[0], L.p[1], L.p[2]), near: true })) : [];
   const defs = street ? [] : labelDefs.concat(concept);
   const placed = [];
   for (const L of defs) {
@@ -501,7 +501,7 @@ function drawLabels() {
     if (L.far && d < 25) continue;
     const q = L.p.clone().project(camera);
     if (q.z > 1 || q.x < -1.1 || q.x > 1.1 || q.y < -1.1 || q.y > 1.1) continue;
-    const X = (q.x + 1) / 2 * w, Y = (1 - q.y) / 2 * h, bw = 7 * Math.max(L.t.length, (L.s || "").length * 0.92) + 16, bh = L.s ? 34 : 20;
+    const X = (q.x + 1) / 2 * w, Y = (1 - q.y) / 2 * h, bw = 8 * Math.max(L.t.length, (L.s || "").length * 0.92) + 16, bh = L.s ? 34 : 20;
     const box = [X - bw / 2, Y - bh - 5, X + bw / 2, Y];
     if (box[1] < (EMBED ? 48 : 0) || box[3] > h - 50 || box[0] < 4 || box[2] > w - 4) continue;   // whole label on screen, clear of chips and bar
     if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
@@ -518,7 +518,14 @@ function kpiTier(b) {
   return `<div class="kpis"><div class="kpi"><b>+${fmt(b.wasl_unlocked_riders)}</b><small>modeled daily ${scenario === "hub" ? "trips" : "riders"} at EGP ${egp(b.budget_egp)}</small></div>
     <div class="kpi"><b>${egp(b.wasl_cost_egp)}</b><small>EGP spent: ${b.wasl_selected.join(", ")}</small></div></div>`;
 }
-const x06 = TR && TR.singles["X-06"];
+function crossingSummary(){
+  const site=R?.candidates.filter(c=>c.category==="crossing")
+    .map(c=>({c,d:Math.hypot(...geo(c.lon,c.lat))})).sort((a,b)=>a.d-b.d)[0];
+  const candidate=site?.d<60?site.c:null;
+  const demand=TR?.singles?.[candidate?.id];
+  const impact=demand? `<p>At ${candidate.id}, the model estimates <b>+${fmt(demand.monorail)}</b> daily monorail riders or <b>+${fmt(demand.monorail+(demand.bus_north+demand.bus_south)/2)}</b> trips including bus access. EGP ${egp(candidate.cost_egp)}.</p>`:"";
+  return "<p>The street view illustrates the refuge, beacon and protected lane about 100 m west of the station. Signal timings are illustrative.</p>"+impact;
+}
 const CH = [
   { id: "catch", k: "Catchment", t: "1 · The catchment", s: "4,993 real buildings within 1.55 km",
     txt: () => `<div class="kpis"><div class="kpi"><b>${R ? fmt(R.baseline.riders) : "–"}</b><small>modeled daily ${scenario === "hub" ? "trips" : "riders"}, baseline</small></div>
@@ -534,9 +541,7 @@ const CH = [
       drawn in 3D. Measurements are approximate and the live sun affects the 3D geometry.</p>`,
     cam: null, street: { u: 72, lift: 1.6, back: 9, pitch: -6 } },
   { id: "prop", k: "Proposed crossing", t: "4 · Proposed crossing", s: "Step-free crossing west of the station",
-    txt: () => `<p>Refuge crossing with HAWK signals at site X-06 and a protected scooter lane, modelled on the fitted road.
-      Engine: <b>${x06 ? "+" + Math.round(x06.monorail) : "+15"}</b> riders for the monorail, <b>${x06 ? "+" + Math.round(x06.monorail + (x06.bus_north + x06.bus_south) / 2) : "+73"}</b>
-      once the far-side bus stop counts. EGP 4.1 M.</p>`,
+    txt: crossingSummary,
     cam: null, street: { u: 74, lift: 8, back: 20, pitch: 11 }, mode: "prop" },
   { id: "bus", k: "Bus stops", t: "5 · The buses", s: "One stop per direction, opposite sides",
     txt: () => `<p>The two directions use stops on opposite sides of South 90th. The hub scenario assumes equal bus and monorail demand, with bus trips split between the two directions.</p>`,
@@ -660,8 +665,10 @@ const shots=[
   [14, -101,4.2,14, -62,10,6],
   [15.5, -61,3.6,14, -18,9,8],
   [17.25, -6,4.3,13, 44,7,16],
-  [18.5, 38,4.8,14, 65,9,23],
-  [20, 77,6,14, 65,13,10],
+  [18.5, 38,4.8,14, 68,7,6],
+  [19.5, 66,5.15,14, 95,3,-23],
+  [20, 78,6.5,14, 86,7,-17],
+  [20.65, 85,10,13, 59,14,-4],
   [21.5, 87,18,10, 47,18,3],
   [23, 65,23,3.35, 22,21,1],
   [24.5, 43,22.5,3.48, 20,21.7,1],
@@ -732,7 +739,9 @@ function paint(t,cinema=false){
     lastAerial=aerial;
     overlay.children.forEach(o=>{if(o.userData.aerial)o.visible=aerial});
   }
-  model.update(t,mode,BUILDING_U.uNight.value,cinema?1.5*(t-3.5):undefined,!cinema&&aerial?camera.position.y:0);
+  const phase=model.update(t,mode,BUILDING_U.uNight.value,cinema?1.5*(t-3.5):undefined,!cinema&&aerial?camera.position.y:0);
+  const badge=$("beacon-status");
+  if(!cinema && badge && badge.textContent!==phase)badge.textContent=phase;
   placeSun(controls.target,camera.position.y>360);
   dockRings.forEach((ring,i)=>{
     ring.material.opacity=motion.matches?.35:.32+.16*Math.sin(t/.7+i*.7);
@@ -767,7 +776,7 @@ $("building-mode").addEventListener("change", colorBuildings);
 setSun(sunTrack.findIndex(([time]) => time === (QS.get("time") || "13:30")));
 drawOverlay();
 setMode("today");
-goChapter(CH.some((c) => c.id === QS.get("ch")) ? QS.get("ch") : "catch");
+goChapter(CH.some((c) => c.id === QS.get("ch")) ? QS.get("ch") : EMBED ? "catch" : "street");
 $("load").remove();
 requestAnimationFrame(frame);
 window.__scene = { THREE, renderer, scene, camera, controls, model, S, flyTo, streetView, goChapter, setMode, paint, beginFlight, stopFlight, capture(t){manual=true;paint(t,true)} };

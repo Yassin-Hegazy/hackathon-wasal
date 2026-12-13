@@ -423,7 +423,9 @@ export function station(scene,S,geo,road){
     glow.color.set(0x8e8b82).lerp(new T.Color(0xffdf97),clamp(night*1.7));
     const u=t%80,open=T.MathUtils.smoothstep(u,26.2,27.2)-T.MathUtils.smoothstep(u,29.35,30.5);
     for(const {leaf,x,s} of gates)leaf.position.x=x+s*(.37+.74*open);
-    trainTick(t);traffic(t,mode,night,elapsed);service.tick(t,mode==='prop',overview);
+    trainTick(t);
+    service.tick(t,mode==='prop',overview);
+    return traffic(t,mode,night,elapsed);
   }};
 }
 
@@ -624,9 +626,11 @@ function feeder(scene,geo){
     runs.forEach(({path,length,g,rider,shuttle,pin},i)=>{
       const speed=shuttle?8:4.5,trip=length/speed,hold=shuttle?6:2;
       const period=2*(trip+hold);
-      const age=(t+period-12-i*9)%period;
+      const age=(t+period-8-i*9)%period;
       const reverse=age<trip+hold;
-      const u=reverse?1-clamp((age-hold)/trip):clamp((age-trip-2*hold)/trip);
+      // Keep the body on the street side of the stop point.
+      const limit=1-Math.min(.12,(shuttle?4.1:1.15)/length);
+      const u=limit*(reverse?1-clamp((age-hold)/trip):clamp((age-trip-2*hold)/trip));
       const p=path.getPoint(u),q=path.getPoint(clamp(u-2/length)),r=path.getPoint(clamp(u+2/length));
       const turn=T.MathUtils.smoothstep(age,hold-.95,hold)-T.MathUtils.smoothstep(age,trip+hold,trip+2*hold);
       g.position.copy(p);g.rotation.y=Math.atan2(q.z-r.z,r.x-q.x)+pi*turn;
@@ -825,6 +829,9 @@ function streets(scene,road,root){
       const [a,b,y]=at(x,d);
       g.position.set(a,.032,b);g.rotation.y=y+(dir<0?pi:0);
     }
+    return age<.8?"Protected scooter lane":age<1.6?"Delineator posts":age<2.4?"Crossing and refuge":
+      phase<0||phase>=30?"Beacon idle":phase<4?"Flashing amber":phase<7?"Steady amber":
+      walk?"Walk · steady red":"Clearance · alternating red";
   };
 }
 

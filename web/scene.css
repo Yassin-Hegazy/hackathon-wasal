@@ -67,3 +67,17 @@ body.embed .scene-analysis { top:50px; }
   .hint { display:none; }
 }
 body.cinema { display:block } body.cinema main { position:fixed; inset:0 } body.cinema aside, body.cinema main > :not(canvas) { display:none!important }
+/* Larger type on the presentation display. Keep controls off the film. */
+#film { background:#16384a; border-color:#16384a; color:white; font-weight:600 }
+#film:hover { background:#0f7c8c }
+button:focus-visible { outline:3px solid var(--amber); outline-offset:2px }
+@media (min-width:1400px) {
+  .bar > button, .bar .seg button, .chips button, .scene-analysis { font-size:15px }
+  .bar > button, .bar .seg button { padding:7px 13px }
+  .tag, .ch > b { font-size:16px }
+  .scene-analysis input { width:135px }
+  .tag small, .lab, .hint, .ch .txt, .ch > small { font-size:14px }
+  .lab small { font-size:12px }
+  .tag { padding:9px 14px; background:#16384ae8 }
+  body.embed .scene-analysis { top:58px }
+}
