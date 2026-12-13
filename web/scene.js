@@ -93,9 +93,9 @@ const minuteOfDay = (time) => {
   return hour * 60 + minute;
 };
 let sunSample = ["13:30", 219.9, 79.1], activeTime = 1, shadowHalfWidth = 450;
-function setSun(index) {
+function setSun(index,sample) {
   if (!sunTrack[index]) return;
-  sunSample = sunTrack[index];
+  sunSample = sample || sunTrack[index];
   const [time, , elevation] = sunSample;
   $("scene-sun").value = index;
   $("scene-sun").setAttribute("aria-valuetext", time);
@@ -105,7 +105,7 @@ function setSun(index) {
   SKY.copy(swatches[0]).lerp(swatches[2], light).lerp(swatches[4], dusk);
   SKY_TOP.copy(swatches[1]).lerp(swatches[3], light).lerp(swatches[5], dusk);
   scene.fog.color.copy(SKY);
-  sun.color.set(elevation > 18 ? "#fff2de" : "#ffc38f");
+  sun.color.set("#ffad6c").lerp(new THREE.Color("#fff2de"),light);
   sun.intensity = elevation > 0 ? 1.8 + light * 0.7 : 0;
   ambient.intensity = 0.55 + light * 1.05;
   ambient.color.set("#3f5277").lerp(new THREE.Color("#eaf2fb"), light);
@@ -546,6 +546,7 @@ const chEl = $("chapters");
 chEl.innerHTML = CH.map((c) => `<div class="ch" data-id="${c.id}"><b>${c.t}</b><small>${c.s}</small><div class="txt"></div></div>`).join("");
 chEl.addEventListener("click", (e) => { const el = e.target.closest(".ch"); if (el) goChapter(el.dataset.id); });
 function goChapter(id) {
+  stopFlight();
   const c = CH.find((x) => x.id === id);
   if (!c) return;
   chEl.querySelectorAll(".ch").forEach((el) => {
@@ -641,37 +642,115 @@ composer.addPass(new OutputPass());
 function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
-  composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
+  if(gtao){composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w,h)}
 
 }
 addEventListener("resize", resize); resize();
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
-let lastSort = 0, lastAerial = null;
-const _look = new THREE.Vector3();
-function nearestU(p) { let b = 1e18, k = 0; P.forEach((q, i) => { const d = (q.x - p.x) ** 2 + (q.z - p.z) ** 2; if (d < b) { b = d; k = i; } }); return k; }
+let lastAerial=null;
+// Timed cubic Hermite spline. Tangents are in metres per second, not per key.
+const shots=[
+  [0, -185,132,162, -10,9,0],
+  [3, -183,74,73, -36,11,0],
+  [6, -157,26,26, -63,9,2],
+  [8, -139,12,17, -83,6,9],
+  [11, -121,5,15, -94,4,10],
+  [13, -103,3.5,14, -52,13,2],
+  [15, -62,3.6,14, -18,9,8],
+  [17, -6,4.3,13, 44,7,16],
+  [18.5, 38,4.8,14, 65,9,23],
+  [20, 77,6,14, 65,13,10],
+  [21.5, 87,18,10, 47,18,3],
+  [23, 65,25,5, 22,21,1],
+  [24.5, 43,23,4.9, 20,21.7,1],
+  [26.5, 26,22.5,5.75, 11,21.5,2],
+  [28.5, 17,22.3,6.3, 10,21.6,2.1],
+  [30, 18,22.4,6.4, 12,21.65,2.1],
+  [32, 37,22.8,5.8, 18,21.5,1],
+  [33.5, 64,24,5, 38,21,1],
+  [35, 98,34,16, 53,19,1],
+  [37, 126,61,69, 36,12,0],
+  [40, 104,106,187, 0,6,0]
+];
+function sampleFlight(t){
+  const i=Math.max(1,shots.findIndex(row=>row[0]>=t));
+  const a=shots[i-1],b=shots[i],p=shots[Math.max(0,i-2)],q=shots[Math.min(shots.length-1,i+1)];
+  const h=b[0]-a[0],u=(t-a[0])/h;
+  const val=k=>THREE.MathUtils.lerp(a[k],b[k],u*u*(3-2*u))+
+    h*u*(1-u)*((1-u)*(b[k]-p[k])/(b[0]-p[0])-u*(q[k]-a[k])/(q[0]-a[0]));
+  camera.position.set(val(1),val(2),val(3));
+  controls.target.set(val(4),val(5),val(6));
+  camera.lookAt(controls.target);
+  const minute=480+690*t/40;
+  let j=sunTrack.findIndex(s=>minuteOfDay(s[0])>=minute);
+  if(j<0)j=sunTrack.length-1;
+  const prev=sunTrack[Math.max(0,j-1)],next=sunTrack[j];
+  if(prev&&next){
+    const f=THREE.MathUtils.clamp((minute-minuteOfDay(prev[0]))/Math.max(1,minuteOfDay(next[0])-minuteOfDay(prev[0])),0,1);
+    setSun(j,[next[0],...([1,2].map(k=>THREE.MathUtils.lerp(prev[k],next[k],f)))]);
+  }
+  const state=t<6?"today":"prop";
+  if(mode!==state)setMode(state);
+}
+let flight=null;
+function stopFlight(){
+  if(!flight)return;
+  const back=flight;flight=null;
+  document.body.classList.remove("cinema");
+  controls.enabled=true;overlay.visible=true;
+  camera.position.copy(back.eye);controls.target.copy(back.target);
+  setSun(back.sun);setMode(back.mode);resize();
+}
+function beginFlight(){
+  if(flight){stopFlight();return}
+  flight={start:performance.now(),eye:camera.position.clone(),target:controls.target.clone(),
+    sun:+$("scene-sun").value,mode};
+  fly=null;controls.autoRotate=false;controls.enabled=false;
+  $("b-orbit")?.classList.remove("on");
+  document.body.classList.add("cinema");resize();
+}
+$("film").onclick=beginFlight;
+addEventListener("keydown",event=>{
+  if(event.repeat||event.altKey||event.ctrlKey||event.metaKey)return;
+  if(event.key.toLowerCase()==="c")beginFlight();
+  if(event.key==="Escape")stopFlight();
+});
+canvas.addEventListener("pointerdown",stopFlight);
+function paint(t,cinema=false){
+  if(cinema)sampleFlight(t);
+  camera.updateMatrixWorld();
+  const aerial=camera.position.y>45;
+  overlay.visible=!cinema;
+  if(aerial!==lastAerial){
+    lastAerial=aerial;
+    overlay.children.forEach(o=>{if(o.userData.aerial)o.visible=aerial});
+  }
+  model.update(t,mode,BUILDING_U.uNight.value,cinema?t-6:undefined);
+  placeSun(controls.target,camera.position.y>360);
+  dockRings.forEach((ring,i)=>{
+    ring.material.opacity=motion.matches?.35:.32+.16*Math.sin(t/.7+i*.7);
+  });
+  if(gtao)composer.render();else renderer.render(scene,camera);
+  if(!cinema){drawLabels();drawMeasure()}
+}
+let manual=false;
 function frame(now) {
+  if(manual)return;
+  if(flight){
+    const t=(now-flight.start)/1000;
+    if(t>=40)stopFlight();
+    else {paint(Math.max(0,t),true);requestAnimationFrame(frame);return}
+  }
   if (fly) {
     const t = Math.min(1, (now - fly.t0) / fly.ms), k = ease(t);
     camera.position.lerpVectors(fly.e0, fly.e1, k); controls.target.lerpVectors(fly.t0v, fly.t1, k);
     if (t >= 1) fly = null;
   }
-  if (drive) {
-    drive.u += 0.045; if (drive.u >= P.length - 2) stopDrive();
-    else { const [e, t] = streetView(drive.u, { lift: 0.6, back: 0, pitch: 2 }); camera.position.copy(e); controls.target.copy(t); }
-  }
   controls.update();
-  camera.updateMatrixWorld();
-  const aerial = camera.position.y > 45;                  // map overlays only from above; at street level they clutter
-  if (aerial !== lastAerial) { lastAerial = aerial; overlay.children.forEach((o) => { if (o.userData.aerial) o.visible = aerial; }); }
-  model.update(now/1000,mode,BUILDING_U.uNight.value);
-  placeSun(controls.target, camera.position.y > 360);
-  dockRings.forEach((ring, i) => {
-    ring.material.opacity = motion.matches ? 0.35 : 0.32 + 0.16 * Math.sin(now / 700 + i * 0.7);
-  });
-  composer.render();
-  drawLabels(); drawMeasure();
+  paint(now/1000);
   requestAnimationFrame(frame);
 }
+
 camera.position.set(-620, 760, 380); controls.target.set(60, 0, -60);
 $("scene-sun").max = Math.max(0, sunTrack.length - 1);
 $("scene-sun").disabled = !sunTrack.length;
@@ -684,4 +763,4 @@ setMode("today");
 goChapter(CH.some((c) => c.id === QS.get("ch")) ? QS.get("ch") : "catch");
 $("load").remove();
 requestAnimationFrame(frame);
-window.__scene = { THREE, renderer, scene, camera, controls, model, S, flyTo, streetView, goChapter, setMode };
+window.__scene = { THREE, renderer, scene, camera, controls, model, S, flyTo, streetView, goChapter, setMode, paint, beginFlight, stopFlight, capture(t){manual=true;paint(t,true)} };

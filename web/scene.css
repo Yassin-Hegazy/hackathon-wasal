@@ -66,3 +66,4 @@ body.embed .scene-analysis { top:50px; }
   body.embed .scene-analysis { top:64px; right:12px; min-width:190px; }
   .hint { display:none; }
 }
+body.cinema { display:block } body.cinema main { position:fixed; inset:0 } body.cinema aside, body.cinema main > :not(canvas) { display:none!important }

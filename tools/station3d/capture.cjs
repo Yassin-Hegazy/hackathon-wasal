@@ -12,6 +12,28 @@ console.log(await page.evaluate(()=>{const g=__scene.renderer.getContext();retur
 await page.waitForTimeout(2100)
 const run=process.argv[2]||'test'
 await page.screenshot({path:'reference/'+run+'.jpg'})
+if(run.startsWith('tour')){
+ console.log('webcodecs',await page.evaluate(()=>typeof VideoEncoder))
+ for(const t of [0,3,6,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40]){
+   const data=await page.evaluate(t=>{
+     __scene.capture(t);
+     return __scene.renderer.domElement.toDataURL('image/jpeg',.95).split(',')[1]
+   },t)
+   fs.writeFileSync('reference/'+run+'-'+t+'.jpg',Buffer.from(data,'base64'))
+ }
+ return
+}
+if(run==='bench'){
+ await page.keyboard.press('c');
+ console.log(await page.evaluate(async()=>{
+   const times=[],r=__scene.renderer;
+   const start=performance.now();
+   while(performance.now()-start<41000)times.push(await new Promise(requestAnimationFrame));
+   const fps=(a,b)=>times.filter(t=>t-start>=a*1000&&t-start<b*1000).length/(b-a)
+   return {size:[r.domElement.width,r.domElement.height],fps:fps(0,40),segments:Array.from({length:8},(_,i)=>fps(i*5,i*5+5)),calls:r.info.render.calls,triangles:r.info.render.triangles,restored:!document.body.classList.contains('cinema')}
+ }))
+ return
+}
 const cams=JSON.parse(fs.readFileSync('reference/cameras_F.json')).cameras
 const ids=run==='blind'?[59,96]:[36,46,56,62,66,71,76,82,88,94,98,102]
 for(const id of ids){
