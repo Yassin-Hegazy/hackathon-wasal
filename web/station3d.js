@@ -313,6 +313,320 @@ export function station(scene,S,geo,road){
     `);
   };
   finish(concrete);light.finish(glow);
-  return {root,update(){},routes(){}};
+  const trainTick=train(root,axis,beam),traffic=streets(scene,road,root),service=feeder(scene,geo);
+  return {root,routes:service.routes,update(t,mode,night,elapsed){
+    glow.color.set(0x8e8b82).lerp(new T.Color(0xffdf97),clamp(night*1.7));
+    trainTick(t);traffic(t,mode,night,elapsed);service.tick(t,mode==='prop');
+  }};
+}
+
+// The vehicles share batched components within each moving assembly.
+function train(root,axis,beam){
+  const cars=[];
+  for(let i=0;i<4;i++){
+    const car=group(root),k=kit(car),doors=[];
+    const white=0xf2f1e9, blue=0x12609a;
+    k.box(ink,0,.26,0,11.85,.48,1.53);
+    k.box(white,0,.57,0,12.25,.27,2.4);
+    k.box(white,0,2.98,0,12.25,.29,2.44);
+    k.box(steel,0,3.18,0,8,.18,1.77);
+    if(i<3)k.box(ink,6.3,1.65,0,.45,2.65,2.19);
+    for(const s of [-1,1]){
+      const z=1.18*s;
+      k.box(blue,0,2.81,z,12.27,.15,.12);
+      for(const [x,l] of [[0,5.3],[-5.09,2.1],[5.09,2.1]]){
+        k.box(white,x,1,z,l,.68,.12);
+        k.box(blue,x,1.27,z,l,.17,.14);
+        k.box(glass,x,2.04,z,l,1.42,.12);
+        for(const off of [-1,0,1])k.box(ink,x+off*(l/2-.06),2,z,.083,1.48,.15);
+        k.box(0x678698,x,2.61,z,l,.09,.136);
+      }
+      for(const x of [-3.35,3.35]){
+        for(const side of [-1,1]){
+          const door=group(car),d=kit(door);
+          d.box(blue,0,1.72,z,.686,2.06,.085);
+          d.box(ink,0,2,z,.57,1.14,.105);
+          d.box(glass,0,2,z,.49,.99,.12);
+          d.finish();doors.push({door,side,x,s});
+        }
+        k.pole(steel,[x,.71,s*.67],[x,2.87,s*.67],.039);
+      }
+      k.box(0x398995,0,.9,s*.82,4.8,.45,.4);
+      k.box(0x398995,0,1.3,s*1,4.8,.61,.123);
+      k.box(ink,s*5.99,1.77,0,.22,2.48,2.35);
+    }
+    const dir=i===3?1:i===0?-1:0;
+    if(dir){
+      k.box(white,dir*6.19,.99,0,.42,.81,2.3);
+      k.bar(glass,[dir*6.33,1.36,0],[dir*6.04,2.88,0],.21,2.32);
+      k.box(blue,dir*6.42,1.03,0,.05,.19,2.23);
+      for(const s of [-1,1])k.box(dir>0?0xfff3b5:0xf24432,6.43*dir,1.23,s*.86,.04,.16,.44);
+    }
+    k.finish();cars.push({car,doors});
+  }
+  return t=>{
+    const u=t%40;
+    const distance=x=>x<12?.74*x*x:106.56+(x-12)*17.76;
+    const center=-44+(u<23?-distance(23-u):u>31?distance(u-31):0);
+    const open=T.MathUtils.smoothstep(u,23.5,24.6)-T.MathUtils.smoothstep(u,29.35,30.5);
+    cars.forEach(({car,doors},i)=>{
+      const x=center+(i-1.5)*12.6;
+      car.position.set(x,beam,axis(x)+3.75);
+      car.rotation.y=-Math.atan2(axis(x+6)-axis(x-6),12);
+      for(const {door,side,x,s} of doors){
+        const a=s>0?open:0;
+        door.position.set(x+side*(.35+.72*a),0,s*(.05+.1*Math.min(1,a*6)));
+      }
+    });
+  };
+}
+
+const paint=[0xeae5db,0xb1b7bd,0x8c2927,0x263e54,0xd1c8b6,0x3a4045,0xfcfaf2];
+function vehicle(parent,color,bus=false){
+  const g=group(parent),k=kit(g),L=bus?5.8:4.36,W=bus?2.11:1.78;
+  k.box(ink,0,.38,0,L-.15,.29,W-.16);
+  k.box(color,0,.69,0,L,.55,W);
+  k.box(glass,-.19,bus?1.58:1.17,0,bus?5.36:2.54,bus?1.27:.59,W-.09);
+  k.box(color,-.18,bus?2.3:1.49,0,bus?5.51:2.18,.14,W-.14);
+  if(!bus){
+    k.bar(glass,[1.56,.92,0],[.83,1.47,0],.09,W-.1);
+    k.bar(glass,[-1.71,.9,0],[-1.2,1.47,0],.084,W-.12);
+  }else{
+    k.box(color,0,1.21,0,L-.18,.71,W);
+    k.box(0xf3cc65,0,1.03,0,L,.12,W+.04);
+    k.box(ink,1.34,1.31,W/2,1.12,1.96,.05);
+  }
+  for(const s of [-1,1]){
+    for(const x of bus?[-2.8,-1.9,-.74,.76,1.92,2.49]:[-1.34,-.09,1.01])
+      k.box(ink,x,bus?1.86:1.18,s*(W/2-.032),.078,bus?.78:.52,.072);
+    k.box(ink,L*.26,bus?1.65:1.02,s*W*.54,.23,.12,.19);
+    for(const dir of [-1,1]){
+      const x=dir*L*.314,z=s*(W/2-.09),r=bus?.393:.325;
+      k.pole(0x1a1d21,[x,r,z-.132],[x,r,z+.132],r*2);
+      k.pole(0xa4a7a5,[x,r,z-.14],[x,r,z+.14],r*1.15);
+      k.box(dir>0?0xfff5cd:0xbd251b,dir*L*.5,.78,s*W*.35,.055,.16,.45);
+      k.box(ink,dir*L*.5,.53,0,.064,.15,W*.52);
+      k.box(ivory,dir*L*.51,.56,0,.04,.14,.41);
+    }
+  }
+  k.finish();return g;
+}
+function person(parent,i){
+  const g=group(parent),k=kit(g),legs=[],skin=[0x925e42,0xb48260,0x7b4c36][i%3];
+  const shirt=[0x195c72,0xd89946,0xced6dc,0x893a39,0x344054,0x388783,0xf4efe2][i%7];
+  k.box(shirt,0,1.13,0,.279,.57,.412);
+  k.pole(skin,[0,1.4,0],[0,1.67,0],.225);
+  k.pole(0x352e2a,[0,1.63,0],[0,1.73,0],.24);
+  for(const s of [-1,1]){
+    const l=group(g),p=kit(l);
+    p.box(ink,0,-.408,.109*s,.155,.8,.16);
+    p.box(0x312d2a,.057,-.816,.109*s,.26,.096,.16);
+    p.finish();l.position.y=.86;legs.push(l);
+    k.bar(shirt,[0,1.36,s*.22],[-.04,1.04,s*.245],.12);
+    k.bar(skin,[-.04,1.04,s*.245],[.085,.81,s*.24],.097);
+  }
+  k.finish();g.scale.setScalar(.91+(i%5)*.031);
+  g.walk=t=>{legs[0].rotation.z=.41*Math.sin(t*6.8+i);legs[1].rotation.z=-legs[0].rotation.z};
+  return g;
+}
+function feeder(scene,geo){
+  const actors=group(scene);
+  let runs=[];
+  function routes(features){
+    actors.traverse(o=>{if(o.isInstancedMesh){o.dispose();o.material.dispose()}});
+    actors.clear();runs=[];
+    for(const f of features){
+      const pts=f.geometry.coordinates.map(([lon,lat])=>{
+        const [x,n]=geo(lon,lat);return V(x,.17,-n);
+      });
+      if(pts.length<2)continue;
+      const path=new T.CurvePath();
+      for(let j=1;j<pts.length;j++)if(pts[j].distanceTo(pts[j-1])>.01)
+        path.add(new T.LineCurve3(pts[j-1],pts[j]));
+      const length=path.getLength();if(!length)continue;
+      const shuttle=/shuttle/i.test(f.properties.mode);
+      const g=shuttle?vehicle(actors,0x00867f,true):group(actors);
+      let rider;
+      if(!shuttle){
+        const k=kit(g);
+        k.box(0x9357ce,0,.16,0,1.19,.09,.16);
+        for(const x of [-.5,.5])k.pole(ink,[x,.13,-.05],[x,.13,.05],.26);
+        k.pole(0x9357ce,[.5,.18,0],[.39,1.24,0],.07);
+        k.pole(ink,[.39,1.24,-.29],[.39,1.24,.29],.034);k.finish();
+        person(g,runs.length).position.y=.187;
+      }else rider=person(actors,runs.length+1);
+      runs.push({path,length,g,rider,shuttle});
+    }
+  }
+  function tick(t,show){
+    actors.visible=show;
+    if(!show)return;
+    runs.forEach(({path,length,g,rider,shuttle},i)=>{
+      const speed=shuttle?8:4.5,period=length/speed+6;
+      const age=(t+period-15-i*3)%period;
+      const d=Math.max(0,age-6)*speed;
+      const u=age<6?1:clamp(d/length);
+      const p=path.getPoint(u),q=path.getPoint(clamp(u-2/length)),r=path.getPoint(clamp(u+2/length));
+      g.position.copy(p);g.rotation.y=Math.atan2(q.z-r.z,r.x-q.x);
+      if(rider){
+        rider.visible=age<4;
+        rider.position.copy(V(1.34,0,5.3-age).applyQuaternion(g.quaternion)).add(p);
+        rider.rotation.y=g.rotation.y+pi/2;rider.walk(t);
+      }
+    });
+  }
+  return {routes,tick};
+}
+
+function streets(scene,road,root){
+  const {line,xr,xl}=road;
+  function at(x,d){
+    let j=1;
+    while(j<line.length-1&&line[j][0]<x)j++;
+    const [a,b]=line[j-1],[c,e]=line[j];
+    const yaw=Math.atan2(e-b,c-a);
+    return [x+Math.sin(yaw)*d,-b-(x-a)*(e-b)/(c-a)+d*Math.cos(yaw),yaw];
+  }
+  const furniture=kit(scene),lamps=kit(scene);
+  const bulbs=new T.MeshBasicMaterial({toneMapped:false});
+  const movers=[],walkers=[];
+  for(let x=-295;x<290;x+=28){
+    for(const side of [1,-1]){
+      const [a,b]=at(x,side===1?xr+.55:xl-27.5);
+      if(a>-4&&a<106)continue;
+      furniture.pole(steel,[a,0,b],[a,9.2,b],.135);
+      furniture.pole(steel,[a,9.2,b],[a,9.68,b-side*1.47],.088);
+      furniture.box(ink,a,9.68,b-side*1.66,.39,.18,1.01);
+      lamps.box(0xffffff,a,9.57,b-side*1.66,.34,.066,.92);
+    }
+  }
+  furniture.finish();lamps.finish(bulbs);
+  for(let i=0;i<24;i++){
+    const x=-164+i*11.2+Math.sin(i)*2;
+    const [a,b,y]=at(x,xr+10.13);
+    const car=vehicle(scene,paint[(i*3)%7]);car.position.set(a,.055,b);car.rotation.y=y;
+  }
+  for(let lane=0;lane<8;lane++){
+    const dir=lane<4?1:-1;
+    for(let j=0;j<8;j++){
+      const i=8*lane+j;
+      const g=vehicle(scene,paint[i%7],i%17===0);
+      const d=dir>0?xl+2.15+lane*3.76:xl-12.4-(lane-4)*3.85;
+      movers.push({g,d,dir,offset:j*78+lane*32+Math.sin(i*31)*11,speed:16-1.36*(lane%4)});
+    }
+  }
+  for(let i=0;i<18;i++){
+    const p=person(scene,i);
+    walkers.push(t=>{
+      const dir=i%2?1:-1;
+      const x=-170+((19*i+(t*dir*1.25)%320+320)%320);
+      const [a,b,y]=at(x,xr+1+(i%3)*.59);
+      p.position.set(a,.164,b);p.rotation.y=y+(dir<0?pi:0);p.walk(t);
+    });
+  }
+  for(let i=0;i<10;i++){
+    const p=person(root,i+3);p.scale.multiplyScalar(.83);
+    walkers.push(t=>{
+      const u=(t*.054+i*.1)%1,dir=i%2?1:-1,k=dir>0?u:1-u;
+      p.position.set(-38.9+18*k,Math.ceil(54*k)/6,dir>0?21.6:24.11);
+      p.rotation.y=dir>0?0:pi;p.walk(t);
+    });
+  }
+  for(let i=0;i<16;i++){
+    const p=person(root,i);p.scale.multiplyScalar(.83);
+    walkers.push(t=>{
+      const x=-79+(i*9+t*.95)%71;
+      p.position.set(x,16.9,i%3?5.55+i%4:-7.6);p.walk(t);
+    });
+  }
+  // Four independently eased stages. Beacon times are illustrative.
+  const build=group(scene),layers=[];
+  for(let i=0;i<4;i++){
+    const g=group(build);g.position.set(-101,0,13);layers.push(g);
+  }
+  const lane=kit(layers[0]),posts=kit(layers[1]),zebra=kit(layers[2]),mast=kit(layers[3]);
+  lane.box(0x167c76,-5,.06,8.9,94,.05,1.96);
+  for(const z of [7.93,9.87])lane.box(ivory,-5,.092,z,94,.03,.1);
+  for(let x=-51;x<42;x+=2.5){
+    if(Math.abs(x)<3)continue;
+    posts.pole(0xd6762d,[x,0,7.9],[x,1,7.9],.117);
+    posts.pole(ivory,[x,.7,7.9],[x,.87,7.9],.128);
+    posts.box(ink,x,.102,7.9,.32,.1,.32);
+  }
+  zebra.box(stone,0,.195,-11,8,.24,3);
+  for(const [a,b] of [[-9.5,9.4],[-36,-17.5]]){
+    for(let z=a;z<b;z+=.97)zebra.box(ivory,0,.142,z,4,.045,.51);
+    zebra.box(ivory,a<-10?6:-6,.11,(a+b)/2,.46,.04,b-a);
+  }
+  const heads=[];
+  for(const side of [1,-1]){
+    const z=side===1?9.42:-36.25,x=-3.5*side;
+    mast.pole(steel,[x,0,z],[x,6.47,z],.18);
+    mast.pole(steel,[x,6.42,z],[x,6.42,z-side*7.4],.147);
+    mast.box(ink,x,5.9,z-side*7,.36,1.34,1.34);
+    mast.box(ink,x,2.56,z,.59,1.01,.42);
+    for(let i=0;i<4;i++){
+      const m=new T.Mesh(new T.CircleGeometry(i===3?.234:.248,24),new T.MeshBasicMaterial({toneMapped:false}));
+      if(i<3){
+        m.rotation.y=-side*pi/2;
+        m.position.set(x-side*.2,i===2?5.59:6.18,z-side*7+(i===2?0:i===1?.32:-.32));
+      }else{
+        m.rotation.y=side===1?pi:0;
+        m.position.set(x,2.56,z-side*.23);
+      }
+      layers[3].add(m);heads.push({m,i});
+    }
+  }
+  lane.finish();posts.finish();zebra.finish();mast.finish();
+  const walker=person(build,8);
+  let start=null;
+  return (t,mode,night,elapsed)=>{
+    bulbs.color.set(0x99918c).lerp(new T.Color(0xffe4a5),night);
+    for(const f of walkers)f(t);
+    if(mode==='today')start=null;
+    else if(start===null)start=t;
+    const age=elapsed??(start===null?-1:t-start);
+    build.visible=age>=0;
+    layers.forEach((g,i)=>{
+      const k=T.MathUtils.smoothstep(age-i*.8,0,1);
+      g.visible=k>.001;g.scale.set(i===0?k:1,i===1||i===3?k:1,i===2?k:1);
+    });
+    const phase=age<4?-1:(age-4)%42,flash=Math.floor(phase*2)%2===0;
+    const walk=phase>=7&&phase<14,clear=phase>=14&&phase<30;
+    for(const {m,i} of heads){
+      const on=i===2?phase>=0&&phase<7&&(phase>=4||flash):walk||(clear&&(i===0)===flash);
+      m.material.color.set(i===3?(walk?0x7fffd7:clear&&flash?ink:0xff5426):on?(i===2?0xffbc00:0xff2610):0x302e2e);
+    }
+    walker.visible=phase>=7&&phase<=27;
+    walker.position.set(-101,.18,22-(phase-7));walker.rotation.y=pi/2;walker.walk(t);
+    for(const {g,d,dir,offset,speed} of movers){
+      // Advance to the stop bar, then queue in order. Integrate only the
+      // approach, so vehicles already beyond the junction keep moving.
+      const wrap=v=>(v%624+624)%624-312;
+      let pos=wrap(offset+speed*t);
+      if(age>=0){
+        const stop=-101*dir-10;
+        const u=(age-4)%42;
+        const base=wrap(offset+speed*(t-u));
+        const gap=(stop-base+624)%624;
+        const rank=Math.floor(gap/78);
+        const dist=gap-rank*8;
+        if(gap>speed*5 && u>3 && dist<speed*28){
+          const brakeStart=dist/speed-1.5;
+          const dt=u-brakeStart,release=Math.max(0,u-30-rank*.33);
+          if(dt>0){
+            const decel=Math.min(3,dt);
+            const advance=speed*(brakeStart+decel-decel*decel/6+
+              (release<3?release*release/6:release-1.5));
+            const mix=T.MathUtils.smoothstep(u,34,42);
+            pos=wrap(base+312+advance+(speed*u-advance)*mix);
+          }
+        }
+      }
+      const x=dir*pos;
+      const [a,b,y]=at(x,d);
+      g.position.set(a,.032,b);g.rotation.y=y+(dir<0?pi:0);
+    }
+  };
 }
 
