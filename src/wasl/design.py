@@ -86,13 +86,13 @@ class FastWorld:
         net, p = model.net, model.p
         self.net = net
         self.home = np.flatnonzero(assignment.commuters > 0)
-        self.n = assignment.commuters[self.home]
+        self.n = assignment.commuters[self.home].astype(np.float32)
         self.exit_node = assignment.exit_node[self.home]
         self.exit_m = assignment.exit_m[self.home]
         from wasl.demand import evaluate
         self.base = evaluate(model, assignment)
         self.runs = list(p.route_runs)
-        self.walk = {r: self.base.T[r][self.home] for r in self.runs}
+        self.walk = {r: self.base.T[r][self.home].astype(np.float32) for r in self.runs}
         self.stops = self._stop_nodes(spacing_m)
         self.acc = {r: self._access(r) for r in self.runs}
         # (run, share of all trips) pairs that add up to a day
@@ -141,7 +141,7 @@ class FastWorld:
     # --- scooter routes: which busy metres each stop needs ---------------------------------------------------
     def set_routes(self, tradeoff):
         """tradeoff = minutes of riding we accept to avoid one metre of lane (arterial metres count four times)."""
-        net = self.net
+        net, self._scoot = self.net, {}
         usable = ~net.is_stairs & (net.crossing_type != "jaywalk")
         ride = {t: self.cm.edge_costs("scooter", t) for t in self.p.time_weight}
         usable &= ride["08:00"].keep[:net.n_edges]
@@ -175,12 +175,15 @@ class FastWorld:
 
     def scooter_minutes(self, run):
         """home x stop: walk to the dock, unlock, ride to the station."""
-        return self.acc[run] + (self.p.wait["scooter_unlock"] + self.ride_min[run[1]]).astype(np.float32)
+        if run not in self._scoot:
+            self._scoot[run] = self.acc[run] + (self.p.wait["scooter_unlock"] + self.ride_min[run[1]]).astype(np.float32)
+        return self._scoot[run]
 
     # --- scoring ---------------------------------------------------------------------------------------------
     def chance(self, T):
         lo = self.p.logit
-        return lo["p_max"] * expit(-lo["beta"] * (T - lo["t0"]))
+        T = np.asarray(T, np.float32)
+        return np.float32(lo["p_max"]) * expit(np.float32(-lo["beta"]) * (T - np.float32(lo["t0"])))
 
     def state(self, docks=(), lines=()):
         """Best minutes per run: anyone's best (walk or shuttle) and the best with a scooter."""
@@ -193,7 +196,8 @@ class FastWorld:
                 t = np.minimum(t, (self.acc[r][:, list(ln.stops)] + ln.minutes).min(1))
             best[r] = t
             if r[0] in self.p.scooter_personas:
-                scoot[r] = (self.scooter_minutes(r)[:, docks].min(1) if docks else np.full(len(t), np.inf))
+                scoot[r] = (self.scooter_minutes(r)[:, docks].min(1) if docks
+                            else np.full(len(t), np.inf, np.float32))
         return best, scoot
 
     def total(self, best, scoot, objective=True):
@@ -208,8 +212,48 @@ class FastWorld:
             out += w * share * float(self.n @ plain)
         return out
 
+    def seats(self, ln, t):
+        """Inbound seats a line offers in one time slot (the engine's rule)."""
+        if ln.peak and t == "13:30":
+            return 0.0
+        return 60 * self.p.shuttle_seats * ln.vans / ln.cycle_min * self.p.shuttle_hours[t]
+
     def score(self, docks=(), lines=(), objective=True):
-        return self.total(*self.state(docks, lines), objective)
+        """J (or plain riders) of a layout. When a line is full, the people left behind fall back, like in the engine."""
+        lines = list(lines)
+        if not lines:
+            return self.total(*self.state(docks, ()), objective)
+        _, scoot = self.state(docks, ())
+        by_line = {}
+        for r in self.runs:
+            rows = [np.full(len(self.n), np.inf, np.float32) if ln.peak and r[1] == "13:30" else
+                    (self.acc[r][:, list(ln.stops)] + ln.minutes).min(1) for ln in lines]
+            by_line[r] = np.stack(rows, 1)
+        parts, asked = [], {}
+        for g in self.groups:
+            run, persona, t, share = g
+            T, k = by_line[run].min(1), by_line[run].argmin(1)
+            will = self.p.scooter_willing if run in scoot and len(docks) else 0.0
+            for frac, other in ((1 - will, self.walk[run]),
+                                (will, np.minimum(self.walk[run], scoot[run]) if will else None)):
+                if not frac:
+                    continue
+                rides = T < other
+                w = self.n * np.float32(share * frac)
+                chance = self.chance(np.minimum(T, other))
+                for i in range(len(lines)):
+                    asked[i, t] = asked.get((i, t), 0.0) + float((w * chance * (rides & (k == i))).sum())
+                parts.append((g, w, rides, k, chance, other))
+        served = {key: min(1.0, self.seats(lines[key[0]], key[1]) / v) if v > 0 else 1.0 for key, v in asked.items()}
+        out = 0.0
+        for g, w, rides, k, chance, other in parts:
+            weight = self.j_weight[g] if objective else 1.0
+            full = min(served[i, g[2]] for i in range(len(lines))) < 1
+            if full:
+                f = np.array([served[i, g[2]] for i in range(len(lines))], np.float32)[k]
+                chance = np.where(rides, f * chance + (1 - f) * self.chance(other), chance)
+            out += weight * float((w * chance).sum())
+        return out
 
     def dock_boardings(self, docks, lines=(), time="08:00"):
         """Morning-peak scooter boardings at each dock."""
@@ -259,12 +303,16 @@ class FastWorld:
                 continue
             now = np.minimum(best[run], scoot[run])
             m = self.scooter_minutes(run)
-            new = self.chance(np.minimum(now[:, None], m))
-            w = self.n * share * self.p.scooter_willing
-            gain += self.j_weight[g] * (w @ new - w @ self.chance(now))
+            w = (self.n * np.float32(share * self.p.scooter_willing))[:, None]
+            # only homes that some dock could still help
+            help_ = np.flatnonzero(m.min(1) < now)
+            m, w, old = m[help_], w[help_], self.chance(now[help_])[:, None]
+            better = m < now[help_][:, None]
+            new = np.where(better, self.chance(m), old)
+            gain += self.j_weight[g] * ((new - old) * w).sum(0)
             if t == "08:00":
-                board += w @ (new * (m < now[:, None]) - 0.0) - w @ ((m < now[:, None]) * np.where(
-                    scoot[run] < best[run], self.chance(scoot[run]), 0.0)[:, None])
+                rode = np.where(scoot[run][help_] < best[run][help_], old[:, 0], 0.0)[:, None]
+                board += ((new - rode) * better * w).sum(0)
         return gain, np.maximum(board, 0)
 
     def grow(self, budget, lines=(), start=(), full=False, power=1.0):
@@ -443,11 +491,32 @@ class LineDesigner:
         return [[round(v, 7) for v in _WGS.transform(*self.drive.xy[k])] for k in nodes]
 
     def gain(self, lines, best, scoot, now):
-        out = []
+        """J each line adds to the current layout, counting its seats in every time slot."""
+        w, out = self.w, []
+        before = {}
+        for g in w.groups:
+            run, _, _, share = g
+            will = w.p.scooter_willing if run in scoot and np.isfinite(scoot[run]).any() else 0.0
+            for frac, other in ((1 - will, best[run]), (will, np.minimum(best[run], scoot[run]) if will else None)):
+                if frac:
+                    before.setdefault(g, []).append((w.n * np.float32(share * frac), other, w.chance(other)))
         for ln in lines:
-            t = {r: (best[r] if ln.peak and r[1] == "13:30" else
-                     np.minimum(best[r], (self.w.acc[r][:, list(ln.stops)] + ln.minutes).min(1))) for r in best}
-            out.append(self.w.total(t, scoot) - now)
+            times = {r: None if ln.peak and r[1] == "13:30" else (w.acc[r][:, list(ln.stops)] + ln.minutes).min(1)
+                     for r in best}
+            slot = {}
+            for g, parts in before.items():
+                T = times[g[0]]
+                if T is None:
+                    continue
+                for weight, other, old in parts:
+                    k = np.flatnonzero(T < other)
+                    if not len(k):
+                        continue
+                    new = w.chance(T[k])
+                    s = slot.setdefault(g[2], [0.0, 0.0])
+                    s[0] += w.j_weight[g] * float((weight[k] * (new - old[k])).sum())
+                    s[1] += float((weight[k] * new).sum())
+            out.append(sum(v * min(1.0, w.seats(ln, t) / ask) if ask > 0 else v for t, (v, ask) in slot.items()))
         return np.array(out)
 
     def search(self, docks=(), lines=(), vans=(1, 2, 3, 4), peaks=(False, True), seeds=24, max_stops=6, top=40):
@@ -490,3 +559,210 @@ class LineDesigner:
                         value, ln = float(gt[k]), trial[k]
         ranked = sorted(pool.values(), key=lambda q: -q[0] / q[1].cost)
         return ranked[:top]
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Back to ordinary candidates, so the full engine can score a design
+# ---------------------------------------------------------------------------------------------------------------
+
+NOT_CHECKED = "Desk design from the network optimizer (2026-12-14). Not site-checked."
+
+
+def _lonlat(net, node):
+    return [round(v, 7) for v in _WGS.transform(*net.xy[node])]
+
+
+def to_candidates(world: FastWorld, docks=(), lines=(), designer: LineDesigner = None, full=False, tag=""):
+    """The design as engine candidates: one shared lane network, its docks, and its shuttle services."""
+    net, out, docks = world.net, [], [int(d) for d in docks]
+    units = world.units(docks, lines) if docks else []
+    if docks:
+        edges = sorted(frozenset().union(*(world.lane_edges[d] for d in docks)))
+        metres = float(net.length[edges].sum())
+        if edges:
+            lon, lat = _lonlat(net, net.u[edges[0]])
+            out.append(dict(
+                id=f"LN{tag}", category="lane", subtype="shared_network", lat=lat, lon=lon,
+                title=f"Shared protected lanes: {metres / 1000:.1f} km on busy streets", length_m=round(metres),
+                lts4_m=round(float(net.length[[e for e in edges if net.lts[e] >= 4]].sum())),
+                segments_wgs84=[[[round(v, 7) for v in _WGS.transform(x, y)] for x, y in net.geoms[e].coords] for e in edges],
+                coords_wgs84=[], cost_egp=round(metres * LANE_EGP_M), bill={"delineator_post": math.ceil(metres / 2.5)},
+                civil_spec=f"{metres:.0f} m of protected lane (posts every 2.5 m), only where the street is busy",
+                audit_pass=True, site_checked=False, audit_evidence=NOT_CHECKED))
+        for k, (d, u) in enumerate(zip(docks, units), 1):
+            lon, lat = _lonlat(net, world.stops[d])
+            pads = math.ceil(u / UNITS_PER_PAD)
+            service = int(u) * SCOOTER_EGP_YEAR if full else 0
+            out.append(dict(
+                id=f"D{tag}-{k:02d}", category="micromobility", subtype="network_dock", lat=lat, lon=lon,
+                title=f"Scooter dock, {int(u)} scooters, {world.ride_m[d] / 1000:.1f} km ride to the station",
+                units=int(u), pads=pads, ride_m=round(world.ride_m[d]), coords_wgs84=[],
+                cost_egp=round(DOCK_EGP + (pads - 1) * PAD_EGP) + service,
+                bill={"dock_site_prep": pads, "signage": 2},
+                civil_spec=f"{pads} x 15-unit dock pad(s) with signage and power on the shared lane network",
+                audit_pass=True, site_checked=False, audit_evidence=NOT_CHECKED,
+                **({"first_year_service_egp": service} if full else {})))
+    for k, ln in enumerate(lines, 1):
+        stops = [_lonlat(net, world.stops[s]) for s in ln.stops]
+        seq = [ln.station_stop] + [designer.pos[s] for s in ln.stops] + [ln.station_stop]
+        legs = [round(float(designer.M[a, b]), 1) for a, b in zip(seq, seq[1:])]
+        out.append(dict(
+            id=f"SH{tag}-{k}" if len(lines) > 1 else f"SH{tag}", category="shuttle", subtype="designed_feeder",
+            lat=stops[0][1], lon=stops[0][0], n_stops=len(stops), length_m=round(ln.cycle_m),
+            title=f"Accessible shuttle: {ln.vans} vans, {len(stops)} stops, every {ln.cycle_min / ln.vans:.0f} min"
+                  + (" at peak hours" if ln.peak else ""),
+            hub_coords_wgs84=stops, coords_wgs84=[],
+            service=dict(legs_m=legs, vans=ln.vans, peak_only=ln.peak, path=designer.coords(ln),
+                         station_walk_min=round(designer.station[ln.station_stop][1], 3)),
+            cost_egp=round(ln.cost), first_year_service_egp=ln.service_egp,
+            bill={"ev_shuttle_bay": 1, "signage": 2 + len(stops) - 1, "solar_led_pole": 2},
+            civil_spec=f"Accessible shaded bay, {len(stops)} signed stops, {ln.cycle_m / 1000:.1f} km loop on one-way streets",
+            audit_pass=True, site_checked=False, audit_evidence=NOT_CHECKED))
+    return out
+
+
+# ---------------------------------------------------------------------------------------------------------------
+# Docks and shuttles together
+# ---------------------------------------------------------------------------------------------------------------
+
+class JointDesigner:
+    """Spend one budget across shuttle lines and scooter docks, always on whatever helps most per pound next."""
+
+    def __init__(self, world, designer, vans=(1, 2, 3, 4), seeds=10, max_stops=5, log=None):
+        self.w, self.L, self.vans, self.seeds, self.max_stops = world, designer, vans, seeds, max_stops
+        self.pool, self.log = {}, log or (lambda *_: None)
+        self.extend((), ())
+
+    def extend(self, docks, lines):
+        """Look for new lines that suit the current plan and keep the good ones."""
+        found = self.L.search(docks, lines, self.vans, (False, True), self.seeds, self.max_stops, top=10_000)
+        keep = {}
+        for value, ln in found:                                  # the best few of every kind
+            keep.setdefault((ln.vans, ln.peak, len(ln.stops)), []).append((value, ln))
+        for group in keep.values():
+            for value, ln in sorted(group, key=lambda q: -q[0])[:5]:
+                self.pool[(ln.stops, ln.station_stop, ln.vans, ln.peak)] = ln
+        self.log("pool", len(self.pool))
+
+    @staticmethod
+    def _key(ln):
+        return ln.stops, ln.station_stop, ln.vans, ln.peak
+
+    def grow(self, budget, full, docks=(), lines=(), power=1.0, search=False, max_lines=4):
+        w, docks, lines = self.w, list(docks), list(lines)
+        while True:
+            left = budget - w.cost(docks, lines, full)
+            best, scoot = w.state(docks, lines)
+            now, options = w.total(best, scoot), []
+            if len(lines) < max_lines:
+                taken = {self._key(x) for x in lines}
+                pool = [ln for k, ln in self.pool.items() if k not in taken and ln.cost <= left]
+                if pool:
+                    g = self.L.gain(pool, best, scoot, now)
+                    price = np.array([ln.cost for ln in pool])
+                    options += [(g[k] / price[k] ** power, pool[k]) for k in np.argsort(-g / price ** power)[:1] if g[k] > 0.5]
+            gain, board = w.dock_gains(best, scoot)
+            have = frozenset().union(*(w.lane_edges[d] for d in docks)) if docks else frozenset()
+            extra = np.array([np.inf if e is None else w.net.length[list(e - have)].sum() if e - have else 0.0
+                              for e in w.lane_edges])
+            price = DOCK_EGP + extra * LANE_EGP_M
+            if full:
+                price = price + np.maximum(5, board / TRIPS_PER_SCOOTER_PEAK) * SCOOTER_EGP_YEAR
+            gain[docks] = -1
+            value = np.where((price <= left) & (gain > 0.05), gain / price ** power, -1)
+            options += [(value[k], int(k)) for k in np.argsort(-value)[:4] if value[k] > 0]
+            placed = False
+            for _, item in sorted(options, key=lambda q: -q[0]):
+                nd, nl = (docks + [item], lines) if isinstance(item, int) else (docks, lines + [item])
+                if w.cost(nd, nl, full) <= budget:
+                    docks, lines, placed = nd, nl, True
+                    if search and nl:
+                        if not isinstance(item, int):
+                            self.extend(docks, lines)
+                    break
+            if not placed:
+                return docks, lines
+
+    def design(self, budget, full=False, rounds=3, seed=0):
+        w, found = self.w, None
+        for power in (1.0, 0.7, 0.4):
+            docks, lines = self.grow(budget, full, power=power, search=True)
+            v = w.score(docks, lines)
+            self.log("grow", power, "docks", len(docks), "lines", [(x.vans, x.peak, len(x.stops)) for x in lines], round(v, 1))
+            if found is None or v > found[0]:
+                found = (v, docks, lines)
+        # One good line can be worth more than the best start per pound: try the strongest ones as starting points.
+        best, scoot = w.state()
+        pool = [ln for ln in self.pool.values() if ln.cost <= budget]
+        if pool:
+            g = self.L.gain(pool, best, scoot, w.total(best, scoot))
+            for k in np.argsort(-g)[:8]:
+                for power in (1.0, 0.5):
+                    docks, lines = self.grow(budget, full, (), (pool[k],), power)
+                    v = w.score(docks, lines)
+                    if v > found[0]:
+                        found = (v, docks, lines)
+        v, docks, lines = found
+        self.log("starts", round(v, 1), "docks", len(docks), "lines", [(x.vans, x.peak, len(x.stops)) for x in lines])
+        rng = np.random.default_rng(seed)
+        for r in range(rounds):
+            before = v
+            trials = [(docks, [x for j, x in enumerate(lines) if j != i]) for i in range(len(lines))]
+            if lines:
+                trials.append(([], lines))
+                trials.append((docks, []))
+            for size in (1, 2, 3):
+                for _ in range(min(12, len(docks))):
+                    drop = set(rng.choice(len(docks), min(size, len(docks)), replace=False).tolist())
+                    trials.append(([d for j, d in enumerate(docks) if j not in drop], lines))
+            for kd, kl in trials:
+                for power in (1.0, 0.6):
+                    nd, nl = self.grow(budget, full, kd, kl, power)
+                    nv = w.score(nd, nl)
+                    if nv > v + 0.05:
+                        v, docks, lines = nv, nd, nl
+            lines = self.polish(docks, lines, budget, full)
+            v = w.score(docks, lines)
+            self.log("round", r, round(v, 1), "docks", len(docks), "lines", [(x.vans, x.peak, len(x.stops)) for x in lines])
+            if v <= before + 0.05:
+                break
+            if lines:
+                self.extend(docks, lines[:-1])
+        return docks, lines, v
+
+    def polish(self, docks, lines, budget, full=False):
+        """Small moves on every line: shift, add, drop or reorder a stop, change the fleet or the station bay."""
+        w, L, lines = self.w, self.L, list(lines)
+        xy = w.net.xy[w.stops]
+        improved = True
+        while improved and lines:
+            improved = False
+            for i in range(len(lines)):
+                ln, rest = lines[i], lines[:i] + lines[i + 1:]
+                best, scoot = w.state(docks, rest)
+                now = w.total(best, scoot)
+                stops, moves = list(ln.stops), []
+                near = lambda s, r: [int(q) for q in L.ok if 0 < np.linalg.norm(xy[q] - xy[s]) < r and q not in stops]
+                for k in range(len(stops)):
+                    moves += [stops[:k] + [q] + stops[k + 1:] for q in near(stops[k], 260)]
+                    moves.append(stops[:k] + stops[k + 1:])
+                    moves += [stops[:k] + stops[k + 1:j + 1] + [stops[k]] + stops[j + 1:] for j in range(k + 1, len(stops))]
+                if len(stops) < self.max_stops + 1:
+                    moves += [stops[:k] + [q] + stops[k:] for k in range(len(stops) + 1)
+                              for q in {q for s in stops for q in near(s, 450)}]
+                trial = [t for m in moves if m and (t := L.line(m, ln.station_stop, ln.vans, ln.peak)) is not None]
+                trial += [t for st in range(L.ns) for v in range(max(1, ln.vans - 1), ln.vans + 2)
+                          if (t := L.line(stops, st, v, ln.peak)) is not None]
+                fixed = w.cost(docks, rest + [ln], full) - ln.cost      # everything but this line
+                trial = [t for t in trial if t.cycle_min < 40 and fixed + t.cost <= budget]
+                if not trial:
+                    continue
+                trial = sorted(trial, key=lambda t: t.cycle_min)[:900]
+                g = self.L.gain(trial, best, scoot, now)
+                k = int(g.argmax())
+                if (g[k] > self.L.gain([ln], best, scoot, now)[0] + 0.1
+                        and w.cost(docks, rest + [trial[k]], full) <= budget):
+                    lines[i] = trial[k]
+                    self.pool[self._key(trial[k])] = trial[k]
+                    improved = True
+        return lines

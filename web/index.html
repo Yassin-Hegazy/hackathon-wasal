@@ -3,263 +3,58 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WASL · Narges station access</title>
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
-      integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="style.css?v=15">
-<link rel="stylesheet" href="video.css?v=5">
+<title>WASL: getting people to the monorail</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%2314202b'/%3E%3Cpath d='M16 5v22M5 16h22' stroke='%2300b3bf' stroke-width='5'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="wasl.css?v=1">
 </head>
 <body>
 <header class="top">
   <div class="brand">
-    <span class="mark" aria-hidden="true"></span>
-    <div>
-      <h1>WASL</h1>
-      <p class="sub">Which street fixes get the most people to <b id="station-name">Narges station</b>, per pound</p>
-    </div>
+    <h1>WASL <span lang="ar" dir="rtl">وصل</span></h1>
+    <p>Getting people to the monorail Cairo already built</p>
   </div>
-  <div id="synthetic-banner" class="banner" hidden>
-    Synthetic city: 30 made-up buildings stand in for real Narges until the real data lands. Method and prices are real.
-  </div>
-  <div id="kpi-slot" class="kpi-slot"></div>
+  <nav class="tabs" aria-label="Views">
+    <button data-view="map" class="on" aria-pressed="true">Narges</button>
+    <button data-view="3d" aria-pressed="false">In 3D</button>
+    <button data-view="line" aria-pressed="false">Whole line</button>
+  </nav>
+  <button class="story-btn" id="story-start">Start the story</button>
 </header>
 
-<main class="layout">
-  <section class="mapwrap" aria-label="Map">
-    <div class="seg view-switch" role="group" aria-label="View">
-      <button data-view="map" class="on">Map</button>
-      <button data-view="3d" title="GBA buildings, satellite ground and South 90th rebuilt from a real drive">3D</button>
-    </div>
-    <div id="map"></div>
-    <iframe id="scene3d" title="Narges in 3D" hidden></iframe>
-    <div class="map-tools">
-    <div class="map-controls">
-      <div class="seg" role="group" aria-label="Basemap">
-        <button data-base="light" class="on">Map</button>
-        <button data-base="sat">Satellite</button>
+<main>
+  <section class="stage" aria-label="Map">
+    <canvas id="map" tabindex="0" aria-label="Map of the Narges station area: homes, streets, the monorail and the proposed shuttle loops"></canvas>
+    <canvas id="line" hidden tabindex="0" aria-label="Map of the monorail line with its stations"></canvas>
+    <iframe id="scene" title="Narges station in 3D" hidden></iframe>
+    <div class="tip" id="tip" hidden></div>
+
+    <div class="controls" id="controls">
+      <div class="seg" id="time" role="group" aria-label="Time of day">
+        <button data-time="0" class="on" aria-pressed="true">08:00</button>
+        <button data-time="1" aria-pressed="false">13:30 heat</button>
+        <button data-time="2" aria-pressed="false">19:30</button>
       </div>
-      <label class="lens">Street colour
-        <select id="lens">
-          <option value="sigma_08">Shade at 08:00</option>
-          <option value="sigma_13" selected>Shade at 13:30 (peak heat)</option>
-          <option value="sigma_19">Shade at 19:30</option>
-          <option value="cpted">Night safety (CPTED)</option>
-          <option value="wheelchair">Wheelchair barriers</option>
-          <option value="lts">Scooter stress (LTS)</option>
-        </select>
-      </label>
-    </div>
-    <div class="map-analysis" id="map-analysis" hidden>
-      <label class="map-time">Time <input id="map-time" type="range" min="0" max="2" step="1" value="1">
-        <output id="map-time-label" for="map-time">13:30</output></label>
-      <div class="seg" role="group" aria-label="Map overlays">
-        <button id="map-play" type="button" aria-pressed="false">Play sweep</button>
-        <button id="show-shadows" type="button" aria-pressed="false">Shadows</button>
-        <button id="show-catchment" type="button" aria-pressed="false">15-min reach</button>
+      <div class="seg" id="show" role="group" aria-label="Show">
+        <button data-show="today" aria-pressed="false">Today</button>
+        <button data-show="plan" class="on" aria-pressed="true">With the plan</button>
+      </div>
+      <div class="seg" role="group" aria-label="Layers">
+        <button id="b-shade" aria-pressed="false">Sun and shade</button>
+        <button id="b-old" aria-pressed="false">Old loops</button>
       </div>
     </div>
-    <button id="pin-mode-btn" class="pin-btn" title="Drop a citizen safety or accessibility barrier pin on the map">+ Flag a barrier</button>
+
+    <div class="key" id="key"></div>
+    <div class="caption" id="caption" hidden aria-live="polite"></div>
+
+    <div class="budget" id="budget" role="group" aria-label="Budget">
+      <span class="budget-label">Budget</span>
+      <div class="budget-steps" id="steps"></div>
     </div>
-    <div id="pin-drawer" class="pin-drawer" hidden>
-      <div class="pin-head"><b>Citizen Barrier Audit</b><button id="pin-close" aria-label="Close">×</button></div>
-      <p class="pin-hint">Click any street on the map to flag a real barrier and estimate commuters affected.</p>
-      <div class="seg pin-kinds" id="pin-kinds" role="group" aria-label="Barrier type">
-        <button data-kind="dark" class="on">Dark / Unsafe</button>
-        <button data-kind="dogs">Stray Dogs</button>
-        <button data-kind="ramp">No Ramp / Blocked</button>
-        <button data-kind="cross">Fast Crossing</button>
-      </div>
-      <div id="pin-list" class="pin-list"></div>
-      <div class="pin-actions">
-        <button id="pin-export" disabled>Export GeoJSON</button>
-        <button id="pin-clear" disabled>Clear</button>
-      </div>
-    </div>
-    <div class="legend" id="legend"></div>
   </section>
 
-  <aside class="panel">
-    <section class="block">
-      <h2>Budget</h2>
-      <div class="seg scenario" id="scenario" role="group" aria-label="Transit destinations" hidden>
-        <button type="button" class="on" data-scenario="monorail" aria-pressed="true">Monorail</button>
-        <button type="button" data-scenario="hub" aria-pressed="false">Monorail + bus</button>
-      </div>
-      <p class="note" id="scenario-note" hidden></p>
-      <div class="seg tiers" id="tiers" role="group" aria-label="Budget tier"></div>
-      <div id="budget-curve" class="budget-curve" aria-label="Budget curve"></div>
-            <p class="note" id="tier-note" aria-live="polite"></p>
-      <div id="policy-wrap" class="policy-wrap" hidden>
-        <div class="policy-head">Policy priority </div>
-        <div class="seg policy-seg" id="policy-modes" role="group" aria-label="Policy priority">
-          <button data-policy="ridership">Max Riders</button>
-          <button data-policy="balanced" class="on">WASL Balanced</button>
-          <button data-policy="equity_first">No One Left Behind</button>
-        </div>
-        <p class="note" id="policy-note"></p>
-      </div>
-    </section>
-
-    <section class="block">
-      <div class="duel">
-        <div class="side wasl">
-          <h3>WASL picks</h3>
-          <div class="big" id="wasl-riders">–</div>
-          <div class="unit">modelled new daily riders</div>
-          <ul class="fixes" id="wasl-fixes"></ul>
-        </div>
-        <div class="side naive">
-          <h3 title="Buys fixes by riders per pound, one at a time, ignoring how they work together">Best one at a time</h3>
-          <div class="big" id="naive-riders">–</div>
-          <div class="unit">modelled new daily riders</div>
-          <ul class="fixes" id="naive-fixes"></ul>
-        </div>
-      </div>
-      <p class="verdict" id="verdict"></p>
-    </section>
-
-    <section class="block" id="access-block">
-      <h2>Who can reach the monorail in 15 minutes</h2>
-      <div id="access"></div>
-    </section>
-
-    <section class="block" id="pilot-block" hidden>
-      <h2>Start here: a three-month pilot</h2>
-      <p class="note" id="pilot-note"></p>
-      <table class="tbl" id="pilot"></table>
-      <p class="note" id="pilot-go"></p>
-      <div class="tracker" id="pilot-tracker" hidden>
-        <h3>Pilot tracker</h3>
-        <p class="note">Type in what the pilot has counted so far. The app checks it against the model's
-          <span id="pt-model"></span> new riders a day and updates the estimate as the days add up.</p>
-        <div class="pt-grid">
-          <label>Days counted <input type="number" id="pt-days" min="0" max="365" step="1" inputmode="numeric"></label>
-          <label>New-rider boardings, all days <input type="number" id="pt-n" min="0" step="1" inputmode="numeric"></label>
-          <label>Wheelchair / walker boardings <input type="number" id="pt-w" min="0" step="1" inputmode="numeric"></label>
-          <label>Women boarding after 18:00 <input type="number" id="pt-f" min="0" step="1" inputmode="numeric"></label>
-        </div>
-        <div class="pt-actions">
-          <button type="button" id="pt-ex-good">Example: a strong start</button>
-          <button type="button" id="pt-ex-weak">Example: a weak start</button>
-          <button type="button" id="pt-clear">Clear</button>
-        </div>
-        <div id="pt-out" class="pt-out" aria-live="polite"></div>
-      </div>
-    </section>
-
-    <section class="block" id="money-block">
-      <h2>Money</h2>
-      <div id="money"></div>
-    </section>
-
-    <section class="block">
-      <h2>How sure</h2>
-      <div id="robust"></div>
-    </section>
-
-    <section class="block" id="concepts-block" hidden>
-      <h2>What it could look like</h2>
-      <video id="concept-3d" controls muted playsinline loop preload="metadata"
-             poster="media/concept_3d_ar_poster.jpg" src="media/concept_3d_ar.mp4"></video>
-      <p class="note" id="concept-3d-cap">In 3D, on public dashcam footage of South 90th (video: خروجة 5roga, YouTube): a signalised refuge crossing
-        (X-06 type) and a protected scooter lane, built as 3D objects in the reconstructed street and seen from the
-        car's real camera path. <i>Proposed Civil Concept · 3D mock-up.</i> Moving traffic removed by AI inpainting.
-        At Narges the engine ranks this crossing low (about 15 riders: the station already has stairs on both sides);
-        it is the step-free option. The protected lane is the kind of connector the scooter docks rely on.</p>
-      <div class="concept-bar">
-        <div class="seg" id="concept-pick" role="group" aria-label="Concept"></div>
-      </div>
-      <div class="concept-compare">
-        <img id="concept-before" alt="" width="1280" height="778" loading="lazy">
-        <img id="concept-img" alt="" width="1280" height="778" loading="lazy">
-        <span class="compare-side before" aria-hidden="true">Today</span>
-        <span class="compare-side after" aria-hidden="true">Proposed</span>
-        <span class="compare-divider" aria-hidden="true"></span>
-        <input id="concept-split" type="range" min="0" max="100" value="50" aria-label="Proposed image revealed">
-      </div>
-      <p class="note" id="concept-cap"></p>
-    </section>
-
-    <section class="block" id="street-block">
-      <h2>The street, in 3D</h2>
-      <p><button class="link3d" data-open3d="street">See South 90th in 3D</button> the street rebuilt from a real drive,
-        placed among the real buildings: today vs the proposed crossing, with a tape measure.
-        <a href="scene.html">Full screen →</a></p>
-      <p class="note">Gaussian splat of South 90th from one dashcam pass, depth from Depth Anything 3. The video wipes
-        from today to the proposal at two heights (1.5 and 4 m); every frame went through NVIDIA Difix, a one-step
-        diffusion model that cleans splat renders using today's real-looking view as reference. Detail away from the
-        driven line is <i>AI-enhanced</i>: plausible, not surveyed.</p>
-      <video id="street-video" controls muted playsinline preload="metadata"></video>
-      <p class="note" id="street-missing" hidden>Put the renders in <code>web/media/</code> (see README) to show them here.</p>
-    </section>
-
-    <div class="more-head">
-      <h2>More checks</h2>
-      <p class="note">The questions people ask most. Click one to open it.</p>
-    </div>
-
-    <details class="block fold" id="synergy-block">
-      <summary><h2 id="synergy-title">How the selected fixes interact</h2></summary>
-      <p class="note" id="synergy-note"></p>
-      <div id="synergy"></div>
-    </details>
-
-    <details class="block fold" id="scooter-block" hidden>
-      <summary><h2>If fewer people ride scooters</h2></summary>
-      <p class="note">Nobody has measured how many Cairo commuters would use a shared e-scooter. Each budget is re-picked
-        at four shares; the plan uses 35% (US pilot surveys: 34% of San Francisco riders and 18% in Arlington rode to transit).</p>
-      <table class="tbl" id="scooter"></table>
-      <p class="note" id="scooter-note"></p>
-    </details>
-
-    <details class="block fold" id="fare-block" hidden>
-      <summary><h2>The fare, next to the street fixes</h2></summary>
-      <p class="note" id="fare-note"></p>
-      <table class="tbl" id="fare"></table>
-      <p class="note">Fare elasticities ASSUMED from UK/European studies (Paulley et al. 2006): metro about -0.3 short run,
-        -0.6 long run. Station-area riders only: a real fare cut applies to the whole line, so it loses far more.</p>
-    </details>
-
-    <details class="block fold" id="transit-block" hidden>
-      <summary><h2>Count the buses too</h2></summary>
-      <p class="note">The monorail has entrances on both sides of South 90th, but the station's bus stops (OSM: Tolip Plaza /
-        Narges Monorail Station) are one per direction, on opposite sides. Same engine, destination = the bus stop for your
-        direction. Bus riders counted at half each way (ASSUMED ratio 1).</p>
-      <table class="tbl" id="transit"></table>
-      <p class="note" id="transit-pair"></p>
-    </details>
-
-    <details class="block fold" id="inclusion-block" hidden>
-      <summary><h2>Wheelchair users, women after dark, midday heat</h2></summary>
-      <div id="equity-scorecard"></div>
-      <div id="wheelchair-cuts"></div>
-      <div id="thermal-audit"></div>
-    </details>
-
-    <details class="block fold" id="checks-block" hidden>
-      <summary><h2>Slopes, trees and shade</h2></summary>
-      <p class="note" id="terrain-note" hidden></p>
-      <p class="note" id="canopy-note" hidden></p>
-      <p class="note" id="tree-note" hidden></p>
-    </details>
-
-    <details class="block fold" id="ada-scan-block" hidden>
-      <summary><h2>Street scans from dashcam video</h2></summary>
-      <p class="note" id="ada-scan-sub"></p>
-      <div class="seg ada-tabs" id="ada-scan-tabs" role="group" aria-label="ADA scan frame"></div>
-      <div id="ada-scan-view"></div>
-    </details>
-
-    <details class="block fold">
-      <summary><h2>Every assumption</h2></summary>
-      <dl id="assumptions"></dl>
-    </details>
-  </aside>
+  <aside class="panel" id="panel" aria-label="Results"></aside>
 </main>
-
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
-        integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=25"></script>
-<script src="video.js?v=4"></script>
+<script type="module" src="wasl.js?v=1"></script>
 </body>
 </html>

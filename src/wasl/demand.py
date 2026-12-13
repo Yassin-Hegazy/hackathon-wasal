@@ -351,7 +351,7 @@ def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline) -> DemandR
                 count = np.maximum(crossings, 0)
                 risk = prob * count
             if rejected:
-                denied = sum((ratio * lines[cid] for cid, ratio in rejected.items()), np.zeros(len(n)))
+                denied = sum((ratio * lines[cid] for cid, ratio in rejected.items() if cid in lines), np.zeros(len(n)))
                 if denied.any():
                     alt_t, alt_p, alt_via, alt_jay, _ = alternatives(run, walk_only, True)
                     def blend(first, other):

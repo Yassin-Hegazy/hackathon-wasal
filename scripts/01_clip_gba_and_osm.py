@@ -46,6 +46,7 @@ RAW, OUT = REPO / "data" / "raw", REPO / "data" / "processed"
 GBA = RAW / "gba" / "extracted" / "MAPS CAIRO 3D" / "Cairo Layers" / "1.shp"
 CRS = "EPSG:32636"
 ST_LAT, ST_LON, RADIUS = 30.025453, 31.459884, 1550.0
+OSM, NAME = RAW / "narges.osm", "Narges Monorail Station"
 KEEP_M = 1900.0                     # streets a little past the radius, so edge homes still route
 TO_UTM = Transformer.from_crs("EPSG:4326", CRS, always_xy=True)
 
@@ -73,7 +74,7 @@ def elevated(t):
 
 
 def parse_osm():
-    root = ET.parse(RAW / "narges.osm").getroot()
+    root = ET.parse(OSM).getroot()
     nodes, ntags = {}, {}
     for n in root.iter("node"):
         nodes[n.get("id")] = (float(n.get("lon")), float(n.get("lat")))
@@ -287,10 +288,18 @@ def main():
           f"{int(gba['est_commuters'].sum())}, in compounds {int(gba['compound_id'].notna().sum())}, "
           f"median height {gba['height_m'].median():.1f} m")
     (OUT / "station.json").write_text(json.dumps(dict(
-        name="Narges Monorail Station", lat=ST_LAT, lon=ST_LON, radius_m=RADIUS,
+        name=NAME, lat=ST_LAT, lon=ST_LON, radius_m=RADIUS,
         entrances=[[round(a, 7), round(b, 7)] for a, b in entrances]), indent=1))
     print("station entrances:", entrances)
 
 
 if __name__ == "__main__":
+    import argparse
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--osm", type=Path); ap.add_argument("--lat", type=float); ap.add_argument("--lon", type=float)
+    ap.add_argument("--name"); ap.add_argument("--out", type=Path)
+    ap.add_argument("--gba", type=Path, help="a pre-clipped building layer (EPSG:3857), faster than the Cairo tile")
+    a = ap.parse_args()
+    OSM, NAME, OUT, GBA = a.osm or OSM, a.name or NAME, a.out or OUT, a.gba or GBA
+    ST_LAT, ST_LON = a.lat or ST_LAT, a.lon or ST_LON
     main()
