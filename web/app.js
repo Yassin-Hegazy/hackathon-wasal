@@ -4,10 +4,10 @@
 const CAT = {
   crossing: { color: "var(--crossing)", hex: "#c8423b", name: "Crossing" },
   shade: { color: "var(--shade)", hex: "#2f7d4f", name: "Shade" },
-  sidewalk: { color: "var(--sidewalk)", hex: "#36618f", name: "Sidewalk / ADA Kit" },
+  sidewalk: { color: "var(--sidewalk)", hex: "#36618f", name: "Ramp / sidewalk kit" },
   micromobility: { color: "var(--micromobility)", hex: "#7a55b0", name: "Scooter dock" },
-  lighting: { color: "var(--lighting)", hex: "#d98218", name: "Safe Night Spine" },
-  shuttle: { color: "var(--shuttle)", hex: "#009688", name: "Accessible EV Shuttle" },
+  lighting: { color: "var(--lighting)", hex: "#d98218", name: "Night lighting" },
+  shuttle: { color: "var(--shuttle)", hex: "#009688", name: "EV shuttle loop" },
 };
 const ROUTE = "#0f7c8c";
 const EV_ROUTE = "#009688";
@@ -274,10 +274,10 @@ function drawLegend() {
   if (state.catchment) h += `<div class="reach-key"><b>15-min monorail reach · ${TIMES[state.time]}</b>
     <div class="row"><span class="dot" style="background:#008c73"></span>Newly within reach</div>
     <div class="row"><span class="dot" style="background:#52727c"></span>Already within reach</div></div>`;
-  h += `<div class="lg-fixes"><div style="margin-top:6px"><b>Fixes</b></div>` + Object.values(CAT).map((c) =>
+  h += `<div class="lg-fixes"><b class="span">Fixes (solid = in the plan)</b>` + Object.values(CAT).map((c) =>
     `<div class="row"><span class="dot" style="background:${c.hex}"></span>${c.name}</div>`).join("") +
-    `<div class="row"><span class="sw" style="background:${ROUTE}"></span>Scooter / EV shuttle route to the station</div>` +
-    `<div class="row"><span class="sw" style="background:repeating-linear-gradient(90deg,#999 0 4px,transparent 4px 7px)"></span>Excluded in site review</div></div>`;
+    `<div class="row span"><span class="sw" style="background:${ROUTE}"></span>Route to the station</div>` +
+    `<div class="row span"><span class="sw" style="background:repeating-linear-gradient(90deg,#999 0 4px,transparent 4px 7px)"></span>Excluded in site review</div></div>`;
   $("legend").innerHTML = h;
 }
 
@@ -410,6 +410,19 @@ function renderBudgetCurve() {
   });
 }
 
+// Plain-language titles for the panel lists (popups keep the engine's full title).
+function shortTitle(c) {
+  const t = c.title.replace(/^.*? - /, "");
+  const km = (m) => `${(Number(m) / 1000).toFixed(1)} km`;
+  let m;
+  if ((m = t.match(/^Accessible EV Micro-Shuttle Loop (\d+) \((\d+) stops, (\d+) m/))) return `Accessible EV shuttle loop ${m[1]}: ${m[2]} stops, ${km(m[3])}`;
+  if ((m = t.match(/^E-scooter dock (\d+) \+ (\d+) m protected connector/))) return `Scooter dock ${m[1]} + ${km(m[2])} protected lane to the station`;
+  if ((m = t.match(/^Sidewalk section \d+ of (ADA-\d+) \((\d+) m\)/))) return `Ramp kit: ${m[2]} m of step-free sidewalk (${m[1]})`;
+  if ((m = t.match(/^Sidewalk section \d+ of (SW-\d+) \((\d+) m\)/))) return `${m[2]} m of continuous sidewalk (${m[1]})`;
+  if ((m = t.match(/^Shade section \d+ of (SH-\d+) \((\d+) m\)/))) return `${m[2]} m of shade canopy (${m[1]})`;
+  return t;
+}
+
 function fixList(el, ids) {
   el.innerHTML = "";
   if (!ids.length) { el.innerHTML = `<li class="empty">Nothing fits</li>`; return; }
@@ -419,7 +432,7 @@ function fixList(el, ids) {
     if (!c) continue;                                  // stale id from another run: skip, don't break the page
     const li = document.createElement("li");
     li.innerHTML = `<span class="chip" style="background:${(CAT[c.category] || {}).hex || "#777"}"></span>
-      <span class="id">${id}</span><span class="t">${c.title.replace(/^.*? - /, "")}</span>`;
+      <span class="id">${id}</span><span class="t">${shortTitle(c)}</span>`;
     li.tabIndex = 0; li.setAttribute("role", "button"); li.title = "Show on the map";
     li.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); li.click(); } });
     li.addEventListener("click", () => { if (map && c._layer) { c._layer.openPopup(); map.panTo(c._layer.getBounds ? c._layer.getBounds().getCenter() : c._layer.getLatLng()); } });
@@ -528,33 +541,35 @@ function renderInclusion(tier, pol) {
     const ridMode = trow.ridership;
     const trade = trow.tradeoff_vs_ridership_pct;
     $("equity-scorecard").innerHTML = `
+      <p class="note" style="margin-bottom:8px">Each group's 15-minute reach as a share of the morning commuter's (100% = the same reach).</p>
       <div class="eq-cards">
         <div class="eq-card">
-          <div class="eq-k">Women Night Equity Ratio</div>
+          <div class="eq-k">Women after dark</div>
           <div class="eq-v">${num(er.women_to_morning_ratio * 100, 0)}%</div>
-          <div class="eq-s">Today ${num(bEq.women_to_morning_ratio * 100, 0)}% · +${num(pol.unlocked_by_persona.evening_female, 1)} women/day</div>
+          <div class="eq-s">Today ${num(bEq.women_to_morning_ratio * 100, 0)}% · +${num(pol.unlocked_by_persona.evening_female)} women a day</div>
         </div>
         <div class="eq-card">
-          <div class="eq-k">Wheelchair / Elderly Ratio</div>
+          <div class="eq-k">Wheelchair users</div>
           <div class="eq-v">${num(er.wheelchair_to_morning_ratio * 100, 0)}%</div>
-          <div class="eq-s">Today ${num(bEq.wheelchair_to_morning_ratio * 100, 0)}% · +${num(pol.unlocked_by_persona.wheelchair, 1)} riders/day</div>
+          <div class="eq-s">Today ${num(bEq.wheelchair_to_morning_ratio * 100, 0)}% · +${num(pol.unlocked_by_persona.wheelchair)} riders a day</div>
         </div>
       </div>
       <div class="eq-tradeoff">
-        <b>Equity Trade-Off at ${egpShort(tier.budget_egp)}:</b>
-        <b>No One Left Behind</b> lifts Women 19:30 to <b>${num(eqMode.access_15m_pct.fem_19, 1)}%</b> &amp;
-        Wheelchair 13:30 to <b>${num(eqMode.access_15m_pct.whl_13, 1)}%</b>
-        (+${num(eqMode.equity_unlocked_riders, 1)} inclusive riders/day vs. +${num(ridMode.equity_unlocked_riders, 1)} in Max Riders)
-        with a total-ridership delta of <b>${trade >= 0 ? "+" : ""}${num(trade, 1)}%</b>.
+        <b>At EGP ${egpShort(tier.budget_egp)}, "No one left behind"</b> gets women after dark to
+        <b>${num(eqMode.access_15m_pct.fem_19, 1)}%</b> and wheelchair users to <b>${num(eqMode.access_15m_pct.whl_13, 1)}%</b>
+        within 15 minutes, and adds ${num(eqMode.equity_unlocked_riders)} riders a day from these two groups
+        ("Max riders": ${num(ridMode.equity_unlocked_riders)}).
+        ${Math.abs(trade) < 0.05 ? "Total riders stay the same." : `Total riders change by <b>${trade > 0 ? "+" : ""}${num(trade, 1)}%</b>.`}
       </div>`;
   }
   const wb = INC.wheelchair_bottlenecks;
   if (wb) {
     const cuts = (wb.bottlenecks || []).slice(0, 4);
     $("wheelchair-cuts").innerHTML = `
-      <p class="note"><b>Wheelchair Barrier-Cut Finder:</b> ${num(wb.summary.n_blocked_edges)} fragmented-ramp edges isolate residential blocks
-        (${num(wb.summary.baseline_wheelchair_15m_pct, 1)}% walk reach today; ${num(wb.summary.n_boundary_chokepoints)} station-core choke-points).
-        Because 13:30 heat + distance cap pure walking, pairing ADA curb kits with <b>Accessible EV Micro-Shuttles</b> unlocks far neighborhoods.</p>
+      <p class="note"><b>Where wheelchair routes break.</b> ${num(wb.summary.n_blocked_edges)} street links have broken ramps,
+        so only ${num(wb.summary.baseline_wheelchair_15m_pct, 1)}% of wheelchair users reach the station on foot within 15 minutes today;
+        ${num(wb.summary.n_boundary_chokepoints)} choke-points sit next to the station. Heat and distance limit walking anyway,
+        so ramp kits work best together with the <b>accessible EV shuttles</b>. Click one to see it:</p>
       <ul class="cut-list">${cuts.map((c) => `
         <li data-lat="${c.lat}" data-lon="${c.lon}" data-id="${c.id}">
           <div class="cut-top"><span>${c.id} · ${num(c.length_m)} m choke-point</span><span>${egp(c.fix_cost_egp)}</span></div>
@@ -571,10 +586,11 @@ function renderInclusion(tier, pol) {
     const cs = INC.cpted_summary;
     const thNow = state.policy === "equity_first" ? th.equity_first_headline : th.balanced_headline;
     $("thermal-audit").innerHTML = `
-      <p class="note" style="margin-top:10px"><b>Night safety (estimate):</b> ${cs.social_zones} isolated frontages &amp; ${cs.dog_zones} vacant-land zones estimated from building density and mapped shops (GlobalBuildingAtlas + OSM), not field-checked (${cs.grave_danger_edges} links in the worst band).</p>
-      <p class="note"><b>Midday Heat (&gt;${num(th.threshold_m)} m unbroken sun at 13:30):</b>
-        Standard walkers ${num(th.baseline.choice.pct_exposed_over_200m, 1)}% → <b>${num(thNow.choice.pct_exposed_over_200m, 1)}%</b>
-        (mean ${num(th.baseline.choice.mean_max_unbroken_sun_m)} m → <b>${num(thNow.choice.mean_max_unbroken_sun_m)} m</b>).</p>`;
+      <p class="note" style="margin-top:10px"><b>Night safety (estimate).</b> ${cs.social_zones} isolated frontages and ${cs.dog_zones} vacant-land zones, estimated from building density and mapped shops (GlobalBuildingAtlas + OSM), not field-checked (${cs.grave_danger_edges} links in the worst band).</p>
+      <p class="note"><b>Midday heat.</b> Commuters whose walk has more than ${num(th.threshold_m)} m of unbroken sun at 13:30:
+        ${num(th.baseline.choice.pct_exposed_over_200m, 1)}% today, <b>${num(thNow.choice.pct_exposed_over_200m, 1)}%</b> with the
+        EGP ${egpShort(INC.headline_budget_egp || 5e6)} plan (longest sunny stretch ${num(th.baseline.choice.mean_max_unbroken_sun_m)} m →
+        <b>${num(thNow.choice.mean_max_unbroken_sun_m)} m</b> on average).</p>`;
   }
 }
 
@@ -790,7 +806,8 @@ async function initPilot() {
   let P;
   try { P = await getJSON("data/pilot.json"); } catch { return; }
   const n = (v) => Math.round(v).toLocaleString("en-US"), a = P.access_15m_pct;
-  $("pilot-note").innerHTML = `<b>${P.id}</b>: ${P.title}. EGP ${egpShort(P.build_egp)} to build and EGP ${egpShort(P.running_egp_year)}
+  const pc = R.candidates.find((c) => c.id === P.id);
+  $("pilot-note").innerHTML = `<b>${P.id}</b>: ${pc ? shortTitle(pc) : P.title}. EGP ${egpShort(P.build_egp)} to build and EGP ${egpShort(P.running_egp_year)}
     a year to run (vans and drivers, ASSUMED). ${P.best_at_2m_for_every_scooter_share ? `It is the best single fix at EGP 2M whatever share of
     people would use a scooter, so the pilot doesn't rest on that unmeasured number.` : ""}
     ${P.site_checked ? "" : `<span class="rej" style="background:#fff4d6;color:#6b4b00;display:inline-block;margin-top:4px">Desk estimate · the loop is not site-checked yet</span>`}`;
@@ -928,6 +945,7 @@ async function initTerrain() {
     and wheelchair access at EGP 5M stays ${t5.repicked_with_slopes.whl_13_access_pct}%.
     Details: <code>docs/TERRAIN.md</code>.`;
   $("terrain-note").hidden = false;
+  $("checks-block").hidden = false;
 }
 
 async function initCanopy() {
@@ -942,6 +960,7 @@ async function initCanopy() {
     reach the station within 15 min at 13:30 (${t5.buildings_only.std_13_access_pct}% with building shade only).
     Midday walking here is in the sun, so shade has to be built. Details: <code>docs/CANOPY.md</code>.`;
   $("canopy-note").hidden = false;
+  $("checks-block").hidden = false;
   initTreeShade();
 }
 
@@ -1028,6 +1047,21 @@ function setView(v, chapter) {
   if (!is3d && map) map.invalidateSize();
 }
 document.querySelectorAll("[data-view]").forEach((b) => b.addEventListener("click", () => setView(b.dataset.view)));
+
+// ---------- Presenter keys: left/right arrows step through the budgets, V switches Map | 3D.
+// Ignored while typing in a field (the pilot tracker) or with a modifier held.
+document.addEventListener("keydown", (e) => {
+  if (e.ctrlKey || e.metaKey || e.altKey || !R) return;
+  if (e.target.closest && e.target.closest("input, select, textarea, [contenteditable]")) return;
+  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
+    const i = R.budgets.findIndex((t) => t.budget_egp === state.tier);
+    const j = Math.max(0, Math.min(R.budgets.length - 1, i + (e.key === "ArrowRight" ? 1 : -1)));
+    if (j !== i) { state.tier = R.budgets[j].budget_egp; render(); }
+    e.preventDefault();
+  } else if (e.key === "v" || e.key === "V") {
+    setView(document.querySelector(".mapwrap").classList.contains("is3d") ? "map" : "3d");
+  }
+});
 document.querySelectorAll("[data-open3d]").forEach((b) => b.addEventListener("click", () => {
   setView("3d", b.dataset.open3d); document.querySelector(".mapwrap").scrollIntoView({ behavior: "smooth", block: "nearest" });
 }));

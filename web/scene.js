@@ -691,6 +691,7 @@ function drawLabels() {
     if (q.z > 1 || q.x < -1.1 || q.x > 1.1 || q.y < -1.1 || q.y > 1.1) continue;
     const X = (q.x + 1) / 2 * w, Y = (1 - q.y) / 2 * h, bw = 7 * Math.max(L.t.length, (L.s || "").length * 0.92) + 16, bh = L.s ? 34 : 20;
     const box = [X - bw / 2, Y - bh - 5, X + bw / 2, Y];
+    if (box[1] < (EMBED ? 48 : 0) || box[3] > h - 50 || box[0] < 4 || box[2] > w - 4) continue;   // whole label on screen, clear of chips and bar
     if (placed.some((b) => box[0] < b[2] && box[2] > b[0] && box[1] < b[3] && box[3] > b[1])) continue;
     placed.push(box);
     html += `<div class="lab ${L.cls}" style="left:${(q.x + 1) / 2 * w}px;top:${(1 - q.y) / 2 * h}px">${L.t}${L.s ? `<small>${L.s}</small>` : ""}</div>`;

@@ -5,7 +5,7 @@
 (() => {
   const AMBER = "#d98a1c", TEAL = "#0f7c8c";
   const fmt = (x, d = 0) => (x == null ? "–" : Number(x).toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: d }));
-  let A = null, lastTier = null, lastView = null, diffOn = true;
+  let A = null, lastTier = null, lastView = null, diffOn = false;   // overlay off by default: cleaner first view
   let gDiff = null, gFlow = null;
   const egpM = (x) => `EGP ${(x / 1e6).toFixed(2)} M`;
 
@@ -24,13 +24,14 @@
     const pay = bc && bc.wasl_recipe && bc.wasl_recipe.operator_view ? bc.wasl_recipe.operator_view.payback_years : null;
     const m = tier.wasl_metrics || {};
     const pct = base.riders ? Math.round(100 * tier.wasl_unlocked_riders / base.riders) : null;
+    const budget = `EGP ${fmt(tier.budget_egp / 1e6, tier.budget_egp % 1e6 ? 1 : 0)}M`;
     ribbon.innerHTML = `
-      <div class="k"><b>+${fmt(tier.wasl_unlocked_riders)}</b><small>riders a day${pct != null ? ` (+${pct}%)` : ""}</small></div>
+      <div class="k tag"><b>${budget} plan</b><small>modelled</small></div>
+      <div class="k lead"><b>+${fmt(tier.wasl_unlocked_riders)}</b><small>riders a day${pct != null ? ` (+${pct}%)` : ""}</small></div>
       <div class="k"><b>${fmt(b0, 0)}% → ${fmt(b1, 0)}%</b><small>reach the station in 15 min</small></div>
       <div class="k"><b>${pay != null ? fmt(pay, 1) + " y" : "–"}</b><small>operator payback</small></div>
-      <div class="k"><b>${fmt(m.co2_tons_year)} t</b><small>CO₂ avoided a year</small></div>
-      <div class="k"><b>${fmt(m.cars_removed_day)}</b><small>cars off the road a day</small></div>
-      <div class="k tag"><small>EGP ${fmt(tier.budget_egp / 1e6, 1)} M · modelled</small></div>`;
+      <div class="k opt"><b>${fmt(m.co2_tons_year)} t</b><small>CO₂ avoided a year</small></div>
+      <div class="k opt"><b>${fmt(m.cars_removed_day)}</b><small>cars off the road a day</small></div>`;
   }
 
   // ---------------------------------------------------------------- map overlays
@@ -81,10 +82,11 @@
     gFlow = L.layerGroup().addTo(map);
     const mc = document.querySelector(".map-controls");
     const btn = document.createElement("button");
-    btn.className = "diff-btn on"; btn.type = "button";
+    btn.className = "diff-btn"; btn.type = "button";
     btn.textContent = "Compare with one-at-a-time";
+    btn.setAttribute("aria-pressed", "false");
     btn.title = "Teal halo: fixes only WASL buys. Dashed amber: fixes buying the best riders-per-pound one at a time would buy instead.";
-    btn.onclick = () => { diffOn = !diffOn; btn.classList.toggle("on", diffOn); lastTier = null; };
+    btn.onclick = () => { diffOn = !diffOn; btn.classList.toggle("on", diffOn); btn.setAttribute("aria-pressed", String(diffOn)); lastTier = null; };
     mc && mc.prepend(btn);
     $legendDiff = document.createElement("div");
     $legendDiff.className = "diff-legend";
@@ -93,9 +95,9 @@
   }
 
   // ---------------------------------------------------------------- who earns the riders
-  const block = document.createElement("section");
-  block.className = "block"; block.id = "credit-block";
-  block.innerHTML = `<h2>Who earns the riders</h2>
+  const block = document.createElement("details");
+  block.className = "block fold"; block.id = "credit-block";
+  block.innerHTML = `<summary><h2>Who earns the riders</h2></summary>
     <p class="note">Each fix's fair share of the bundle's riders (exact Shapley value over every subset, same engine).
       Red pairs compete for the same homes: one-at-a-time ranking counts those riders twice.</p>
     <div id="credit"></div><div id="pairs"></div><div id="cert"></div>`;
@@ -148,7 +150,7 @@
   function tick() {
     if (typeof R === "undefined" || !R || !state.tier) return;
     if (!ribbon.isConnected) {
-      document.querySelector(".mapwrap").appendChild(ribbon);
+      (document.getElementById("kpi-slot") || document.querySelector(".mapwrap")).appendChild(ribbon);
       const syn = document.getElementById("synergy-block");
       syn && syn.after(block);
     }

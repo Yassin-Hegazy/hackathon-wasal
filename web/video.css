@@ -1,14 +1,17 @@
 /* WASL video layer (video.js) */
-.kpi-ribbon { position: absolute; top: 52px; left: 56px; right: 250px; z-index: 550; display: flex; gap: 6px; flex-wrap: wrap;
-  pointer-events: none; }
-.kpi-ribbon .k { background: rgba(255,255,255,.95); border: 1px solid var(--line); border-radius: 6px; padding: 5px 10px;
-  box-shadow: 0 1px 4px rgba(0,0,0,.1); display: flex; flex-direction: column; min-width: 92px; }
-.kpi-ribbon .k b { font-size: 17px; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.15; }
-.kpi-ribbon .k:first-child b { color: var(--route); }
-.kpi-ribbon .k small { font-size: 11px; color: var(--ink-2); }
-.kpi-ribbon .k.tag { justify-content: center; background: rgba(27,34,48,.85); border-color: transparent; }
-.kpi-ribbon .k.tag small { color: #fff; }
-.mapwrap.is3d .kpi-ribbon { top: auto; bottom: 52px; left: 12px; }
+/* headline numbers live in the top bar so they never cover the map or the 3D view */
+.kpi-slot { margin-left: auto; min-width: 0; }
+.kpi-ribbon { display: flex; gap: 6px; align-items: stretch; }
+.kpi-ribbon .k { background: var(--bg-2); border: 1px solid var(--line); border-radius: 6px; padding: 4px 11px;
+  display: flex; flex-direction: column; justify-content: center; }
+.kpi-ribbon .k b { font-size: 18px; font-variant-numeric: tabular-nums; color: var(--ink); line-height: 1.15; white-space: nowrap; }
+.kpi-ribbon .k.lead b { color: var(--route); }
+.kpi-ribbon .k small { font-size: 11px; color: var(--ink-2); white-space: nowrap; }
+.kpi-ribbon .k.tag { background: var(--ink); border-color: var(--ink); }
+.kpi-ribbon .k.tag b { color: #fff; font-size: 14px; }
+.kpi-ribbon .k.tag small { color: #c9d1dc; }
+@media (max-width: 1500px) { .kpi-ribbon .k.opt { display: none; } }
+@media (max-width: 1100px) { .kpi-slot { margin-left: 0; width: 100%; } .kpi-ribbon { flex-wrap: wrap; } }
 
 .diff-btn { font: inherit; font-size: 12.5px; padding: 5px 10px; border: 1px solid var(--line); border-radius: 6px;
   background: #fff; color: var(--ink-2); cursor: pointer; box-shadow: 0 1px 3px rgba(0,0,0,.08); }

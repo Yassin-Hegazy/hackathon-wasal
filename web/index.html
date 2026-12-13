@@ -6,8 +6,8 @@
 <title>WASL · Narges station access</title>
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
       integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin="">
-<link rel="stylesheet" href="style.css?v=14">
-<link rel="stylesheet" href="video.css?v=4">
+<link rel="stylesheet" href="style.css?v=15">
+<link rel="stylesheet" href="video.css?v=5">
 </head>
 <body>
 <header class="top">
@@ -21,6 +21,7 @@
   <div id="synthetic-banner" class="banner" hidden>
     Synthetic city: 30 made-up buildings stand in for real Narges until the real data lands. Method and prices are real.
   </div>
+  <div id="kpi-slot" class="kpi-slot"></div>
 </header>
 
 <main class="layout">
@@ -31,6 +32,7 @@
     </div>
     <div id="map"></div>
     <iframe id="scene3d" title="Narges in 3D" hidden></iframe>
+    <div class="map-tools">
     <div class="map-controls">
       <div class="seg" role="group" aria-label="Basemap">
         <button data-base="light" class="on">Map</button>
@@ -46,7 +48,17 @@
           <option value="lts">Scooter stress (LTS)</option>
         </select>
       </label>
-      <button id="pin-mode-btn" class="pin-btn" title="Drop a citizen safety or accessibility barrier pin on the map">+ Flag barrier</button>
+    </div>
+    <div class="map-analysis" id="map-analysis" hidden>
+      <label class="map-time">Time <input id="map-time" type="range" min="0" max="2" step="1" value="1">
+        <output id="map-time-label" for="map-time">13:30</output></label>
+      <div class="seg" role="group" aria-label="Map overlays">
+        <button id="map-play" type="button" aria-pressed="false">Play sweep</button>
+        <button id="show-shadows" type="button" aria-pressed="false">Shadows</button>
+        <button id="show-catchment" type="button" aria-pressed="false">15-min reach</button>
+      </div>
+    </div>
+    <button id="pin-mode-btn" class="pin-btn" title="Drop a citizen safety or accessibility barrier pin on the map">+ Flag a barrier</button>
     </div>
     <div id="pin-drawer" class="pin-drawer" hidden>
       <div class="pin-head"><b>Citizen Barrier Audit</b><button id="pin-close" aria-label="Close">×</button></div>
@@ -61,15 +73,6 @@
       <div class="pin-actions">
         <button id="pin-export" disabled>Export GeoJSON</button>
         <button id="pin-clear" disabled>Clear</button>
-      </div>
-    </div>
-    <div class="map-analysis" id="map-analysis" hidden>
-      <label class="map-time">Time <input id="map-time" type="range" min="0" max="2" step="1" value="1">
-        <output id="map-time-label" for="map-time">13:30</output></label>
-      <div class="seg" role="group" aria-label="Map overlays">
-        <button id="map-play" type="button" aria-pressed="false">Play sweep</button>
-        <button id="show-shadows" type="button" aria-pressed="false">Shadows</button>
-        <button id="show-catchment" type="button" aria-pressed="false">15-min reach</button>
       </div>
     </div>
     <div class="legend" id="legend"></div>
@@ -115,27 +118,9 @@
       <p class="verdict" id="verdict"></p>
     </section>
 
-    <section class="block" id="synergy-block">
-      <h2 id="synergy-title">Why these go together</h2>
-      <p class="note" id="synergy-note"></p>
-      <div id="synergy"></div>
-    </section>
-
-    <section class="block" id="scooter-block" hidden>
-      <h2>If fewer people ride scooters</h2>
-      <p class="note">Nobody has measured how many Cairo commuters would use a shared e-scooter. Each budget is re-picked
-        at four shares; the plan uses 35% (US pilot surveys: 34% of San Francisco riders and 18% in Arlington rode to transit).</p>
-      <table class="tbl" id="scooter"></table>
-      <p class="note" id="scooter-note"></p>
-    </section>
-
-    <section class="block" id="transit-block" hidden>
-      <h2>Count the buses too</h2>
-      <p class="note">The monorail has entrances on both sides of South 90th, but the station's bus stops (OSM: Tolip Plaza /
-        Narges Monorail Station) are one per direction, on opposite sides. Same engine, destination = the bus stop for your
-        direction. Bus riders counted at half each way (ASSUMED ratio 1).</p>
-      <table class="tbl" id="transit"></table>
-      <p class="note" id="transit-pair"></p>
+    <section class="block" id="access-block">
+      <h2>Who can reach the monorail in 15 minutes</h2>
+      <div id="access"></div>
     </section>
 
     <section class="block" id="pilot-block" hidden>
@@ -160,36 +145,6 @@
         </div>
         <div id="pt-out" class="pt-out" aria-live="polite"></div>
       </div>
-    </section>
-
-    <section class="block" id="fare-block" hidden>
-      <h2>The fare, next to the street fixes</h2>
-      <p class="note" id="fare-note"></p>
-      <table class="tbl" id="fare"></table>
-      <p class="note">Fare elasticities ASSUMED from UK/European studies (Paulley et al. 2006): metro about -0.3 short run,
-        -0.6 long run. Station-area riders only: a real fare cut applies to the whole line, so it loses far more.</p>
-    </section>
-
-    <section class="block" id="access-block">
-      <h2>Who can reach the monorail in 15 minutes</h2>
-      <div id="access"></div>
-      <p class="note" id="terrain-note" hidden></p>
-      <p class="note" id="canopy-note" hidden></p>
-      <p class="note" id="tree-note" hidden></p>
-    </section>
-
-    <section class="block" id="inclusion-block" hidden>
-      <h2>Disability, Women at Night &amp; Heat Equity</h2>
-      <div id="equity-scorecard"></div>
-      <div id="wheelchair-cuts"></div>
-      <div id="thermal-audit"></div>
-    </section>
-
-    <section class="block" id="ada-scan-block" hidden>
-      <h2>Street scans from dashcam video</h2>
-      <p class="note" id="ada-scan-sub"></p>
-      <div class="seg ada-tabs" id="ada-scan-tabs" role="group" aria-label="ADA scan frame"></div>
-      <div id="ada-scan-view"></div>
     </section>
 
     <section class="block" id="money-block">
@@ -238,8 +193,65 @@
       <p class="note" id="street-missing" hidden>Put the renders in <code>web/media/</code> (see README) to show them here.</p>
     </section>
 
-    <details class="block">
-      <summary>Every assumption</summary>
+    <div class="more-head">
+      <h2>More checks</h2>
+      <p class="note">The questions people ask most. Click one to open it.</p>
+    </div>
+
+    <details class="block fold" id="synergy-block">
+      <summary><h2 id="synergy-title">How the selected fixes interact</h2></summary>
+      <p class="note" id="synergy-note"></p>
+      <div id="synergy"></div>
+    </details>
+
+    <details class="block fold" id="scooter-block" hidden>
+      <summary><h2>If fewer people ride scooters</h2></summary>
+      <p class="note">Nobody has measured how many Cairo commuters would use a shared e-scooter. Each budget is re-picked
+        at four shares; the plan uses 35% (US pilot surveys: 34% of San Francisco riders and 18% in Arlington rode to transit).</p>
+      <table class="tbl" id="scooter"></table>
+      <p class="note" id="scooter-note"></p>
+    </details>
+
+    <details class="block fold" id="fare-block" hidden>
+      <summary><h2>The fare, next to the street fixes</h2></summary>
+      <p class="note" id="fare-note"></p>
+      <table class="tbl" id="fare"></table>
+      <p class="note">Fare elasticities ASSUMED from UK/European studies (Paulley et al. 2006): metro about -0.3 short run,
+        -0.6 long run. Station-area riders only: a real fare cut applies to the whole line, so it loses far more.</p>
+    </details>
+
+    <details class="block fold" id="transit-block" hidden>
+      <summary><h2>Count the buses too</h2></summary>
+      <p class="note">The monorail has entrances on both sides of South 90th, but the station's bus stops (OSM: Tolip Plaza /
+        Narges Monorail Station) are one per direction, on opposite sides. Same engine, destination = the bus stop for your
+        direction. Bus riders counted at half each way (ASSUMED ratio 1).</p>
+      <table class="tbl" id="transit"></table>
+      <p class="note" id="transit-pair"></p>
+    </details>
+
+    <details class="block fold" id="inclusion-block" hidden>
+      <summary><h2>Wheelchair users, women after dark, midday heat</h2></summary>
+      <div id="equity-scorecard"></div>
+      <div id="wheelchair-cuts"></div>
+      <div id="thermal-audit"></div>
+    </details>
+
+    <details class="block fold" id="checks-block" hidden>
+      <summary><h2>Slopes, trees and shade</h2></summary>
+      <p class="note" id="terrain-note" hidden></p>
+      <p class="note" id="canopy-note" hidden></p>
+      <p class="note" id="tree-note" hidden></p>
+    </details>
+
+    <details class="block fold" id="ada-scan-block" hidden>
+      <summary><h2>Street scans from dashcam video</h2></summary>
+      <p class="note" id="ada-scan-sub"></p>
+      <div class="seg ada-tabs" id="ada-scan-tabs" role="group" aria-label="ADA scan frame"></div>
+      <div id="ada-scan-view"></div>
+    </details>
+
+    <details class="block fold">
+      <summary><h2>Every assumption</h2></summary>
       <dl id="assumptions"></dl>
     </details>
   </aside>
@@ -247,7 +259,7 @@
 
 <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
         integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
-<script src="app.js?v=23"></script>
-<script src="video.js?v=3"></script>
+<script src="app.js?v=25"></script>
+<script src="video.js?v=4"></script>
 </body>
 </html>
