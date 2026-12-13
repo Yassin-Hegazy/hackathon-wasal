@@ -477,7 +477,7 @@ function drawOverlay() {
       }
     }
   }
-  for (const f of b.connector_routes_geojson || []) tube(f.geometry.coordinates, "#7a4fc4", 1.6, 1.6);
+  for (const f of b.connector_routes_geojson || []) tube(f.geometry.coordinates, /shuttle/i.test(f.properties.mode) ? CAT.shuttle : CAT.micromobility, 1.6, 1.6);
   const met = b.wasl_metrics || {};
   setKPIs(b, met);
   colorBuildings();
@@ -527,13 +527,13 @@ const CH = [
     cam: [[-620, 760, 380], [60, 0, -60]] },
   { id: "buy", k: "What WASL buys", t: "2 · What WASL buys", s: "Fixes for the chosen budget, scooter routes in purple",
     txt: () => `<div id="k-tier">${R ? kpiTier(R.budgets.find((x) => x.budget_egp === tier)) : ""}</div>
-      <p>Purple lines follow the protected street routes. Rings indicate a nominal 350 m radius around each selected dock.</p>`,
+      <p>Teal marks shuttle routes and purple marks scooter routes. Rings indicate a nominal 350 m radius around each selected dock.</p>`,
     cam: [[260, 1150, 900], [180, 0, -120]] },
   { id: "street", k: "South 90th today", t: "3 · South 90th, today", s: "The street rebuilt from a real drive",
     txt: () => `<p>The viaduct and kerbside details come from a public dashcam reconstruction. Road surfaces, footways and trees are
       drawn in 3D. Measurements are approximate and the live sun affects the 3D geometry.</p>`,
     cam: null, street: { u: 72, lift: 1.6, back: 9, pitch: -6 } },
-  { id: "prop", k: "Proposed crossing", t: "4 · Proposed crossing", s: "Step-free crossing under the station",
+  { id: "prop", k: "Proposed crossing", t: "4 · Proposed crossing", s: "Step-free crossing west of the station",
     txt: () => `<p>Refuge crossing with HAWK signals at site X-06 and a protected scooter lane, modelled on the fitted road.
       Engine: <b>${x06 ? "+" + Math.round(x06.monorail) : "+15"}</b> riders for the monorail, <b>${x06 ? "+" + Math.round(x06.monorail + (x06.bus_north + x06.bus_south) / 2) : "+73"}</b>
       once the far-side bus stop counts. EGP 4.1 M.</p>`,
@@ -567,7 +567,8 @@ if (R) {
 }
 addEventListener("message", (e) => {             // from the main WASL app when embedded
   if (!EMBED || e.origin !== location.origin || e.source !== parent || !e.data) return;
-  const nextScenario = e.data.wasl_scenario === "hub" && HUB ? "hub" : "monorail";
+  if(e.data.wasl_chapter || e.data.wasl_time)stopFlight();
+  const nextScenario = !e.data.wasl_scenario ? scenario : e.data.wasl_scenario === "hub" && HUB ? "hub" : "monorail";
   const nextTier = tiers.includes(e.data.wasl_tier) ? e.data.wasl_tier : tier;
   if (scenario !== nextScenario || tier !== nextTier) {
     scenario = nextScenario;
@@ -731,7 +732,7 @@ function paint(t,cinema=false){
     lastAerial=aerial;
     overlay.children.forEach(o=>{if(o.userData.aerial)o.visible=aerial});
   }
-  model.update(t,mode,BUILDING_U.uNight.value,cinema?1.5*(t-3.5):undefined);
+  model.update(t,mode,BUILDING_U.uNight.value,cinema?1.5*(t-3.5):undefined,!cinema&&aerial?camera.position.y:0);
   placeSun(controls.target,camera.position.y>360);
   dockRings.forEach((ring,i)=>{
     ring.material.opacity=motion.matches?.35:.32+.16*Math.sin(t/.7+i*.7);
@@ -763,7 +764,7 @@ $("scene-sun").disabled = !sunTrack.length;
 $("scene-sun").addEventListener("input", () => { setSun(Number($("scene-sun").value)); colorBuildings(); });
 $("building-mode").disabled = !ACCESS;
 $("building-mode").addEventListener("change", colorBuildings);
-setSun(sunTrack.findIndex(([time]) => time === (QS.get("time") || "15:45")));
+setSun(sunTrack.findIndex(([time]) => time === (QS.get("time") || "13:30")));
 drawOverlay();
 setMode("today");
 goChapter(CH.some((c) => c.id === QS.get("ch")) ? QS.get("ch") : "catch");

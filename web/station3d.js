@@ -303,7 +303,7 @@ export function station(scene,S,geo,road){
 
   // Circular entrance marker on the pole, with the striped motif visible in F.
   for(let j=-2;j<3;j++)box(0x297381,-40.4,4.65+j*.046,20.93,.04,.025,1.1-Math.abs(j)*.085);
-  bar(steel,[-40.26,2.88,20.93],[-40.26,2.88,24.52],.093);
+  bar(steel,[-40.13,2.88,20.93],[-40.13,2.88,24.52],.093);
   for(const s of [-1,1]){
     for(let x=-85;x<-2;x+=2.95){
       box(steel,x,8.78,12*s,.11,.12,1.8);
@@ -418,12 +418,12 @@ export function station(scene,S,geo,road){
   nightOnly.finish(facade);
   finish(concrete);light.finish(glow);
   const trainTick=train(root,x=>axis(x)+spacing(x),x=>beam+rise(x)),traffic=streets(scene,road,root),service=feeder(scene,geo);
-  return {root,routes:service.routes,update(t,mode,night,elapsed){
+  return {root,routes:service.routes,update(t,mode,night,elapsed,overview){
     facade.color.set(0x4b5963).lerp(new T.Color(0xffefcf),night);
     glow.color.set(0x8e8b82).lerp(new T.Color(0xffdf97),clamp(night*1.7));
-    const u=t%40,open=T.MathUtils.smoothstep(u,26.2,27.2)-T.MathUtils.smoothstep(u,29.35,30.5);
+    const u=t%80,open=T.MathUtils.smoothstep(u,26.2,27.2)-T.MathUtils.smoothstep(u,29.35,30.5);
     for(const {leaf,x,s} of gates)leaf.position.x=x+s*(.37+.74*open);
-    trainTick(t);traffic(t,mode,night,elapsed);service.tick(t,mode==='prop');
+    trainTick(t);traffic(t,mode,night,elapsed);service.tick(t,mode==='prop',overview);
   }};
 }
 
@@ -511,7 +511,7 @@ function train(root,axis,beam){
     k.finish();cars.push({car,doors});
   }
   return t=>{
-    const u=t%40;
+    const u=t%80;
     const distance=x=>x<12?.74*x*x:106.56+(x-12)*17.76;
     const center=-44+(u<26?-distance(26-u):u>31?distance(u-31):0);
     const open=T.MathUtils.smoothstep(u,26.2,27.2)-T.MathUtils.smoothstep(u,29.35,30.5);
@@ -542,6 +542,11 @@ function vehicle(parent,color,bus=false){
     k.box(color,0,1.21,0,L-.18,.71,W);
     k.box(0xf3cc65,0,1.03,0,L,.12,W+.04);
     k.box(ink,1.34,1.31,W/2,1.12,1.96,.05);
+    const door=group(g),frame=kit(door);
+    frame.box(color,0,1.24,W/2+.06,1.12,1.95,.069);
+    frame.box(glass,0,1.73,W/2+.099,.98,.82,.036);
+    frame.box(0xf3cc65,0,1.03,W/2+.105,1.12,.12,.038);
+    frame.finish();door.position.x=1.34;g.door=door;
   }
   for(const s of [-1,1]){
     for(const x of bus?[-2.8,-1.9,-.74,.76,1.92,2.49]:[-1.34,-.09,1.01])
@@ -559,7 +564,7 @@ function vehicle(parent,color,bus=false){
   stain(g,0,.027,0,L*1.5,W*1.59);k.finish();return g;
 }
 function person(parent,i){
-  const g=group(parent),k=kit(g),legs=[],skin=[0x925e42,0xb48260,0x7b4c36][i%3];
+  const g=group(parent),k=kit(g),legs=[],arms=[],skin=[0x925e42,0xb48260,0x7b4c36][i%3];
   const shirt=[0x195c72,0xd89946,0xced6dc,0x893a39,0x344054,0x388783,0xf4efe2][i%7];
   k.put(rounded,shirt,[0,1.13,0],[.302,.622,.43]);
   k.put(orb,skin,[.02,1.556,0],[.235,.314,.218]);
@@ -570,17 +575,21 @@ function person(parent,i){
     p.put(rounded,ink,[0,-.408,.109*s],[.155,.8,.16]);
     p.box(0x312d2a,.057,-.816,.109*s,.26,.096,.16);
     p.finish();l.position.y=.86;legs.push(l);
-    k.bar(shirt,[0,1.36,s*.22],[-.04,1.04,s*.245],.12);
-    k.bar(skin,[-.04,1.04,s*.245],[.085,.81,s*.24],.097);
+    const arm=group(g),a=kit(arm);
+    arm.position.set(0,1.36,s*.224);
+    a.bar(shirt,[0,0,0],[-.04,-.32,s*.025],.12);
+    a.bar(skin,[-.04,-.32,s*.025],[.085,-.55,s*.02],.097);
+    a.finish();arms.push(arm);
   }
   k.finish();g.scale.setScalar(.91+(i%5)*.031);
-  g.walk=t=>{legs[0].rotation.z=.41*Math.sin(t*6.8+i);legs[1].rotation.z=-legs[0].rotation.z};
+  g.walk=t=>{legs[0].rotation.z=.41*Math.sin(t*6.8+i);legs[1].rotation.z=-legs[0].rotation.z;arms[0].rotation.z=legs[1].rotation.z*.82;arms[1].rotation.z=-arms[0].rotation.z};
   return g;
 }
 function feeder(scene,geo){
   const actors=group(scene);
   let runs=[];
   function routes(features){
+    runs.forEach(({pin})=>{pin.geometry.dispose();pin.material.dispose()});
     actors.traverse(o=>{if(o.isInstancedMesh){o.dispose();o.material.dispose()}});
     actors.clear();runs=[];
     for(const f of features){
@@ -603,22 +612,31 @@ function feeder(scene,geo){
         k.pole(ink,[.39,1.24,-.29],[.39,1.24,.29],.034);k.finish();
         person(g,runs.length).position.y=.187;
       }else rider=person(actors,runs.length+1);
-      runs.push({path,length,g,rider,shuttle});
+      const pin=new T.Mesh(new T.SphereGeometry(1,16,10),new T.MeshBasicMaterial({
+        color:shuttle?0x02b6a5:0xb688fb,depthTest:false,fog:false,toneMapped:false}));
+      pin.renderOrder=5;actors.add(pin);
+      runs.push({path,length,g,rider,shuttle,pin});
     }
   }
-  function tick(t,show){
-    actors.visible=show;
-    if(!show)return;
-    runs.forEach(({path,length,g,rider,shuttle},i)=>{
-      const speed=shuttle?8:4.5,period=length/speed+6;
-      const age=(t+period-15-i*3)%period;
-      const d=Math.max(0,age-6)*speed;
-      const u=age<6?1:clamp(d/length);
+  function tick(t,show,overview){
+    actors.visible=Boolean(show||overview);
+    if(!actors.visible)return;
+    runs.forEach(({path,length,g,rider,shuttle,pin},i)=>{
+      const speed=shuttle?8:4.5,trip=length/speed,hold=shuttle?6:2;
+      const period=2*(trip+hold);
+      const age=(t+period-12-i*9)%period;
+      const reverse=age<trip+hold;
+      const u=reverse?1-clamp((age-hold)/trip):clamp((age-trip-2*hold)/trip);
       const p=path.getPoint(u),q=path.getPoint(clamp(u-2/length)),r=path.getPoint(clamp(u+2/length));
-      g.position.copy(p);g.rotation.y=Math.atan2(q.z-r.z,r.x-q.x);
+      const turn=T.MathUtils.smoothstep(age,hold-.95,hold)-T.MathUtils.smoothstep(age,trip+hold,trip+2*hold);
+      g.position.copy(p);g.rotation.y=Math.atan2(q.z-r.z,r.x-q.x)+pi*turn;
+      g.visible=show;pin.visible=!!overview;
+      pin.position.copy(p);pin.position.y=5;pin.scale.setScalar(Math.max(1.7,overview*.005));
       if(rider){
-        rider.visible=age<4;
-        rider.position.copy(V(1.34,0,5.3-age).applyQuaternion(g.quaternion)).add(p);
+        const open=T.MathUtils.smoothstep(age,0,.8)-T.MathUtils.smoothstep(age,4,4.85);
+        g.door.position.x=1.34-open*1.14;
+        rider.visible=show&&age<4;
+        rider.position.copy(V(1.34,.28*T.MathUtils.smoothstep(age,3.4,4),5.34-age*1.1).applyQuaternion(g.quaternion)).add(p);
         rider.rotation.y=g.rotation.y+pi/2;rider.walk(t);
       }
     });
@@ -687,6 +705,16 @@ function streets(scene,road,root){
     walkers.push(t=>{
       const x=-79+(i*9+t*.95)%66;
       p.position.set(x,16.91,i%3?8.1+(i%3)*.7:-7.6);p.walk(t);
+    });
+  }
+  for(const [i,x] of [-21.75,-28.45,-34.35,-47.05].entries()){
+    const p=person(root,2+i);p.scale.multiplyScalar(.84);
+    walkers.push(t=>{
+      const u=t%80-i*.09;
+      const a=T.MathUtils.smoothstep(u,26.65,29.15);
+      p.visible=u>=20&&u<29.15;
+      p.position.set(x,16.91+.36*T.MathUtils.smoothstep(a,.66,.9),6.52-3.45*a);
+      p.rotation.y=pi/2;p.walk(a>0?t:0);
     });
   }
   // Four independently eased stages. Beacon times are illustrative.

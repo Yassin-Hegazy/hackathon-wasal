@@ -12,6 +12,39 @@ console.log(await page.evaluate(()=>{const g=__scene.renderer.getContext();retur
 await page.waitForTimeout(2100)
 const run=process.argv[2]||'test'
 await page.screenshot({path:'reference/'+run+'.jpg'})
+if(run==='movie'||run==='proof'){
+ const count=run==='movie'?2400:120;
+ const target='reference/'+run+'.264'
+ const file=fs.openSync(target,'w');
+ await page.exposeFunction('writePacket',chunk=>{fs.writeSync(file,Buffer.from(chunk,'base64'))})
+ try{
+  await page.evaluate(async count=>{
+    const config={codec:'avc1.64002a',width:1920,height:1080,framerate:60,bitrate:16500000,
+      hardwareAcceleration:'prefer-hardware',latencyMode:'realtime',avc:{format:'annexb'}};
+    if(!(await VideoEncoder.isConfigSupported(config)).supported)config.hardwareAcceleration='no-preference';
+    let error,chain=Promise.resolve();
+    const encoder=new VideoEncoder({error:e=>error=e,output:chunk=>{
+      const bytes=new Uint8Array(chunk.byteLength);chunk.copyTo(bytes);
+      let s='';for(let k=0;k<bytes.length;k+=32768)s+=String.fromCharCode(...bytes.subarray(k,k+32768))
+      const data=btoa(s);chain=chain.then(()=>window.writePacket(data))
+    }});
+    encoder.configure(config);
+    const canvas=__scene.renderer.domElement;
+    for(let i=0;i<count;i++){
+      if(error)throw error;
+      while(encoder.encodeQueueSize>3)await new Promise(r=>setTimeout(r,2));
+      __scene.capture(i/60);
+      const frame=new VideoFrame(canvas,{timestamp:Math.round(i*1e6/60),duration:16667});
+      encoder.encode(frame,{keyFrame:i%120===0});frame.close();
+      if(i%60===59){await encoder.flush();await chain}
+    }
+    await encoder.flush();await chain;encoder.close();
+    if(error)throw error;
+  },count)
+ }finally{fs.closeSync(file)}
+ console.log('Encoded',count,fs.statSync(target).size)
+ return
+}
 if(run.startsWith('tour')){
  console.log('webcodecs',await page.evaluate(()=>typeof VideoEncoder))
  for(const t of [0,3,6,8,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40]){
