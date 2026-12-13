@@ -81,3 +81,6 @@ button:focus-visible { outline:3px solid var(--amber); outline-offset:2px }
   .tag { padding:9px 14px; background:#16384ae8 }
   body.embed .scene-analysis { top:58px }
 }
+
+body.story .bar, body.story .chips, body.story .scene-analysis, body.story .tag { display:none !important; }
+body.embed:not(.cinema) .bar { bottom:92px; }

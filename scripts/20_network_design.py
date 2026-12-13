@@ -181,8 +181,25 @@ def publish(n_worlds=50):
                    best_old_list=round(opt.score(best_old[5_000_000]).unlocked, 1),
                    redesigned=round(opt.score(win[5_000_000]).unlocked, 1),
                    loops=[dict(id=c["id"], legal_loop_km=c["legal_loop_km"], legal_cycle_min=c["legal_cycle_min"])
-                          for c in cands if "legal_loop_km" in c])
+                          for c in cands if c["id"] in SUBMITTED and "legal_loop_km" in c])
+    old_loops = [dict(id=c["id"], path=c["service"]["path"], stops=c["hub_coords_wgs84"], loop_km=c["legal_loop_km"],
+                      cycle_min=c["legal_cycle_min"], vans=2) for c in cands if c["id"] in SUBMITTED and "legal_loop_km" in c]
     print("history", history, flush=True)
+
+    # ---- the pilot: the headline plan's best line per pound, on its own
+    head = [c for c in full[5_000_000]["candidates"] if c["category"] == "shuttle"]
+    alone = {c["id"]: opt.score([c["id"]]) for c in head}
+    best = max(head, key=lambda c: alone[c["id"]].unlocked / c["cost_egp"])
+    s = alone[best["id"]]
+    pilot = dict(id=best["id"], name="Loop " + "ABCDEFG"[[c["id"] for c in head].index(best["id"])], title=best["title"],
+                 vans=best["service"]["vans"], stops=best["n_stops"], loop_km=round(best["length_m"] / 1000, 1),
+                 every_min=round(model.services[best["id"]].cycle_min / best["service"]["vans"], 1),
+                 build_egp=best["cost_egp"] - best["first_year_service_egp"], running_egp_year=best["first_year_service_egp"],
+                 three_months_egp=round(best["cost_egp"] - 0.75 * best["first_year_service_egp"]),
+                 riders=round(s.unlocked, 1), go_riders=math.ceil(s.unlocked / 2), months=3,
+                 fares_egp_year=round(s.unlocked * p.metrics["trips_per_rider_per_day"] * p.metrics["fare_egp_per_trip"] * p.metrics["working_days_per_year"]),
+                 access_15m_pct={k: round(v, 1) for k, v in s.access_15m_pct.items()}, site_checked=False)
+    print("pilot", pilot, flush=True)
 
     # ---- one record per tier for the page
     detail = {}
@@ -242,7 +259,7 @@ def publish(n_worlds=50):
         van_running=dict(value=D.VAN_EGP_YEAR, source="Team estimate: EGP 1.3M a year for two leased 8-seat EV vans with two driver shifts"),
         van_running_peak=dict(value=D.VAN_PEAK_EGP_YEAR, source="Same estimate with one driver shift and half the energy"),
         van_routes=dict(value="OpenStreetMap one-way streets", source="Loops follow legal directions; turning space and kerb access need a site check"))
-    out["design"] = dict(tiers=detail, stress=stress, willing=willing, history=history,
+    out["design"] = dict(tiers=detail, stress=stress, willing=willing, history=history, old_loops=old_loops, pilot=pilot,
                          rules="docs/DESIGN_RULES.md", n_worlds=n_worlds)
     stamp = out["meta"]["generated_at"]
 

@@ -1,6 +1,6 @@
 // WASL page. Reads the engine's results (data/wasl_results.json) and shows them; it computes no rider numbers itself.
-import { CityMap, COLOR } from "./map.js?v=1";
-import { LineMap } from "./line.js?v=1";
+import { CityMap, COLOR } from "./map.js?v=2";
+import { LineMap } from "./line.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const num = (x, d = 0) => (x == null ? "–" : Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -33,6 +33,7 @@ async function main() {
   if (LINE) line = new LineMap($("line"), $("tip"), LINE, (slug) => lineStation(slug));
   else document.querySelector('[data-view="line"]').hidden = true;
   controls();
+  $("scene").src = `scene.html?embed=1&tier=${state.tier}&time=${TIMES[state.time]}`;      // loaded ahead, so the 3D opens at once
   overview(0);
   update(true);
   window.WASL = { state, setTier, setView, story, go, city };              // for the recording script
@@ -46,7 +47,8 @@ const plan = () => REACHED.modes.monorail[String(state.tier)]?.[state.time];
 // ------------------------------------------------------------------ map
 const AREA = [-1320, -1330, 1380, 1330];
 function overview(ms = 900) { city.pad = pads(); city.fit(AREA, ms); }
-function pads() { return state.step >= 0 ? { l: 20, r: 20, t: 20, b: 150 } : { l: 10, r: 10, t: 62, b: 86 }; }
+// in the story the caption sits bottom right, over the empty desert, and the map moves left to clear it
+function pads() { return state.step >= 0 ? { l: 20, r: Math.min(420, innerWidth * 0.24), t: 20, b: 20 } : { l: 10, r: 10, t: 62, b: 86 }; }
 function planBox() {
   const pts = detail().lines.flatMap((l) => l.path.map(([a, b]) => city.geo(a, b))).concat([[-60, -80], [90, 60]]);
   const x = pts.map((p) => p[0]), y = pts.map((p) => p[1]);
@@ -109,16 +111,24 @@ function setView(v) {
   $("controls").hidden = $("key").hidden = v !== "map";
   $("budget").hidden = v === "line";
   pressed([...document.querySelectorAll(".tabs button")], (b) => b.dataset.view === v);
-  if (v === "3d" && !$("scene").src) $("scene").src = `scene.html?embed=1&tier=${state.tier}&time=${TIMES[state.time]}`;
-  else if (v === "3d") post3d();
+  if (v === "3d") post3d();
   if (v === "map") city.resize();
   if (v === "line") { line.resize(); line.home(); }
   panel();
 }
-function post3d(chapter) {
+function post3d(chapter, more = {}) {
   const f = $("scene");
-  if (f.src) f.contentWindow?.postMessage({ wasl_tier: state.tier, wasl_scenario: "monorail", wasl_time: TIMES[state.time], wasl_chapter: chapter }, location.origin);
+  if (f.src) f.contentWindow?.postMessage({ wasl_tier: state.tier, wasl_scenario: "monorail", wasl_time: TIMES[state.time], wasl_chapter: chapter,
+    wasl_story: state.step >= 0, ...more }, location.origin);
 }
+/** The story's 3D step plays the 40-second flight as soon as the scene is ready. */
+let sceneReady = false;
+addEventListener("message", (e) => {
+  if (e.origin !== location.origin || e.source !== $("scene").contentWindow || !e.data?.wasl_scene_ready) return;
+  sceneReady = true;
+  if (state.step >= 0 && state.view === "3d") flyStation(); else post3d();
+});
+function flyStation() { if (sceneReady) post3d(undefined, { wasl_flight: true }); }
 
 // ------------------------------------------------------------------ panel
 function countUp(el, to) {
@@ -238,7 +248,7 @@ const STORY = [
     p: () => `${num(R.meta.total_commuters)} commuters live in this picture. In the morning only ${num(R.baseline.access_15m_pct.std_08)}% can reach the station in 15 minutes.` },
   { set: { plan: false, shade: true, time: 1 }, box: [-760, -700, 800, 620],
     h: () => "At 13:30 in July, it drops to " + num(R.baseline.access_15m_pct.std_13) + "%.",
-    p: () => "These are the real shadows of 4,993 buildings. Orange streets have no shade at all." },
+    p: () => "Shade worked out from the height of 4,993 buildings. The orange streets have almost none." },
   { set: { plan: false, shade: false, old: true, time: 0 }, box: AREA,
     h: () => "Our first plan did not survive our own check.",
     p: () => { const l = D.history.loops.reduce((a, b) => (b.legal_loop_km > a.legal_loop_km ? b : a));
@@ -249,8 +259,8 @@ const STORY = [
   { set: { plan: true, time: 0 }, box: AREA,
     h: () => `+${num(tier().wasl_unlocked_riders)} riders a day for ${money(tier().wasl_cost_egp)}.`,
     p: () => `Reach goes from ${num(R.baseline.access_15m_pct.std_08)}% to ${num(tier().access_15m_pct.std_08)}%. After dark, for women, from ${num(R.baseline.access_15m_pct.fem_19)}% to ${num(tier().access_15m_pct.fem_19)}%. In a wheelchair, from ${num(R.baseline.access_15m_pct.whl_13, 1)}% to ${num(tier().access_15m_pct.whl_13, 1)}%.` },
-  { view: "3d", h: () => "The same plan, on the real street.", p: () => "The station and South 90th, measured from a dashcam drive." },
-  { view: "line", if: () => LINE, h: () => `The next station could gain ${num(LINE.stations[0].riders / LINE.stations.find((s) => s.slug === "narges").riders, 1)} times as much.`,
+  { view: "3d", h: () => "The station, rebuilt from a dashcam drive.", p: () => "Its shape was fitted to real video frames. The crossing and the green lane are a concept, not part of this plan." },
+  { view: "line", left: true, if: () => LINE, h: () => `The next station could gain ${num(LINE.stations[0].riders / LINE.stations.find((s) => s.slug === "narges").riders, 1)} times as much.`,
     p: () => `We ran the same design at ${LINE.stations.length} stations. ${LINE.stations[0].name} comes first. These need a site visit before they are plans.` },
 ];
 function steps() { return STORY.filter((s) => !s.if || s.if()); }
@@ -275,6 +285,8 @@ function go(i) {
     paint();
     requestAnimationFrame(() => { city.resize(); city.pad = pads(); city.fit(s.box === "plan" ? planBox() : s.box, 1500); });
   }
+  if (s.view === "3d") flyStation(); else post3d(undefined, { wasl_flight: false });
+  $("caption").classList.toggle("right", !s.left && s.view !== "3d");
   if (s.view === "line") requestAnimationFrame(() => { line.resize(); line.home(); });
   $("caption").hidden = false;
   $("caption").innerHTML = `<h2>${s.h()}</h2><p>${s.p()}</p><nav><button data-d="-1">Back</button><button data-d="1">${i === list.length - 1 ? "Finish" : "Next"}</button><span>${i + 1} of ${list.length}</span></nav>`;

@@ -3,7 +3,7 @@
 
 export const COLOR = {
   ground: "#f3f0ea", road: "#ffffff", roadEdge: "#ddd7cb", busy: "#e6dfd2",
-  homes: "#d9d1c3", other: "#e9e4da", today: "#6f949a", gained: "#00909e",
+  homes: "#cdc2ae", other: "#e9e4da", today: "#6f949a", gained: "#00909e",
   plan: "#00909e", old: "#cf6a22", scooter: "#6d55b8", ink: "#14202b", track: "#3a4651",
 };
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -465,7 +465,11 @@ function drawOverlay() {
     if (on) {
       const pin = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 14, 10), new THREE.MeshBasicMaterial({ color: col, fog: false }));
       pin.position.copy(v3(x, n, 7)); pin.userData.aerial = true; overlay.add(pin);
-      labelDefs.push({ cls: c.category === "micromobility" ? "dock" : "fix", t: c.id, s: c.title.split(",")[0].replace(/ \+.*$/, ""), p: v3(x, n, 15), far: true });
+      const van = c.category === "shuttle" && c.service;         // a designed loop: say what it is, not its code
+      if (c.category !== "lane") labelDefs.push({ cls: c.category === "micromobility" ? "dock" : "fix",
+        t: van ? "Shuttle loop" : c.units ? "Scooter dock" : c.id,
+        s: van ? `${c.service.vans} vans, ${c.n_stops} stops` : c.units ? `${c.units} scooters` : c.title.split(",")[0].replace(/ \+.*$/, ""),
+        p: v3(x, n, 15), far: true });
       if (c.category === "micromobility") {
         const ring = new THREE.Mesh(new THREE.RingGeometry(347, 350, 80),
           new THREE.MeshBasicMaterial({ color: col, transparent: true, opacity: 0.35, depthWrite: false }));
@@ -589,7 +593,11 @@ addEventListener("message", (e) => {             // from the main WASL app when 
     colorBuildings();
   }
   if (e.data.wasl_chapter) goChapter(e.data.wasl_chapter);
+  if (e.data.wasl_story !== undefined) document.body.classList.toggle("story", !!e.data.wasl_story);   // captions live outside
+  if (e.data.wasl_flight === true && !flight) beginFlight();
+  if (e.data.wasl_flight === false) stopFlight();
 });
+if (EMBED && parent !== window) parent.postMessage({ wasl_scene_ready: true }, location.origin);
 // embedded: the side panel is hidden, so the chapters become chips over the view
 $("chips").innerHTML = CH.map((c) => `<button data-id="${c.id}">${c.k}</button>`).join("");
 $("chips").addEventListener("click", (e) => { if (e.target.dataset.id) goChapter(e.target.dataset.id); });

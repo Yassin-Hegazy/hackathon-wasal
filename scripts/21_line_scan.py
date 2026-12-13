@@ -106,6 +106,10 @@ def design(slug, budgets, full=True):
     spec = importlib.util.spec_from_file_location("run03", REPO / "scripts" / "03_run_optimization.py")
     run = importlib.util.module_from_spec(spec); spec.loader.exec_module(run)
     d = OUT / slug
+    done = d / ("plans.json" if full else "plans_operator.json")
+    if done.exists() and {p["budget_egp"] for p in json.loads(done.read_text())["plans"]} >= {int(B * 1e6) for B in budgets}:
+        print(slug, "already designed", flush=True)
+        return
     p = Params(scooter_willing=REAL_SCOOTER_WILLING, scooter_footways=False)
     t0 = time.time()
     net, b, _, station = run.load_inputs(d, p)

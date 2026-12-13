@@ -2,7 +2,7 @@
 
     python scripts/22_line_publish.py      # after scripts/21_line_scan.py design <station> ... for each station
 """
-import json, math, xml.etree.ElementTree as ET
+import json, math, sys, xml.etree.ElementTree as ET
 from pathlib import Path
 
 import numpy as np
@@ -65,6 +65,8 @@ def main():
     for f in sorted(LINE.glob("*/plans.json")):
         d = json.loads(f.read_text())
         plan = next((p for p in d["plans"] if p["budget_egp"] == BUDGET), None)
+        if plan is None and "--any" in sys.argv:                 # a dry run before every station is finished
+            plan = d["plans"][-1]
         if plan is None:
             print("no EGP 5M plan yet:", d["slug"])
             continue

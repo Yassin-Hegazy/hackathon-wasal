@@ -1,5 +1,5 @@
 // The whole monorail line: homes as a density picture, the track, and what the same money does at each scanned station.
-import { COLOR } from "./map.js?v=1";
+import { COLOR } from "./map.js?v=2";
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
