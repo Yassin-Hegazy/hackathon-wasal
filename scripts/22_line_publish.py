@@ -60,6 +60,22 @@ def density(x0, y0, x1, y1, cell=20.0):
     return dict(src="media/line_density.png", x0=x0, y0=y0, x1=x0 + w * cell, y1=y1)
 
 
+def split(rows, total):
+    """The best way to share one budget between the stations, from each station's designed plans (exact, by DP)."""
+    step = 500_000
+    best = {0: (0.0, ())}
+    for r in rows:
+        new = dict(best)
+        for spent, (gain, picks) in best.items():
+            for budget, riders in r["curve"]:
+                s = spent + budget // step
+                if s * step <= total and gain + riders > new.get(s, (-1,))[0]:
+                    new[s] = (gain + riders, picks + ((r["slug"], budget, riders),))
+        best = new
+    gain, picks = max(best.values(), key=lambda q: q[0])
+    return dict(budget_egp=total, riders=round(gain), picks=[dict(slug=a, budget_egp=b, riders=c) for a, b, c in picks])
+
+
 def main():
     rows = []
     for f in sorted(LINE.glob("*/plans.json")):
@@ -89,8 +105,11 @@ def main():
                 others[(round(x / 300), round(y / 300))] = dict(x=x, y=y)
     xs, ys = [p[0] for p in scanned], [p[1] for p in scanned]
     box = (min(xs) - 4500, min(ys) - 4500, max(xs) + 4500, max(ys) + 4500)
-    out = dict(budget_egp=BUDGET, stations=rows, others=list(others.values()), track=tracks(), density=density(*box))
+    splits = [split(rows, b) for b in (5_000_000, 10_000_000, 20_000_000)]
+    out = dict(splits=splits, budget_egp=BUDGET, stations=rows, others=list(others.values()), track=tracks(), density=density(*box))
     (WEB / "line.json").write_text(json.dumps(out, separators=(",", ":")), encoding="utf-8")
+    for q in splits:
+        print(f"EGP {q['budget_egp'] / 1e6:g}M for the line: +{q['riders']}", [(x["slug"], x["budget_egp"] / 1e6) for x in q["picks"]])
     for r in rows:
         print(f"{r['name']:26s} +{r['riders']:6.0f} on {r['base']:6.0f}  {r['commuters']:6d} commuters  {r['vans']} vans {r['docks']} docks  EGP {r['cost_egp']:,}")
 

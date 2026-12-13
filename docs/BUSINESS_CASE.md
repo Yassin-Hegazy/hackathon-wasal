@@ -1,5 +1,3 @@
-> **GIW26 archive.** These figures predate the revised feeder model. See the [WFEO review](WFEO.md) for current scenario results.
-
 # WASL business case (budget tier EGP 5,000,000)
 
 Generated from `wasl_results.json`. Method and every number's source: `src/wasl/business.py`.
@@ -57,15 +55,15 @@ Generated from `wasl_results.json`. Method and every number's source: `src/wasl/
 | SW-08-1 (sidewalk) | 591,000 | 367,158 | **591,426** | 1,013,628 | 1.0x |
 | SW-08-2 (sidewalk) | 520,000 | 323,334 | **519,618** | 900,108 | 1.0x |
 | SW-08-3 (sidewalk) | 520,000 | 323,334 | **519,618** | 900,108 | 1.0x |
-| M-01 (micromobility) | 663,000 | 436,128 | **663,432** | 1,136,520 | 1.0x |
-| M-02 (micromobility) | 924,000 | 609,576 | **923,604** | 1,570,140 | 1.0x |
-| M-03 (micromobility) | 901,000 | 594,528 | **901,032** | 1,532,520 | 1.0x |
-| M-04 (micromobility) | 1,034,000 | 683,232 | **1,034,088** | 1,754,280 | 1.0x |
-| M-05 (micromobility) | 956,000 | 630,960 | **955,680** | 1,623,600 | 1.0x |
-| M-06 (micromobility) | 1,318,000 | 872,520 | **1,318,020** | 2,227,500 | 1.0x |
-| M-09 (micromobility) | 1,161,000 | 767,976 | **1,161,204** | 1,966,140 | 1.0x |
-| M-10 (micromobility) | 877,000 | 578,688 | **877,272** | 1,492,920 | 1.0x |
-| M-11 (micromobility) | 646,000 | 424,248 | **645,612** | 1,106,820 | 1.0x |
+| M-01 (micromobility) | 1,125,000 | 436,128 | **663,432** | 1,136,520 | 0.59x |
+| M-02 (micromobility) | 1,452,000 | 609,576 | **923,604** | 1,570,140 | 0.64x |
+| M-03 (micromobility) | 1,055,000 | 594,528 | **901,032** | 1,532,520 | 0.85x |
+| M-04 (micromobility) | 1,496,000 | 683,232 | **1,034,088** | 1,754,280 | 0.69x |
+| M-05 (micromobility) | 1,484,000 | 630,960 | **955,680** | 1,623,600 | 0.64x |
+| M-06 (micromobility) | 1,604,000 | 872,520 | **1,318,020** | 2,227,500 | 0.82x |
+| M-09 (micromobility) | 1,381,000 | 767,976 | **1,161,204** | 1,966,140 | 0.84x |
+| M-10 (micromobility) | 1,141,000 | 578,688 | **877,272** | 1,492,920 | 0.77x |
+| M-11 (micromobility) | 1,196,000 | 424,248 | **645,612** | 1,106,820 | 0.54x |
 | ADA-01-1 (sidewalk) | 493,000 | 306,900 | **493,020** | 840,312 | 1.0x |
 | ADA-01-2 (sidewalk) | 421,000 | 263,076 | **421,212** | 726,792 | 1.0x |
 | ADA-02-1 (sidewalk) | 239,000 | 147,510 | **238,590** | 402,732 | 1.0x |
@@ -73,10 +71,22 @@ Generated from `wasl_results.json`. Method and every number's source: `src/wasl/
 | ADA-03-2 (sidewalk) | 487,000 | 303,006 | **486,882** | 829,884 | 1.0x |
 | ADA-04-1 (sidewalk) | 320,000 | 199,320 | **320,100** | 540,672 | 1.0x |
 | ADA-05-1 (sidewalk) | 327,000 | 203,808 | **327,096** | 552,288 | 1.0x |
-| EV-01 (shuttle) | 1,905,000 | 387,552 | **605,088** | 1,008,480 | 0.32x |
 | EV-02 (shuttle) | 1,877,000 | 368,544 | **576,576** | 960,960 | 0.31x |
-| EV-03 (shuttle) | 1,881,000 | 371,712 | **581,328** | 968,880 | 0.31x |
-| EV-04 (shuttle) | 1,828,000 | 336,072 | **527,868** | 879,780 | 0.29x |
+| LN1 (lane) | 169,798 | 113,256 | **169,884** | 283,140 | 1.0x |
+| D1-01 (micromobility) | 782,320 | 145,200 | **232,320** | 435,600 | 0.3x |
+| SH2 (shuttle) | 1,834,200 | 257,400 | **409,200** | 679,800 | 0.22x |
+| SH3 (shuttle) | 2,998,640 | 250,800 | **398,640** | 660,000 | 0.13x |
+| LN5 (lane) | 528,128 | 352,440 | **528,660** | 881,100 | 1.0x |
+| D5-01 (micromobility) | 760,320 | 145,200 | **232,320** | 435,600 | 0.31x |
+| SH5 (shuttle) | 3,680,320 | 270,600 | **430,320** | 719,400 | 0.12x |
+| SH75-1 (shuttle) | 3,680,320 | 270,600 | **430,320** | 719,400 | 0.12x |
+| SH75-2 (shuttle) | 3,690,880 | 277,200 | **440,880** | 739,200 | 0.12x |
+| LN10 (lane) | 662,358 | 441,936 | **662,904** | 1,104,840 | 1.0x |
+| D10-01 (micromobility) | 584,320 | 145,200 | **232,320** | 435,600 | 0.4x |
+| D10-02 (micromobility) | 324,720 | 79,200 | **126,720** | 237,600 | 0.39x |
+| D10-03 (micromobility) | 346,720 | 79,200 | **126,720** | 237,600 | 0.37x |
+| SH10-1 (shuttle) | 3,680,320 | 270,600 | **430,320** | 719,400 | 0.12x |
+| SH10-2 (shuttle) | 4,340,880 | 277,200 | **440,880** | 739,200 | 0.1x |
 
 Recipes (bill of quantities per fix):
 
@@ -90,47 +100,45 @@ Recipes (bill of quantities per fix):
 
 ## 2. Ten-year cost-benefit, WASL bundle vs naive
 
-Real discount rate 10%, life 10 years, upkeep per year crossing 5%, shade 4%, sidewalk 2%, micromobility 3%, gate 3%, lighting 4%, shuttle 15% of capital.
+Real discount rate 10%, life 10 years, upkeep per year lane 3%, crossing 5%, shade 4%, sidewalk 2%, micromobility 3%, gate 3%, lighting 4%, shuttle 15% of capital.
 
 | | WASL (recipe costs) | Naive (recipe costs) | WASL (file costs) |
 |---|---:|---:|---:|
-| Fixes | M-05 + ADA-02-1 + EV-01 + EV-03 | M-11 + ADA-03-1 + EV-01 + EV-03 | M-05 + ADA-02-1 + EV-01 + EV-03 |
-| Capital cost (EGP) | 2,380,686 | 2,247,102 | 4,981,000 |
-| Upkeep / year | 2,811,405 | 2,805,632 | 3,201,360 |
-| Unlocked daily riders | 819 | 817 | 819 |
-| Fare money / year (operator) | 4,258,280 | 4,250,480 | 4,258,280 |
-| Car costs avoided / year (riders) | 6,750,401 | 6,735,128 | 6,750,401 |
-| CO2 avoided (t / year) | 430 | 429 | 430 |
-| CO2 value / year (society) | 1,194,631 | 1,191,929 | 1,194,631 |
-| of which car switchers' fares (transfer, counted once) | 1,264,120 | 1,261,260 | 1,264,120 |
-| Social benefit / year | 10,939,192 | 10,916,277 | 10,939,192 |
-| Operator payback (years, discounted) | 1.89 | 1.78 | 6.70 |
-| Operator NPV | 6,509,737 | 6,630,862 | 1,513,316 |
-| Social benefit-cost ratio | 3.42 | 3.44 | 2.73 |
-| Social NPV | 47,561,050 | 47,589,299 | 42,564,629 |
-| EGP per unlocked daily rider | 2,907 | 2,749 | 6,083 |
+| Fixes | LN5 + D5-01 + SH5 | SW-02-1 + M-01 + M-02 + M-04 + ADA-04-1 | LN5 + D5-01 + SH5 |
+| Capital cost (EGP) | 1,191,300 | 3,537,984 | 1,190,768 |
+| Service and upkeep / year | 3,865,377 | 1,548,455 | 3,865,361 |
+| Unlocked daily riders | 458 | 196 | 458 |
+| Fare money / year (operator) | 2,381,080 | 1,019,200 | 2,381,080 |
+| Car costs avoided / year (riders) | 3,836,427 | 1,771,598 | 3,836,427 |
+| CO2 avoided (t / year) | 244 | 113 | 244 |
+| CO2 value / year (society) | 678,940 | 313,523 | 678,940 |
+| of which car switchers' fares (transfer, counted once) | 718,432 | 331,760 | 718,432 |
+| Social benefit / year | 6,178,015 | 2,772,562 | 6,178,015 |
+| Discounted operator payback (years, selected prices) | – | – | – |
+| Operator NPV | -10,311,665 | -6,790,024 | -10,311,035 |
+| Social benefit-cost ratio | 1.52 | 1.31 | 1.52 |
+| Social NPV | 13,018,855 | 3,983,623 | 13,019,485 |
+| EGP per unlocked daily rider | 2,602 | 18,051 | 2,600 |
 
-For scale: the two monorail lines cost about EGP 408,750 per design daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP 2,907 per rider it adds.
+For scale: the two monorail lines cost about EGP 408,750 per design daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP 2,602 per rider it adds.
 
-## 3. Safety, as a break-even
+The operator headline uses selected prices. Service is expensed annually from year one. The bill of quantities is a separate price sensitivity.
 
-Value of a statistical life (iRAP: 70 x GDP per capita) = EGP 11,773,090. The WASL bundle pays for itself on safety alone if it prevents **0.259 deaths a year** (one every 3.86 years) or **1.04 serious injuries a year**. The engine counts jaywalking exposure, not crashes, so this is a threshold for a road-safety authority to judge, not a claim.
-
-## 4. Sensitivity (WASL bundle)
+## 3. Sensitivity (WASL bundle)
 
 | Case | Result |
 |---|---|
-| unit_costs_low | capex 1,537,734, social_bcr 3.66, operator_payback_years 1.12 |
-| unit_costs_high | capex 4,003,692, social_bcr 3.03, operator_payback_years 3.85 |
-| capex_-25pct | capex 1,785,514, social_bcr 3.59, operator_payback_years 1.34 |
-| capex_+25pct | capex 2,975,858, social_bcr 3.27, operator_payback_years 2.53 |
-| riders_-25pct | social_bcr 2.56, operator_payback_years – |
-| riders_+25pct | social_bcr 4.27, operator_payback_years 1.05 |
-| worst_case_capex+25_riders-25 | capex 2,975,858, social_bcr 2.45, operator_payback_years – |
-| discount_6pct | social_npv 57,440,538, social_bcr 3.49 |
-| discount_14pct | social_npv 40,014,794, social_bcr 3.35 |
+| unit_costs_low | capex 768,240, social_bcr 1.56, operator_payback_years – |
+| unit_costs_high | capex 2,036,100, social_bcr 1.45, operator_payback_years – |
+| capex_-25pct | capex 893,475, social_bcr 1.55, operator_payback_years – |
+| capex_+25pct | capex 1,489,125, social_bcr 1.50, operator_payback_years – |
+| riders_-25pct | social_bcr 1.14, operator_payback_years – |
+| riders_+25pct | social_bcr 1.90, operator_payback_years – |
+| worst_case_capex+25_riders-25 | capex 1,489,125, social_bcr 1.12, operator_payback_years – |
+| discount_6pct | social_npv 15,829,912, social_bcr 1.53 |
+| discount_14pct | social_npv 10,871,683, social_bcr 1.51 |
 
-## 5. Who pays
+## 4. Who pays
 
 - **crossing**: NUCA (New Cairo City Authority) + National Authority for Tunnels (monorail operator): fare money is theirs; adjacent commercial hubs co-fund the signal
 - **shade**: Compound developers and universities (GUC / GIU) along the spine as sponsored shade; canopy fascia carries the sponsor's name
@@ -140,7 +148,7 @@ Value of a statistical life (iRAP: 70 x GDP per capita) = EGP 11,773,090. The WA
 - **lighting**: NUCA street-lighting budget + licensed kiosk operator / nearby commercial & compound co-sponsorship
 - **shuttle**: Compound HOAs & developers (same model as Rehab / Madinaty internal EV shuttles) + NUCA accessible boarding bay
 
-## 6. Sources and assumptions
+## 5. Sources and assumptions
 
 - `egp_per_usd` = 54.5: Arab Finance / NBE quotes, Nov 2026: USD 53.4-55.0 (Ahram: record 56.3 on 27 Oct 2026)
 - `fuel_92_egp_per_l` = 22.25: Ministry of Petroleum price, frozen to Dec 2026 (Ahram Online, Rio Times 7 Nov 2026)

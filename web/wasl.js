@@ -1,6 +1,6 @@
 // WASL page. Reads the engine's results (data/wasl_results.json) and shows them; it computes no rider numbers itself.
-import { CityMap, COLOR } from "./map.js?v=2";
-import { LineMap } from "./line.js?v=2";
+import { CityMap, COLOR } from "./map.js?v=3";
+import { LineMap } from "./line.js?v=3";
 
 const $ = (id) => document.getElementById(id);
 const num = (x, d = 0) => (x == null ? "–" : Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -178,8 +178,7 @@ function panel() {
       ${bar("Best plan from our first site list", d.best_old.riders, max, "var(--old)", "+")}
       ${bar("Best projects picked one by one", t.naive_unlocked_riders, max, "var(--today)", "+")}
     </div>
-    ${d.operator ? `<p class="note">If a scooter company brings its own ${d.operator.scooters} scooters, ${d.operator.docks} docks would add ${num(d.operator.riders)} riders,
-      but none of them in a wheelchair.</p>` : ""}
+    ${d.operator ? `<p class="note">If a scooter company brought its own ${d.operator.scooters} scooters, the best plan would change to ${d.operator.docks} docks${d.operator.lines ? ` and ${d.operator.lines} shuttle loop${d.operator.lines > 1 ? "s" : ""}` : ""}: +${num(d.operator.riders)} riders.</p>` : ""}
   </section>
   <section><h2>If our behaviour numbers are 25% off</h2>
     <div class="bars">
@@ -204,7 +203,7 @@ function panel() {
   <section><h2>We checked our own numbers</h2>${history()}</section>
   <section><details><summary>Every assumption</summary><dl>${Object.entries(R.assumptions).filter(([, a]) => a.source && typeof a.value !== "object")
     .map(([k, a]) => `<div><dt>${k.replace(/[_.]/g, " ")}: ${typeof a.value === "number" ? num(a.value, a.value % 1 ? 2 : 0) : a.value}</dt><dd>${a.source}</dd></div>`).join("")}</dl></details></section>
-  <section><p class="note" style="margin:0">Streets: OpenStreetMap contributors. Buildings: GlobalBuildingAtlas (CC BY-NC 4.0). Stops, loops and docks are desk designs and have not been checked on site.</p></section>`;
+  <section><p class="note" style="margin:0">Streets: OpenStreetMap contributors. Buildings: GlobalBuildingAtlas (CC BY-NC 4.0). Shuttle loops and stops were checked on satellite images, not on site. Docks and lanes are desk designs.</p></section>`;
   countUp(box.querySelector(".hero .n"), t.wasl_unlocked_riders);
 }
 
@@ -213,7 +212,7 @@ function history() {
   return `<ol class="steps">
     <li><b>+${num(h.submitted)}</b><span>The EGP 5M plan we submitted</span></li>
     <li><b>+${num(h.seats_and_waiting)}</b><span>The same plan once vans have seats and a real timetable</span></li>
-    <li><b>+${num(h.legal_streets)}</b><span>And once vans obey one-way streets: one loop grows to ${num(Math.max(...h.loops.map((l) => l.legal_loop_km)), 1)} km</span></li>
+    <li><b>+${num(h.legal_streets)}</b><span>And once vans keep to legal, public streets: one loop grows to ${num(Math.max(...h.loops.map((l) => l.legal_loop_km)), 1)} km</span></li>
     <li class="win"><b>+${num(h.redesigned)}</b><span>Redesigned from scratch under those rules</span></li></ol>`;
 }
 
@@ -225,6 +224,8 @@ function linePanel() {
       <p class="s">The same EGP 5M, designed the same way at ${st.length} of the line's 22 stations.</p></section>
     <section><h2>New riders a day for EGP 5M</h2><ol class="rank">${st.map((s) => `<li><button data-slug="${s.slug}" class="${s.slug}">
       <span class="name"><b>${s.name}</b><span>+${num(s.riders)}</span></span><i style="width:${100 * s.riders / max}%"></i></button></li>`).join("")}</ol></section>
+    ${LINE.splits ? `<section><h2>EGP 20M for the whole line</h2><p class="note" style="margin:0 0 10px">The best way to share it adds +${num(LINE.splits[2].riders)} riders a day:</p>
+      <dl class="kv">${LINE.splits[2].picks.slice().sort((a, b) => b.riders - a.riders).map((q) => `<dt>${st.find((s) => s.slug === q.slug).name}</dt><dd>${money(q.budget_egp)}, +${num(q.riders)}</dd>`).join("")}</dl></section>` : ""}
     <section id="line-note"><p class="note" style="margin:0">A ranking to decide where to look next, not a plan. Nobody has checked these sites, most station entrances are assumed,
       and the Metro near Cairo Stadium is not counted. Narges is in teal.</p></section>`;
 }
@@ -254,8 +255,8 @@ const STORY = [
     p: () => { const l = D.history.loops.reduce((a, b) => (b.legal_loop_km > a.legal_loop_km ? b : a));
       return `On real one-way streets, one of its shuttle loops grows to ${num(l.legal_loop_km, 1)} km and ${num(l.legal_cycle_min)} minutes. The promised ${num(D.history.submitted)} riders become ${num(D.history.legal_streets)}.`; } },
   { set: { plan: true, shade: false, old: false, time: 0 }, box: "plan",
-    h: () => `So we redesigned it: ${detail().lines.length === 1 ? "one short loop" : `${["zero", "one", "two", "three", "four"][detail().lines.length]} short loops`}, ${detail().lines.reduce((s, l) => s + l.vans, 0)} vans.`,
-    p: () => `A van every ${num(Math.max(...detail().lines.map((l) => l.every_min)))} minutes or less, on legal streets, with every seat counted. The search tried tens of thousands of layouts.` },
+    h: () => `So we redesigned it: ${detail().lines.length === 1 ? "one loop" : `${["zero", "one", "two", "three", "four"][detail().lines.length]} loops`}, ${detail().lines.reduce((s, l) => s + l.vans, 0)} vans.`,
+    p: () => `A van every ${num(Math.max(...detail().lines.map((l) => l.every_min)))} minutes, only on public streets it may legally drive, with every seat counted. The search tried tens of thousands of layouts.` },
   { set: { plan: true, time: 0 }, box: AREA,
     h: () => `+${num(tier().wasl_unlocked_riders)} riders a day for ${money(tier().wasl_cost_egp)}.`,
     p: () => `Reach goes from ${num(R.baseline.access_15m_pct.std_08)}% to ${num(tier().access_15m_pct.std_08)}%. After dark, for women, from ${num(R.baseline.access_15m_pct.fem_19)}% to ${num(tier().access_15m_pct.fem_19)}%. In a wheelchair, from ${num(R.baseline.access_15m_pct.whl_13, 1)}% to ${num(tier().access_15m_pct.whl_13, 1)}%.` },
@@ -272,7 +273,7 @@ function story(on = true) {
     return;
   }
   document.body.classList.add("telling"); $("story-start").textContent = "Leave the story";
-  state.tier = R.meta.headline_budget_egp; go(0);
+  state.tier = R.meta.headline_budget_egp; update(); go(0);
 }
 function go(i) {
   const list = steps(); i = Math.max(0, Math.min(list.length - 1, i));

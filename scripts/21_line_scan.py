@@ -114,8 +114,9 @@ def design(slug, budgets, full=True):
     t0 = time.time()
     net, b, _, station = run.load_inputs(d, p)
     cm, a = CostModel(net, p, []), assign_buildings(net, b, p)
-    w = D.FastWorld(cm, a, spacing_m=60.0)
-    L = D.LineDesigner(w, D.DriveNet(osm(slug), net.xy[net.station]))
+    grounds = D.private_grounds(osm(slug))
+    w = D.FastWorld(cm, a, spacing_m=60.0, grounds=grounds)
+    L = D.LineDesigner(w, D.DriveNet(osm(slug), net.xy[net.station], grounds=grounds))
     base = evaluate(cm, a)
     out = dict(slug=slug, name=NAMES[slug], lat=station["lat"], lon=station["lon"], commuters=int(a.commuters.sum()),
                base_riders=round(base.riders, 1), access=base.access_15m_pct, plans=[])

@@ -39,7 +39,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; min-height: 0
 .seg button { border: 0; background: transparent; padding: 6px 13px; border-radius: 7px; font-size: 15px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
 .seg button:hover { color: var(--ink); background: var(--ground); }
 .seg button.on { background: var(--ink); color: #fff; }
-.key { position: absolute; left: 16px; bottom: 92px; z-index: 2; background: rgba(255,253,249,.94); border-radius: var(--r); padding: 11px 15px; font-size: 14.5px; color: var(--ink-2); display: grid; gap: 5px; box-shadow: 0 1px 2px rgba(20,32,43,.1); }
+.key { position: absolute; right: 16px; bottom: 92px; z-index: 2; background: rgba(255,253,249,.94); border-radius: var(--r); padding: 11px 15px; font-size: 14.5px; color: var(--ink-2); display: grid; gap: 5px; box-shadow: 0 1px 2px rgba(20,32,43,.1); }
 .key b { color: var(--ink); font-weight: 600; }
 .key div { display: flex; align-items: center; gap: 9px; }
 .key i { width: 15px; height: 15px; border-radius: 4px; flex: none; }

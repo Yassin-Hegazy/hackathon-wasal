@@ -23,6 +23,8 @@ from scipy.sparse import csr_matrix
 from scipy.sparse.csgraph import dijkstra
 from scipy.spatial import cKDTree
 from scipy.special import expit
+from shapely import STRtree
+from shapely.geometry import LineString, Point, Polygon
 
 from wasl.business import SOFT_COST, UNIT_COSTS
 from wasl.demand import _run_of, _shares
@@ -57,6 +59,32 @@ def _graph(n, u, v, w, directed=False):
     return csr_matrix((w[pick], (u[pick], v[pick])), shape=(n, n))
 
 
+PRIVATE_ACCESS = ("private", "no", "permissive", "customers", "destination", "delivery")
+NOT_A_STREET = ("parking_aisle", "driveway", "drive-through", "emergency_access")
+PRIVATE_LAND = {"leisure": None, "tourism": None, "amenity": None, "military": None,
+                "landuse": ("commercial", "retail", "industrial", "military", "education", "religious", "construction")}
+
+
+def private_grounds(osm_path):
+    """Clubs, hotels, schools, malls and the like: a service road inside one is not a public street.
+
+    The first designed loop ran past a club's swimming pool; OpenStreetMap had no access tag on that road, and only
+    the satellite check caught it."""
+    root = ET.parse(osm_path).getroot()
+    pts = {n.get("id"): _UTM.transform(float(n.get("lon")), float(n.get("lat"))) for n in root.iter("node")}
+    out = []
+    for w in root.iter("way"):
+        t = {x.get("k"): x.get("v") for x in w.findall("tag")}
+        if not any(k in t and (v is None or t[k] in v) for k, v in PRIVATE_LAND.items()) or t.get("amenity") == "parking":
+            continue
+        ring = [pts[x.get("ref")] for x in w.findall("nd") if x.get("ref") in pts]
+        if len(ring) > 3 and w.findall("nd")[0].get("ref") == w.findall("nd")[-1].get("ref"):
+            poly = Polygon(ring).buffer(0)
+            if poly.area > 300:
+                out.append(poly)
+    return out
+
+
 @dataclass
 class Line:
     """One shuttle service: ordered stops (indices into FastWorld.stops), minutes to the station from each."""
@@ -81,8 +109,15 @@ class Line:
 class FastWorld:
     """Walk times from every home to every possible stop, for each traveller and time of day."""
 
-    def __init__(self, model, assignment, spacing_m=35.0, route_tradeoff=0.006):
+    def __init__(self, model, assignment, spacing_m=35.0, route_tradeoff=0.006, grounds=()):
         self.cm, self.a, self.p = model, assignment, model.p
+        # service roads inside private grounds: no stops there, and scooters are not routed through them
+        self.private = np.zeros(model.net.n_edges, bool)
+        if len(grounds):
+            tree = STRtree(list(grounds))
+            for e in np.flatnonzero(np.isin(model.net.highway, ("service", "unclassified"))):
+                g = model.net.geoms[e]
+                self.private[e] = any(grounds[k].intersection(g).length > 0.5 * g.length for k in tree.query(g))
         net, p = model.net, model.p
         self.net = net
         self.home = np.flatnonzero(assignment.commuters > 0)
@@ -108,7 +143,7 @@ class FastWorld:
     # --- where a stop may go ---------------------------------------------------------------------------------
     def _stop_nodes(self, spacing):
         net = self.net
-        quiet = np.isin(net.highway, QUIET) & ~net.is_stairs & ~net.is_crossing & (net.lts <= 2)
+        quiet = np.isin(net.highway, QUIET) & ~net.is_stairs & ~net.is_crossing & (net.lts <= 2) & ~self.private
         near = np.zeros(net.n_nodes)
         np.add.at(near, self.exit_node[:, 0], self.n)
         nodes = np.unique(np.r_[net.u[quiet], net.v[quiet]])
@@ -142,7 +177,7 @@ class FastWorld:
     def set_routes(self, tradeoff):
         """tradeoff = minutes of riding we accept to avoid one metre of lane (arterial metres count four times)."""
         net, self._scoot = self.net, {}
-        usable = ~net.is_stairs & (net.crossing_type != "jaywalk")
+        usable = ~net.is_stairs & (net.crossing_type != "jaywalk") & ~self.private
         ride = {t: self.cm.edge_costs("scooter", t) for t in self.p.time_weight}
         usable &= ride["08:00"].keep[:net.n_edges]
         self.ride_cost = {t: c.cost[:net.n_edges] for t, c in ride.items()}
@@ -397,17 +432,25 @@ DRIVE = {"trunk", "primary", "secondary", "tertiary", "residential", "service", 
 
 
 class DriveNet:
-    """Directed street network for vans, with OpenStreetMap one-way rules."""
+    """Directed street network for vans: OpenStreetMap one-way rules, public streets only."""
 
-    def __init__(self, osm_path, centre_xy, keep_m=2300.0):
+    def __init__(self, osm_path, centre_xy, keep_m=2300.0, grounds=()):
+        tree = STRtree(list(grounds)) if len(grounds) else None
         root = ET.parse(osm_path).getroot()
         pts = {n.get("id"): _UTM.transform(float(n.get("lon")), float(n.get("lat"))) for n in root.iter("node")}
         rows = []
         for w in root.iter("way"):
             t = {x.get("k"): x.get("v") for x in w.findall("tag")}
-            if t.get("highway") not in DRIVE or t.get("access") in ("private", "no") or t.get("area") == "yes":
+            if (t.get("highway") not in DRIVE or t.get("access") in PRIVATE_ACCESS or t.get("area") == "yes"
+                    or t.get("motor_vehicle") in PRIVATE_ACCESS or t.get("service") in NOT_A_STREET):
                 continue
             refs = [x.get("ref") for x in w.findall("nd") if x.get("ref") in pts]
+            if len(refs) < 2:
+                continue
+            if tree is not None and t["highway"] in ("service", "unclassified"):
+                line = LineString([pts[k] for k in refs])
+                if any(grounds[k].intersection(line).length > 0.5 * line.length for k in tree.query(line)):
+                    continue
             one = t.get("oneway")
             forward, back = one != "-1", one not in ("yes", "1", "true") and t.get("junction") not in (
                 "roundabout", "circular")
@@ -524,39 +567,44 @@ class LineDesigner:
         w = self.w
         best, scoot = w.state(docks, lines)
         now = w.total(best, scoot)
-        pool = {}
-        for v in vans:
-            for peak in peaks:
-                singles = [ln for s in self.ok for st in range(self.ns)
-                           if (ln := self.line([int(s)], st, v, peak)) is not None and ln.cycle_min < 40]
-                g = self.gain(singles, best, scoot, now)
-                start, seen = [], []
-                for k in np.argsort(-g):
-                    xy = w.net.xy[w.stops[singles[k].stops[0]]]
-                    if all(np.linalg.norm(xy - q) > 150 for q in seen):
-                        start.append((g[k], singles[k]))
-                        seen.append(xy)
-                    if len(start) >= seeds:
+        routes = {}
+        bays = range(min(self.ns, 4))
+        lead = [v for v in (min(vans), 3, max(vans)) if v in vans or v == 3]
+        for v in sorted(set(min(max(vans), x) for x in lead)):
+            singles = [ln for s in self.ok for st in bays
+                       if (ln := self.line([int(s)], st, v, False)) is not None and ln.cycle_min < 40]
+            g = self.gain(singles, best, scoot, now)
+            start, seen = [], []
+            for k in np.argsort(-g):
+                xy = w.net.xy[w.stops[singles[k].stops[0]]]
+                if all(np.linalg.norm(xy - q) > 150 for q in seen):
+                    start.append((g[k], singles[k]))
+                    seen.append(xy)
+                if len(start) >= seeds:
+                    break
+            for value, ln in start:
+                while True:
+                    routes[(ln.stops, ln.station_stop)] = None
+                    if len(ln.stops) >= max_stops:
                         break
-                for value, ln in start:
-                    while True:
-                        pool[(ln.stops, ln.station_stop, v, peak)] = (value, ln)
-                        if len(ln.stops) >= max_stops:
-                            break
-                        here = w.net.xy[w.stops[list(ln.stops)]]
-                        near = [int(s) for s in self.ok if s not in ln.stops
-                                and 120 < np.linalg.norm(here - w.net.xy[w.stops[s]], axis=1).min() < 700]
-                        trial = [t for s in near for i in range(len(ln.stops) + 1)
-                                 if (t := self.line(list(ln.stops[:i]) + [s] + list(ln.stops[i:]), ln.station_stop,
-                                                    v, peak)) is not None and t.cycle_min < 40]
-                        trial = sorted(trial, key=lambda t: t.cycle_min)[:220]
-                        if not trial:
-                            break
-                        gt = self.gain(trial, best, scoot, now)
-                        k = int(gt.argmax())
-                        if gt[k] <= value + 0.5:
-                            break
-                        value, ln = float(gt[k]), trial[k]
+                    here = w.net.xy[w.stops[list(ln.stops)]]
+                    near = [int(s) for s in self.ok if s not in ln.stops
+                            and 120 < np.linalg.norm(here - w.net.xy[w.stops[s]], axis=1).min() < 700]
+                    trial = [t for s in near for i in range(len(ln.stops) + 1)
+                             if (t := self.line(list(ln.stops[:i]) + [s] + list(ln.stops[i:]), ln.station_stop,
+                                                v, False)) is not None and t.cycle_min < 40]
+                    trial = sorted(trial, key=lambda t: t.cycle_min)[:140]
+                    if not trial:
+                        break
+                    gt = self.gain(trial, best, scoot, now)
+                    k = int(gt.argmax())
+                    if gt[k] <= value + 0.5:
+                        break
+                    value, ln = float(gt[k]), trial[k]
+        every = [ln for stops, st in routes for v in vans for peak in peaks
+                 if (ln := self.line(list(stops), st, v, peak)) is not None]
+        pool = {(ln.stops, ln.station_stop, ln.vans, ln.peak): (g, ln)
+                for g, ln in zip(self.gain(every, best, scoot, now), every)}
         ranked = sorted(pool.values(), key=lambda q: -q[0] / q[1].cost)
         return ranked[:top]
 

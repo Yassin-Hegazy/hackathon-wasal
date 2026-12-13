@@ -4,7 +4,7 @@
 
 OpenStreetMap ends the south stairs of Narges station 3 m from the frontage road and never joins the two, so the
 model sent everyone living south of the station on a detour of up to 4 minutes. Dashcam clip F (frames 88-97) shows
-the El-Narges entrance standing on the strip between South 90th and that frontage road: people step across.
+the El-Narges entrance at street level on the strip between South 90th and that frontage road, with no fence.
 
 Rule, for every entrance in station.json: if a street it is not already joined to passes within MAX_M metres, split
 that street at the nearest point and add a footway link of that length. The link may not cross another street.

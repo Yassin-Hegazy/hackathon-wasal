@@ -28,7 +28,14 @@ DATA, WEB, OUT = REPO / "data" / "processed", REPO / "web" / "data", REPO / "dat
 OSM = REPO / "data" / "raw" / "narges.osm"
 TIERS = (1_000_000, 2_000_000, 3_000_000, 5_000_000, 7_500_000, 10_000_000)
 SUBMITTED = ["M-05", "ADA-02-1", "EV-01", "EV-03"]                             # the 5 December plan at EGP 5M
+_GROUNDS = []
 AM_SHARE = 0.57                                                                # morning share of a dock's daily riders
+
+
+def GROUNDS():
+    if not _GROUNDS:
+        _GROUNDS.extend(D.private_grounds(OSM))
+    return _GROUNDS
 
 
 def load_run03():
@@ -46,13 +53,13 @@ def world(p, spacing=50.0):
     run = load_run03()
     net, b, cands, st = run.load_inputs(DATA, p, False)
     cm, a = CostModel(net, p, []), assign_buildings(net, b, p)
-    return run, net, b, cands, st, cm, a, D.FastWorld(cm, a, spacing_m=spacing)
+    return run, net, b, cands, st, cm, a, D.FastWorld(cm, a, spacing_m=spacing, grounds=GROUNDS())
 
 
 def designs(budgets, full):
     p = params()
     _, net, _, _, _, _, a, w = world(p)
-    L = D.LineDesigner(w, D.DriveNet(OSM, net.xy[net.station]))
+    L = D.LineDesigner(w, D.DriveNet(OSM, net.xy[net.station], grounds=GROUNDS()))
     J = D.JointDesigner(w, L, vans=tuple(range(1, 7)) if max(budgets) > 4 else (1, 2, 3, 4), seeds=14, max_stops=6,
                         log=lambda *x: print("   ", *x, flush=True))
     OUT.mkdir(parents=True, exist_ok=True)
@@ -95,7 +102,7 @@ def old_list(run, p, net, b, a, w, L, cands_raw):
 def old(draw=True):
     p = params()
     run, net, b, raw, st, _, a, w = world(p)
-    L = D.LineDesigner(w, D.DriveNet(OSM, net.xy[net.station]))
+    L = D.LineDesigner(w, D.DriveNet(OSM, net.xy[net.station], grounds=GROUNDS()))
     cands = run.modular_candidates(old_list(run, p, net, b, a, w, L, raw), st)
     opt = Optimizer(CostModel(net, p, cands), a, cands, p)
     t0 = time.time()
@@ -124,6 +131,13 @@ def publish(n_worlds=50):
     full = {t: json.loads((OUT / f"full_{t / 1e6:g}.json").read_text()) for t in TIERS}
     oper = {t: json.loads((OUT / f"operator_{t / 1e6:g}.json").read_text()) for t in TIERS
             if (OUT / f"operator_{t / 1e6:g}.json").exists()}
+    for t in TIERS:                                                            # scripts/23_satellite_check.py, 2026-12-14
+        for c in full[t]["candidates"]:
+            c["satellite_checked"] = c["category"] == "shuttle"
+            c["audit_evidence"] = (
+                "Whole loop and every stop checked on Esri satellite images (2026-12-14): public streets, legal directions. "
+                "Not checked on site: kerb space, turning room, step-free access." if c["category"] == "shuttle" else
+                "Desk design from the network optimizer (2026-12-14). Position not settled and not checked on site.")
     cands = oldl["candidates"] + [c for t in TIERS for c in full[t]["candidates"]]
     extra = [dict(c, id="OP-" + c["id"]) for t in oper for c in oper[t]["candidates"]]
     model = CostModel(net, p, cands + extra)
@@ -186,13 +200,13 @@ def publish(n_worlds=50):
                       cycle_min=c["legal_cycle_min"], vans=2) for c in cands if c["id"] in SUBMITTED and "legal_loop_km" in c]
     print("history", history, flush=True)
 
-    # ---- the pilot: the headline plan's best line per pound, on its own
-    head = [c for c in full[5_000_000]["candidates"] if c["category"] == "shuttle"]
+    # ---- the pilot: the best line per pound of the EGP 2M plan, on its own (a first, smaller version of the loop)
+    head = [c for c in full[2_000_000]["candidates"] if c["category"] == "shuttle"]
     alone = {c["id"]: opt.score([c["id"]]) for c in head}
     best = max(head, key=lambda c: alone[c["id"]].unlocked / c["cost_egp"])
     s = alone[best["id"]]
     pilot = dict(id=best["id"], name="Loop " + "ABCDEFG"[[c["id"] for c in head].index(best["id"])], title=best["title"],
-                 vans=best["service"]["vans"], stops=best["n_stops"], loop_km=round(best["length_m"] / 1000, 1),
+                 vans=best["service"]["vans"], peak_only=best["service"]["peak_only"], stops=best["n_stops"], loop_km=round(best["length_m"] / 1000, 1),
                  every_min=round(model.services[best["id"]].cycle_min / best["service"]["vans"], 1),
                  build_egp=best["cost_egp"] - best["first_year_service_egp"], running_egp_year=best["first_year_service_egp"],
                  three_months_egp=round(best["cost_egp"] - 0.75 * best["first_year_service_egp"]),
@@ -222,6 +236,7 @@ def publish(n_worlds=50):
                         seats_per_hour=round(model.services[c["id"]].seats_per_hour, 1),
                         loads=e.shuttle_loads.get(c["id"]), cost_egp=c["cost_egp"],
                         service_egp=c["first_year_service_egp"]) for c in mine if c["category"] == "shuttle"],
+            lines_only_riders=round(opt.score([c["id"] for c in mine if c["category"] == "shuttle"]).unlocked, 1),
             docks=sum(c["category"] == "micromobility" for c in mine), scooters=sum(c.get("units", 0) for c in mine),
             lane_m=sum(c["length_m"] for c in mine if c["category"] == "lane"),
             capital_egp=round(capital), running_egp_year=round(yearly), fares_egp_year=round(fares),
