@@ -834,4 +834,3 @@ function streets(scene,road,root){
       walk?"Walk · steady red":"Clearance · alternating red";
   };
 }
-
