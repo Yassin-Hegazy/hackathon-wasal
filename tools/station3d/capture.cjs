@@ -10,7 +10,24 @@ await page.goto('http://127.0.0.1:8770/scene.html?embed=1&ch=street')
 await page.waitForFunction(()=>window.__scene);
 console.log(await page.evaluate(()=>{const g=__scene.renderer.getContext();return [performance.now(),g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)]}))
 await page.waitForTimeout(2100)
-await page.screenshot({path:'reference/before.jpg'})
+const run=process.argv[2]||'test'
+await page.screenshot({path:'reference/'+run+'.jpg'})
+const cams=JSON.parse(fs.readFileSync('reference/cameras_F.json')).cameras
+const ids=run==='blind'?[59,96]:[36,46,56,62,66,71,76,82,88,94,98,102]
+for(const id of ids){
+ const png=await page.evaluate(c=>{
+  const {THREE:T,model,renderer,scene,camera}=__scene;
+  const cam=camera.clone(),r=c.R_cam_to_enu;
+  const p=new T.Vector3(c.position_enu[0],c.position_enu[2],-c.position_enu[1]);
+  cam.position.copy(model.root.localToWorld(p));
+  const axis=(j,s)=>new T.Vector3(r[0][j],r[2][j],-r[1][j]).multiplyScalar(s).applyQuaternion(model.root.quaternion);
+  cam.quaternion.setFromRotationMatrix(new T.Matrix4().makeBasis(axis(0,1),axis(1,-1),axis(2,-1)));
+  cam.fov=2*Math.atan(540/c.fy)*180/Math.PI; cam.aspect=1920/1080*c.fy/c.fx;cam.updateProjectionMatrix();
+  renderer.render(scene,cam);
+  return renderer.domElement.toDataURL('image/jpeg',.95).split(',')[1];
+ },cams[id])
+ fs.writeFileSync('reference/'+run+id+'.jpg',Buffer.from(png,'base64'))
+}
 }finally{await browser.close()}
 })()
 

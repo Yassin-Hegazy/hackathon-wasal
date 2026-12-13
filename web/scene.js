@@ -1,5 +1,4 @@
-// WASL 3D: Narges catchment (GBA buildings, satellite ground, monorail) + South 90th as a georeferenced Gaussian splat.
-// Data: web/media/scene/* from colab/street_depth/street_scene.py; WASL numbers from web/data/*.json.
+import {station} from "./station3d.js";
 // World = metres east / north of the station point (UTM 36N); three.js: x = east, y = up, z = -north.
 import * as THREE from "three";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
@@ -29,11 +28,9 @@ function utm36(lon, lat) {
 }
 
 const getJSON = (p) => fetch(p).then((r) => (r.ok ? r.json() : null)).catch(() => null);
-const getBin = (p) => fetch(p).then((r) => (r.ok ? r.arrayBuffer() : new ArrayBuffer(0)));
-const [S, BLD, MONORAIL, TR, hubData, accessData, streetBuf, conceptBuf, todayBuf] = await Promise.all([
+const [S, BLD, MONORAIL, TR, hubData, accessData] = await Promise.all([
   getJSON(DIR + "scene.json"), getJSON(DIR + "buildings.json"), getJSON("data/wasl_results.json"),
   getJSON("data/transit_scenario.json"), getJSON("data/wasl_hub.json"), getJSON("data/catchment.json"),
-  getBin(DIR + "street.splat"), getBin(DIR + "concept.splat"), getBin(DIR + "today.splat"),
 ]);
 if (!S || !BLD) {
   $("load").textContent = "The packaged 3D scene could not be loaded.";
@@ -86,7 +83,7 @@ const sun = new THREE.DirectionalLight("#fff4e0", 2.4);
 sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096);
 Object.assign(sun.shadow.camera, { left: -450, right: 450, top: 450, bottom: -450, near: 10, far: 6500 });
-sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.6;
+sun.shadow.bias = -0.000013; sun.shadow.normalBias = 0.065;
 scene.add(sun, sun.target);
 const sunTrack = ACCESS?.solar || Object.entries(MONORAIL?.shadows?.times || {}).map(([time, sun]) =>
   [time, sun.azimuth_deg, sun.elevation_deg]);
@@ -123,7 +120,7 @@ function setSun(index) {
 }
 function placeSun(target, wide) {
   const az = THREE.MathUtils.degToRad(sunSample[1]), el = THREE.MathUtils.degToRad(sunSample[2]), d = 2800;
-  const halfWidth = wide ? 1750 : 450;
+  const halfWidth = wide ? 1750 : 155;
   if (halfWidth !== shadowHalfWidth) {
     shadowHalfWidth = halfWidth;
     Object.assign(sun.shadow.camera, { left: -halfWidth, right: halfWidth, top: halfWidth, bottom: -halfWidth });
@@ -238,6 +235,7 @@ const ROAD = (() => {
     for (let i = 2; i < line.length - 2; i++) {
       acc += sdist[i] - sdist[i - 1]; if (acc < 9) continue; acc = 0; idx++;
       const r = [fr[i][1], -fr[i][0]], x = xr + 3.0, e = line[i][0] + r[0] * x, nn = line[i][1] + r[1] * x;
+      if (e > -5 && e < 114) continue;
       if (idx % 3 === 0) {                                   // date palm
         const h = 6.5 + 2.0 * rnd(i), lean = 0.25 * (rnd(i + 3) - 0.5);
         const t = new THREE.CylinderGeometry(0.2, 0.28, h, 8, 6); t.translate(0, h / 2, 0);
@@ -405,209 +403,10 @@ function colorBuildings() {
   buildingColors.needsUpdate = true;
 }
 
-// ---------- monorail viaduct + station from OSM (outside the reconstructed stretch, where the splat has it)
-let VIADUCT_NEAR = null;
-const CONCRETE = new THREE.MeshStandardMaterial({ color: "#d9d6cf", roughness: 0.85 });
-{
-  const parts = [], near = [];
-  let sink = parts;
-  const box = (a, b, y0, y1, w) => {              // beam between world points a, b (east, north)
-    const dx = b[0] - a[0], dy = b[1] - a[1], L = Math.hypot(dx, dy);
-    const g = new THREE.BoxGeometry(L, y1 - y0, w);
-    g.rotateY(Math.atan2(dy, dx)); g.translate((a[0] + b[0]) / 2, (y0 + y1) / 2, -(a[1] + b[1]) / 2);
-    sink.push(g);
-  };
-  const tracks = S.monorail;
-  for (const line of tracks) for (let i = 0; i + 1 < line.length; i++) {
-    const a = line[i], b = line[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]), n = Math.max(1, Math.ceil(L / 12));
-    for (let k = 0; k < n; k++) {
-      const p = [a[0] + (b[0] - a[0]) * k / n, a[1] + (b[1] - a[1]) * k / n], q = [a[0] + (b[0] - a[0]) * (k + 1) / n, a[1] + (b[1] - a[1]) * (k + 1) / n];
-      sink = nearPath((p[0] + q[0]) / 2, (p[1] + q[1]) / 2, 24) ? near : parts;
-      box(p, q, 9.4, 11.0, 0.95);
-    }
-  }
-  // piers every ~30 m along the first track, cap over both
-  if (tracks.length >= 2) {
-    const A = tracks.flat(), B = tracks.slice(1).flat();
-    let acc = 0;
-    const line = tracks.reduce((m, l) => (l.length > m.length ? l : m), tracks[0]);
-    for (let i = 0; i + 1 < line.length; i++) {
-      const a = line[i], b = line[i + 1], L = Math.hypot(b[0] - a[0], b[1] - a[1]);
-      for (let s = (30 - acc) % 30; s < L; s += 30) {
-        const p = [a[0] + (b[0] - a[0]) * s / L, a[1] + (b[1] - a[1]) * s / L];
-        let best = null; for (const q of A) { const d = Math.hypot(q[0] - p[0], q[1] - p[1]); if (d > 2 && d < 9 && (!best || d < best[0])) best = [d, q]; }
-        const mid = best ? [(p[0] + best[1][0]) / 2, (p[1] + best[1][1]) / 2] : p;
-        sink = nearPath(mid[0], mid[1], 24) ? near : parts;
-        const g = new THREE.CylinderGeometry(0.8, 0.95, 9.4, 12); g.translate(mid[0], 4.7, -mid[1]); sink.push(g);
-        if (best) box([p[0] + (p[0] - best[1][0]) * 0.25, p[1] + (p[1] - best[1][1]) * 0.25], [best[1][0] + (best[1][0] - p[0]) * 0.25, best[1][1] + (best[1][1] - p[1]) * 0.25], 8.6, 9.4, 1.6);
-      }
-      acc = (acc + L) % 30;
-    }
-    void B;
-  }
-  if (parts.length) { const m = new THREE.Mesh(mergeGeometries(parts), CONCRETE); m.castShadow = m.receiveShadow = true; scene.add(m); }
-  // over the reconstructed stretch: the splat has the viaduct at street level, but the drive never saw its top,
-  // so from above (camera > 35 m) the drawn viaduct stands in and the splat is hidden
-  if (near.length) { VIADUCT_NEAR = new THREE.Mesh(mergeGeometries(near), CONCRETE); VIADUCT_NEAR.castShadow = true; VIADUCT_NEAR.visible = false; scene.add(VIADUCT_NEAR); }
-}
-
-// ---------- Gaussian splats (own shader; back-to-front, depth-tested against the meshes)
-function decode(buf) {
-  const n = buf.byteLength / 32, f = new Float32Array(buf), u8 = new Uint8Array(buf);
-  return { n, f, u8 };
-}
-const _f = new Float32Array(1), _i = new Int32Array(_f.buffer);
-function toHalf(v) {
-  _f[0] = v; const x = _i[0];
-  const sign = ((x >>> 31) << 15) & 0xffff, exp = ((x >> 23) & 0xff) - 127 + 15, frac = (x >> 13) & 0x3ff;
-  if (exp <= 0) return sign; if (exp >= 31) return sign | 0x7bff;
-  return sign | (exp << 10) | frac;
-}
-const half2 = (a, b) => ((toHalf(a) & 0xffff) | ((toHalf(b) & 0xffff) << 16)) >>> 0;
-function packSplats(parts) {
-  const n = parts.reduce((s, p) => s + p.n, 0), W = 2048, H = Math.max(1, Math.ceil(2 * n / W));
-  const tex = new Uint32Array(W * H * 4), texF = new Float32Array(tex.buffer), pos = new Float32Array(3 * n);
-  let j = 0;
-  for (const { n: m, f, u8 } of parts) for (let i = 0; i < m; i++, j++) {
-    const e = f[8 * i], nn = f[8 * i + 1], z = f[8 * i + 2];
-    const x = e, y = z, zz = -nn;                         // world (E, N, Z) -> three (x, y, z)
-    pos[3 * j] = x; pos[3 * j + 1] = y; pos[3 * j + 2] = zz;
-    texF[8 * j] = x; texF[8 * j + 1] = y; texF[8 * j + 2] = zz;
-    const c = 32 * i + 24;
-    tex[8 * j + 3] = (u8[c] | (u8[c + 1] << 8) | (u8[c + 2] << 16) | (u8[c + 3] << 24)) >>> 0;
-    const sx = f[8 * i + 3], sy = f[8 * i + 4], sz = f[8 * i + 5];
-    let w = (u8[c + 4] - 128) / 128, a = (u8[c + 5] - 128) / 128, b = (u8[c + 6] - 128) / 128, d = (u8[c + 7] - 128) / 128;
-    const ql = Math.hypot(w, a, b, d) || 1; w /= ql; a /= ql; b /= ql; d /= ql;
-    const R = [1 - 2 * (b * b + d * d), 2 * (a * b - w * d), 2 * (a * d + w * b),
-      2 * (a * b + w * d), 1 - 2 * (a * a + d * d), 2 * (b * d - w * a),
-      2 * (a * d - w * b), 2 * (b * d + w * a), 1 - 2 * (a * a + b * b)];
-    const Mw = [R[0] * sx, R[1] * sy, R[2] * sz, R[3] * sx, R[4] * sy, R[5] * sz, R[6] * sx, R[7] * sy, R[8] * sz];
-    // rows of Mw in (E, N, Z); three = (E, Z, -N): reorder rows -> (row0, row2, -row1)
-    const M = [Mw[0], Mw[1], Mw[2], Mw[6], Mw[7], Mw[8], -Mw[3], -Mw[4], -Mw[5]];
-    const s0 = M[0] * M[0] + M[1] * M[1] + M[2] * M[2], s1 = M[0] * M[3] + M[1] * M[4] + M[2] * M[5], s2 = M[0] * M[6] + M[1] * M[7] + M[2] * M[8],
-      s3 = M[3] * M[3] + M[4] * M[4] + M[5] * M[5], s4 = M[3] * M[6] + M[4] * M[7] + M[5] * M[8], s5 = M[6] * M[6] + M[7] * M[7] + M[8] * M[8];
-    tex[8 * j + 4] = half2(s0, s1); tex[8 * j + 5] = half2(s2, s3); tex[8 * j + 6] = half2(s4, s5);
-  }
-  return { n, W, H, tex, pos };
-}
-const SPLAT_VS = `
-precision highp float; precision highp int; precision highp usampler2D;
-uniform usampler2D uTex; uniform vec2 uViewport; uniform float uAniso, uBig, uFade;
-in vec3 position; in float splatIndex;
-uniform mat4 modelViewMatrix, projectionMatrix;
-out vec4 vColor; out vec2 vPos;
-void main () {
-  int idx = int(splatIndex + 0.5);
-  ivec2 t0 = ivec2((idx & 1023) << 1, idx >> 10);
-  uvec4 c = texelFetch(uTex, t0, 0);
-  vec4 cam = modelViewMatrix * vec4(uintBitsToFloat(c.xyz), 1.0);
-  vec4 clip = projectionMatrix * cam;
-  float z = -cam.z;
-  if (z < 0.2 || abs(clip.x) > 1.3 * clip.w || abs(clip.y) > 1.3 * clip.w) { gl_Position = vec4(0, 0, 2, 1); return; }
-  uvec4 cv = texelFetch(uTex, t0 + ivec2(1, 0), 0);
-  vec2 a = unpackHalf2x16(cv.x), b = unpackHalf2x16(cv.y), d = unpackHalf2x16(cv.z);
-  mat3 V = mat3(a.x, a.y, b.x, a.y, b.y, d.x, b.x, d.x, d.y);
-  float fx = projectionMatrix[0][0] * uViewport.x * 0.5, fy = projectionMatrix[1][1] * uViewport.y * 0.5;
-  mat3 J = mat3(fx / z, 0.0, 0.0,  0.0, fy / z, 0.0,  fx * cam.x / (z * z), fy * cam.y / (z * z), 0.0);
-  mat3 W = mat3(modelViewMatrix);
-  mat3 T = J * W;
-  mat3 c2 = T * V * transpose(T);
-  c2[0][0] += 0.3; c2[1][1] += 0.3;
-  float mid = 0.5 * (c2[0][0] + c2[1][1]), rad = length(vec2(0.5 * (c2[0][0] - c2[1][1]), c2[0][1]));
-  float l1 = mid + rad, l2 = mid - rad;
-  if (l2 <= 0.0) { gl_Position = vec4(0, 0, 2, 1); return; }
-  // streak control: a Gaussian seen from off the drive line turns into a long needle or a huge blob; fade those
-  float ratio = sqrt(l1 / l2), rpx = 3.0 * sqrt(l1);
-  float keep = (1.0 - smoothstep(uAniso, uAniso * 2.2, ratio)) * (1.0 - smoothstep(uBig, uBig * 2.2, rpx)) * smoothstep(1.2, 3.5, z);
-  if (keep < 0.03) { gl_Position = vec4(0, 0, 2, 1); return; }
-  vec2 dg = normalize(vec2(c2[0][1], l1 - c2[0][0]));
-  vec2 major = min(3.0 * sqrt(l1), 1024.0) * dg, minor = min(3.0 * sqrt(l2), 1024.0) * vec2(dg.y, -dg.x);
-  vColor = vec4(float(c.w & 0xffu), float((c.w >> 8) & 0xffu), float((c.w >> 16) & 0xffu), float(c.w >> 24)) / 255.0;
-  vColor.a *= keep * uFade;
-  vPos = position.xy * 3.0;
-  vec2 off = (position.x * major + position.y * minor) / uViewport * 2.0;
-  gl_Position = vec4(clip.xy + off * clip.w, clip.z, clip.w);
-}`;
-const SPLAT_FS = `
-precision highp float;
-in vec4 vColor; in vec2 vPos; out vec4 fragColor;
-uniform float uExposure;
-// the frame goes through ACES + sRGB at the end (OutputPass); splat colours are already display colours, so undo both
-// (per channel: the inverse of three's RRT/ODT fit, ignoring its small colour matrices)
-vec3 undisplay(vec3 c) {
-  vec3 y = clamp(mix(c / 12.92, pow((c + 0.055) / 1.055, vec3(2.4)), step(0.04045, c)), 0.0, 0.93);
-  vec3 A = y * 0.983729 - 1.0, B = y * 0.4329510 - 0.0245786, C = y * 0.238081 + 0.000090537;
-  vec3 v = (-B - sqrt(max(B * B - 4.0 * A * C, 0.0))) / (2.0 * A);
-  return clamp(v, 0.0, 3.0) * 0.6 / uExposure;
-}
-void main () {
-  float r = dot(vPos, vPos);
-  if (r > 9.0) discard;
-  float al = min(0.99, exp(-0.5 * r) * vColor.a);
-  if (al < 2.0 / 255.0) discard;
-  fragColor = vec4(undisplay(vColor.rgb) * al, al);
-}`;
-class SplatLayer {
-  constructor(parts) {
-    this.d = packSplats(parts);
-    const { n, W, H, tex } = this.d;
-    const dt = new THREE.DataTexture(tex, W, H, THREE.RGBAIntegerFormat, THREE.UnsignedIntType);
-    dt.internalFormat = "RGBA32UI"; dt.needsUpdate = true;
-    const g = new THREE.InstancedBufferGeometry();
-    g.setAttribute("position", new THREE.BufferAttribute(new Float32Array([-1, -1, 0, 1, -1, 0, 1, 1, 0, -1, 1, 0]), 3));
-    g.setIndex([0, 1, 2, 0, 2, 3]);
-    this.order = new Float32Array(n); for (let i = 0; i < n; i++) this.order[i] = i;
-    this.attr = new THREE.InstancedBufferAttribute(this.order, 1); this.attr.setUsage(THREE.DynamicDrawUsage);
-    g.setAttribute("splatIndex", this.attr); g.instanceCount = n;
-    this.mat = new THREE.RawShaderMaterial({
-      glslVersion: THREE.GLSL3, vertexShader: SPLAT_VS, fragmentShader: SPLAT_FS,
-      uniforms: { uTex: { value: dt }, uViewport: { value: new THREE.Vector2(1, 1) }, uAniso: { value: 6 }, uBig: { value: 140 }, uFade: { value: 1 }, uExposure: { value: renderer.toneMappingExposure } },
-      transparent: true, depthWrite: false, depthTest: true, side: THREE.DoubleSide,
-      blending: THREE.CustomBlending, blendSrc: THREE.OneFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
-      blendSrcAlpha: THREE.OneFactor, blendDstAlpha: THREE.OneMinusSrcAlphaFactor,
-    });
-    this.mesh = new THREE.Mesh(g, this.mat); this.mesh.frustumCulled = false; this.mesh.renderOrder = 5;
-    this.key = "";
-  }
-  sort(cam) {
-    const k = cam.matrixWorldInverse.elements, key = Array.from(k).map((v) => v.toFixed(2)).join();
-    if (key === this.key) return; this.key = key;
-    const { n, pos } = this.d, z = new Float32Array(n);
-    let lo = Infinity, hi = -Infinity;
-    for (let i = 0; i < n; i++) { const v = k[2] * pos[3 * i] + k[6] * pos[3 * i + 1] + k[10] * pos[3 * i + 2]; z[i] = v; if (v < lo) lo = v; if (v > hi) hi = v; }
-    const B = 65536, s = (B - 1) / Math.max(1e-6, hi - lo), cnt = new Uint32Array(B), key16 = new Uint16Array(n);
-    for (let i = 0; i < n; i++) { const q = ((z[i] - lo) * s) | 0; key16[i] = q; cnt[q]++; }
-    for (let i = 1; i < B; i++) cnt[i] += cnt[i - 1];
-    const o = this.order;                                  // camera z is negative: most negative (farthest) first
-    for (let i = n - 1; i >= 0; i--) o[--cnt[key16[i]]] = i;
-    this.attr.needsUpdate = true;
-  }
-}
-// keep what the drive captured well: the viaduct and station (high up), kerbside poles, signs and trees; drop the
-// leftovers on the carriageway (the drawn road replaces them) and the facades seen only at grazing angles
-// (GBA buildings stand there instead). ?raw=1 shows the splat as trained.
-function corridor(part) {
-  if (new URLSearchParams(location.search).has("raw")) return part;
-  const { n, f } = part, keep = [], L = ROAD.line, F = ROAD.fr;
-  for (let i = 0; i < n; i++) {
-    const e = f[8 * i], nn = f[8 * i + 1], z = f[8 * i + 2];
-    let best = 1e18, k = 0;
-    for (let j = 0; j < L.length; j++) { const d = (L[j][0] - e) ** 2 + (L[j][1] - nn) ** 2; if (d < best) { best = d; k = j; } }
-    const x = (e - L[k][0]) * F[k][1] - (nn - L[k][1]) * F[k][0];       // metres right of the drive line
-    const onRoad = x > ROAD.xl + 0.3 && x < ROAD.xr - 0.3;
-    const ok = z > 6 ? x > -45 && x < ROAD.xr + 7 : onRoad ? z > 4 : x > ROAD.xl - 6 && x < ROAD.xr + 3.4;
-    if (ok) keep.push(i);
-  }
-  const src = new Uint8Array(part.u8.buffer), out = new Uint8Array(keep.length * 32);
-  keep.forEach((i, j) => out.set(src.subarray(32 * i, 32 * i + 32), 32 * j));
-  return decode(out.buffer);
-}
-const street = corridor(decode(streetBuf)), concept = decode(conceptBuf), today = decode(todayBuf);
-const LAYERS = { today: new SplatLayer([street, today]), prop: new SplatLayer([street, concept]) };
-let mode = "today";
-scene.add(LAYERS.today.mesh); scene.add(LAYERS.prop.mesh); LAYERS.prop.mesh.visible = false;
+const model=station(scene,S,geo);
+let mode="today";
 function setMode(m) {
-  mode = m; LAYERS.today.mesh.visible = m === "today"; LAYERS.prop.mesh.visible = m === "prop";
+  mode=m;
   $("b-today").classList.toggle("on", m === "today"); $("b-prop").classList.toggle("on", m === "prop");
   $("tag").className = "tag" + (m === "prop" ? " prop" : "");
   $("tag").innerHTML = m === "prop" ? "Proposed Civil Concept · 3D mock-up<small>crossing, refuge, HAWK signals, scooter lane</small>"
@@ -635,7 +434,7 @@ function tube(coords, color, y, r) {
 function drawOverlay() {
   overlay.traverse((object) => { if (object.isMesh) { object.geometry.dispose(); object.material.dispose(); } });
   overlay.clear(); lastAerial = null; dockRings = [];
-  labelDefs = [{ cls: "station", t: "Narges monorail station", p: v3(0, 0, 22) }];
+  labelDefs = [{ cls: "station", t: "Narges monorail station", p: v3(0, 0, 32) }];
   if (TR) for (const [k, [lon, lat]] of Object.entries(TR.stops)) {
     const [x, n] = geo(lon, lat);
     labelDefs.push({ cls: "bus", t: `Bus stop ${k.endsWith("north") ? "N" : "S"}`, s: k.endsWith("north") ? "westbound" : "eastbound", p: v3(x, n, 4) });
@@ -680,7 +479,7 @@ function drawLabels() {
   const camPos = camera.position;
   const street = camPos.y < 45;
   const concept = mode === "prop" ? S.concept_labels.map((L) => ({ cls: "", t: L.t, s: L.s, p: v3(L.p[0], L.p[1], L.p[2]), near: true })) : [];
-  const defs = street ? concept.concat(labelDefs.filter((L) => !L.far)) : labelDefs.concat(concept);
+  const defs = street ? concept : labelDefs.concat(concept);
   const placed = [];
   for (const L of defs) {
     const d = camPos.distanceTo(L.p);
@@ -720,12 +519,12 @@ const CH = [
   { id: "street", k: "South 90th today", t: "3 · South 90th, today", s: "The street rebuilt from a real drive",
     txt: () => `<p>The viaduct and kerbside details come from a public dashcam reconstruction. Road surfaces, footways and trees are
       drawn in 3D. Measurements are approximate and the live sun affects the 3D geometry.</p>`,
-    cam: null, street: { u: 40, lift: 3.5, back: 14, pitch: 13 } },
+    cam: null, street: { u: 72, lift: 1.6, back: 9, pitch: -6 } },
   { id: "prop", k: "Proposed crossing", t: "4 · Proposed crossing", s: "Step-free crossing under the station",
-    txt: () => `<p>Refuge crossing with HAWK signals at site X-06 and a protected scooter lane, built as Gaussians on the fitted road.
+    txt: () => `<p>Refuge crossing with HAWK signals at site X-06 and a protected scooter lane, modelled on the fitted road.
       Engine: <b>${x06 ? "+" + Math.round(x06.monorail) : "+15"}</b> riders for the monorail, <b>${x06 ? "+" + Math.round(x06.monorail + (x06.bus_north + x06.bus_south) / 2) : "+73"}</b>
       once the far-side bus stop counts. EGP 4.1 M.</p>`,
-    cam: null, street: { u: 62, lift: 9, back: 22, pitch: 24 }, mode: "prop" },
+    cam: null, street: { u: 74, lift: 8, back: 20, pitch: 11 }, mode: "prop" },
   { id: "bus", k: "Bus stops", t: "5 · The buses", s: "One stop per direction, opposite sides",
     txt: () => `<p>The two directions use stops on opposite sides of South 90th. The hub scenario assumes equal bus and monorail demand, with bus trips split between the two directions.</p>`,
     cam: [[160, 95, 120], [70, 0, -10]] },
@@ -817,20 +616,12 @@ function drawMeasure() {
 }
 
 // ---------- loop
-// ambient occlusion (GTAO) for contact shadows between buildings, trees and the ground; the splats are left out of its
-// depth pass (they would be drawn as opaque quads there). ?ao=0 turns it off.
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const gtao = QS.get("ao") === "0" ? null : new GTAOPass(scene, camera, 800, 600);
+const gtao = QS.get("ao") !== "1" ? null : new GTAOPass(scene, camera, 800, 600);
 if (gtao) {
   gtao.updateGtaoMaterial({ radius: 6, distanceExponent: 1.4, thickness: 3, scale: 1.0, samples: 16 });
   gtao.blendIntensity = 0.85;
-  const inner = gtao.render.bind(gtao);
-  gtao.render = (...args) => {
-    const hidden = Object.values(LAYERS).map((L) => [L.mesh, L.mesh.visible]);
-    hidden.forEach(([m]) => { m.visible = false; });
-    try { inner(...args); } finally { hidden.forEach(([m, v]) => { m.visible = v; }); }
-  };
   composer.addPass(gtao);
 }
 composer.addPass(new OutputPass());
@@ -838,7 +629,7 @@ function resize() {
   const w = canvas.clientWidth, h = canvas.clientHeight;
   renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
   composer.setPixelRatio(renderer.getPixelRatio()); composer.setSize(w, h);
-  for (const L of Object.values(LAYERS)) L.mat.uniforms.uViewport.value.set(w, h);
+
 }
 addEventListener("resize", resize); resize();
 const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
@@ -859,20 +650,11 @@ function frame(now) {
   camera.updateMatrixWorld();
   const aerial = camera.position.y > 45;                  // map overlays only from above; at street level they clutter
   if (aerial !== lastAerial) { lastAerial = aerial; overlay.children.forEach((o) => { if (o.userData.aerial) o.visible = aerial; }); }
-  // the splat is one eastbound drive: it holds up looking ahead, not looking back. Looking against the drive (or from
-  // above 35 m) it fades out and the drawn viaduct, road and buildings take over.
-  const high = camera.position.y > 35;
-  camera.getWorldDirection(_look); _look.y = 0; _look.normalize();
-  const fwd = pathAt(nearestU(camera.position)).f, c = _look.dot(fwd);
-  const fade = high ? 0 : THREE.MathUtils.smoothstep(c, -0.45, 0.15);
-  for (const k of ["today", "prop"]) { LAYERS[k].mat.uniforms.uFade.value = fade; LAYERS[k].mesh.visible = fade > 0.02 && mode === k; }
-  if (VIADUCT_NEAR) VIADUCT_NEAR.visible = fade < 0.5;
+  model.update(now/1000,mode,BUILDING_U.uNight.value);
   placeSun(controls.target, camera.position.y > 360);
   dockRings.forEach((ring, i) => {
     ring.material.opacity = motion.matches ? 0.35 : 0.32 + 0.16 * Math.sin(now / 700 + i * 0.7);
   });
-  const L = LAYERS[mode];
-  if (now - lastSort > 80) { L.sort(camera); lastSort = now; }
   composer.render();
   drawLabels(); drawMeasure();
   requestAnimationFrame(frame);
@@ -889,4 +671,4 @@ setMode("today");
 goChapter(CH.some((c) => c.id === QS.get("ch")) ? QS.get("ch") : "catch");
 $("load").remove();
 requestAnimationFrame(frame);
-window.__scene = { THREE, renderer, scene, camera, controls, LAYERS, S, flyTo, streetView, goChapter, setMode };
+window.__scene = { THREE, renderer, scene, camera, controls, model, S, flyTo, streetView, goChapter, setMode };
