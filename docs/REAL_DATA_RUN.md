@@ -1,3 +1,5 @@
+> **GIW26 archive.** These figures predate the revised feeder model. See the [WFEO review](WFEO.md) for current scenario results.
+
 # WASL on real Narges data (2026-12-05)
 
 This page records the earlier Narges run. The six-minute recording uses the updated `--showcase` exports and the figures in [figures/HEADLINE.md](figures/HEADLINE.md).

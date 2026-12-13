@@ -19,7 +19,7 @@ Layout in meters from the station (+x = east, +y = north):
           right under it (same two nodes: the loader must keep both)
     ===== south carriageway  y = 20  (LTS 4) =====
     station (0, 0)
-         | garage-ramp spine x = 0 (blocks wheelchairs) + a stairs shortcut
+         | garage-ramp spine x = 0 (slows wheelchairs) + a stairs shortcut
     south cluster      y -150 to -350
 """
 

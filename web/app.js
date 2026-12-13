@@ -332,7 +332,9 @@ function drawCandidates(tier, activeSelected, activeRoutes) {
     const isEv = f.properties.mode === "ev-shuttle";
     L.polyline(ll, { color: "#fff", weight: 9, opacity: 0.9 }).addTo(layers.route);
     L.polyline(ll, { color: isEv ? EV_ROUTE : ROUTE, weight: 4.5, opacity: 1, dashArray: isEv ? "10 6" : null })
-      .bindTooltip(`${f.properties.from} → station by ${f.properties.mode}: ${num(f.properties.minutes, 1)} min`, { sticky: true })
+      .bindTooltip(isEv && f.properties.cycle_min
+        ? `${f.properties.from} · ${num(f.properties.cycle_min, 1)} min cycle · ${num(f.properties.wait_min, 1)} min wait · ${num(f.properties.seats_per_hour, 1)} seats/h`
+        : `${f.properties.from} → station by ${f.properties.mode}: ${num(f.properties.minutes, 1)} min`, { sticky: true })
       .addTo(layers.route);
   }
   layers.route.eachLayer((l) => l.bringToBack && 0);
@@ -475,7 +477,7 @@ function render() {
     : state.policy === "equity_first" && pol
       ? `<b>No one left behind:</b> part of the budget moves to step-free shuttles, ramp kits and lighting for wheelchair users and women after dark (${v >= 0 ? "+" : ""}${num(v, 1)}% riders vs one-at-a-time).`
     : v > 0.1 ? `At this budget cap, WASL projects <b>${num(v, 1)}% more ${state.scenario === "hub" ? "trips" : "riders"}</b> than the one-at-a-time rule.`
-    : v < -0.1 ? "WASL trades some ridership for the equity and safety terms in its objective."
+    : v < -0.1 ? "This plan prioritizes access for the groups weighted in the objective."
     : "Both methods project the same gain at this budget.";
   drawCandidates(tier, selected, routes);
   drawCatchment();
@@ -566,10 +568,10 @@ function renderInclusion(tier, pol) {
   if (wb) {
     const cuts = (wb.bottlenecks || []).slice(0, 4);
     $("wheelchair-cuts").innerHTML = `
-      <p class="note"><b>Where wheelchair routes break.</b> ${num(wb.summary.n_blocked_edges)} street links have broken ramps,
-        so only ${num(wb.summary.baseline_wheelchair_15m_pct, 1)}% of wheelchair users reach the station on foot within 15 minutes today;
-        ${num(wb.summary.n_boundary_chokepoints)} choke-points sit next to the station. Heat and distance limit walking anyway,
-        so ramp kits work best together with the <b>accessible EV shuttles</b>. Click one to see it:</p>
+      <p class="note"><b>Where wheelchair routes break.</b> Only ${num(wb.summary.baseline_wheelchair_15m_pct, 1)}% of wheelchair users
+        reach the station within 15 minutes today.
+        ${wb.summary.n_fragmented_edges != null ? num(wb.summary.n_fragmented_edges) + " street links have an assumed ramp delay." : ""}
+        These are the worst links. Each needs a site check. Click one to see it:</p>
       <ul class="cut-list">${cuts.map((c) => `
         <li data-lat="${c.lat}" data-lon="${c.lon}" data-id="${c.id}">
           <div class="cut-top"><span>${c.id} · ${num(c.length_m)} m choke-point</span><span>${egp(c.fix_cost_egp)}</span></div>
@@ -698,21 +700,21 @@ function renderMoney(tier) {
     box.innerHTML = `<p class="note">${BC ? "Nothing selected at this budget." : "Run scripts/05_business_case.py to add the business case."}</p>`;
     return;
   }
-  const w = row.wasl_recipe, f = row.wasl_file;
+  const f = row.wasl_file, w = tier.wasl_metrics?.annual_expenses_egp != null ? f : row.wasl_recipe;
   const ratio = w.capex / f.capex;
   const warn = ratio > 1.5 ? `<div class="warnbox">Priced bottom-up (signals, paving, labour, design, 20% contingency) this bundle
     costs <b>${egp(w.capex)}</b>, ${num(ratio, 1)}× the engine's ${egp(f.capex)}. The numbers below use the bottom-up price.</div>` : "";
-  const pb = w.operator_view.payback_years;
+  const revised = tier.wasl_metrics?.annual_expenses_egp != null;
+  const pb = revised ? (tier.payback_months == null ? null : tier.payback_months / 12) : w.operator_view.payback_years;
   box.innerHTML = warn + `<dl class="kv">
-    <dt>Capital cost (bottom-up)</dt><dd>${egp(w.capex)}</dd>
-    <dt>Upkeep per year</dt><dd>${egp(w.om_per_year)}</dd>
+    <dt>Capital cost</dt><dd>${egp(w.capex)}</dd>
+    <dt>Service and upkeep per year</dt><dd>${egp(w.om_per_year)}</dd>
     <dt>New fare money per year</dt><dd>${egp(w.benefits_per_year.fare)}</dd>
-    <dt>Estimated operator payback</dt><dd class="hl">${pb == null ? "over 10 years" : num(pb, 1) + " years"}</dd>
+    <dt>Discounted operator payback</dt><dd class="hl">${pb == null ? "Unrecovered in 10 years" : num(pb, 1) + " years"}</dd>
     <dt>Benefit to society per pound (10 y)</dt><dd class="hl">${num(w.social_view.bcr, 1)}×</dd>
     <dt>Modeled CO₂ avoided</dt><dd>${num(w.co2_t_per_year)} t / year</dd>
     <dt>Cost per new daily rider</dt><dd>${egp(w.egp_per_daily_rider)}</dd>
     <dt>…the monorail itself, per rider</dt><dd>${egp(w.monorail_egp_per_daily_rider)}</dd>
-    <dt>Pays for itself on safety if it saves</dt><dd>1 life every ${num(1 / w.safety_break_even.deaths_per_year, 0)} years</dd>
   </dl>` + sensitivityTable(row);
 }
 
@@ -736,8 +738,10 @@ function renderRobust(tier) {
   const c = rb.cost_retention && rb.cost_retention.tiers[k];
   const mr = tier.metric_ranges && tier.metric_ranges.wasl;
   $("robust").innerHTML = `<dl class="kv">
-    ${d ? `<dt>Same bundle when every demand input moves ±25% (${rb.demand_retention.n_draws} runs)</dt><dd>${num(d.exact_retention_pct)}%</dd>
-          <dt>WASL does at least as well as the simple rule</dt><dd>${num(d.wasl_ge_naive_pct)}%</dd>` : ""}
+    ${d?.mean_riders_lost != null ? `<dt>Daily riders lost against the best evaluated plan, mean / 95th percentile</dt>
+      <dd>${num(d.mean_riders_lost, 1)} / ${num(d.p95_riders_lost, 1)}</dd>` : ""}
+    ${d ? `<dt>Same bundle when demand inputs move ±25% (${rb.demand_retention.n_draws} runs)</dt><dd>${num(d.exact_retention_pct)}%</dd>
+          <dt>Re-selected objective meets or beats greedy</dt><dd>${num(d.wasl_ge_naive_pct)}%</dd>` : ""}
     ${c ? `<dt>Same bundle when each fix's price moves ±25% (${num(rb.cost_retention.n_draws)} runs)</dt><dd>${num(c.exact_retention_pct, 1)}%</dd>` : ""}
     ${mr && mr.co2_tons_year ? `<dt>CO₂ avoided, 5th–95th percentile</dt><dd>${num(mr.co2_tons_year.p5)}–${num(mr.co2_tons_year.p95)} t</dd>` : ""}
   </dl>`;
@@ -1008,8 +1012,8 @@ async function initScooter() {
     }).join("");
   const at = (w) => S.scenarios.find((s) => Math.abs(s.scooter_willing - w) < 1e-9)?.tiers.find((t) => t.budget_egp === 5_000_000);
   const lo = at(0.18), hi = at(0.6);
-  if (lo && hi) $("scooter-note").innerHTML = `From a fifth to more than half, the EGP 5M result moves only between
-    <b>+${n(lo.unlocked_riders)}</b> and <b>+${n(hi.unlocked_riders)}</b> riders: below 60%, WASL puts the money into shuttles.`;
+  if (lo && hi) $("scooter-note").innerHTML = `From a fifth to more than half, the EGP 5M result ranges between
+    <b>+${n(lo.unlocked_riders)}</b> and <b>+${n(hi.unlocked_riders)}</b> modeled daily riders.`;
   $("scooter-block").hidden = false;
 }
 

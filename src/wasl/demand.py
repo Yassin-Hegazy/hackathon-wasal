@@ -204,6 +204,7 @@ class DemandResult:
     P: dict                       # (persona, time) -> chance of riding
     jaywalks: dict                # (captive, time) -> jaywalk links on the route, -1 = no route
     building_riders: np.ndarray   # daily riders from each building
+    shuttle_loads: dict = field(default_factory=dict)
 
 
 def evaluate(cost_model: CostModel, assignment: Assignment, active_fix_ids=(),
@@ -264,7 +265,7 @@ def _exits(a: Assignment, fixes) -> tuple:
     return np.hstack([a.exit_node, node]), np.hstack([a.exit_m, meters])
 
 
-def _building_route(exits: tuple, route: RouteResult, speed: float, detour: float):
+def _building_route(exits: tuple, route: RouteResult, speed: float, detour: float, lines=None):
     """Per building: T (best way out), whether that route scoots, and its jaywalks."""
     exit_node, exit_m = exits
     ok = exit_node >= 0
@@ -274,59 +275,109 @@ def _building_route(exits: tuple, route: RouteResult, speed: float, detour: floa
     rows = np.arange(len(t))
     T, chosen = t[rows, best], node[rows, best]
     reached = np.isfinite(T)
+    if lines is not None:
+        for cid, mask in route.shuttle.items():
+            lines[cid] = reached & mask[chosen]
     via = reached & route.via_scooter[chosen]
     jay = None if route.jaywalks is None else np.where(reached, route.jaywalks[chosen], -1)
     return T, via, jay
 
 
 def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline) -> DemandResult:
-    T, via, jay = {}, {}, {}
-    T_walk, jay_walk = {}, {}                      # docks off: commuters who won't scoot
-    exits = _exits(a, fixes)
-    willing = p.scooter_willing
-    docks = fixes is not None and fixes.docks.size > 0
-    for persona, time in p.route_runs:             # the 8 Dijkstras (+ walk-only twins)
-        route = cm.demand_route(persona, time, fixes)
-        T[persona, time], via[persona, time], jay[persona, time] = _building_route(
-            exits, route, p.speed_of(persona), p.detour_factor)
-        if docks and willing < 1 and persona in p.scooter_personas:
-            walk = cm.demand_route(persona, time, fixes, walk_only=True)
-            T_walk[persona, time], _, jay_walk[persona, time] = _building_route(
-                exits, walk, p.speed_of(persona), p.detour_factor)
-    # Only a share of commuters will use a shared scooter at all: the rest ride
-    # (or not) on their walk-only time.
-    P_scoot = {run: logit(t, p) for run, t in T.items()}
-    P = {run: (willing * P_scoot[run] + (1 - willing) * logit(T_walk[run], p)) if run in T_walk
-         else P_scoot[run] for run in T}
+    """Allocate seats to all would-be boarders, including existing rail riders.
 
+    Demand is split across the service windows by time_weight. If a line fills,
+    each interested group gets the same served fraction. Others reconsider rail
+    using their best non-shuttle route. No extra fleet is assumed for transfers.
+    """
+    exits = _exits(a, fixes)
     n = a.commuters
-    by_time, by_persona = {}, dict.fromkeys(REPORTED, 0.0)
-    building, scooter, exposure = np.zeros(len(n)), 0.0, 0.0
-    P_base = P if baseline is None else baseline.P
-    held_jaywalks, held_trips = 0.0, 0.0          # for jaywalks_per_trip
+    services = {k: cm.services[k] for k in (fixes.used if fixes else ()) if k in cm.services}
+    no_ev = cm.overrides([k for k in fixes.used if k not in services]) if services else fixes
+    loads = {cid: {} for cid in services}
+    routes, fallback, T, P, jay = {}, {}, {}, {}, {}
+    access, by_time, by_persona = {}, {}, dict.fromkeys(REPORTED, 0.)
+    building = np.zeros(len(n))
+    scooter = exposure = held_jaywalks = held_trips = 0.
+
+    def alternatives(run, walk_only, without_ev=False):
+        cache = fallback if without_ev else routes
+        key = (run, walk_only)
+        if key not in cache:
+            line = {}
+            route = cm.demand_route(*run, no_ev if without_ev else fixes, walk_only=walk_only)
+            t, via, crossings = _building_route(exits, route, p.speed_of(run[0]), p.detour_factor, line)
+            cache[key] = (t, logit(t, p), via, crossings, line)
+        return cache[key]
+
     for time, shares in _shares(p).items():
-        w, slot = p.time_weight[time], 0.0
+        weight = p.time_weight[time]
+        requests = dict.fromkeys(services, 0.)
+        groups = []
         for persona, share in shares.items():
-            if share == 0:
-                continue
             run = _run_of(p, persona, time)
-            r = n * share * P[run]                 # riders per building, this slot
-            slot += float(r.sum())
-            by_persona[persona] += w * float(r.sum())
-            building += w * r
-            r_scoot = n * share * (willing * P_scoot[run] if run in T_walk else P_scoot[run])
-            scooter += w * float(r_scoot[via[run]].sum())
-            if jay[run] is not None:               # counted for captive riders only
-                crossings = np.maximum(jay[run], 0)                 # -1 = no route
-                if run in T_walk:                  # each group crosses on its own route
-                    walkers = n * share * (1 - willing) * logit(T_walk[run], p)
-                    exposure += w * float((r_scoot * crossings + walkers * np.maximum(jay_walk[run], 0)).sum())
-                    crossings = willing * crossings + (1 - willing) * np.maximum(jay_walk[run], 0)
-                else:
-                    exposure += w * float((r * crossings).sum())
-                r_base = n * share * P_base[run]   # same trips as with no fixes
-                held_jaywalks += w * float((r_base * crossings).sum())
-                held_trips += w * float(r_base.sum())
+            if share == 0 and run != (persona, time):
+                continue
+            willing = p.scooter_willing if (fixes and fixes.docks.size and persona in p.scooter_personas) else 1.
+            for walk_only, fraction in ((False, willing), (True, 1 - willing)):
+                if walk_only and not fraction:
+                    continue
+                option = alternatives(run, walk_only)
+                t, prob, via, crossings, lines = option
+                if not walk_only:
+                    T[run] = t  # offered journey time, before allocation
+                    if crossings is not None:
+                        jay[run] = crossings
+                for cid, mask in lines.items():
+                    requests[cid] += weight * share * fraction * float(n[mask] @ prob[mask])
+                groups.append((run, walk_only, fraction, share, option))
+
+        rejected = {}
+        for cid, requested in requests.items():
+            seats = services[cid].seats_per_hour * p.shuttle_hours[time]
+            if seats < 0:
+                raise ValueError('Negative shuttle service window')
+            served = min(requested, seats)
+            loads[cid][time] = dict(requested=requested, seats=seats, served=served)
+            if requested > served:
+                rejected[cid] = 1 - served / requested
+
+        slot = 0.
+        for run, walk_only, fraction, share, option in groups:
+            t, prob, via, crossings, lines = option
+            hit = (t <= p.access_minutes).astype(float)
+            scooting = prob * via
+            if crossings is not None:
+                count = np.maximum(crossings, 0)
+                risk = prob * count
+            if rejected:
+                denied = sum((ratio * lines[cid] for cid, ratio in rejected.items()), np.zeros(len(n)))
+                if denied.any():
+                    alt_t, alt_p, alt_via, alt_jay, _ = alternatives(run, walk_only, True)
+                    def blend(first, other):
+                        return (1 - denied) * first + denied * other
+                    prob = blend(prob, alt_p)
+                    hit = blend(hit, alt_t <= p.access_minutes)
+                    scooting = blend(scooting, alt_p * alt_via)
+                    if crossings is not None:
+                        count = blend(count, np.maximum(alt_jay, 0))
+                        risk = blend(risk, alt_p * np.maximum(alt_jay, 0))
+            # Reused wheelchair route has a different seat pool in each window.
+            if run[1] == time:
+                P[run] = P.get(run, 0.) + fraction * prob
+                access[run] = access.get(run, 0.) + fraction * hit
+            users = n * share * fraction
+            riders = users * prob
+            total = float(riders.sum())
+            slot += total
+            by_persona[run[0]] += weight * total
+            building += weight * riders
+            scooter += weight * float(users @ scooting)
+            if crossings is not None:
+                exposure += weight * float(users @ risk)
+                original = users * (prob if baseline is None else baseline.P[run])
+                held_jaywalks += weight * float(original @ count)
+                held_trips += weight * float(original.sum())
         by_time[time] = slot
     riders = sum(p.time_weight[t] * by_time[t] for t in by_time)
 
@@ -342,19 +393,15 @@ def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline) -> DemandR
         scooter_riders=scooter, jaywalk_exposure=exposure,
         jaywalks_per_trip=held_jaywalks / held_trips if held_trips > 0 else 0.0,
         jaywalk_risk_cut_pct=cut,
-        access_15m_pct=_access(T, n, p, T_walk), T=T, P=P,
-        jaywalks={run: j for run, j in jay.items() if j is not None},
+        access_15m_pct=_access(access, n, p), T=T, P=P, shuttle_loads=loads,
+        jaywalks=jay,
         building_riders=building)
 
 
-def _access(T: dict, n: np.ndarray, p: Params, T_walk: dict = None) -> dict:
-    """% of commuters (weighted by n) whose perceived trip is within 15 minutes.
-    Where docks are active, only the scooter-willing share counts the scooter route."""
-    lim, cap, total = p.access_minutes, p.share["captive"], n.sum()
-    T_walk, w = T_walk or {}, p.scooter_willing
-    pct = lambda hit: float(100 * (n * hit).sum() / total) if total > 0 else 0.0
-    hit = lambda run: (w * (T[run] <= lim) + (1 - w) * (T_walk[run] <= lim)) if run in T_walk else (T[run] <= lim)
-    std = lambda t: cap * hit(("captive", t)) + (1 - cap) * hit(("choice", t))
+def _access(hit, n, p):
+    """Share meeting the threshold, after scooter willingness and seat allocation."""
+    cap, total = p.share["captive"], n.sum()
+    pct = lambda x: float(100 * (n @ x) / total) if total > 0 else 0.
+    std = lambda t: cap * hit["captive", t] + (1 - cap) * hit["choice", t]
     return {"std_08": pct(std("08:00")), "std_13": pct(std("13:30")),
-            "fem_19": pct(T["evening_female", "19:30"] <= lim),
-            "whl_13": pct(T["wheelchair", "13:30"] <= lim)}
+            "fem_19": pct(hit["evening_female", "19:30"]), "whl_13": pct(hit["wheelchair", "13:30"])}

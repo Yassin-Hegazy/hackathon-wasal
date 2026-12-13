@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WASL · Narges budget explorer</title>
+<style>
+*{box-sizing:border-box}body{margin:0;color:#142e37;background:#f5f5ef;font:16px/1.48 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1140px;margin:auto;padding:0 30px 34px}header,nav,.legend,.spread,.pair{display:flex;align-items:center;flex-wrap:wrap;gap:12px}
+header,.spread{justify-content:space-between}header{padding:18px 0;border-bottom:1px solid #b2c4c0}strong{font-size:22px;letter-spacing:-.5px}
+small,.over{font-size:12px;font-weight:700;letter-spacing:1.35px;text-transform:uppercase}small{color:#855117}
+h1,h2,p{margin:0}h1{font-size:clamp(30px,4vw,48px);line-height:1.15;letter-spacing:-1.8px;margin:24px 0 8px}
+h2{font-size:21px;letter-spacing:-.5px;margin-bottom:12px}p{max-width:88ch;color:#415961}nav{margin:22px 0 16px;gap:6px}
+button{font:inherit;font-weight:650;cursor:pointer;border:1px solid #b6c6c3;border-radius:6px;padding:8px 16px;background:transparent;color:inherit}
+button[aria-pressed=true]{background:#0a5554;color:white;border-color:#0a5554}button:hover{border-color:#006f68}
+.grid{display:grid;grid-template-columns:1.1fr 1fr;gap:24px}.map{background:#e6ede9;border-radius:12px;overflow:hidden;align-self:start;position:relative}
+svg{width:100%;display:block}.legend{padding:11px 14px;background:#fff;font-size:13px;gap:14px}.legend i{display:inline-block;background:var(--c);width:10px;height:10px;border-radius:50%;margin-right:5px}
+.panel{background:white;border-radius:12px;padding:22px;display:flex;flex-direction:column;gap:14px}.over{color:#16615f}
+.stat{font:600 56px/1.1 system-ui;letter-spacing:-2px;color:#075956}.row{display:grid;grid-template-columns:106px 1fr 48px;align-items:center;gap:10px;font-size:14px;margin:6px 0}.row b{text-align:right}
+.bar{height:13px;background:#eef1ef;border-radius:3px;overflow:hidden}.bar div{height:100%;background:#087970}.row+.row .bar div{background:#8ba1ad}
+.pair{gap:22px;border-top:1px solid #dfe6e3;padding-top:12px}.pair>div{flex:1}.pair b{display:block;font-size:20px;line-height:1.25}.pair span,footer,.note{font-size:13px;color:#4c6369}
+.stress{background:#e3edeb;border-radius:12px;margin-top:24px;padding:20px 22px;border:0}.stress h2{margin-bottom:6px}
+.stress td,.stress th{border-color:#bbd1cd}.stress p{max-width:76ch}
+section{margin-top:24px;border-top:1px solid #b2c4c0;padding-top:20px}.fine{font-size:14px}table{border-collapse:collapse;width:100%;font-size:14px}
+td,th{padding:9px 5px;text-align:right;border-bottom:1px solid #dce4df}td:first-child,th:first-child{text-align:left}footer{margin-top:18px}a{color:#00665b}
+@media(max-width:780px){main{padding:0 14px 28px}.grid{grid-template-columns:1fr;gap:12px}.panel{padding:16px}.stat{font-size:44px}button{padding:7px 10px}nav span{width:100%}table{font-size:12px}.row{grid-template-columns:90px 1fr 46px}.map{order:2}small{font-size:10px}}
+@media print{body{background:white;font-size:13px;print-color-adjust:exact}main{padding:0}nav button[aria-pressed=false]{display:none}.panel{padding:12px}.grid{grid-template-columns:1.1fr 1fr;gap:12px}.map{order:0}.grid,section{break-inside:avoid}.stat{font-size:40px}section{margin-top:12px;padding-top:12px}h1{font-size:31px}}
+</style>
+<main>
+<header><strong>وصل &nbsp; WASL</strong><small>WFEO review &nbsp; / &nbsp; Map reconstruction</small></header>
+<h1>Getting to Narges Station</h1>
+<p>Which street improvements bring more people to the monorail? Compare a coordinated plan with choosing projects one at a time by additional riders per pound.</p>
+<nav aria-label="Budget in Egyptian pounds"><span class="over">Budget · EGP &nbsp;</span></nav>
+<div class="grid">
+<div class="map">
+<svg viewBox="0 0 620 532" aria-label="Narges, New Cairo. Selected proposals and station approaches" role="img">
+<path d="LOCAL_ROADS" stroke="#c1d1ce" stroke-width="1.6" fill="none"/>
+<path d="MAIN_ROADS" stroke="#fff" stroke-width="5" fill="none"/>
+<g id="links"></g><g id="marks"></g>
+<circle cx="310" cy="266" r="10" fill="#102e3a" stroke="white" stroke-width="3"/>
+<rect x="218" y="251" width="76" height="30" rx="5" fill="#102e3a"/>
+<text x="256" y="271" text-anchor="middle" font-size="16" fill="white">Narges</text>
+<g font-size="14" font-weight="600" fill="#153742"><path d="M22 505h100" stroke="#153742" stroke-width="3"/><text x="22" y="495">500 m</text><text x="574" y="36">↑ N</text></g>
+</svg>
+<div class="legend"><span><i style="--c:#037971"></i>Scooter corridor</span><span><i style="--c:#b84b24"></i>EV service</span><span><i style="--c:#664099"></i>Ramp kit</span></div>
+</div>
+<div class="panel" aria-live="polite" id="panel"></div>
+</div>
+<div class="grid">
+<section><h2>What changes across 50 demand scenarios?</h2><p id="risk"></p>
+<p class="note" style="margin-top:12px">Each scenario varies demand and travel assumptions by up to 25% and repeats the search. Loss measures the fixed plan’s shortfall against the largest rider gain found at the same budget. Larger budgets use a bounded search that may miss better options.</p></section>
+<section><h2>Feeder service assumptions</h2><table><thead><tr><th>Line</th><th>Stops</th><th>Cycle</th><th>Wait</th><th>Seats/h</th></tr></thead><tbody></tbody></table>
+<p class="note" style="margin-top:10px">Two eight-seat vans per line at 15 km/h. Cycles include the return trip, local pickup tour and 20 seconds per stop. Routes require a field check.</p></section>
+</div>
+<section class="stress grid">
+<div><h2>Would people use the scooters?</h2>
+<p class="fine">The EGP 5M plan depends entirely on six scooter sites. Test the same sites at three uptake levels. At 18% willingness the additional rail fares would leave capital unrecovered after ten years. A small pilot can test willingness before expansion.</p></div>
+<table><thead><tr><th>Willing</th><th>Added riders/day</th><th>Payback</th></tr></thead><tbody id="checks"></tbody></table>
+</section>
+<section class="fine"><h2>How to read this estimate</h2>
+<p>The original graph, building polygons and compound gate assignments were unavailable. This reconstruction links 4,993 building centroids to nearby streets. It assumes 35% scooter willingness, with a separate access weight for wheelchair users, older adults and women traveling in the evening. These estimates have yet to be calibrated against passenger counts.</p>
+<p style="margin-top:10px">Discounted payback uses a 10% real rate, EGP 10 per rail trip, two trips per day and 260 working days. It deducts upkeep and annual van service. Local fare yield, scooter operating agreements and station accessibility still need verification.</p></section>
+<footer>WASL · Narges, New Cairo · December 2026 &nbsp; / &nbsp; Streets © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap contributors</a> · Building inputs from GlobalBuildingAtlas · <a href="https://www.aljazeera.com/features/2026/6/1/egypts-new-monorail-offers-a-modern-ride-but-cairo-is-still-not-convinced">Fare and station access reporting</a></footer>
+</main>
+<script>
+const data=BUDGET_DATA;
+const n=(v,d=1)=>v.toLocaleString("en-US",{minimumFractionDigits:d, maximumFractionDigits:d});
+const el=id=>document.getElementById(id);
+const buttons=data.tiers.map((t,i)=>{
+ const btn=document.createElement("button"); btn.textContent=t.budget_egp/1e6+"M";
+ btn.onclick=()=>draw(i);document.querySelector("nav").append(btn);return btn;
+});
+function draw(i){
+ const t=data.tiers[i],r=data.robustness[t.budget_egp],a=t.wasl_unlocked_riders,b=t.naive_unlocked_riders;
+ buttons.forEach((e,k)=>e.setAttribute("aria-pressed",i===k));
+ let lines="",marks="",offsets={};
+ for(const id of t.wasl_selected){
+  const p=data.plans[id],color=id.startsWith("M")?"#037971":id.startsWith("EV")?"#b84b24":"#664099";
+  const [x,y]=p.pos,shift=offsets[p.pos]||0; offsets[p.pos]=shift+26;
+  lines+='<path d="'+p.path+'" fill="none" stroke="'+color+'" stroke-width="4" stroke-linejoin="round" '+(id.startsWith("EV")?'stroke-dasharray="6 4"':'')+'/>';
+  marks+='<g transform="translate('+x+','+y+')"><circle r="7" fill="'+color+'" stroke="white" stroke-width="2"/><text y="'+(-13-shift)+'" text-anchor="middle" font-weight="750" font-size="16" stroke="white" stroke-width="4" paint-order="stroke" fill="'+color+'">'+id+'</text></g>';
+ }
+ el('links').innerHTML=lines;el('marks').innerHTML=marks;
+ const bar=(label,v)=>'<div class="row"><span>'+label+'</span><div class="bar"><div style="width:'+v/Math.max(a,b)*100+'%"></div></div><b>'+n(v)+'</b></div>';
+ const pair=(x,l,y,m)=>'<div class="pair"><div><b>'+x+'</b><span>'+l+'</span></div><div><b>'+y+'</b><span>'+m+'</span></div></div>';
+ el('panel').innerHTML='<div><div class="over">Additional daily rail riders</div><div class="stat">+'+n(a)+'</div></div><div>'+bar('WASL',a)+bar('One at a time',b)+'</div><p class="fine">'+(t.vs_naive_pct===0?'Both methods project the same gain.':'WASL adds <b>'+n(t.vs_naive_pct)+'% more riders</b> than the one-at-a-time plan.')+'</p>'+pair('EGP '+n(t.wasl_cost_egp/1e6,3)+'M','First-year funding',t.payback_months===null?'Unrecovered in 10 y':n(t.payback_months)+' months','Discounted payback')+pair(n(t.access_15m_pct.std_08)+'%','Morning access within 15 min',n(t.access_15m_pct.whl_13)+'%','Wheelchair / older adult access at 13:30')+'<p class="note"><b>Selected projects</b><br>'+t.wasl_selected.join(' · ')+'</p>';
+ el('risk').innerHTML='The selected plan loses <b>'+n(r.mean_riders_lost)+' riders per day</b> on average. The 95th percentile is '+n(r.p95_riders_lost)+' and the largest loss is '+n(r.worst_riders_lost)+'. The same combination wins in '+n(r.exact_retention_pct,0)+'% of scenarios.';
+}
+document.querySelector("tbody").innerHTML=Object.entries(data.lines).map(([k,s])=>'<tr><td>'+k+'</td><td>'+s.stops+'</td><td>'+n(s.cycle_min)+' min</td><td>'+n(s.wait_min)+' min</td><td>'+n(s.seats_per_hour)+'</td></tr>').join('');
+el('checks').innerHTML=Object.entries(data.checks.by_scooter_share).filter(([share])=>Number(share)>0).map(([share,caseData])=>{
+ const m=caseData.revised;
+ return '<tr><td>'+n(share*100,0)+'%</td><td>'+n(m.added_riders)+'</td><td>'+(m.discounted_months==null?'Unrecovered':n(m.discounted_months)+' mo')+'</td></tr>';
+}).join('');
+draw(0);
+</script></html>

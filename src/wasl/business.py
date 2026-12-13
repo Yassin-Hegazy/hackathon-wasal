@@ -25,6 +25,7 @@ import math
 from collections import Counter
 from dataclasses import dataclass, field
 
+import numpy as np
 from pyproj import Transformer
 
 # --- Facts with a source --------------------------------------------------------------------------------------------
@@ -321,6 +322,34 @@ def annual_benefits(riders: float, choice_riders: float, m: dict) -> dict:
                 co2_t=co2_t, voc_egp_per_km=voc_per_km)
 
 
+def annual_costs(candidate, price, recipe=False):
+    """Return capital and annual expenses. First-year funding is a budget
+    reservation. The corresponding service is expensed annually starting in year one.
+    A bill of quantities already excludes that reservation.
+    """
+    reserved = float(candidate.get("first_year_service_egp", 0))
+    service = reserved or (SHUTTLE_SERVICE_OPEX_EGP if candidate.get("category") == "shuttle" else 0)
+    capital = price if recipe else price - reserved
+    if np.any(capital < 0):
+        raise ValueError("First-year service exceeds the funded price")
+    return capital, service + capital * OM_SHARE.get(candidate.get("category"), 0.03)
+
+
+def discounted_years(capital, net, years=None, rate=None):
+    """Interpolate within the first break-even year. Infinity means no recovery."""
+    years = LIFE_YEARS if years is None else years
+    rate = REAL_DISCOUNT if rate is None else rate
+    remaining = np.asarray(capital, float)
+    result = np.full(np.broadcast(remaining, net).shape, np.inf)
+    for year in range(1, years + 1):
+        step = np.asarray(net) / (1 + rate)**year
+        crossing = (step > 0) & (remaining <= step) & np.isinf(result)
+        fraction = np.divide(remaining, step, out=np.zeros_like(result), where=crossing)
+        result = np.where(crossing, year - 1 + fraction, result)
+        remaining = remaining - step
+    return result
+
+
 def cba(capex: float, om_per_year: float, benefits_per_year: float, years: int = None,
         rate: float = None) -> dict:
     """NPV, benefit-cost ratio and discounted payback (years) for a flat yearly benefit.
@@ -330,12 +359,8 @@ def cba(capex: float, om_per_year: float, benefits_per_year: float, years: int =
     disc = [(1 + rate) ** -t for t in range(1, years + 1)]
     pv_b = benefits_per_year * sum(disc)
     pv_c = capex + om_per_year * sum(disc)
-    cum, payback = -capex, None
-    for t, d in enumerate(disc, 1):
-        step = (benefits_per_year - om_per_year) * d
-        if cum + step >= 0 and payback is None:
-            payback = t - 1 + (-cum / step if step > 0 else 0)
-        cum += step
+    value = float(discounted_years(capex, benefits_per_year - om_per_year, years, rate))
+    payback = value if math.isfinite(value) else None
     return dict(npv=pv_b - pv_c, bcr=pv_b / pv_c if pv_c else None, discounted_payback_years=payback)
 
 
@@ -352,10 +377,9 @@ def bundle_case(bundle: Bundle, candidates: list, m: dict, use_recipe: bool = Tr
         c = by_id[i]
         rc = bottom_up(c) if use_recipe else None
         cost = (rc["total"] if rc else float(c["cost_egp"])) - savings.get(i, 0.0)
+        cost, annual = annual_costs(c, cost, recipe=bool(rc))
         capex += cost
-        om += cost * OM_SHARE.get(c["category"], 0.03)
-        if c["category"] == "shuttle":
-            om += SHUTTLE_SERVICE_OPEX_EGP
+        om += annual
         lines.append(dict(id=i, category=c["category"], capex=round(cost), buyer=BUYERS.get(c["category"])))
     b = annual_benefits(bundle.riders, bundle.choice_riders, m)
     operator = cba(capex, om, b["fare"])

@@ -35,8 +35,7 @@ import numpy as np                                               # noqa: E402
 from shapely import simplify                                     # noqa: E402
 
 from wasl.demand import assign_buildings, compound_gaps, evaluate  # noqa: E402
-from wasl.graph import (CostModel, candidate_cost, load_candidates, load_network,  # noqa: E402
-                        snap_candidates)
+from wasl.graph import CostModel, candidate_cost, load_candidates, load_network  # noqa: E402
 from wasl.metrics import RANGE_INPUTS, knee, metric_ranges, tier_metrics   # noqa: E402
 from wasl.optimizer import optimize                              # noqa: E402
 from wasl.params import REAL_SCOOTER_WILLING, Params, assumptions                    # noqa: E402
@@ -90,7 +89,7 @@ def find_data_gaps(net, buildings, candidates: list, p: Params) -> tuple:
     snapped to nothing or only partly (left out of both WASL and naive), footbridges
     and station entrances that couldn't be placed.
     data_gaps: one sentence per problem, those plus missing compound data."""
-    _, failures = snap_candidates(net, candidates, p)
+    failures = CostModel(net, p, candidates).snap_failures
     failures = (failures
                 + [dict(id=e["id"], category="footbridge", reason=e["reason"])
                    for e in net.footbridge_errors]
@@ -148,7 +147,7 @@ def _metrics(m: dict) -> dict:
                 co2_tons_year=r1(m["co2_tons_year"]),
                 monthly_fare_revenue_egp=egp(m["monthly_fare_revenue_egp"]),
                 payback_months=r1(m["payback_months"]),
-                payback_months_upper=r1(m["payback_months_upper"]),
+                capital_egp=egp(m["capital_egp"]), annual_expenses_egp=egp(m["annual_expenses_egp"]),
                 egp_per_rider=egp(m["egp_per_rider"]))
 
 
@@ -164,8 +163,8 @@ def _ranges(r: dict) -> dict:
             for side, bands in r.items()}
 
 
-def _budget(t, p: Params, ranges: dict) -> dict:
-    m = tier_metrics(t, p)
+def _budget(t, p: Params, ranges: dict, candidates) -> dict:
+    m = tier_metrics(t, p, candidates)
     wasl, naive = _metrics(m["wasl"]), _metrics(m["naive"])
     return dict(
         budget_egp=egp(t.budget_egp),
@@ -185,7 +184,7 @@ def _budget(t, p: Params, ranges: dict) -> dict:
         access_15m_pct=_r1_dict(t.access_15m_pct),
         # WASL's metrics flat (the mock's keys), then both sides in full for comparison.
         **{k: wasl[k] for k in ("cars_removed_day", "co2_tons_year", "payback_months",
-                                "payback_months_upper", "egp_per_rider")},
+                                "egp_per_rider")},
         wasl_metrics=wasl, naive_metrics=naive,
         metric_ranges=_ranges(ranges),
         connector_routes_geojson=[_route(f) for f in t.connector_routes_geojson])
@@ -207,6 +206,7 @@ def _corridor_row(row: dict) -> dict:
 def _retention(report: dict) -> dict:
     tiers = {str(t): dict(exact_retention_pct=r1(v["exact_retention_pct"]),
                           mean_jaccard=r3(v["mean_jaccard"]),
+                          **{k: r3(val) for k, val in v.items() if k.endswith("_riders_lost")},
                           **({"wasl_ge_naive_pct": r1(v["wasl_ge_naive_pct"])}
                              if "wasl_ge_naive_pct" in v else {}))
              for t, v in report["tiers"].items()}
@@ -230,7 +230,7 @@ def build_results(result, p: Params, station: dict, buildings, candidates: list,
     demand = _retention(result.robustness["demand_retention"])
     cost = _retention(result.robustness["cost_retention"])
     trio = result.synergy_trio
-    budgets = [_budget(t, p, r) for t, r in zip(result.budgets, ranges)]
+    budgets = [_budget(t, p, r, candidates) for t, r in zip(result.budgets, ranges)]
     return dict(
         meta=dict(
             mock=False, mock_note="Real engine output (not a mock).", synthetic=synthetic,
@@ -355,6 +355,7 @@ def main(argv=None) -> int:
     ap.add_argument("--data-dir", type=Path, default=REPO / "data" / "processed",
                     help="where Teammate 1's contract files are (default: data/processed)")
     ap.add_argument("--draws", type=int, default=50, help="demand robustness draws")
+    ap.add_argument("--workers", type=int, default=1, help="parallel demand scenarios")
     ap.add_argument("--cost-draws", type=int, default=1000, help="cost robustness draws")
     ap.add_argument("--metric-draws", type=int, default=None,
                     help="metrics range draws (default: params, 1000)")
@@ -423,7 +424,7 @@ def main(argv=None) -> int:
     if args.showcase:
         print(f"Narges inputs loaded: {len(buildings)} buildings and {len(candidates)} options", flush=True)
     result = optimize(net, buildings, candidates, p, n_draws=args.draws, seed=args.seed,
-                      n_cost_draws=args.cost_draws)
+                      n_cost_draws=args.cost_draws, reoptimize=args.showcase, workers=args.workers)
     runtime = time.perf_counter() - start
     out = build_results(result, p, station, buildings, candidates, args.synthetic, runtime,
                         args.metric_draws, args.seed, snap_failures, gaps, shade)

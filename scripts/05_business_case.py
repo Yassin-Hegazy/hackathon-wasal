@@ -100,7 +100,7 @@ def write_md(res: dict, path: Path) -> None:
           "| | WASL (recipe costs) | Naive (recipe costs) | WASL (file costs) |", "|---|---:|---:|---:|"]
     n, wf = h["naive_recipe"], h["wasl_file"]
     rows = [("Fixes", lambda c: " + ".join(c["ids"])), ("Capital cost (EGP)", lambda c: fmt(c["capex"])),
-            ("Upkeep / year", lambda c: fmt(c["om_per_year"])), ("Unlocked daily riders", lambda c: fmt(c["riders"])),
+            ("Service and upkeep / year", lambda c: fmt(c["om_per_year"])), ("Unlocked daily riders", lambda c: fmt(c["riders"])),
             ("Fare money / year (operator)", lambda c: fmt(c["benefits_per_year"]["fare"])),
             ("Car costs avoided / year (riders)", lambda c: fmt(c["benefits_per_year"]["car_costs_avoided"])),
             ("CO2 avoided (t / year)", lambda c: fmt(c["co2_t_per_year"])),
@@ -108,7 +108,7 @@ def write_md(res: dict, path: Path) -> None:
             ("of which car switchers' fares (transfer, counted once)",
              lambda c: fmt(c["benefits_per_year"]["fare_from_car_switchers"])),
             ("Social benefit / year", lambda c: fmt(c["benefits_per_year"]["social_total"])),
-            ("Operator payback (years, discounted)", lambda c: fmt(c["operator_view"]["payback_years"])),
+            ("Discounted operator payback (years, selected prices)", lambda c: fmt(c["operator_view"]["payback_years"]) if c is wf else "–"),
             ("Operator NPV", lambda c: fmt(c["operator_view"]["npv"])),
             ("Social benefit-cost ratio", lambda c: fmt(c["social_view"]["bcr"])),
             ("Social NPV", lambda c: fmt(c["social_view"]["npv"])),
@@ -118,19 +118,15 @@ def write_md(res: dict, path: Path) -> None:
     L += ["", f"For scale: the two monorail lines cost about EGP {w['monorail_egp_per_daily_rider']:,} per design "
               f"daily rider (USD 4.5 bn / 600,000 riders). WASL's bundle costs EGP {fmt(w['egp_per_daily_rider'])} per "
               "rider it adds.", "",
-          "## 3. Safety, as a break-even", "",
-          f"Value of a statistical life (iRAP: 70 x GDP per capita) = EGP {w['safety_break_even']['vsl_egp']:,}. "
-          f"The WASL bundle pays for itself on safety alone if it prevents **{w['safety_break_even']['deaths_per_year']} "
-          f"deaths a year** (one every {fmt(1 / w['safety_break_even']['deaths_per_year'])} years) or "
-          f"**{w['safety_break_even']['serious_injuries_per_year']} serious injuries a year**. The engine counts "
-          "jaywalking exposure, not crashes, so this is a threshold for a road-safety authority to judge, not a claim.",
-          "", "## 4. Sensitivity (WASL bundle)", "", "| Case | Result |", "|---|---|"]
+          "The operator headline uses selected prices. Service is expensed annually from year one. "
+          "The bill of quantities is a separate price sensitivity.", "",
+          "## 3. Sensitivity (WASL bundle)", "", "| Case | Result |", "|---|---|"]
     for k, v in h["wasl_sensitivity"].items():
         L.append(f"| {k} | {', '.join(f'{a} {fmt(b)}' for a, b in v.items())} |")
-    L += ["", "## 5. Who pays", ""]
+    L += ["", "## 4. Who pays", ""]
     for k, v in B.BUYERS.items():
         L.append(f"- **{k}**: {v}")
-    L += ["", "## 6. Sources and assumptions", ""]
+    L += ["", "## 5. Sources and assumptions", ""]
     for k, v in B.FACTS.items():
         L.append(f"- `{k}` = {v['value']:,}: {v['source']}")
     L.append("- Unit prices: see `UNIT_COSTS` in `src/wasl/business.py`; the ones marked PLANNING ESTIMATE need a "
@@ -167,10 +163,10 @@ def main(argv=None) -> int:
                cost_check=B.cost_check(cands), headline=head, tiers=tiers)
     Path(a.out).write_text(json.dumps(res, ensure_ascii=False, indent=1), encoding="utf-8")
     write_md(res, Path(a.md))
-    w = head["wasl_recipe"]
-    print(f"headline {hb:,}: capex {w['capex']:,} (file {head['wasl_file']['capex']:,}), operator payback "
+    w = head["wasl_file"]
+    print(f"headline {hb:,}: capex {w['capex']:,}, operator payback "
           f"{w['operator_view']['payback_years']} y, social BCR {w['social_view']['bcr']}, "
-          f"break-even {w['safety_break_even']['deaths_per_year']} deaths/yr -> {a.out}, {a.md}")
+          f"outputs {a.out}, {a.md}")
     return 0
 
 

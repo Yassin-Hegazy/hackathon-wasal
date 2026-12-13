@@ -1,0 +1,120 @@
+{
+  "scope": "Narges map reconstruction. Fixed plans, no reoptimization.",
+  "original_ids": [
+    "M-05",
+    "ADA-02-1",
+    "EV-01",
+    "EV-03"
+  ],
+  "revised_ids": [
+    "M-02",
+    "M-04",
+    "M-05",
+    "M-09",
+    "M-10",
+    "M-11"
+  ],
+  "by_scooter_share": {
+    "0": {
+      "original": {
+        "added_riders": 104.17,
+        "annual_fares": 541700,
+        "annual_expenses": 2811360,
+        "discounted_months": null,
+        "access_wheelchair_pct": 0.949
+      },
+      "revised": {
+        "added_riders": 0.0,
+        "annual_fares": 0,
+        "annual_expenses": 144951,
+        "discounted_months": null,
+        "access_wheelchair_pct": 0.846
+      }
+    },
+    "0.18": {
+      "original": {
+        "added_riders": 139.83,
+        "annual_fares": 727115,
+        "annual_expenses": 2811360,
+        "discounted_months": null,
+        "access_wheelchair_pct": 0.949
+      },
+      "revised": {
+        "added_riders": 157.06,
+        "annual_fares": 816728,
+        "annual_expenses": 144951,
+        "discounted_months": null,
+        "access_wheelchair_pct": 0.846
+      }
+    },
+    "0.35": {
+      "original": {
+        "added_riders": 173.51,
+        "annual_fares": 902229,
+        "annual_expenses": 2811360,
+        "discounted_months": null,
+        "access_wheelchair_pct": 0.949
+      },
+      "revised": {
+        "added_riders": 305.4,
+        "annual_fares": 1588083,
+        "annual_expenses": 144951,
+        "discounted_months": 51.4,
+        "access_wheelchair_pct": 0.846
+      }
+    },
+    "0.6": {
+      "original": {
+        "added_riders": 223.03,
+        "annual_fares": 1159749,
+        "annual_expenses": 2811360,
+        "discounted_months": null,
+        "access_wheelchair_pct": 0.949
+      },
+      "revised": {
+        "added_riders": 523.54,
+        "annual_fares": 2722427,
+        "annual_expenses": 144951,
+        "discounted_months": 26.2,
+        "access_wheelchair_pct": 0.846
+      }
+    }
+  },
+  "inferred_gaps_blocked": {
+    "added_riders": 0.0,
+    "annual_fares": 0,
+    "annual_expenses": 0,
+    "discounted_months": null,
+    "access_wheelchair_pct": 0.526
+  },
+  "inferred_gaps_penalized": {
+    "added_riders": 0.0,
+    "annual_fares": 0,
+    "annual_expenses": 0,
+    "discounted_months": null,
+    "access_wheelchair_pct": 0.846
+  },
+  "ev01_by_dwell_seconds": {
+    "10": {
+      "added_riders": 64.78,
+      "annual_fares": 336852,
+      "annual_expenses": 1390750,
+      "discounted_months": null,
+      "access_wheelchair_pct": 0.846
+    },
+    "20": {
+      "added_riders": 46.93,
+      "annual_fares": 244059,
+      "annual_expenses": 1390750,
+      "discounted_months": null,
+      "access_wheelchair_pct": 0.846
+    },
+    "30": {
+      "added_riders": 33.95,
+      "annual_fares": 176563,
+      "annual_expenses": 1390750,
+      "discounted_months": null,
+      "access_wheelchair_pct": 0.846
+    }
+  }
+}

@@ -18,15 +18,15 @@ def test_hand_example():
     assert m["car_trips_avoided_day"] == pytest.approx(44)       # 22 x 2
     # 44 trips x 20 km x 170 g x 260 days = 38,896,000 g = 38.896 t
     assert m["co2_tons_year"] == pytest.approx(38.896)
-    assert m["monthly_fare_revenue_egp"] == pytest.approx(44_000)   # 100 x 2 x 10 x 22
-    assert m["payback_months"] == pytest.approx(7.5)                 # 330,000 / 44,000
-    assert m["payback_months_upper"] == pytest.approx(3.75)          # at EGP 20
+    assert m["monthly_fare_revenue_egp"] == pytest.approx(520000 / 12)
+    assert m["payback_months"] == pytest.approx(12 * 330000 * 1.1 / (520000 - 9900))
+    assert "payback_months_upper" not in m
     assert m["egp_per_rider"] == pytest.approx(3_300)
 
 
 def test_zero_riders_gives_none_not_a_crash():
     m = bundle_metrics(0, 0, 280_000, Params())
-    assert m["payback_months"] is None and m["payback_months_upper"] is None
+    assert m["payback_months"] is None
     assert m["egp_per_rider"] is None
     assert m["cars_removed_day"] == 0 and m["co2_tons_year"] == 0
 
@@ -142,7 +142,9 @@ def test_ranges_bracket_the_point_values_by_hand():
     fare = draw_metric_inputs(Params(), 1000, seed=0)["fare_egp_per_trip"]
     cost = c["X-01"] + c["M-01"]
     egp = cost / 100
-    payback = cost / (100 * 2 * 22 * fare)
+    net = 100 * 2 * 260 * fare - 0.03 * cost
+    first = net / 1.1
+    payback = 12 * np.where(cost <= first, cost / first, 1 + (cost - first) / (net / 1.1**2))
     assert w["egp_per_rider"]["p5"] == pytest.approx(np.percentile(egp, 5))
     assert w["egp_per_rider"]["p95"] == pytest.approx(np.percentile(egp, 95))
     assert w["payback_months"]["p5"] == pytest.approx(np.percentile(payback, 5))

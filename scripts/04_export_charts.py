@@ -114,6 +114,8 @@ def figure(data, title, subtitle="", ncols=1):
     fig.text(0.04, 0.95, title, fontsize=TITLE_PT, weight="bold", va="top")
     if subtitle:
         fig.text(0.04, 0.88, subtitle, fontsize=SUBTITLE_PT, color=TODAY, va="top")
+    if (data.get("meta") or {}).get("reconstructed"):
+        fig.text(.95, .95, "MAP RECONSTRUCTION", ha="right", va="top", color=REJECTED, fontsize=NOTE_PT)
     if is_synthetic(data):
         fig.text(0.5, 0.5, WATERMARK, fontsize=60, weight="bold", color=WATERMARK_COLOR,
                  alpha=0.28, rotation=18, ha="center", va="center", zorder=100)
@@ -365,20 +367,21 @@ def robustness(data):
     def pct(block, t):
         return (block.get(str(t["budget_egp"])) or {}).get("exact_retention_pct")
 
-    hd, hc = (pct(demand, head), pct(cost, head)) if head else (None, None)
-    if hd is not None and hc is not None:
-        title = (f"The {money(head['budget_egp'])} pick survives {hd:.0f}% of demand "
-                 f"draws and {hc:.0f}% of cost draws")
+    report = rob.get("demand_retention") or {}
+    loss = demand.get(str(head["budget_egp"]), {}) if head else {}
+    mean, tail = loss.get("mean_riders_lost"), loss.get("p95_riders_lost")
+    if mean is not None and tail is not None:
+        title = f"{money(head['budget_egp'])} plan loses {mean:.1f} riders per day on average"
+        subtitle = f"95th percentile loss is {tail:.1f} riders versus the best evaluated alternative at this budget."
     else:
         title = "How often the same bundle still wins when the inputs move"
-    n_d = (rob.get("demand_retention") or {}).get("n_draws")
+        subtitle = "Each bar shows the share of scenarios with the same winning plan."
+    n_d = report.get("n_draws")
     n_c = (rob.get("cost_retention") or {}).get("n_draws")
-    fig, ax = figure(data, title, "Bars: % of draws in which WASL picks exactly the same "
-                                  "bundle")
-    fig.subplots_adjust(bottom=0.2)                    # room for the caption
-    fig.text(0.04, 0.03, f"Demand: every model number moved ±25% and the city re-routed "
-                          f"({num(n_d)} draws). Cost: each fix's price moved ±25%, "
-                          f"riders fixed ({num(n_c)} draws).",
+    fig, ax = figure(data, title, subtitle)
+    fig.subplots_adjust(bottom=0.2)
+    fig.text(0.04, 0.03, f"Bars show exact matches across {num(n_d)} demand scenarios and "
+                          f"{num(n_c)} separate cost draws. Inputs vary by up to 25%.",
              fontsize=NOTE_PT, color=TODAY)
     if not ts or not (demand or cost):
         not_available(ax, "no robustness results in this run")
@@ -414,7 +417,7 @@ def robustness(data):
 def _range_err(value, band):
     """Error bar lengths [[below], [above]] from a {"p5", "p95"} band; None (no
     whisker at all) when the band is missing."""
-    if value is None or not band:
+    if value is None or not band or None in band.values():
         return None
     return [[max(value - band["p5"], 0)], [max(band["p95"] - value, 0)]]
 
@@ -441,12 +444,12 @@ def cost_effectiveness(data):
         return fig
 
     panels = (("egp_per_rider", "EGP per unlocked rider", "{:,.0f}", " EGP"),
-              ("payback_months", "Payback (months)", "{:.1f}", " mo"))
+              ("payback_months", "Discounted payback (months)", "{:.1f}", " mo"))
     for ax, (key, label, fmt, unit) in zip(axes, panels):
         ax.set_title(f"{label}, lower is better", loc="left", pad=20)
         values = [metrics[s].get(key) for s in ("wasl", "naive")]
         bands = [((ranges.get(s) or {}).get(key)) for s in ("wasl", "naive")]
-        tallest = max([b["p95"] for b in bands if b] + [v for v in values if v] + [1])
+        tallest = max([b["p95"] for b in bands if b and b["p95"] is not None] + [v for v in values if v] + [1])
         ax.set_ylim(0, tallest * 1.25)
         for x, (side, v, band) in enumerate(zip(("wasl", "naive"), values, bands)):
             if v is None:
@@ -535,7 +538,9 @@ def _cell(x) -> str:
 
 def _band(ranges: dict, side: str, key: str, fmt: str) -> str:
     b = (ranges.get(side) or {}).get(key)
-    return "" if not b else f"{fmt.format(b['p5'])} to {fmt.format(b['p95'])}"
+    if not b:
+        return ""
+    return " to ".join(fmt.format(b[k]) if b[k] is not None else "unrecovered" for k in ("p5", "p95"))
 
 
 def headline_rows(data: dict) -> list:
@@ -547,8 +552,7 @@ def headline_rows(data: dict) -> list:
     rob = data.get("robustness") or {}
     trio = data.get("synergy_trio") or {}
     knee = data.get("pareto_knee")
-    fare = ((data.get("assumptions") or {}).get("metrics.fare_egp_per_trip_upper")
-            or {}).get("value")
+    demand = (rob.get("demand_retention") or {}).get("tiers", {}).get(str(head.get("budget_egp")), {})
 
     def pct_of(block):
         b = rob.get(block) or {}
@@ -589,16 +593,16 @@ def headline_rows(data: dict) -> list:
          _band(ranges, "wasl", "egp_per_rider", "{:,.0f}")),
         ("EGP per rider, naive", num(nm.get("egp_per_rider")),
          _band(ranges, "naive", "egp_per_rider", "{:,.0f}")),
-        ("Payback months, WASL", num(wm.get("payback_months"), "{:.1f}")
-         + (f" ({num(wm.get('payback_months_upper'), '{:.1f}')} at the full EGP "
-            f"{num(fare)} ticket)" if wm.get("payback_months_upper") is not None else ""),
+        ("Discounted payback months, WASL", num(wm.get("payback_months"), "{:.1f}"),
          _band(ranges, "wasl", "payback_months", "{:.1f}")),
-        ("Payback months, naive", num(nm.get("payback_months"), "{:.1f}"),
+        ("Discounted payback months, naive", num(nm.get("payback_months"), "{:.1f}"),
          _band(ranges, "naive", "payback_months", "{:.1f}")),
         ("Cars off the road per day, WASL", num(wm.get("cars_removed_day"), "{:,.1f}"),
          _band(ranges, "wasl", "cars_removed_day", "{:,.1f}")),
         ("CO2 avoided, tonnes per year, WASL", num(wm.get("co2_tons_year"), "{:,.1f}"),
          _band(ranges, "wasl", "co2_tons_year", "{:,.1f}")),
+        ("Mean daily riders lost to best evaluated plan", num(demand.get("mean_riders_lost"), "{:.2f}"), ""),
+        ("95th percentile daily riders lost", num(demand.get("p95_riders_lost"), "{:.2f}"), ""),
         ("Demand retention (same bundle wins)", pct_of("demand_retention"), ""),
         ("Cost retention (same bundle wins)", pct_of("cost_retention"), ""),
         ("Pareto knee", "n/a" if not knee else

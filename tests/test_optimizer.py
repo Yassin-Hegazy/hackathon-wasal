@@ -308,6 +308,9 @@ def test_demand_retention_is_deterministic_and_bounded(net, buildings, searched)
     b = demand_retention(opt, winners, net, buildings, n_draws=3, seed=7, top_k=5)
     assert a == b and a["n_draws"] == 3
     _bounded(a, winners)
+    for row in a["tiers"].values():
+        assert 0 <= row["mean_riders_lost"] <= row["worst_riders_lost"]
+        assert 0 <= row["p95_riders_lost"] <= row["worst_riders_lost"]
 
 
 def test_demand_retention_shortlist_is_deduplicated(net, buildings, searched):

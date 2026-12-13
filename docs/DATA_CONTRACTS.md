@@ -176,8 +176,12 @@ Top-level blocks:
     `jaywalk_risk_cut_pct` (can be negative), `jaywalks_per_trip`, `access_15m_pct`
     (`std_08`, `std_13`, `fem_19`, `whl_13`);
   - WASL metrics flat (`cars_removed_day`, `co2_tons_year`, `payback_months`,
-    `payback_months_upper`, `egp_per_rider`), and both sides in full in `wasl_metrics` and
-    `naive_metrics` (adding `car_trips_avoided_day`, `monthly_fare_revenue_egp`);
+    `egp_per_rider`), and both sides in full in `wasl_metrics` and
+    `naive_metrics` (adding `capital_egp`, `annual_expenses_egp`, `car_trips_avoided_day` and
+    `monthly_fare_revenue_egp`). Discounted operator payback uses a 10% real rate and
+    annual net cash flows. Null indicates no recovery within ten years or no riders.
+    Unrecovered payback percentiles are also null. The service reservation is removed
+    from capital and expensed annually from year one.
   - `metric_ranges`: for `wasl` and `naive`, the 5th-95th percentile `{"p5", "p95"}` of
     `cars_removed_day`, `co2_tons_year`, `payback_months` and `egp_per_rider` over 1,000
     seeded draws. Each draw moves fare, car shift share, car trip km, gCO2/km and every
@@ -200,7 +204,9 @@ Top-level blocks:
   from `ids`), `sum_of_standalones`, `joint`, `synergy`.
 - `robustness`: `core_retention_pct` (demand exact retention at the 750k tier), `n_draws`
   (demand draws), and per tier `demand_retention` (re-routed, costs fixed: exact %,
-  mean Jaccard, `wasl_ge_naive_pct`) and `cost_retention` (costs only, no routing:
+  mean Jaccard, `wasl_ge_naive_pct`, `mean_riders_lost`, `p95_riders_lost`, `worst_riders_lost`).
+  Each `worlds` row records the fixed plan's gain and best evaluated gain at each budget.
+  `reoptimized` identifies runs with a fresh search per scenario. Also included are and `cost_retention` (costs only, no routing:
   exact %, mean Jaccard). `metric_ranges` describes the draws behind each tier's
   `metric_ranges`: `n_draws`, `percentiles`, `drawn` (the four inputs and `cost_egp`),
   `perturbation`.
@@ -391,16 +397,14 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
       },
       "cars_removed_day": 108.5,
       "co2_tons_year": 191.8,
-      "payback_months": 5.4,
-      "payback_months_upper": 2.7,
+      "payback_months": 6.1,
       "egp_per_rider": 2355,
       "wasl_metrics": {
         "cars_removed_day": 108.5,
         "car_trips_avoided_day": 216.9,
         "co2_tons_year": 191.8,
         "monthly_fare_revenue_egp": 113949,
-        "payback_months": 5.4,
-        "payback_months_upper": 2.7,
+        "payback_months": 6.1,
         "egp_per_rider": 2355
       },
       "naive_metrics": {
@@ -408,21 +412,20 @@ Example (synthetic city, trimmed: `"..."` marks cut lists):
         "car_trips_avoided_day": 188.8,
         "co2_tons_year": 166.9,
         "monthly_fare_revenue_egp": 95167,
-        "payback_months": 7.8,
-        "payback_months_upper": 3.9,
+        "payback_months": 9.0,
         "egp_per_rider": 3421
       },
       "metric_ranges": {
         "wasl": {
           "cars_removed_day": {"p5": 83.3, "p95": 133.0},
           "co2_tons_year": {"p5": 119.7, "p95": 275.7},
-          "payback_months": {"p5": 4.1, "p95": 7.1},
+          "payback_months": {"p5": 4.7, "p95": 8.2},
           "egp_per_rider": {"p5": 2000, "p95": 2682}
         },
         "naive": {
           "cars_removed_day": {"p5": 72.5, "p95": 115.7},
           "co2_tons_year": {"p5": 104.1, "p95": 239.9},
-          "payback_months": {"p5": 6.0, "p95": 10.3},
+          "payback_months": {"p5": 6.9, "p95": 12.1},
           "egp_per_rider": {"p5": 2941, "p95": 3888}
         }
       },

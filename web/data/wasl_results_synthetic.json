@@ -3,12 +3,13 @@
     "mock": false,
     "mock_note": "Real engine output (not a mock).",
     "synthetic": true,
-    "generated_at": "2026-12-04T20:27:07+00:00",
+    "generated_at": "2026-12-12T11:56:37+00:00",
     "search_path": "exhaustive",
     "n_feasible": 64,
     "n_evaluated": 64,
-    "runtime_s": 21.7,
+    "runtime_s": 7.0,
     "headline_budget_egp": 750000,
+    "scooter_willing": 1.0,
     "station_name": "Narges Monorail Station",
     "lat": 30.025453,
     "lon": 31.459884,
@@ -144,11 +145,10 @@
     "sidewalk_block": {
       "value": {
         "wheelchair": [
-          "fragmented_ramps",
           "stairs_blocked"
         ]
       },
-      "source": "Team rule: wheelchairs can't use garage ramps or stairs"
+      "source": "Stairs remain inaccessible. Inferred ramp fragmentation adds time."
     },
     "grave_social_block": {
       "value": [
@@ -165,6 +165,10 @@
         "choice"
       ],
       "source": "Team rule: only captive and choice riders may scoot"
+    },
+    "scooter_willing": {
+      "value": 1.0,
+      "source": "ASSUMED 35%, from US pilot surveys of shared e-scooter users: 34% (San Francisco) and 18% (Arlington, VA) used them to reach transit; >60% of LA/DC respondents put off by the last mile had considered e-scooters. No Cairo survey found; scenarios 18% / 60% / 100%"
     },
     "shade_fix_sigma": {
       "value": 0.9,
@@ -258,11 +262,11 @@
     },
     "metrics.fare_egp_per_trip": {
       "value": 10.0,
-      "source": "Half the cheapest EGP 20 monorail ticket: subscriptions are 50% off (Ministry of Transport, 2026)"
+      "source": "Assumed yield at half the EGP 20 minimum. Subscription discounts reach 50% off (Ministry of Transport, 2026)"
     },
     "metrics.fare_egp_per_trip_upper": {
       "value": 20.0,
-      "source": "Full single monorail ticket, reported as an upper case"
+      "source": "Minimum single fare for context, excluded from payback"
     },
     "metrics.trips_per_rider_per_day": {
       "value": 2.0,
@@ -292,10 +296,77 @@
       "value": 0.0,
       "source": "ASSUMED 0: the trains run on the same timetable either way"
     },
+    "lighting_fix_social": {
+      "value": 8,
+      "source": "ASSUMED planning effect, not measured: lit links score 8/10 after dark; recorded severe blocks are kept"
+    },
+    "lighting_fix_dogs": {
+      "value": 8,
+      "source": "Not used: lighting is not assumed to change the stray-dog score"
+    },
+    "shuttle_speed_m_per_min": {
+      "value": 250.0,
+      "source": "Accessible low-floor EV neighborhood shuttle (15 km/h on LTS 1-3 local streets, akin to Rehab/Madinaty feeders)"
+    },
+    "shuttle_vans": {
+      "value": 2,
+      "source": "Assumed vans per independently funded line"
+    },
+    "shuttle_seats": {
+      "value": 8,
+      "source": "Assumed usable passenger places per vehicle"
+    },
+    "shuttle_dwell_min": {
+      "value": 0.3333333333333333,
+      "source": "Assumed dwell per pickup and station stop, in minutes"
+    },
+    "shuttle_hours": {
+      "value": {
+        "08:00": 2.0,
+        "13:30": 4.0,
+        "19:30": 3.0
+      },
+      "source": "Assumed inbound hours per demand period, uniformly distributed arrivals"
+    },
+    "fragmented_penalty": {
+      "value": 1.5,
+      "source": "Extra wheelchair time in multiples of free-flow walk time on inferred ramp gaps"
+    },
+    "grade_ok": {
+      "value": 0.05,
+      "source": "ASSUMED 5 %: the usual maximum running slope of an accessible walkway (ADA 2010 sec. 403.3, UK Inclusive Mobility); steeper needs ramp detailing"
+    },
+    "grade_block": {
+      "value": 0.1,
+      "source": "ASSUMED 10 %: ramps max out at 8.33 % (1:12, ADA sec. 405.2); the margin absorbs the 30 m surface model's error, so only clearly steep streets are closed"
+    },
+    "grade_wheel_k": {
+      "value": 8.0,
+      "source": "ASSUMED: +8 % wheelchair time per extra percent of grade above 5 % (manual-wheelchair effort rises steeply with slope; a team planning value, not fitted)"
+    },
+    "min_grade_run": {
+      "value": 40.0,
+      "source": "Setting from the data: a 30 m DEM cannot resolve a slope over less than about 40 m"
+    },
+    "tree_height_m": {
+      "value": 6.0,
+      "source": "ASSUMED 6 m: typical height of Cairo street trees (ficus, casuarina, 5-8 m); canopy from ESA WorldCover 2021 (10 m, class 'tree cover')"
+    },
+    "viaduct_deck_m": {
+      "value": [
+        10.0,
+        13.0
+      ],
+      "source": "ASSUMED 10-13 m: deck underside and top of the elevated Cairo monorail through Narges (read off the dashcam footage against 3 m storeys; not surveyed)"
+    },
+    "viaduct_halfwidth_m": {
+      "value": 1.5,
+      "source": "ASSUMED 1.5 m either side of each OSM track line (OSM maps the two tracks ~9-10 m apart): a guideway beam plus its walkway; the gap between the tracks lets sun through"
+    },
     "known_limitations": {
       "value": [
         "Cost robustness only re-picks among bundles that fit the top budget at base prices (the ones the search scored): a bundle that would only fit once costs fall is never considered.",
-        "Demand robustness re-scores a shortlist (the top 20 bundles per tier) in each draw, not every feasible bundle.",
+        "Demand robustness re-scores a shortlist (the top 20 bundles per tier) in each draw. Showcase runs also repeat the bounded search, which may miss better plans.",
         "Behavioral parameters (S-curve, persona shares and sensitivities, time weights) come from the literature and team assumptions; they are not calibrated to observed Narges ridership.",
         "Only buildings cast shade: street trees and the monorail viaduct are not modeled. This errs toward more heat, so today's walks look worse than they are; where trees or the viaduct already shade a street, a shade fix is worth less than the model says."
       ],
@@ -565,12 +636,12 @@
     }
   ],
   "baseline": {
-    "riders": 224.6,
+    "riders": 228.3,
     "access_15m_pct": {
       "std_08": 40.5,
       "std_13": 33.8,
       "fem_19": 23.3,
-      "whl_13": 0.0
+      "whl_13": 6.8
     },
     "jaywalk_exposure": 101.7,
     "jaywalks_per_trip": 0.702
@@ -580,6 +651,7 @@
       "budget_egp": 150000,
       "wasl_selected": [],
       "wasl_cost_egp": 0,
+      "wasl_shared_savings_egp": 0,
       "wasl_unlocked_riders": 0.0,
       "wasl_unlocked_by_persona": {
         "captive": 0.0,
@@ -619,12 +691,11 @@
         "std_08": 40.5,
         "std_13": 33.8,
         "fem_19": 23.3,
-        "whl_13": 0.0
+        "whl_13": 6.8
       },
       "cars_removed_day": 0.0,
       "co2_tons_year": 0.0,
       "payback_months": null,
-      "payback_months_upper": null,
       "egp_per_rider": null,
       "wasl_metrics": {
         "cars_removed_day": 0.0,
@@ -632,7 +703,8 @@
         "co2_tons_year": 0.0,
         "monthly_fare_revenue_egp": 0,
         "payback_months": null,
-        "payback_months_upper": null,
+        "capital_egp": 0,
+        "annual_expenses_egp": 0,
         "egp_per_rider": null
       },
       "naive_metrics": {
@@ -641,7 +713,8 @@
         "co2_tons_year": 0.0,
         "monthly_fare_revenue_egp": 0,
         "payback_months": null,
-        "payback_months_upper": null,
+        "capital_egp": 150000,
+        "annual_expenses_egp": 4500,
         "egp_per_rider": null
       },
       "metric_ranges": {
@@ -678,6 +751,7 @@
         "X-01"
       ],
       "wasl_cost_egp": 280000,
+      "wasl_shared_savings_egp": 0,
       "wasl_unlocked_riders": 204.2,
       "wasl_unlocked_by_persona": {
         "captive": 11.9,
@@ -717,29 +791,30 @@
         "std_08": 72.9,
         "std_13": 63.9,
         "fem_19": 72.9,
-        "whl_13": 10.5
+        "whl_13": 17.3
       },
       "cars_removed_day": 91.8,
       "co2_tons_year": 162.3,
-      "payback_months": 3.1,
-      "payback_months_upper": 1.6,
+      "payback_months": 3.5,
       "egp_per_rider": 1371,
       "wasl_metrics": {
         "cars_removed_day": 91.8,
         "car_trips_avoided_day": 183.6,
         "co2_tons_year": 162.3,
-        "monthly_fare_revenue_egp": 89860,
-        "payback_months": 3.1,
-        "payback_months_upper": 1.6,
+        "monthly_fare_revenue_egp": 88499,
+        "payback_months": 3.5,
+        "capital_egp": 280000,
+        "annual_expenses_egp": 14000,
         "egp_per_rider": 1371
       },
       "naive_metrics": {
         "cars_removed_day": 91.8,
         "car_trips_avoided_day": 183.6,
         "co2_tons_year": 162.3,
-        "monthly_fare_revenue_egp": 89860,
-        "payback_months": 3.1,
-        "payback_months_upper": 1.6,
+        "monthly_fare_revenue_egp": 88499,
+        "payback_months": 3.5,
+        "capital_egp": 280000,
+        "annual_expenses_egp": 14000,
         "egp_per_rider": 1371
       },
       "metric_ranges": {
@@ -753,8 +828,8 @@
             "p95": 233.3
           },
           "payback_months": {
-            "p5": 2.2,
-            "p95": 4.3
+            "p5": 2.4,
+            "p95": 4.9
           },
           "egp_per_rider": {
             "p5": 1058,
@@ -771,8 +846,8 @@
             "p95": 233.3
           },
           "payback_months": {
-            "p5": 2.2,
-            "p95": 4.3
+            "p5": 2.4,
+            "p95": 4.9
           },
           "egp_per_rider": {
             "p5": 1058,
@@ -789,6 +864,7 @@
         "M-01"
       ],
       "wasl_cost_egp": 430000,
+      "wasl_shared_savings_egp": 0,
       "wasl_unlocked_riders": 246.8,
       "wasl_unlocked_by_persona": {
         "captive": 28.9,
@@ -808,51 +884,52 @@
         "SW-01"
       ],
       "naive_cost_egp": 500000,
-      "naive_unlocked_riders": 209.6,
+      "naive_unlocked_riders": 206.7,
       "naive_unlocked_by_persona": {
         "captive": 12.2,
         "choice": 167.3,
-        "wheelchair": 11.3,
+        "wheelchair": 8.4,
         "evening_female": 18.7
       },
       "naive_objective": {
-        "unlocked": 209.6,
-        "equity": 30.0,
+        "unlocked": 206.7,
+        "equity": 27.1,
         "safety": 101.7,
-        "J": 290.4
+        "J": 284.7
       },
       "synergy_bonus_riders": 42.6,
-      "vs_naive_pct": 17.8,
+      "vs_naive_pct": 19.4,
       "jaywalk_risk_cut_pct": 100.0,
       "jaywalks_per_trip": 0.0,
       "access_15m_pct": {
         "std_08": 86.5,
         "std_13": 77.4,
         "fem_19": 72.9,
-        "whl_13": 10.5
+        "whl_13": 17.3
       },
       "cars_removed_day": 105.8,
       "co2_tons_year": 187.1,
-      "payback_months": 4.0,
-      "payback_months_upper": 2.0,
+      "payback_months": 4.5,
       "egp_per_rider": 1742,
       "wasl_metrics": {
         "cars_removed_day": 105.8,
         "car_trips_avoided_day": 211.7,
         "co2_tons_year": 187.1,
-        "monthly_fare_revenue_egp": 108599,
-        "payback_months": 4.0,
-        "payback_months_upper": 2.0,
+        "monthly_fare_revenue_egp": 106954,
+        "payback_months": 4.5,
+        "capital_egp": 430000,
+        "annual_expenses_egp": 18500,
         "egp_per_rider": 1742
       },
       "naive_metrics": {
         "cars_removed_day": 92.0,
         "car_trips_avoided_day": 184.1,
         "co2_tons_year": 162.7,
-        "monthly_fare_revenue_egp": 92214,
-        "payback_months": 5.4,
-        "payback_months_upper": 2.7,
-        "egp_per_rider": 2386
+        "monthly_fare_revenue_egp": 89563,
+        "payback_months": 6.2,
+        "capital_egp": 500000,
+        "annual_expenses_egp": 18400,
+        "egp_per_rider": 2419
       },
       "metric_ranges": {
         "wasl": {
@@ -865,8 +942,8 @@
             "p95": 269.0
           },
           "payback_months": {
-            "p5": 3.0,
-            "p95": 5.4
+            "p5": 3.3,
+            "p95": 6.1
           },
           "egp_per_rider": {
             "p5": 1429,
@@ -883,12 +960,12 @@
             "p95": 234.0
           },
           "payback_months": {
-            "p5": 4.0,
-            "p95": 7.2
+            "p5": 4.6,
+            "p95": 8.3
           },
           "egp_per_rider": {
-            "p5": 1966,
-            "p95": 2797
+            "p5": 1994,
+            "p95": 2836
           }
         }
       },
@@ -952,6 +1029,7 @@
         "M-01"
       ],
       "wasl_cost_egp": 610000,
+      "wasl_shared_savings_egp": 0,
       "wasl_unlocked_riders": 259.0,
       "wasl_unlocked_by_persona": {
         "captive": 32.1,
@@ -993,29 +1071,30 @@
         "std_08": 86.5,
         "std_13": 86.5,
         "fem_19": 72.9,
-        "whl_13": 18.0
+        "whl_13": 24.8
       },
       "cars_removed_day": 108.5,
       "co2_tons_year": 191.8,
-      "payback_months": 5.4,
-      "payback_months_upper": 2.7,
+      "payback_months": 6.1,
       "egp_per_rider": 2355,
       "wasl_metrics": {
         "cars_removed_day": 108.5,
         "car_trips_avoided_day": 216.9,
         "co2_tons_year": 191.8,
-        "monthly_fare_revenue_egp": 113949,
-        "payback_months": 5.4,
-        "payback_months_upper": 2.7,
+        "monthly_fare_revenue_egp": 112222,
+        "payback_months": 6.1,
+        "capital_egp": 610000,
+        "annual_expenses_egp": 25700,
         "egp_per_rider": 2355
       },
       "naive_metrics": {
         "cars_removed_day": 94.4,
         "car_trips_avoided_day": 188.8,
         "co2_tons_year": 166.9,
-        "monthly_fare_revenue_egp": 95167,
-        "payback_months": 7.8,
-        "payback_months_upper": 3.9,
+        "monthly_fare_revenue_egp": 93725,
+        "payback_months": 9.0,
+        "capital_egp": 740000,
+        "annual_expenses_egp": 35200,
         "egp_per_rider": 3421
       },
       "metric_ranges": {
@@ -1029,8 +1108,8 @@
             "p95": 275.7
           },
           "payback_months": {
-            "p5": 4.1,
-            "p95": 7.1
+            "p5": 4.7,
+            "p95": 8.2
           },
           "egp_per_rider": {
             "p5": 2000,
@@ -1047,8 +1126,8 @@
             "p95": 239.9
           },
           "payback_months": {
-            "p5": 6.0,
-            "p95": 10.3
+            "p5": 6.9,
+            "p95": 12.1
           },
           "egp_per_rider": {
             "p5": 2941,
@@ -1117,19 +1196,20 @@
         "M-01"
       ],
       "wasl_cost_egp": 830000,
-      "wasl_unlocked_riders": 264.3,
+      "wasl_shared_savings_egp": 0,
+      "wasl_unlocked_riders": 261.4,
       "wasl_unlocked_by_persona": {
         "captive": 32.5,
         "choice": 197.7,
-        "wheelchair": 15.4,
+        "wheelchair": 12.6,
         "evening_female": 18.7
       },
       "wasl_scooter_riders": 54.6,
       "wasl_objective": {
-        "unlocked": 264.3,
-        "equity": 34.2,
+        "unlocked": 261.4,
+        "equity": 31.3,
         "safety": 101.7,
-        "J": 349.4
+        "J": 343.6
       },
       "naive_selected": [
         "X-01",
@@ -1152,7 +1232,7 @@
         "J": 323.1
       },
       "synergy_bonus_riders": 51.7,
-      "vs_naive_pct": 7.1,
+      "vs_naive_pct": 5.9,
       "jaywalk_risk_cut_pct": 100.0,
       "jaywalks_per_trip": 0.0,
       "access_15m_pct": {
@@ -1163,25 +1243,26 @@
       },
       "cars_removed_day": 108.7,
       "co2_tons_year": 192.2,
-      "payback_months": 7.1,
-      "payback_months_upper": 3.6,
-      "egp_per_rider": 3140,
+      "payback_months": 8.2,
+      "egp_per_rider": 3175,
       "wasl_metrics": {
         "cars_removed_day": 108.7,
         "car_trips_avoided_day": 217.5,
         "co2_tons_year": 192.2,
-        "monthly_fare_revenue_egp": 116302,
-        "payback_months": 7.1,
-        "payback_months_upper": 3.6,
-        "egp_per_rider": 3140
+        "monthly_fare_revenue_egp": 113287,
+        "payback_months": 8.2,
+        "capital_egp": 830000,
+        "annual_expenses_egp": 30100,
+        "egp_per_rider": 3175
       },
       "naive_metrics": {
         "cars_removed_day": 105.8,
         "car_trips_avoided_day": 211.7,
         "co2_tons_year": 187.1,
-        "monthly_fare_revenue_egp": 108599,
-        "payback_months": 9.1,
-        "payback_months_upper": 4.6,
+        "monthly_fare_revenue_egp": 106954,
+        "payback_months": 10.6,
+        "capital_egp": 990000,
+        "annual_expenses_egp": 46500,
         "egp_per_rider": 4011
       },
       "metric_ranges": {
@@ -1195,12 +1276,12 @@
             "p95": 276.4
           },
           "payback_months": {
-            "p5": 5.6,
-            "p95": 9.4
+            "p5": 6.4,
+            "p95": 10.9
           },
           "egp_per_rider": {
-            "p5": 2759,
-            "p95": 3518
+            "p5": 2789,
+            "p95": 3557
           }
         },
         "naive": {
@@ -1213,8 +1294,8 @@
             "p95": 269.0
           },
           "payback_months": {
-            "p5": 7.1,
-            "p95": 11.9
+            "p5": 8.2,
+            "p95": 14.1
           },
           "egp_per_rider": {
             "p5": 3506,
@@ -1283,19 +1364,20 @@
         "M-01"
       ],
       "wasl_cost_egp": 830000,
-      "wasl_unlocked_riders": 264.3,
+      "wasl_shared_savings_egp": 0,
+      "wasl_unlocked_riders": 261.4,
       "wasl_unlocked_by_persona": {
         "captive": 32.5,
         "choice": 197.7,
-        "wheelchair": 15.4,
+        "wheelchair": 12.6,
         "evening_female": 18.7
       },
       "wasl_scooter_riders": 54.6,
       "wasl_objective": {
-        "unlocked": 264.3,
-        "equity": 34.2,
+        "unlocked": 261.4,
+        "equity": 31.3,
         "safety": 101.7,
-        "J": 349.4
+        "J": 343.6
       },
       "naive_selected": [
         "X-01",
@@ -1306,18 +1388,18 @@
         "M-01"
       ],
       "naive_cost_egp": 1390000,
-      "naive_unlocked_riders": 264.3,
+      "naive_unlocked_riders": 261.4,
       "naive_unlocked_by_persona": {
         "captive": 32.5,
         "choice": 197.7,
-        "wheelchair": 15.4,
+        "wheelchair": 12.6,
         "evening_female": 18.7
       },
       "naive_objective": {
-        "unlocked": 264.3,
-        "equity": 34.2,
+        "unlocked": 261.4,
+        "equity": 31.3,
         "safety": 101.7,
-        "J": 349.4
+        "J": 343.6
       },
       "synergy_bonus_riders": 51.7,
       "vs_naive_pct": 0.0,
@@ -1331,26 +1413,27 @@
       },
       "cars_removed_day": 108.7,
       "co2_tons_year": 192.2,
-      "payback_months": 7.1,
-      "payback_months_upper": 3.6,
-      "egp_per_rider": 3140,
+      "payback_months": 8.2,
+      "egp_per_rider": 3175,
       "wasl_metrics": {
         "cars_removed_day": 108.7,
         "car_trips_avoided_day": 217.5,
         "co2_tons_year": 192.2,
-        "monthly_fare_revenue_egp": 116302,
-        "payback_months": 7.1,
-        "payback_months_upper": 3.6,
-        "egp_per_rider": 3140
+        "monthly_fare_revenue_egp": 113287,
+        "payback_months": 8.2,
+        "capital_egp": 830000,
+        "annual_expenses_egp": 30100,
+        "egp_per_rider": 3175
       },
       "naive_metrics": {
         "cars_removed_day": 108.7,
         "car_trips_avoided_day": 217.5,
         "co2_tons_year": 192.2,
-        "monthly_fare_revenue_egp": 116302,
-        "payback_months": 12.0,
-        "payback_months_upper": 6.0,
-        "egp_per_rider": 5259
+        "monthly_fare_revenue_egp": 113287,
+        "payback_months": 14.3,
+        "capital_egp": 1390000,
+        "annual_expenses_egp": 58100,
+        "egp_per_rider": 5317
       },
       "metric_ranges": {
         "wasl": {
@@ -1363,12 +1446,12 @@
             "p95": 276.4
           },
           "payback_months": {
-            "p5": 5.6,
-            "p95": 9.4
+            "p5": 6.4,
+            "p95": 10.9
           },
           "egp_per_rider": {
-            "p5": 2759,
-            "p95": 3518
+            "p5": 2789,
+            "p95": 3557
           }
         },
         "naive": {
@@ -1381,12 +1464,12 @@
             "p95": 276.4
           },
           "payback_months": {
-            "p5": 9.5,
-            "p95": 15.6
+            "p5": 11.2,
+            "p95": 19.3
           },
           "egp_per_rider": {
-            "p5": 4748,
-            "p95": 5773
+            "p5": 4800,
+            "p95": 5837
           }
         }
       },
@@ -1477,35 +1560,1361 @@
       "n_draws": 50,
       "seed": 0,
       "shortlist_size": 49,
+      "reoptimized": false,
+      "benchmark": "Most riders among affordable shortlisted bundles and greedy picks",
+      "worlds": [
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            134.2371,
+            134.2371
+          ],
+          "500000": [
+            151.0743,
+            151.0743
+          ],
+          "750000": [
+            157.0228,
+            157.0228
+          ],
+          "1000000": [
+            159.5634,
+            159.5634
+          ],
+          "1500000": [
+            159.5634,
+            159.5634
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            297.9252,
+            297.9252
+          ],
+          "500000": [
+            337.0242,
+            337.0242
+          ],
+          "750000": [
+            353.0151,
+            353.0151
+          ],
+          "1000000": [
+            356.0882,
+            356.0882
+          ],
+          "1500000": [
+            356.0882,
+            356.0882
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            207.6206,
+            207.6206
+          ],
+          "500000": [
+            258.0305,
+            258.0305
+          ],
+          "750000": [
+            271.7692,
+            271.7692
+          ],
+          "1000000": [
+            273.7258,
+            273.7258
+          ],
+          "1500000": [
+            273.7258,
+            273.7258
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            190.2296,
+            190.2296
+          ],
+          "500000": [
+            230.6658,
+            230.6658
+          ],
+          "750000": [
+            241.9427,
+            241.9427
+          ],
+          "1000000": [
+            243.8746,
+            243.8746
+          ],
+          "1500000": [
+            243.8746,
+            243.8746
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            129.1459,
+            129.1459
+          ],
+          "500000": [
+            161.2498,
+            161.2498
+          ],
+          "750000": [
+            170.0458,
+            170.0458
+          ],
+          "1000000": [
+            173.6315,
+            173.6315
+          ],
+          "1500000": [
+            173.6315,
+            173.6315
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            156.2144,
+            156.2144
+          ],
+          "500000": [
+            189.3858,
+            189.3858
+          ],
+          "750000": [
+            201.0913,
+            201.0913
+          ],
+          "1000000": [
+            203.0445,
+            203.0445
+          ],
+          "1500000": [
+            203.0445,
+            203.0445
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            222.2319,
+            222.2319
+          ],
+          "500000": [
+            269.3733,
+            269.3733
+          ],
+          "750000": [
+            282.3689,
+            282.3689
+          ],
+          "1000000": [
+            285.8967,
+            285.8967
+          ],
+          "1500000": [
+            285.8967,
+            285.8967
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            196.4588,
+            196.4588
+          ],
+          "500000": [
+            232.5473,
+            232.5473
+          ],
+          "750000": [
+            241.7693,
+            241.7693
+          ],
+          "1000000": [
+            243.2056,
+            243.2056
+          ],
+          "1500000": [
+            243.2056,
+            243.2056
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            172.8041,
+            172.8041
+          ],
+          "500000": [
+            207.9631,
+            207.9631
+          ],
+          "750000": [
+            217.1729,
+            217.1729
+          ],
+          "1000000": [
+            218.9346,
+            218.9346
+          ],
+          "1500000": [
+            218.9346,
+            218.9346
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            223.1583,
+            223.1583
+          ],
+          "500000": [
+            270.0001,
+            270.0001
+          ],
+          "750000": [
+            284.1258,
+            284.1258
+          ],
+          "1000000": [
+            286.8064,
+            286.8064
+          ],
+          "1500000": [
+            286.8064,
+            286.8064
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            281.8278,
+            281.8278
+          ],
+          "500000": [
+            322.1428,
+            322.1428
+          ],
+          "750000": [
+            338.7343,
+            338.7343
+          ],
+          "1000000": [
+            341.5276,
+            341.5276
+          ],
+          "1500000": [
+            341.5276,
+            341.5276
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            230.348,
+            230.348
+          ],
+          "500000": [
+            271.2631,
+            271.2631
+          ],
+          "750000": [
+            284.6888,
+            284.6888
+          ],
+          "1000000": [
+            287.0403,
+            287.0403
+          ],
+          "1500000": [
+            287.0403,
+            287.0403
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            248.2672,
+            248.2672
+          ],
+          "500000": [
+            294.7189,
+            294.7189
+          ],
+          "750000": [
+            309.7153,
+            309.7153
+          ],
+          "1000000": [
+            311.8056,
+            311.8056
+          ],
+          "1500000": [
+            311.8056,
+            311.8056
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            139.4111,
+            139.4111
+          ],
+          "500000": [
+            173.8526,
+            173.8526
+          ],
+          "750000": [
+            181.851,
+            181.851
+          ],
+          "1000000": [
+            184.434,
+            184.434
+          ],
+          "1500000": [
+            184.434,
+            184.434
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            286.4009,
+            286.4009
+          ],
+          "500000": [
+            330.5485,
+            330.5485
+          ],
+          "750000": [
+            344.6555,
+            344.6555
+          ],
+          "1000000": [
+            347.4977,
+            347.4977
+          ],
+          "1500000": [
+            347.4977,
+            347.4977
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            295.0979,
+            295.0979
+          ],
+          "500000": [
+            343.5666,
+            343.5666
+          ],
+          "750000": [
+            354.0632,
+            354.0632
+          ],
+          "1000000": [
+            355.888,
+            355.888
+          ],
+          "1500000": [
+            355.888,
+            355.888
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            241.117,
+            241.117
+          ],
+          "500000": [
+            286.9623,
+            286.9623
+          ],
+          "750000": [
+            301.7599,
+            301.7599
+          ],
+          "1000000": [
+            304.6607,
+            304.6607
+          ],
+          "1500000": [
+            304.6607,
+            304.6607
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            200.5222,
+            200.5222
+          ],
+          "500000": [
+            220.6793,
+            220.6793
+          ],
+          "750000": [
+            229.3142,
+            229.3142
+          ],
+          "1000000": [
+            231.9307,
+            231.9307
+          ],
+          "1500000": [
+            231.9307,
+            231.9307
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            294.2889,
+            294.2889
+          ],
+          "500000": [
+            352.8396,
+            352.8396
+          ],
+          "750000": [
+            367.4998,
+            367.4998
+          ],
+          "1000000": [
+            369.4798,
+            369.4798
+          ],
+          "1500000": [
+            369.4798,
+            369.4798
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            194.7062,
+            194.7062
+          ],
+          "500000": [
+            244.8014,
+            244.8014
+          ],
+          "750000": [
+            256.0342,
+            256.0342
+          ],
+          "1000000": [
+            258.1109,
+            258.1109
+          ],
+          "1500000": [
+            258.1109,
+            258.1109
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            185.8044,
+            185.8044
+          ],
+          "500000": [
+            215.2998,
+            215.2998
+          ],
+          "750000": [
+            224.6682,
+            224.6682
+          ],
+          "1000000": [
+            227.1019,
+            227.1019
+          ],
+          "1500000": [
+            227.1019,
+            227.1019
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            183.0476,
+            183.0476
+          ],
+          "500000": [
+            222.4704,
+            222.4704
+          ],
+          "750000": [
+            236.6477,
+            236.6477
+          ],
+          "1000000": [
+            240.2307,
+            240.2307
+          ],
+          "1500000": [
+            240.2307,
+            240.2307
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            241.7016,
+            241.7016
+          ],
+          "500000": [
+            279.5036,
+            279.5036
+          ],
+          "750000": [
+            289.6867,
+            289.6867
+          ],
+          "1000000": [
+            291.9858,
+            291.9858
+          ],
+          "1500000": [
+            291.9858,
+            291.9858
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            134.903,
+            134.903
+          ],
+          "500000": [
+            161.0804,
+            161.0804
+          ],
+          "750000": [
+            168.3703,
+            168.3703
+          ],
+          "1000000": [
+            170.3286,
+            170.3286
+          ],
+          "1500000": [
+            170.3286,
+            170.3286
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            146.2973,
+            146.2973
+          ],
+          "500000": [
+            179.3076,
+            179.3076
+          ],
+          "750000": [
+            188.1707,
+            188.1707
+          ],
+          "1000000": [
+            191.6967,
+            191.6967
+          ],
+          "1500000": [
+            191.6967,
+            191.6967
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            212.1953,
+            212.1953
+          ],
+          "500000": [
+            273.8834,
+            273.8834
+          ],
+          "750000": [
+            293.7281,
+            293.7281
+          ],
+          "1000000": [
+            297.6504,
+            297.6504
+          ],
+          "1500000": [
+            297.6504,
+            297.6504
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            246.9242,
+            246.9242
+          ],
+          "500000": [
+            294.728,
+            294.728
+          ],
+          "750000": [
+            305.6531,
+            305.6531
+          ],
+          "1000000": [
+            307.5121,
+            307.5121
+          ],
+          "1500000": [
+            307.5121,
+            307.5121
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            171.0379,
+            171.0379
+          ],
+          "500000": [
+            212.4349,
+            212.4349
+          ],
+          "750000": [
+            224.8882,
+            224.8882
+          ],
+          "1000000": [
+            226.9308,
+            226.9308
+          ],
+          "1500000": [
+            226.9308,
+            226.9308
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            222.4436,
+            222.4436
+          ],
+          "500000": [
+            272.903,
+            272.903
+          ],
+          "750000": [
+            285.9093,
+            285.9093
+          ],
+          "1000000": [
+            288.6624,
+            288.6624
+          ],
+          "1500000": [
+            288.6624,
+            288.6624
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            173.4831,
+            173.4831
+          ],
+          "500000": [
+            209.3981,
+            209.3981
+          ],
+          "750000": [
+            220.4767,
+            220.4767
+          ],
+          "1000000": [
+            223.1856,
+            223.1856
+          ],
+          "1500000": [
+            223.1856,
+            223.1856
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            208.7987,
+            208.7987
+          ],
+          "500000": [
+            258.5236,
+            258.5236
+          ],
+          "750000": [
+            270.1014,
+            270.1014
+          ],
+          "1000000": [
+            273.9062,
+            273.9062
+          ],
+          "1500000": [
+            273.9062,
+            273.9062
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            157.99,
+            157.99
+          ],
+          "500000": [
+            192.4131,
+            192.4131
+          ],
+          "750000": [
+            200.833,
+            200.833
+          ],
+          "1000000": [
+            203.6076,
+            203.6076
+          ],
+          "1500000": [
+            203.6076,
+            203.6076
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            231.1027,
+            231.1027
+          ],
+          "500000": [
+            269.8933,
+            269.8933
+          ],
+          "750000": [
+            284.5932,
+            284.5932
+          ],
+          "1000000": [
+            287.3191,
+            287.3191
+          ],
+          "1500000": [
+            287.3191,
+            287.3191
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            207.2256,
+            207.2256
+          ],
+          "500000": [
+            263.576,
+            263.576
+          ],
+          "750000": [
+            279.2605,
+            279.2605
+          ],
+          "1000000": [
+            282.8581,
+            282.8581
+          ],
+          "1500000": [
+            282.8581,
+            282.8581
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            274.6409,
+            274.6409
+          ],
+          "500000": [
+            320.2965,
+            320.2965
+          ],
+          "750000": [
+            329.7547,
+            329.7547
+          ],
+          "1000000": [
+            332.1761,
+            332.1761
+          ],
+          "1500000": [
+            332.1761,
+            332.1761
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            226.7847,
+            226.7847
+          ],
+          "500000": [
+            266.3927,
+            266.3927
+          ],
+          "750000": [
+            278.9174,
+            278.9174
+          ],
+          "1000000": [
+            281.6851,
+            281.6851
+          ],
+          "1500000": [
+            281.6851,
+            281.6851
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            194.0262,
+            194.0262
+          ],
+          "500000": [
+            228.2377,
+            228.2377
+          ],
+          "750000": [
+            238.4593,
+            238.4593
+          ],
+          "1000000": [
+            241.2612,
+            241.2612
+          ],
+          "1500000": [
+            241.2612,
+            241.2612
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            128.168,
+            128.168
+          ],
+          "500000": [
+            162.2508,
+            162.2508
+          ],
+          "750000": [
+            169.4284,
+            169.4284
+          ],
+          "1000000": [
+            170.8684,
+            170.8684
+          ],
+          "1500000": [
+            170.8684,
+            170.8684
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            163.3002,
+            163.3002
+          ],
+          "500000": [
+            209.4839,
+            209.4839
+          ],
+          "750000": [
+            220.5981,
+            220.5981
+          ],
+          "1000000": [
+            223.1628,
+            223.1628
+          ],
+          "1500000": [
+            223.1628,
+            223.1628
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            289.9921,
+            289.9921
+          ],
+          "500000": [
+            347.564,
+            347.564
+          ],
+          "750000": [
+            362.6314,
+            362.6314
+          ],
+          "1000000": [
+            365.3653,
+            365.3653
+          ],
+          "1500000": [
+            365.3653,
+            365.3653
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            258.4502,
+            258.4502
+          ],
+          "500000": [
+            304.2688,
+            304.2688
+          ],
+          "750000": [
+            317.4282,
+            317.4282
+          ],
+          "1000000": [
+            318.9638,
+            318.9638
+          ],
+          "1500000": [
+            318.9638,
+            318.9638
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            176.4177,
+            176.4177
+          ],
+          "500000": [
+            208.7636,
+            208.7636
+          ],
+          "750000": [
+            219.834,
+            219.834
+          ],
+          "1000000": [
+            222.0284,
+            222.0284
+          ],
+          "1500000": [
+            222.0284,
+            222.0284
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            269.3181,
+            269.3181
+          ],
+          "500000": [
+            310.512,
+            310.512
+          ],
+          "750000": [
+            319.7493,
+            319.7493
+          ],
+          "1000000": [
+            321.9322,
+            321.9322
+          ],
+          "1500000": [
+            321.9322,
+            321.9322
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            280.9094,
+            280.9094
+          ],
+          "500000": [
+            331.7565,
+            331.7565
+          ],
+          "750000": [
+            347.6055,
+            347.6055
+          ],
+          "1000000": [
+            349.2121,
+            349.2121
+          ],
+          "1500000": [
+            349.2121,
+            349.2121
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            165.3125,
+            165.3125
+          ],
+          "500000": [
+            189.1709,
+            189.1709
+          ],
+          "750000": [
+            199.6908,
+            199.6908
+          ],
+          "1000000": [
+            202.3313,
+            202.3313
+          ],
+          "1500000": [
+            202.3313,
+            202.3313
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            163.9511,
+            163.9511
+          ],
+          "500000": [
+            199.5574,
+            199.5574
+          ],
+          "750000": [
+            211.2939,
+            211.2939
+          ],
+          "1000000": [
+            213.5277,
+            213.5277
+          ],
+          "1500000": [
+            213.5277,
+            213.5277
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            141.0105,
+            141.0105
+          ],
+          "500000": [
+            163.4654,
+            163.4654
+          ],
+          "750000": [
+            171.1213,
+            171.1213
+          ],
+          "1000000": [
+            173.5188,
+            173.5188
+          ],
+          "1500000": [
+            173.5188,
+            173.5188
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            152.4659,
+            152.4659
+          ],
+          "500000": [
+            180.2606,
+            180.2606
+          ],
+          "750000": [
+            193.3418,
+            193.3418
+          ],
+          "1000000": [
+            196.5531,
+            196.5531
+          ],
+          "1500000": [
+            196.5531,
+            196.5531
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            188.0049,
+            188.0049
+          ],
+          "500000": [
+            222.4179,
+            222.4179
+          ],
+          "750000": [
+            233.8261,
+            233.8261
+          ],
+          "1000000": [
+            236.2657,
+            236.2657
+          ],
+          "1500000": [
+            236.2657,
+            236.2657
+          ]
+        },
+        {
+          "150000": [
+            0.0,
+            0.0
+          ],
+          "300000": [
+            213.104,
+            213.104
+          ],
+          "500000": [
+            267.3051,
+            267.3051
+          ],
+          "750000": [
+            278.7666,
+            278.7666
+          ],
+          "1000000": [
+            280.3764,
+            280.3764
+          ],
+          "1500000": [
+            280.3764,
+            280.3764
+          ]
+        }
+      ],
+      "world_columns": [
+        "fixed_plan_added_riders",
+        "best_evaluated_added_riders"
+      ],
       "tiers": {
         "150000": {
           "exact_retention_pct": 100.0,
           "mean_jaccard": 1.0,
+          "mean_riders_lost": 0.0,
+          "p95_riders_lost": 0.0,
+          "worst_riders_lost": 0.0,
           "wasl_ge_naive_pct": 100.0
         },
         "300000": {
           "exact_retention_pct": 100.0,
           "mean_jaccard": 1.0,
+          "mean_riders_lost": 0.0,
+          "p95_riders_lost": 0.0,
+          "worst_riders_lost": 0.0,
           "wasl_ge_naive_pct": 100.0
         },
         "500000": {
           "exact_retention_pct": 100.0,
           "mean_jaccard": 1.0,
+          "mean_riders_lost": 0.0,
+          "p95_riders_lost": 0.0,
+          "worst_riders_lost": 0.0,
           "wasl_ge_naive_pct": 100.0
         },
         "750000": {
           "exact_retention_pct": 100.0,
           "mean_jaccard": 1.0,
+          "mean_riders_lost": 0.0,
+          "p95_riders_lost": 0.0,
+          "worst_riders_lost": 0.0,
           "wasl_ge_naive_pct": 100.0
         },
         "1000000": {
           "exact_retention_pct": 100.0,
           "mean_jaccard": 1.0,
+          "mean_riders_lost": 0.0,
+          "p95_riders_lost": 0.0,
+          "worst_riders_lost": 0.0,
           "wasl_ge_naive_pct": 100.0
         },
         "1500000": {
           "exact_retention_pct": 100.0,
           "mean_jaccard": 1.0,
+          "mean_riders_lost": 0.0,
+          "p95_riders_lost": 0.0,
+          "worst_riders_lost": 0.0,
           "wasl_ge_naive_pct": 100.0
         }
       }

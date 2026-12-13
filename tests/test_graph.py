@@ -122,7 +122,11 @@ def test_crossing_minutes(net):
 def test_wheelchair_blocks(net):
     keep = CostModel(net).base("wheelchair", "08:00")[1]
     assert not keep[net.is_stairs].any()
-    assert not keep[np.isin(net.sidewalk, ["fragmented_ramps", "stairs_blocked"])].any()
+    assert not keep[net.sidewalk == "stairs_blocked"].any()
+    fragmented = (net.sidewalk == "fragmented_ramps") & ~net.is_stairs
+    assert keep[fragmented].all()
+    times, _ = CostModel(net).base("wheelchair", "08:00")
+    assert np.all(times[fragmented] >= 2.9 * net.length[fragmented] / Params().speed_of("wheelchair"))
     assert keep[net.sidewalk == "continuous"].any()
 
 
@@ -222,10 +226,13 @@ def test_shade_fix_lowers_heat_cost(net, candidates):
     assert shaded == pytest.approx(walk_min * (1 + 0.6 * (1 - 0.9)))
 
 
-def test_sidewalk_fix_opens_spine_to_wheelchairs(net, candidates):
+def test_sidewalk_fix_speeds_up_wheelchair_access(net, candidates):
     m = CostModel(net)
     spine = snap_fixes(net, candidates)["SW-01"].sidewalk
-    assert not m.base("wheelchair", "08:00")[1][spine].any()
+    before, keep = m.base("wheelchair", "08:00")
+    assert keep[spine].all()
+    after = m.edge_costs("wheelchair", "08:00", fix_overrides(net, candidates, ["SW-01"]))
+    assert np.all(after.cost[spine] < before[spine])
     assert m.edge_costs("wheelchair", "08:00", fix_overrides(net, candidates, ["SW-01"])).keep[spine].all()
 
 
@@ -308,13 +315,16 @@ def test_captive_jaywalks_until_the_fix(net, candidates):
 
 def test_wheelchair_south_cluster(net, candidates):
     m, south = CostModel(net), node_at(net, 0, -300)
-    assert np.isinf(m.route_times("wheelchair", "08:00").time[south])
+    slow = m.route_times("wheelchair", "08:00").time[south]
+    assert np.isfinite(slow)
     fixed = m.route_times("wheelchair", "08:00", fix_overrides(net, candidates, ["SW-01"]))
-    assert np.isfinite(fixed.time[south])
+    assert fixed.time[south] < slow
 
 
 def test_unreachable_is_marked_not_nan(net):
-    r = CostModel(net).route_times("wheelchair", "08:00")
+    # Retain an explicit hard-block scenario to exercise unreachable routes.
+    strict = Params(sidewalk_block={"wheelchair": ("stairs_blocked", "fragmented_ramps")})
+    r = CostModel(net, strict).route_times("wheelchair", "08:00")
     assert not np.isnan(r.time).any() and np.isinf(r.time).any()
     c = CostModel(net).route_times("captive", "08:00")
     assert c.time[net.station] == 0 and c.jaywalks[net.station] == 0
