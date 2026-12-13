@@ -6,7 +6,7 @@ try {
 const page=await browser.newPage({viewport:{width:1920,height:1080}});
 page.on('pageerror',console.error); page.on('console',m=>{if(m.type()==='error') console.error(m.text())})
 await page.route('http://127.0.0.1:8770/**', r=>r.fulfill({path:'web'+new URL(r.request().url()).pathname}));
-await page.goto('http://127.0.0.1:8770/scene.html?embed=1&ch=street')
+if(process.env.AO)await page.goto("http://127.0.0.1:8770/scene.html?embed=1&ch=street&ao=1");else await page.goto('http://127.0.0.1:8770/scene.html?embed=1&ch=street')
 await page.waitForFunction(()=>window.__scene);
 console.log(await page.evaluate(()=>{const g=__scene.renderer.getContext();return [performance.now(),g.getParameter(g.getExtension('WEBGL_debug_renderer_info').UNMASKED_RENDERER_WEBGL)]}))
 await page.waitForTimeout(2100)
@@ -22,6 +22,22 @@ if(run.startsWith('tour')){
    fs.writeFileSync('reference/'+run+'-'+t+'.jpg',Buffer.from(data,'base64'))
  }
  return
+}
+if(run==='gpu'){
+ const result=await page.evaluate(async()=>{
+   const s=__scene,r=s.renderer,g=r.getContext(),p=new Uint8Array(4),fps=[];
+   for(const t of [0,6,11,17,21,26,31,38]){
+     s.capture(t);g.readPixels(960,540,1,1,g.RGBA,g.UNSIGNED_BYTE,p);
+     const a=performance.now();
+     for(let i=0;i<60;i++){
+       s.capture(t+i/60);
+       g.readPixels(960,540,1,1,g.RGBA,g.UNSIGNED_BYTE,p);
+     }
+     fps.push(60000/(performance.now()-a))
+   }
+   return {fps,pixels:[...p],calls:r.info.render.calls,triangles:r.info.render.triangles};
+ })
+ console.log(result);return
 }
 if(run==='bench'){
  await page.keyboard.press('c');

@@ -229,15 +229,15 @@ const ROAD = (() => {
   {
     const trunks = [], crowns = [], fronds = [], rnd = (i) => Math.abs((Math.sin(i * 12.9898) * 43758.5453) % 1);
     const leaf = new THREE.Color(), lumpy = (r, seed) => {
-      const g = new THREE.IcosahedronGeometry(r, 3), p = g.attributes.position, c = new Float32Array(p.count * 3);
+      const g = new THREE.IcosahedronGeometry(r, 5), p = g.attributes.position, c = new Float32Array(p.count * 3);
       for (let k = 0; k < p.count; k++) {
         const x = p.getX(k), y = p.getY(k), z = p.getZ(k);
-        const n = 1 + 0.16 * Math.sin(x * 3.1 + seed) * Math.sin(y * 2.7 + seed * 1.7) * Math.sin(z * 3.3 + seed * 0.3)
-                    + 0.07 * Math.sin(x * 9.0 + y * 7.0 + seed);
+        const n = 1 + 0.21 * Math.sin(x * 3.1 + seed) * Math.sin(y * 2.7 + seed * 1.7) * Math.sin(z * 3.3 + seed * 0.3)
+                    + 0.14 * Math.sin(x * 9.0 + y * 7.0 + seed);
         p.setXYZ(k, x * n, y * n * 0.82, z * n);
         const top = 0.5 + 0.5 * y / r;
-        leaf.setRGB(0.20 + 0.10 * top, 0.33 + 0.14 * top + 0.04 * Math.sin(seed), 0.13 + 0.05 * top);
-        c.set([leaf.r, leaf.g, leaf.b], k * 3);
+        leaf.setRGB(0.034 + 0.089 * top, 0.062 + 0.136 * top + 0.028 * Math.sin(seed), 0.021 + 0.034 * top);
+        c.set([leaf.r*n, leaf.g*n, leaf.b*n], k * 3);
       }
       g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.deleteAttribute("uv"); g.deleteAttribute("normal");
       const m = mergeVertices(g, 1e-4); m.computeVertexNormals(); g.dispose();
@@ -264,7 +264,7 @@ const ROAD = (() => {
           g.rotateY((f / 16) * Math.PI * 2 + rnd(f + i)); g.rotateX(0);
           g.translate(e + lean * h * 0.15, 0.16 + h, -nn);
           const c = new Float32Array(gp.count * 3);
-          for (let k = 0; k < gp.count; k++) c.set([0.22, 0.36 + 0.06 * rnd(f), 0.15], k * 3);
+          for (let k = 0; k < gp.count; k++) c.set([0.045, 0.085 + 0.12 * rnd(f), 0.024], k * 3);
           g.setAttribute("color", new THREE.BufferAttribute(c, 3)); g.deleteAttribute("uv");
           fronds.push(g);
         }
@@ -294,7 +294,7 @@ const ROAD = (() => {
 
 // ---------- buildings (GBA footprints at their heights)
 const pathXY = S.path.map((p) => [p[0], p[1]]);
-const nearPath = (x, y, r) => pathXY.some((p) => (p[0] - x) ** 2 + (p[1] - y) ** 2 < r * r);
+
 const buildingRanges = [];
 let buildingColors, architecturalColors, lastBuildingState;
 const BUILDING_U = { uArch: { value: 1 }, uNight: { value: 0 } };
@@ -369,20 +369,20 @@ const BUILDING_U = { uArch: { value: 1 }, uNight: { value: 0 } };
           float shop = (1.0 - upper) * step(0.08, f.x) * step(f.x, 0.92) * step(0.12, f.y) * step(f.y, 0.72);
           float slab = upper * (1.0 - step(0.06, f.y));
           float r = h21(id + vBC.xy);
-          vec3 glass = mix(vec3(0.16, 0.20, 0.24), vec3(0.42, 0.52, 0.60), 0.35 + 0.35 * f.y);
+          vec3 glass = mix(vec3(0.16, 0.20, 0.24), vec3(0.42, 0.52, 0.60), 0.03 + 0.24 * f.y);
           vec3 shutter = mix(vec3(0.47, 0.36, 0.26), vec3(0.60, 0.55, 0.46), step(0.5, fract(r * 7.0)));
-          vec3 wcol = r < 0.28 ? shutter * (0.85 + 0.15 * step(0.5, fract(f.y * 9.0))) : glass;
+          vec3 wcol = r < 0.17 ? shutter * (0.85 + 0.15 * step(0.5, fract(f.y * 9.0))) : glass;
           diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.rgb * 0.82, frame * aa);
           diffuseColor.rgb = mix(diffuseColor.rgb, wcol, win * aa + 0.15 * (1.0 - aa) * upper);
           diffuseColor.rgb = mix(diffuseColor.rgb, vec3(0.20, 0.24, 0.27), 0.85 * shop * aa);
           gGlow = (win * step(0.42, fract(r * 13.0)) + shop * 0.8) * max(aa, 0.35);   // lit rooms and shopfronts after dark
-          diffuseColor.rgb *= 1.0 - 0.10 * slab * aa;
+          diffuseColor.rgb *= 1.0 - 0.26 * slab * aa;
           diffuseColor.rgb *= 0.70 + 0.30 * smoothstep(0.0, 5.0, vWP.y);
           diffuseColor.rgb *= 0.94 + 0.12 * (0.5 + 0.5 * vWN.x);
         }
       } else if (abs(vWN.y) < 0.5) { diffuseColor.rgb *= 0.92; }`)
       .replace("#include <emissivemap_fragment>", `#include <emissivemap_fragment>
-      totalEmissiveRadiance += gGlow * uNight * vec3(1.0, 0.70, 0.40) * 2.6;`);
+      totalEmissiveRadiance += gGlow * uNight * vec3(1.0, 0.61, 0.24) * 1.1;`);
   };
   const mesh = new THREE.Mesh(merged, bmat);
   mesh.castShadow = mesh.receiveShadow = true;
@@ -650,8 +650,8 @@ const ease = (t) => (t < 0.5 ? 2 * t * t : 1 - (-2 * t + 2) ** 2 / 2);
 let lastAerial=null;
 // Timed cubic Hermite spline. Tangents are in metres per second, not per key.
 const shots=[
-  [0, -185,132,162, -10,9,0],
-  [3, -183,74,73, -36,11,0],
+  [0, -136,99,119, -10,9,0],
+  [3, -150,62,70, -36,11,0],
   [6, -157,26,26, -63,9,2],
   [8, -139,12,17, -83,6,9],
   [11, -121,5,15, -94,4,10],
@@ -661,16 +661,16 @@ const shots=[
   [18.5, 38,4.8,14, 65,9,23],
   [20, 77,6,14, 65,13,10],
   [21.5, 87,18,10, 47,18,3],
-  [23, 65,25,5, 22,21,1],
-  [24.5, 43,23,4.9, 20,21.7,1],
-  [26.5, 26,22.5,5.75, 11,21.5,2],
-  [28.5, 17,22.3,6.3, 10,21.6,2.1],
-  [30, 18,22.4,6.4, 12,21.65,2.1],
-  [32, 37,22.8,5.8, 18,21.5,1],
-  [33.5, 64,24,5, 38,21,1],
+  [23, 65,23,3.35, 22,21,1],
+  [24.5, 43,22.5,3.48, 20,21.7,1],
+  [26.5, 26,22.5,5.75, 16,21.5,2],
+  [28.5, 21,22.35,6.2, 17.8,21.9,2.1],
+  [30, 22,22.4,6.3, 17.9,21.8,2.1],
+  [32, 37,22.65,4.32, 18,21.5,1],
+  [33.5, 64,22.9,2.91, 38,21,1],
   [35, 98,34,16, 53,19,1],
   [37, 126,61,69, 36,12,0],
-  [40, 104,106,187, 0,6,0]
+  [40, 92,95,149, 0,6,0]
 ];
 function sampleFlight(t){
   const i=Math.max(1,shots.findIndex(row=>row[0]>=t));
@@ -720,6 +720,10 @@ function paint(t,cinema=false){
   if(cinema)sampleFlight(t);
   camera.updateMatrixWorld();
   const aerial=camera.position.y>45;
+  if(cinema||camera.position.y<170){
+    scene.fog.near=75;scene.fog.far=cinema?640:980;
+    scene.fog.color.copy(SKY).lerp(new THREE.Color("#51617a"),BUILDING_U.uNight.value*.7);
+  }else{scene.fog.near=900;scene.fog.far=3200;scene.fog.color.copy(SKY)}
   overlay.visible=!cinema;
   if(aerial!==lastAerial){
     lastAerial=aerial;

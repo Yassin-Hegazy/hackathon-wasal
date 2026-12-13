@@ -115,13 +115,16 @@ export function station(scene,S,geo,road){
       const dir=x===west?-1:1;
       for(let j=0;j<7;j++){
         const zz=s*(4.85+j*1.1),h=roof(zz)-9.32;
-        box(pearl,x,9.27+h/2,zz,.24,h,1.08);
-        box(steel,x+dir*.13,9.27+h/2,zz+.54,.035,h,.035);
+        if(x===east&&s>0&&j<2){
+          box(pearl,x,13,zz,.24,7.46,1.08);
+          box(pearl,x,20.91,zz,.24,2.84,1.08);
+        }else box(pearl,x,9.27+h/2,zz,.24,h,1.08);
+        if(!(x===east&&s>0&&j<2))box(steel,x+dir*.13,9.27+h/2,zz+.54,.035,h,.035);
       }
       box(pearl,x,12,0,.3,5.5,9);
       box(pearl,x+dir*.85,deck-.18,s*6,1.7,.36,12.2);
       rail([x+dir*1.7,deck,0],[x+dir*1.7,deck,s*12.12]);
-      for(let j=0;j<5;j++){
+      for(let j=0;j<(x===east&&s>0?4:5);j++){
         const y=deck+j*2.01, z0=s*(j%2?10.85:6.5),z1=s*(j%2?6.5:10.85);
         const xx=x+dir*(j%2?1.95:.79);
         box(steel,x+dir*1.4,y-.09,z0,2.68,.18,1.42);
@@ -165,7 +168,7 @@ export function station(scene,S,geo,road){
   const guide=[];
   for(let i=-84;i<=96;i++){
     const x=-109.7+i*25,z=axis(x);
-    if(x<west||x>east){
+    if(x<west||x>east+8){
       pole(pearl,[x,0,z],[x,13.5,z],1.81);
       box(stone,x,14.38,z,2.45,1.04,10.5);
       for(const s of [-1,1])bar(stone,[x,13.12,z],[x,14.4,z+s*4.88],2.4,.88);
@@ -299,6 +302,79 @@ export function station(scene,S,geo,road){
     for(const y of [10.92,13.1,15.48,17.55,19.6])
       box(steel,-86.16,y,s*8.3,.045,.027,7.1);
   }
+
+  // Access link under the guideway, between station concourse and bridge.
+  box(stone,1.96,8.51,-.5,7.59,1.04,8.3);
+  box(ivory,1.96,12.13,-.5,7.59,.18,8.72);
+  for(const z of [-4.5,3.5]){
+    rail([east,9,z],[5.6,9,z]);
+    for(let j=0;j<4;j++){
+      const x=east+j*1.84;
+      bar(steel,[x,j%2?9:12,z],[x+1.84,j%2?12:9,z],.13);
+    }
+  }
+  // Platform finishes, lighting rails and screen doors from the cab view.
+  const panes=kit(root),platform=kit(root);
+  const gates=[];
+  for(const side of [-1,1]){
+    const edge=side>0?4.42:-6.02;
+    const center=(edge+side*11.6)*.5;
+    const w=11.6-Math.abs(edge);
+    for(let i=0;i<70;i++){
+      const x=west+(i+.5)*len/70;
+      box(i%4===0?0xc4bcae:0xcac4b8,x,16.89,center,len/70-.015,.025,w);
+      for(let j=0;j<3;j++)box(0xc8c6be,x,17.66+1.2*j,side*11.57,len/70-.018,1.17,.12);
+      box(0x64818d,x,20.25,side*11.51,len/70-.043,.92,.11);
+      box(steel,x,20.25,side*11.45,.04,1,.085);
+    }
+    for(let z=1;z<w;z+=1.2)box(0x978e81,mid,16.905,edge+side*z,len,.007,.016);
+    for(const y of [16.99,19.43,19.8,20.77])box(steel,mid,y,side*11.4,len,.098,.18);
+    box(0x21667c,mid,18.39,side*11.47,len,.27,.11);
+    for(let i=0;i<12;i++){
+      const x=west+(i+.5)*len/12;
+      for(const z of [7.4,9.7]){
+        box(steel,x,20.63,side*z,6.94,.18,.32);
+        platform.box(ivory,x,20.52,side*z,6.6,.046,.23);
+        for(const dx of [-2.35,2.35])pole(steel,[x+dx,20.65,side*z],[x+dx,roof(z),side*z],.033);
+      }
+      if(i%2===1){
+        box(steel,x,17.26,side*10,2.89,.14,.54);
+        box(0x758d90,x,17.59,side*10.22,2.89,.6,.096);
+        for(const dx of [-1.1,0,1.1])box(steel,x+dx,17.11,side*10,.094,.39,.46);
+      }
+      if(i%3===1){
+        const board=sign.clone();board.rotation.y=side>0?pi:0;
+        board.position.set(x,18.55,side*11.32);board.scale.setScalar(.63);root.add(board);
+      }
+    }
+    box(steel,mid,19.5,edge,len,.38,.21);
+    platform.box(ivory,mid,19.27,edge,len,.047,.08);
+    box(0x889298,mid,20.35,edge,len,1.34,.135);
+    const stops=Array.from({length:4},(_,i)=>-44+(i-1.5)*12.6).flatMap(x=>[x-3.35,x+3.35]);
+    let start=west;
+    for(const x of [...stops,east+.74]){
+      const end=x-.74,n=Math.ceil((end-start)/1.53),dx=(end-start)/n;
+      for(let j=0;j<n;j++){
+        const xx=start+j*dx;
+        box(0x8b9599,xx,18.09,edge,.087,2.42,.146);
+        box(ink,xx+dx/2,17.035,edge,dx,.26,.141);
+        panes.box(0x81b3bd,xx+dx/2,18.2,edge,dx,2.21,.03);
+        box(0xb6c8ca,xx+dx/2,18.1,edge,dx,.034,.067);
+      }
+      start=x+.74;
+      if(x>east)break;
+      box(steel,x-.74,18.09,edge,.083,2.42,.14);
+      for(const s of [-1,1]){
+        const leaf=group(root),k=kit(leaf);
+        leaf.position.set(x+s*.37,16.9,edge+side*.14);
+        for(const off of [-.341,.341])k.box(pearl,off,1.17,0,.052,2.34,.079);
+        for(const y of [.11,1.21,2.29])k.box(steel,0,y,0,.72,y===1.21?.045:.16,.079);
+        k.finish();if(side===1)gates.push({leaf,x,s});
+      }
+    }
+  }
+  panes.finish(new T.MeshStandardMaterial({transparent:true,opacity:.17,depthWrite:false,roughness:.19}));
+  platform.finish(new T.MeshBasicMaterial({color:0xfff5da,toneMapped:false}));
   const concrete=new T.MeshStandardMaterial({roughness:.72});
   concrete.onBeforeCompile=shader=>{
     shader.vertexShader='varying vec3 localP;\n'+shader.vertexShader.replace('#include <begin_vertex>',
@@ -316,8 +392,38 @@ export function station(scene,S,geo,road){
   const trainTick=train(root,axis,beam),traffic=streets(scene,road,root),service=feeder(scene,geo);
   return {root,routes:service.routes,update(t,mode,night,elapsed){
     glow.color.set(0x8e8b82).lerp(new T.Color(0xffdf97),clamp(night*1.7));
+    const u=t%40,open=T.MathUtils.smoothstep(u,23.5,24.6)-T.MathUtils.smoothstep(u,29.35,30.5);
+    for(const {leaf,x,s} of gates)leaf.position.x=x+s*(.37+.74*open);
     trainTick(t);traffic(t,mode,night,elapsed);service.tick(t,mode==='prop');
   }};
+}
+
+// Shared bevelled body panels and low-poly fabric forms.
+function bevel(r){
+  const g=new T.BoxGeometry(1,1,1,6,6,6),p=g.attributes.position,n=g.attributes.normal;
+  for(let i=0;i<p.count;i++){
+    const v=V().fromBufferAttribute(p,i);
+    for(const k of ['x','y','z'])if(Math.abs(v[k])>.1)v[k]=Math.sign(v[k])*(.5-r*(1-Math.sin(Math.abs(v[k])*pi)));
+    const inner=v.clone().clampScalar(-.5+r,.5-r);
+    const normal=v.sub(inner).normalize();
+    const q=inner.addScaledVector(normal,r);
+    p.setXYZ(i,q.x,q.y,q.z);n.setXYZ(i,normal.x,normal.y,normal.z);
+  }
+  return g;
+}
+const rounded=bevel(.14),orb=new T.SphereGeometry(.5,10,7);
+const skinMat=new T.MeshStandardMaterial({roughness:.67});
+function softMap(){
+  const canvas=document.createElement("canvas");canvas.width=canvas.height=128;
+  const ctx=canvas.getContext("2d"),gradient=ctx.createRadialGradient(64,64,0,64,64,64);
+  gradient.addColorStop(0,"white");gradient.addColorStop(.35,"rgba(255,255,255,.61)");gradient.addColorStop(1,"rgba(255,255,255,0)");
+  ctx.fillStyle=gradient;ctx.fillRect(0,0,128,128);return new T.CanvasTexture(canvas);
+}
+const soft=softMap(),plane=new T.PlaneGeometry(),shadowMat=new T.MeshBasicMaterial({
+  map:soft,color:0x181522,transparent:true,depthWrite:false,opacity:.79
+});
+function stain(parent,x,y,z,w,d,mat=shadowMat){
+  const m=new T.Mesh(plane,mat);m.scale.set(w,d,1);m.position.set(x,y,z);m.rotation.x=-pi/2;parent.add(m);
 }
 
 // The vehicles share batched components within each moving assembly.
@@ -357,10 +463,20 @@ function train(root,axis,beam){
     }
     const dir=i===3?1:i===0?-1:0;
     if(dir){
-      k.box(white,dir*6.19,.99,0,.42,.81,2.3);
+      k.put(rounded,white,[dir*6.19,.99,0],[.76,.94,2.42]);
+      k.put(rounded,glass,[dir*6.13,1.97,0],[.89,1.96,2.39]);
+      for(const s of [-1,1]){
+        k.put(orb,0xffedc4,[dir*6.56,1.17,s*.85],[.09,.14,.42]);
+        k.bar(steel,[dir*6.58,1.61,s*.81],[dir*6.58,2.31,s*.18],.035);
+      }
       k.bar(glass,[dir*6.33,1.36,0],[dir*6.04,2.88,0],.21,2.32);
       k.box(blue,dir*6.42,1.03,0,.05,.19,2.23);
       for(const s of [-1,1])k.box(dir>0?0xfff3b5:0xf24432,6.43*dir,1.23,s*.86,.04,.16,.44);
+    }
+    k.box(0xd6d1c1,0,2.78,0,11.99,.1,2.33);
+    for(const s of [-1,1]){
+      k.box(0xc9d6d6,0,2.73,s*.72,11.78,.052,.17);
+      for(let j=-5;j<=5;j++)k.pole(0xd7ad55,[j,2.41,s*.56],[j,2.72,s*.56],.026);
     }
     k.finish();cars.push({car,doors});
   }
@@ -385,9 +501,9 @@ const paint=[0xeae5db,0xb1b7bd,0x8c2927,0x263e54,0xd1c8b6,0x3a4045,0xfcfaf2];
 function vehicle(parent,color,bus=false){
   const g=group(parent),k=kit(g),L=bus?5.8:4.36,W=bus?2.11:1.78;
   k.box(ink,0,.38,0,L-.15,.29,W-.16);
-  k.box(color,0,.69,0,L,.55,W);
-  k.box(glass,-.19,bus?1.58:1.17,0,bus?5.36:2.54,bus?1.27:.59,W-.09);
-  k.box(color,-.18,bus?2.3:1.49,0,bus?5.51:2.18,.14,W-.14);
+  k.put(rounded,color,[0,.69,0],[L,.62,W]);
+  k.put(rounded,0x263b4c,[-.19,bus?1.58:1.17,0],[bus?5.36:2.54,bus?1.27:.59,W-.09]);
+  k.put(rounded,color,[-.18,bus?2.3:1.49,0],[bus?5.51:2.18,.14,W-.14]);
   if(!bus){
     k.bar(glass,[1.56,.92,0],[.83,1.47,0],.09,W-.1);
     k.bar(glass,[-1.71,.9,0],[-1.2,1.47,0],.084,W-.12);
@@ -409,17 +525,18 @@ function vehicle(parent,color,bus=false){
       k.box(ivory,dir*L*.51,.56,0,.04,.14,.41);
     }
   }
-  k.finish();return g;
+  stain(g,0,.027,0,L*1.5,W*1.59);k.finish();return g;
 }
 function person(parent,i){
   const g=group(parent),k=kit(g),legs=[],skin=[0x925e42,0xb48260,0x7b4c36][i%3];
   const shirt=[0x195c72,0xd89946,0xced6dc,0x893a39,0x344054,0x388783,0xf4efe2][i%7];
-  k.box(shirt,0,1.13,0,.279,.57,.412);
-  k.pole(skin,[0,1.4,0],[0,1.67,0],.225);
-  k.pole(0x352e2a,[0,1.63,0],[0,1.73,0],.24);
+  k.put(rounded,shirt,[0,1.13,0],[.302,.622,.43]);
+  k.put(orb,skin,[.02,1.556,0],[.235,.314,.218]);
+  k.put(orb,0x352e2a,[-.013,1.646,0],[.276,.204,.248]);
+  stain(g,0,.019,0,1,.8);
   for(const s of [-1,1]){
     const l=group(g),p=kit(l);
-    p.box(ink,0,-.408,.109*s,.155,.8,.16);
+    p.put(rounded,ink,[0,-.408,.109*s],[.155,.8,.16]);
     p.box(0x312d2a,.057,-.816,.109*s,.26,.096,.16);
     p.finish();l.position.y=.86;legs.push(l);
     k.bar(shirt,[0,1.36,s*.22],[-.04,1.04,s*.245],.12);
@@ -489,6 +606,7 @@ function streets(scene,road,root){
   }
   const furniture=kit(scene),lamps=kit(scene);
   const bulbs=new T.MeshBasicMaterial({toneMapped:false});
+  const pool=new T.MeshBasicMaterial({map:soft,transparent:true,depthWrite:false,blending:T.AdditiveBlending,color:0xffb556});
   const movers=[],walkers=[];
   for(let x=-295;x<290;x+=28){
     for(const side of [1,-1]){
@@ -497,6 +615,7 @@ function streets(scene,road,root){
       furniture.pole(steel,[a,0,b],[a,9.2,b],.135);
       furniture.pole(steel,[a,9.2,b],[a,9.68,b-side*1.47],.088);
       furniture.box(ink,a,9.68,b-side*1.66,.39,.18,1.01);
+      stain(scene,a,.19,b-side*3,19,12,pool);
       lamps.box(0xffffff,a,9.57,b-side*1.66,.34,.066,.92);
     }
   }
@@ -535,8 +654,8 @@ function streets(scene,road,root){
   for(let i=0;i<16;i++){
     const p=person(root,i);p.scale.multiplyScalar(.83);
     walkers.push(t=>{
-      const x=-79+(i*9+t*.95)%71;
-      p.position.set(x,16.9,i%3?5.55+i%4:-7.6);p.walk(t);
+      const x=-79+(i*9+t*.95)%66;
+      p.position.set(x,16.91,i%3?8.1+(i%3)*.7:-7.6);p.walk(t);
     });
   }
   // Four independently eased stages. Beacon times are illustrative.
@@ -581,6 +700,7 @@ function streets(scene,road,root){
   const walker=person(build,8);
   let start=null;
   return (t,mode,night,elapsed)=>{
+    pool.opacity=.57*night;
     bulbs.color.set(0x99918c).lerp(new T.Color(0xffe4a5),night);
     for(const f of walkers)f(t);
     if(mode==='today')start=null;
