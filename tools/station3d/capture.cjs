@@ -51,7 +51,7 @@ if(run==='bench'){
  return
 }
 const cams=JSON.parse(fs.readFileSync('reference/cameras_F.json')).cameras
-const ids=run==='blind'?[59,96]:[36,46,56,62,66,71,76,82,88,94,98,102]
+const ids=run==='blind'?[59,96]:[25,32,36,46,56,62,66,71,76,82,88,94,98,102]
 for(const id of ids){
  const png=await page.evaluate(c=>{
   const {THREE:T,model,renderer,scene,camera}=__scene;

@@ -159,39 +159,58 @@ export function station(scene,S,geo,road){
       if((x-a)*(x-c)<=0)return b+(d-b)*(x-a)/(c-a);
     }
   }
+  // Survey profile in clip units [chainage, south, cap level].
+  const profile=[[-256,10.08,11.88],[-232,5.16,12.17],[-209,1.86,12.58],[-186,-.2,13.33],
+    [-159,-1.27,14.04],[-138,-.57,14.24],[-109.7,-.8,14.9]];
+  function section(x,j){
+    for(let k=1;k<profile.length;k++){
+      const a=profile[k-1],b=profile[k];
+      if(x<=b[0])return T.MathUtils.lerp(a[j],b[j],clamp((x-a[0])/(b[0]-a[0])));
+    }
+    return profile.at(-1)[j];
+  }
+  const rise=x=>section(x,2)-cap;
+  const spacing=x=>2.31+1.44*T.MathUtils.smoothstep(x,-137,west);
   function axis(x){
     const X=52+x*1.2;
     const lines=S.monorail.map(l=>lineAt(l,X)).filter(Number.isFinite);
     const n=lines.length?lines.reduce((a,b)=>a+b)/lines.length:4-.014*X;
-    return -.8+clamp((Math.abs(x+44)-70)/45)*((3.2-n)/1.2+.014*x+.8);
+    const mapped=(3.2-n)/1.2+.014*x;
+    return T.MathUtils.lerp(section(x,1),mapped,x<0?1-T.MathUtils.smoothstep(x,-312,-256):T.MathUtils.smoothstep(x,25,90));
   }
   const guide=[];
+  const pierX=i=>i<=-5?-232+(i+5)*25:i<=0?profile[i+6][0]:-109.7+i*25;
   for(let i=-84;i<=96;i++){
-    const x=-109.7+i*25,z=axis(x);
+    const x=pierX(i),z=axis(x),dy=rise(x),step=pierX(i+1)-x;
     if(x<west||x>east+8){
-      pole(pearl,[x,0,z],[x,13.5,z],1.81);
-      box(stone,x,14.38,z,2.45,1.04,10.5);
-      for(const s of [-1,1])bar(stone,[x,13.12,z],[x,14.4,z+s*4.88],2.4,.88);
+      pole(pearl,[x,0,z],[x,13.5+dy,z],1.81);
+      box(stone,x,14.38+dy,z,2.45,1.04,2*spacing(x)+3);
+      for(const s of [-1,1])bar(stone,[x,13.12+dy,z],[x,14.4+dy,z+s*(spacing(x)+1.12)],2.4,.88);
       if(x>-350&&x<210){
         pole(0x928e83,[x,0,z],[x,4.6,z],2.07);
         for(const side of [-1,1]){
           box(ink,x+side,2.86,z,.14,3.4,2.38);
-          box(0x435964,x+side*1.08,2.86,z,.035,3.21,2.19);
+          box(i%3===0?0x526a7c:0xd2cfc3,x+side*1.08,2.86,z,.035,3.21,2.19);
+          if(i%3===0){
+            for(let j=0;j<5;j++)box(0x7496a4,x+side*1.106,1.4+j*.24,z,.017,.19,2.16);
+            box(ivory,x+side*1.12,3.62,z,.026,.07,.84);
+          }
         }
       }
     }
     const n=x>-370&&x<200?10:1;
     for(let j=0;j<n;j++){
-      const a=x+j*25/n,b=a+25/n,p=axis(a),q=axis(b);
+      const a=x+j*step/n,b=a+step/n,p=axis(a),q=axis(b),lo=rise(a),hi=rise(b);
       for(const t of tracks){
-        const h=t+.8;
+        const h=Math.sign(t)*spacing(a),endH=Math.sign(t)*spacing(b);
         // Sweep along X with the vertical depth held constant
-        const angle=Math.atan2(q-p,b-a),L=Math.hypot(b-a,q-p);
         function span(color,y,offset,w,d){
-          const item=new T.Object3D();
-          item.position.set((a+b)/2,y,(p+q)/2+h+offset);
-          item.rotation.y=-angle;item.scale.set(L+.012,d,w);item.updateMatrix();
-          guide.push([item.matrix,new T.Color(color)]);
+          const item=new T.Matrix4().set(
+            b-a+.012,0,0,(a+b)/2,
+            hi-lo,d,0,y+(hi+lo)/2,
+            q+endH-p-h,0,w,(p+q+h+endH)/2+offset,
+            0,0,0,1);
+          guide.push([item,new T.Color(color)]);
         }
         span(pearl,(beam+cap)/2,0,.89,beam-cap);
         if(n>1){
@@ -199,16 +218,20 @@ export function station(scene,S,geo,road){
           span(steel,beam-.51,-.47,.09,.12);
           span(0x908a80,beam+.01,0,.74,.02);
           span(steel,15.14,-Math.sign(h)*.96,1,.09);
-          box(steel,a,15.01,p+h,.14,.15,2.9);
+          box(steel,a,15.01+lo,p+h,.14,.15,2.9);
         }
       }
       if(n>1){
-        box(steel,a,14.92,p,.23,.18,6.65);
+        box(steel,a,14.92+lo,p,.23,.18,2*spacing(a)-.34);
         if(a<west||a>east){
           for(const s of [-1,1]){
-            bar(steel,[a,15,p+2.3*s],[b,15,q+2.3*s],.084);
-            box(steel,a,15.95,p+2.3*s,.067,2.18,.067);
-            for(const y of [16,17])bar(pearl,[a,y,p+s*2.3],[b,y,q+s*2.3],.057);
+            const za=p+s*(spacing(a)-1.48),zb=q+s*(spacing(b)-1.48);
+            box(steel,a,15.95+lo,za,.067,2.18,.067);
+            for(const y of [15,16,17])bar(pearl,[a,y+lo,za],[b,y+hi,zb],.057);
+            if(a>-156&&a<west){
+              bar(steel,[a,15+lo,za],[b,17+hi,zb],.078);
+              for(let j=0;j<5;j++)box(steel,a+j*.48,14.82+lo,za,.11,.09,1.12);
+            }
           }
         }
       }
@@ -278,16 +301,9 @@ export function station(scene,S,geo,road){
   pole(0x245971,[-40.36,4.65,20.93],[-40.2,4.65,20.93],1.26);
   pole(0xf0d794,[-40.38,4.65,20.93],[-40.36,4.65,20.93],1.11);
 
-  // Walkway grids, maintenance gantry, cabling and fascia
-  for(let x=-156;x<-86;x+=2.5){
-    for(const z of [-2.85,1.25]){
-      bar(steel,[x,15,z],[x+2.5,17,z],.085);
-      for(const dy of [15.45,16.45])bar(steel,[x,dy,z],[x+2.5,dy,z],.07);
-      for(let j=0;j<5;j++)box(steel,x+j*.5,14.82,z,.11,.09,1.12);
-    }
-    box(steel,x,14.57,-.8,.12,.16,7.8);
-    for(const z of [-4,2.4])bar(steel,[x,14.57,z],[x+1.23,15.15,z],.078);
-  }
+  // Circular entrance marker on the pole, with the striped motif visible in F.
+  for(let j=-2;j<3;j++)box(0x297381,-40.4,4.65+j*.046,20.93,.04,.025,1.1-Math.abs(j)*.085);
+  bar(steel,[-40.26,2.88,20.93],[-40.26,2.88,24.52],.093);
   for(const s of [-1,1]){
     for(let x=-85;x<-2;x+=2.95){
       box(steel,x,8.78,12*s,.11,.12,1.8);
@@ -388,11 +404,24 @@ export function station(scene,S,geo,road){
         *mix(.63,1.,smoothstep(0.,1.2,localP.y));
     `);
   };
+
+  // Let the station read from a distance when the street lamps switch on.
+  const nightOnly=kit(root),facade=new T.MeshBasicMaterial({toneMapped:false});
+  for(const s of [-1,1]){
+    for(let i=0;i<56;i++){
+      const dx=len/56,x=west+(i+.5)*dx;
+      nightOnly.box(i%5===0?0x897458:0xffdda3,x,16.84,11.99*s,dx-.1,.76,.058);
+    }
+    for(let j=0;j<15;j++)nightOnly.box(0xffe1a1,-13+j*2.52,12.35,s*(s===1?20.38:22.05),2.37,.09,.13);
+
+  }
+  nightOnly.finish(facade);
   finish(concrete);light.finish(glow);
-  const trainTick=train(root,axis,beam),traffic=streets(scene,road,root),service=feeder(scene,geo);
+  const trainTick=train(root,x=>axis(x)+spacing(x),x=>beam+rise(x)),traffic=streets(scene,road,root),service=feeder(scene,geo);
   return {root,routes:service.routes,update(t,mode,night,elapsed){
+    facade.color.set(0x4b5963).lerp(new T.Color(0xffefcf),night);
     glow.color.set(0x8e8b82).lerp(new T.Color(0xffdf97),clamp(night*1.7));
-    const u=t%40,open=T.MathUtils.smoothstep(u,23.5,24.6)-T.MathUtils.smoothstep(u,29.35,30.5);
+    const u=t%40,open=T.MathUtils.smoothstep(u,26.2,27.2)-T.MathUtils.smoothstep(u,29.35,30.5);
     for(const {leaf,x,s} of gates)leaf.position.x=x+s*(.37+.74*open);
     trainTick(t);traffic(t,mode,night,elapsed);service.tick(t,mode==='prop');
   }};
@@ -412,7 +441,7 @@ function bevel(r){
   return g;
 }
 const rounded=bevel(.14),orb=new T.SphereGeometry(.5,10,7);
-const skinMat=new T.MeshStandardMaterial({roughness:.67});
+
 function softMap(){
   const canvas=document.createElement("canvas");canvas.width=canvas.height=128;
   const ctx=canvas.getContext("2d"),gradient=ctx.createRadialGradient(64,64,0,64,64,64);
@@ -425,6 +454,7 @@ const soft=softMap(),plane=new T.PlaneGeometry(),shadowMat=new T.MeshBasicMateri
 function stain(parent,x,y,z,w,d,mat=shadowMat){
   const m=new T.Mesh(plane,mat);m.scale.set(w,d,1);m.position.set(x,y,z);m.rotation.x=-pi/2;parent.add(m);
 }
+
 
 // The vehicles share batched components within each moving assembly.
 function train(root,axis,beam){
@@ -483,11 +513,12 @@ function train(root,axis,beam){
   return t=>{
     const u=t%40;
     const distance=x=>x<12?.74*x*x:106.56+(x-12)*17.76;
-    const center=-44+(u<23?-distance(23-u):u>31?distance(u-31):0);
-    const open=T.MathUtils.smoothstep(u,23.5,24.6)-T.MathUtils.smoothstep(u,29.35,30.5);
+    const center=-44+(u<26?-distance(26-u):u>31?distance(u-31):0);
+    const open=T.MathUtils.smoothstep(u,26.2,27.2)-T.MathUtils.smoothstep(u,29.35,30.5);
     cars.forEach(({car,doors},i)=>{
       const x=center+(i-1.5)*12.6;
-      car.position.set(x,beam,axis(x)+3.75);
+      car.position.set(x,beam(x),axis(x));
+      car.rotation.z=Math.atan2(beam(x+6)-beam(x-6),12);
       car.rotation.y=-Math.atan2(axis(x+6)-axis(x-6),12);
       for(const {door,side,x,s} of doors){
         const a=s>0?open:0;
@@ -677,6 +708,24 @@ function streets(scene,road,root){
     for(let z=a;z<b;z+=.97)zebra.box(ivory,0,.142,z,4,.045,.51);
     zebra.box(ivory,a<-10?6:-6,.11,(a+b)/2,.46,.04,b-a);
   }
+  // Opposing walk and clearance pictograms, drawn locally for offline use.
+  function signalFace(walk){
+    const c=document.createElement('canvas');c.width=c.height=128;
+    const ctx=c.getContext('2d');ctx.fillStyle='white';ctx.strokeStyle='white';
+    ctx.lineCap='round';ctx.lineWidth=11;
+    const line=(a,b,d,e)=>{ctx.beginPath();ctx.moveTo(a,b);ctx.lineTo(d,e);ctx.stroke()};
+    if(walk){
+      ctx.beginPath();ctx.arc(72,22,12,0,pi*2);ctx.fill();
+      line(68,43,60,73);line(60,73,86,109);line(60,73,36,110);
+      line(66,44,38,61);line(66,44,91,65);
+    }else{
+      ctx.fillRect(39,51,54,51);
+      for(let i=0;i<4;i++)line(45+i*14,58,45+i*14,19+Math.abs(i-1)*7);
+      line(47,85,23,59);
+    }
+    return new T.CanvasTexture(c);
+  }
+  const hand=signalFace(false),man=signalFace(true);
   const heads=[];
   for(const side of [1,-1]){
     const z=side===1?9.42:-36.25,x=-3.5*side;
@@ -685,7 +734,7 @@ function streets(scene,road,root){
     mast.box(ink,x,5.9,z-side*7,.36,1.34,1.34);
     mast.box(ink,x,2.56,z,.59,1.01,.42);
     for(let i=0;i<4;i++){
-      const m=new T.Mesh(new T.CircleGeometry(i===3?.234:.248,24),new T.MeshBasicMaterial({toneMapped:false}));
+      const m=new T.Mesh(i===3?new T.PlaneGeometry(.57,.62):new T.CircleGeometry(.248,24),new T.MeshBasicMaterial({toneMapped:false,map:i===3?hand:null,transparent:i===3}));
       if(i<3){
         m.rotation.y=-side*pi/2;
         m.position.set(x-side*.2,i===2?5.59:6.18,z-side*7+(i===2?0:i===1?.32:-.32));
@@ -714,11 +763,12 @@ function streets(scene,road,root){
     const phase=age<4?-1:(age-4)%42,flash=Math.floor(phase*2)%2===0;
     const walk=phase>=7&&phase<14,clear=phase>=14&&phase<30;
     for(const {m,i} of heads){
+      if(i===3)m.material.map=walk?man:hand;
       const on=i===2?phase>=0&&phase<7&&(phase>=4||flash):walk||(clear&&(i===0)===flash);
       m.material.color.set(i===3?(walk?0x7fffd7:clear&&flash?ink:0xff5426):on?(i===2?0xffbc00:0xff2610):0x302e2e);
     }
     walker.visible=phase>=7&&phase<=27;
-    walker.position.set(-101,.18,22-(phase-7));walker.rotation.y=pi/2;walker.walk(t);
+    walker.position.set(-101,.18,22-(phase-7)*1.04);walker.rotation.y=pi/2;walker.walk(t);
     for(const {g,d,dir,offset,speed} of movers){
       // Advance to the stop bar, then queue in order. Integrate only the
       // approach, so vehicles already beyond the junction keep moving.

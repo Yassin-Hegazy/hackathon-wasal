@@ -87,7 +87,7 @@ sun.shadow.bias = -0.000013; sun.shadow.normalBias = 0.065;
 scene.add(sun, sun.target);
 const sunTrack = ACCESS?.solar || Object.entries(MONORAIL?.shadows?.times || {}).map(([time, sun]) =>
   [time, sun.azimuth_deg, sun.elevation_deg]);
-const swatches = ["#738eaf", "#183651", "#d9e8f3", "#70a7d6", "#e2b49e", "#617090"].map(c => new THREE.Color(c));
+const swatches = ["#738eaf", "#183651", "#d9e8f3", "#70a7d6", "#f5aa69", "#385181"].map(c => new THREE.Color(c));
 const minuteOfDay = (time) => {
   const [hour, minute] = time.split(":").map(Number);
   return hour * 60 + minute;
@@ -106,10 +106,10 @@ function setSun(index,sample) {
   SKY_TOP.copy(swatches[1]).lerp(swatches[3], light).lerp(swatches[5], dusk);
   scene.fog.color.copy(SKY);
   sun.color.set("#ffad6c").lerp(new THREE.Color("#fff2de"),light);
-  sun.intensity = elevation > 0 ? 1.8 + light * 0.7 : 0;
-  ambient.intensity = 0.55 + light * 1.05;
-  ambient.color.set("#3f5277").lerp(new THREE.Color("#eaf2fb"), light);
-  ambient.groundColor.set("#2b2a33").lerp(new THREE.Color("#b8ab95"), light);
+  sun.intensity = THREE.MathUtils.smoothstep(elevation,-2,6)*(2.35+light*.65);
+  ambient.intensity = 0.92 + light * .78;
+  ambient.color.set("#8199bd").lerp(new THREE.Color("#eaf2fb"), light);
+  ambient.groundColor.set("#605d69").lerp(new THREE.Color("#b8ab95"), light);
   BUILDING_U.uNight.value = 1 - light;
   scene.fog.near = 900 + 1600 * (1 - light); scene.fog.far = 3200 + 3800 * (1 - light);   // clear evening air
   if (ACCESS) {
@@ -293,7 +293,7 @@ const ROAD = (() => {
 })();
 
 // ---------- buildings (GBA footprints at their heights)
-const pathXY = S.path.map((p) => [p[0], p[1]]);
+
 
 const buildingRanges = [];
 let buildingColors, architecturalColors, lastBuildingState;
@@ -632,10 +632,10 @@ function drawMeasure() {
 // ---------- loop
 const composer = new EffectComposer(renderer);
 composer.addPass(new RenderPass(scene, camera));
-const gtao = QS.get("ao") !== "1" ? null : new GTAOPass(scene, camera, 800, 600);
+const gtao = QS.get("ao") === "0" ? null : new GTAOPass(scene, camera, 800, 600);
 if (gtao) {
-  gtao.updateGtaoMaterial({ radius: 6, distanceExponent: 1.4, thickness: 3, scale: 1.0, samples: 16 });
-  gtao.blendIntensity = 0.85;
+  gtao.updateGtaoMaterial({ radius: 3.3, distanceExponent: 1.4, thickness: 3, scale: 1.0, samples: 16 });
+  gtao.blendIntensity = 0.67;
   composer.addPass(gtao);
 }
 composer.addPass(new OutputPass());
@@ -654,10 +654,11 @@ const shots=[
   [3, -150,62,70, -36,11,0],
   [6, -157,26,26, -63,9,2],
   [8, -139,12,17, -83,6,9],
-  [11, -121,5,15, -94,4,10],
-  [13, -103,3.5,14, -52,13,2],
-  [15, -62,3.6,14, -18,9,8],
-  [17, -6,4.3,13, 44,7,16],
+  [11, -126,5.4,14, -98,4,14],
+  [13, -114,4.45,14, -96,3.8,15],
+  [14, -101,4.2,14, -62,10,6],
+  [15.5, -61,3.6,14, -18,9,8],
+  [17.25, -6,4.3,13, 44,7,16],
   [18.5, 38,4.8,14, 65,9,23],
   [20, 77,6,14, 65,13,10],
   [21.5, 87,18,10, 47,18,3],
@@ -681,7 +682,7 @@ function sampleFlight(t){
   camera.position.set(val(1),val(2),val(3));
   controls.target.set(val(4),val(5),val(6));
   camera.lookAt(controls.target);
-  const minute=480+690*t/40;
+  const minute=t<20?480+330*t/20:810+360*(t-20)/20;
   let j=sunTrack.findIndex(s=>minuteOfDay(s[0])>=minute);
   if(j<0)j=sunTrack.length-1;
   const prev=sunTrack[Math.max(0,j-1)],next=sunTrack[j];
@@ -689,7 +690,7 @@ function sampleFlight(t){
     const f=THREE.MathUtils.clamp((minute-minuteOfDay(prev[0]))/Math.max(1,minuteOfDay(next[0])-minuteOfDay(prev[0])),0,1);
     setSun(j,[next[0],...([1,2].map(k=>THREE.MathUtils.lerp(prev[k],next[k],f)))]);
   }
-  const state=t<6?"today":"prop";
+  const state=t<3.5?"today":"prop";
   if(mode!==state)setMode(state);
 }
 let flight=null;
@@ -720,8 +721,9 @@ function paint(t,cinema=false){
   if(cinema)sampleFlight(t);
   camera.updateMatrixWorld();
   const aerial=camera.position.y>45;
-  if(cinema||camera.position.y<170){
-    scene.fog.near=75;scene.fog.far=cinema?640:980;
+  if(cinema||camera.position.y<350){
+    const distance=THREE.MathUtils.smoothstep(camera.position.y,150,350);
+    scene.fog.near=95+805*distance;scene.fog.far=(cinema?680:980)+2220*distance;
     scene.fog.color.copy(SKY).lerp(new THREE.Color("#51617a"),BUILDING_U.uNight.value*.7);
   }else{scene.fog.near=900;scene.fog.far=3200;scene.fog.color.copy(SKY)}
   overlay.visible=!cinema;
@@ -729,7 +731,7 @@ function paint(t,cinema=false){
     lastAerial=aerial;
     overlay.children.forEach(o=>{if(o.userData.aerial)o.visible=aerial});
   }
-  model.update(t,mode,BUILDING_U.uNight.value,cinema?t-6:undefined);
+  model.update(t,mode,BUILDING_U.uNight.value,cinema?1.5*(t-3.5):undefined);
   placeSun(controls.target,camera.position.y>360);
   dockRings.forEach((ring,i)=>{
     ring.material.opacity=motion.matches?.35:.32+.16*Math.sin(t/.7+i*.7);
