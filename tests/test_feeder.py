@@ -110,3 +110,18 @@ def test_no_silent_loss_of_pickups(net):
     with pytest.warns(UserWarning, match='missing or duplicate'):
         model = CostModel(net, candidates=[invalid])
     assert model.snap_failures and not model.services
+
+
+def test_boarding_trace_matches_uncapped_requests(net, candidates, assignment):
+    model = CostModel(net, Params(scooter_willing=.35),
+                      candidates + [feeder(net), feeder(net, 'EV-B', (800, 700))])
+    ids = ['EV-A', 'EV-B', 'M-01']
+    by_stop = {}
+    result = evaluate(model, assignment, ids, stop_requests=by_stop)
+    assert result.riders == pytest.approx(evaluate(model, assignment, ids).riders)
+    for line, periods in result.shuttle_loads.items():
+        for time, load in periods.items():
+            counts = by_stop[line][time]
+            assert len(counts) == len(model.services[line].stops)
+            assert np.all(counts >= 0)
+            assert counts.sum() == pytest.approx(load['requested'])

@@ -208,10 +208,12 @@ class DemandResult:
 
 
 def evaluate(cost_model: CostModel, assignment: Assignment, active_fix_ids=(),
-             params: Params = None) -> DemandResult:
+             params: Params = None, *, stop_requests=None) -> DemandResult:
     """Riders, jaywalking and 15-minute access with these fixes switched on.
 
     The no-fix baseline is computed once per CostModel and cached on the assignment.
+    Pass an empty dict as stop_requests to collect pre-capacity requests by
+    line, time and boarding stop in driving order for a separate queue replay.
     """
     p = params or cost_model.p
     if p != cost_model.p:
@@ -223,7 +225,7 @@ def evaluate(cost_model: CostModel, assignment: Assignment, active_fix_ids=(),
     fixes = cost_model.overrides(active_fix_ids)
     if not fixes.used:
         return base
-    return _demand(cost_model, assignment, fixes, p, baseline=base)
+    return _demand(cost_model, assignment, fixes, p, baseline=base, stop_requests=stop_requests)
 
 
 def _run_of(p: Params, persona: str, time: str) -> tuple:
@@ -265,7 +267,8 @@ def _exits(a: Assignment, fixes) -> tuple:
     return np.hstack([a.exit_node, node]), np.hstack([a.exit_m, meters])
 
 
-def _building_route(exits: tuple, route: RouteResult, speed: float, detour: float, lines=None):
+def _building_route(exits: tuple, route: RouteResult, speed: float, detour: float, lines=None,
+                    boarding=None):
     """Per building: T (best way out), whether that route scoots, and its jaywalks."""
     exit_node, exit_m = exits
     ok = exit_node >= 0
@@ -278,12 +281,17 @@ def _building_route(exits: tuple, route: RouteResult, speed: float, detour: floa
     if lines is not None:
         for cid, mask in route.shuttle.items():
             lines[cid] = reached & mask[chosen]
+            if boarding is not None:
+                # A terminal source is appended to each line. The penultimate
+                # node on the selected path is its actual boarding stop.
+                starts, inverse = np.unique(chosen[lines[cid]], return_inverse=True)
+                boarding[cid] = np.array([route.path(int(s))[-2] for s in starts], dtype=int)[inverse]
     via = reached & route.via_scooter[chosen]
     jay = None if route.jaywalks is None else np.where(reached, route.jaywalks[chosen], -1)
     return T, via, jay
 
 
-def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline) -> DemandResult:
+def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline, stop_requests=None) -> DemandResult:
     """Allocate seats to all would-be boarders, including existing rail riders.
 
     Demand is split across the service windows by time_weight. If a line fills,
@@ -296,6 +304,10 @@ def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline) -> DemandR
     no_ev = cm.overrides([k for k in fixes.used if k not in services]) if services else fixes
     loads = {cid: {} for cid in services}
     routes, fallback, T, P, jay = {}, {}, {}, {}, {}
+    boardings = {}
+    if stop_requests is not None:
+        for cid, service in services.items():
+            stop_requests[cid] = {t: np.zeros(len(service.stops)) for t in p.shuttle_hours}
     access, by_time, by_persona = {}, {}, dict.fromkeys(REPORTED, 0.)
     building = np.zeros(len(n))
     scooter = exposure = held_jaywalks = held_trips = 0.
@@ -306,7 +318,10 @@ def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline) -> DemandR
         if key not in cache:
             line = {}
             route = cm.demand_route(*run, no_ev if without_ev else fixes, walk_only=walk_only)
-            t, via, crossings = _building_route(exits, route, p.speed_of(run[0]), p.detour_factor, line)
+            trace = None
+            if stop_requests is not None and not without_ev:
+                trace = boardings[key] = {}
+            t, via, crossings = _building_route(exits, route, p.speed_of(run[0]), p.detour_factor, line, trace)
             cache[key] = (t, logit(t, p), via, crossings, line)
         return cache[key]
 
@@ -330,6 +345,11 @@ def _demand(cm: CostModel, a: Assignment, fixes, p: Params, baseline) -> DemandR
                         jay[run] = crossings
                 for cid, mask in lines.items():
                     requests[cid] += weight * share * fraction * float(n[mask] @ prob[mask])
+                    if stop_requests is not None:
+                        stops = boardings[run, walk_only][cid]
+                        mass = weight * share * fraction * n[mask] * prob[mask]
+                        for j, node in enumerate(services[cid].stops):
+                            stop_requests[cid][time][j] += mass[stops == node].sum()
                 groups.append((run, walk_only, fraction, share, option))
 
         rejected = {}
