@@ -1,7 +1,7 @@
 """Paired, finite-window shuttle replays. All times in minutes.
 
 Riders board FIFO within each stop and stay aboard to the station. There
-is no abandonment, perfect check-in information in the protected policy,
+is no abandonment, immediate check-ins except in the delay scenario,
 no added vans, and no change in diversion or willingness to travel.
 """
 from bisect import bisect_left, bisect_right
@@ -25,6 +25,7 @@ class Trial:
     horizon: float
     headway: float
     offsets: tuple
+    reporting_delay: float = 0.
 
 
 def timetable(cycle, vans, offsets, horizon, phase):
@@ -40,9 +41,31 @@ def timetable(cycle, vans, offsets, horizon, phase):
                         if 0 <= (t := (k + phase) * gap + dt) <= horizon))
 
 
+def irregular(cycle, vans, offsets, horizon, phase, rng):
+    """Each van starts on an even schedule one lap before the observation.
+
+    Every subsequent run starts on completion of that vehicle's last loop.
+    Scale each lap by a uniform 0.8–1.2, preserving mean lap time, allowing
+    bunching. The controller still expects the published timetable.
+    """
+    visits = []
+    for vehicle in range(vans):
+        t = (vehicle + phase) * cycle / vans - cycle
+        run = vehicle - vans
+        while t <= horizon:
+            factor = rng.uniform(.8, 1.2)
+            for i, dt in enumerate(offsets):
+                when = t + factor * dt
+                if 0 <= when <= horizon:
+                    visits.append((when, run, i))
+            run += vans
+            t += factor * cycle
+    return tuple(sorted(visits))
+
+
 def sample(line, minutes, rng, scenario):
     """Same rider draws and vehicle phase for every policy within a trial."""
-    if scenario not in {"scheduled", "pulse", "outage", "traffic"}:
+    if scenario not in {"scheduled", "pulse", "outage", "traffic", "irregular", "delay"}:
         raise ValueError("unknown scenario")
     cycle = line["cycle"]
     vans = line["vans"] - int(scenario == "outage")
@@ -59,7 +82,10 @@ def sample(line, minutes, rng, scenario):
         arrivals.append(tuple(np.sort(u * minutes).tolist()))
     offsets = [scale * x for x in line["offsets"]]
     visits = timetable(cycle * scale, vans, offsets, minutes, phase)
-    return Trial(tuple(arrivals), visits, minutes, cycle * scale / vans, tuple(offsets))
+    if scenario == "irregular":
+        visits = irregular(cycle, vans, offsets, minutes, phase, rng)
+    return Trial(tuple(arrivals), visits, minutes, cycle * scale / vans, tuple(offsets),
+                 2. if scenario == "delay" else 0.)
 
 
 def replay(trial, seats, policy, limit=10., *, waits=None):
@@ -92,7 +118,8 @@ def replay(trial, seats, policy, limit=10., *, waits=None):
             for j in range(i + 1, n):
                 if offsets[j] - offsets[i] >= trial.headway:
                     break
-                waiting = bisect_right(trial.arrivals[j], t - policy.age, lo=boarded[j]) - boarded[j]
+                cutoff = t - max(policy.age, trial.reporting_delay)
+                waiting = bisect_right(trial.arrivals[j], cutoff, lo=boarded[j]) - boarded[j]
                 hold = min(left, policy.cap, hold + waiting)
                 if hold >= min(left, policy.cap):
                     break
@@ -182,7 +209,8 @@ def experiment(line, seats, minutes, train=150, test=500, seed=4217):
         training[scenario] = [sample(line, minutes, rng, scenario) for _ in range(train)]
     rule = choose(training, seats)
     cases = {}
-    for scenario in training:
+    # Deliberately keep the final two failure modes out of policy selection.
+    for scenario in (*training, "irregular", "delay"):
         rng = np.random.default_rng(seed + 1)
         trials = [sample(line, minutes, rng, scenario) for _ in range(test)]
         cases[scenario] = assess(trials, seats, rule)

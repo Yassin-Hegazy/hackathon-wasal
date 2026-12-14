@@ -5,7 +5,23 @@ from pathlib import Path
 import numpy as np
 import pytest
 
-from wasl.queues import Dispatch, Trial, experiment, replay, sample, timetable
+from wasl.queues import Dispatch, Trial, experiment, irregular, replay, sample, timetable
+
+
+def test_late_checkins_hide_only_recent_downstream_arrivals():
+    for arrival, expected in [(3.01, 2), (3, 1)]:
+        trial = Trial(((4, 4.5), (arrival,)), ((5, 0, 0),), 20, 5, (0, 2), 2)
+        assert replay(trial, 2, Dispatch(1))[0, 3] == expected
+
+
+def test_irregular_laps_conserve_fleet_and_stop_order():
+    visits = irregular(20, 4, [0, 5, 15], 120, .5, np.random.default_rng(123))
+    assert list(visits) == sorted(visits)
+    for v in range(4):
+        vehicle = [(t, i) for t, run, i in visits if run % 4 == v]
+        assert all(j == (i + 1) % 3 for (_, i), (_, j) in zip(vehicle, vehicle[1:]))
+        laps = np.diff([t for t, i in vehicle if i == 0])
+        assert len(laps) >= 4 and np.all((16 <= laps) & (laps <= 24))
 
 
 def test_period_starts_mid_loop_and_vans_recur_on_cycle():
@@ -72,7 +88,9 @@ def test_published_inputs_and_paired_runs():
             for period, requests in row["requests"].items():
                 assert len(requests) == len(line["stops"])
                 assert sum(requests) == pytest.approx(line["loads"][period]["requested"])
-            for case in report["tiers"][key][line["id"]]["scenarios"].values():
+            cases = report["tiers"][key][line["id"]]["scenarios"]
+            assert {"scheduled", "traffic", "pulse", "delay", "irregular"} <= cases.keys()
+            for case in cases.values():
                 x, y = case["ordinary"], case["protected"]
                 assert x["requested"] == y["requested"]
                 assert x["eligible"] == y["eligible"]
