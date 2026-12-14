@@ -1,6 +1,7 @@
 // WASL page. Reads the engine's results (data/wasl_results.json) and shows them; it computes no rider numbers itself.
 import { CityMap, COLOR } from "./map.js?v=3";
 import { LineMap } from "./line.js?v=6";
+import { openQueues } from "./queues.js?v=1";
 
 const $ = (id) => document.getElementById(id);
 const num = (x, d = 0) => (x == null ? "–" : Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
@@ -12,7 +13,7 @@ const REACH = [["std_08", "Commuters, 08:00"], ["std_13", "Commuters, 13:30 heat
 const pressed = (group, on) => group.forEach((b) => { const y = on(b); b.classList.toggle("on", y); b.setAttribute("aria-pressed", String(y)); });
 
 const state = { tier: 5_000_000, time: 0, plan: true, shade: false, old: false, view: "map", step: -1 };
-let R, D, REACHED, LINE, BC, city, line, shadows = {};
+let R, D, REACHED, LINE, BC, queues, city, line, shadows = {};
 
 async function main() {
   const soft = (p) => json(p).catch(() => null);
@@ -20,6 +21,13 @@ async function main() {
     json("data/wasl_results.json"), json("data/catchment.json"), json("data/streets.geojson"),
     json("media/scene/buildings.json"), json("media/scene/scene.json"), soft("data/line.json"), soft("data/business_case.json")]);
   R = res; D = res.design; REACHED = access; LINE = lineData; BC = bc;
+  soft("data/shuttle_replay.json").then(report => {
+    if (report && report.generated_at === R.meta.generated_at) {
+      queues = report;
+      if (city) panel();
+      if (new URLSearchParams(location.search).get("queues") === "1") $("open-queues")?.click();
+    }
+  });
   state.tier = R.meta.headline_budget_egp;
   city = new CityMap($("map"), $("tip"));
   city.setCity({ origin: scene.origin_utm36n, buildings: blocks, rows: access.scene_rows, people: access.buildings.map((b) => b[2]),
@@ -166,6 +174,8 @@ function panel() {
         <span>every ${num(l.every_min)} min${l.peak_only ? " at peak hours" : " all day"}, ${l.stops.length} stops, ${num(l.loop_km, 1)} km</span></div></li>`).join("")}
       ${d.docks ? `<li><i class="sc">${d.docks}</i><div><b>Scooter ${d.docks > 1 ? "docks" : "dock"}</b><span>${d.scooters} scooters, ${num(d.lane_m / 1000, 1)} km of protected lane on busy streets</span></div></li>` : ""}
     </ul>
+    ${d.lines.length && d.lines.every(l => queues?.tiers?.[state.tier]?.[l.id])
+      ? '<button id="open-queues">Test the morning queue <span aria-hidden="true">↗</span></button>' : ""}
   </section>
   <section><h2>Who can reach the station in 15 minutes</h2>
     <div class="swatches"><span><i style="background:var(--today)"></i>today</span><span><i style="background:var(--plan)"></i>with the plan</span></div>
@@ -205,6 +215,7 @@ function panel() {
     .map(([k, a]) => `<div><dt>${k.replace(/[_.]/g, " ")}: ${typeof a.value === "number" ? num(a.value, a.value % 1 ? 2 : 0) : a.value}</dt><dd>${a.source}</dd></div>`).join("")}</dl></details></section>
   <section><p class="note" style="margin:0">Streets: OpenStreetMap contributors. Buildings: GlobalBuildingAtlas (CC BY-NC 4.0). Shuttle loops and stops were checked on satellite images, not on site. Docks and lanes are desk designs.</p></section>`;
   countUp(box.querySelector(".hero .n"), t.wasl_unlocked_riders);
+  if ($("open-queues")) $("open-queues").onclick = () => openQueues(queues, d.lines, state.tier, city);
 }
 
 function history() {
