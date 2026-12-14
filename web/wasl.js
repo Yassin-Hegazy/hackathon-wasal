@@ -1,12 +1,12 @@
 // WASL page. Reads the engine's results (data/wasl_results.json) and shows them; it computes no rider numbers itself.
 import { CityMap, COLOR } from "./map.js?v=3";
-import { LineMap } from "./line.js?v=3";
+import { LineMap } from "./line.js?v=6";
 
 const $ = (id) => document.getElementById(id);
 const num = (x, d = 0) => (x == null ? "–" : Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));
 const money = (x) => (x == null ? "–" : x >= 999_500 ? `EGP ${num(x / 1e6, x >= 9.95e6 ? 0 : 1)}M` : `EGP ${num(x / 1e3)}k`);
 const tierName = (b) => `${+(b / 1e6).toFixed(1)}M`;
-const json = (p) => fetch(p).then((r) => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json(); });
+const json = (p) => fetch(p, { cache: "no-cache" }).then((r) => { if (!r.ok) throw new Error(`${p}: ${r.status}`); return r.json(); });
 const TIMES = ["08:00", "13:30", "19:30"], KEYS = ["08", "13", "19"];
 const REACH = [["std_08", "Commuters, 08:00"], ["std_13", "Commuters, 13:30 heat"], ["fem_19", "Women after dark, 19:30"], ["whl_13", "Wheelchair users, 13:30"]];
 const pressed = (group, on) => group.forEach((b) => { const y = on(b); b.classList.toggle("on", y); b.setAttribute("aria-pressed", String(y)); });
@@ -226,7 +226,7 @@ function linePanel() {
       <span class="name"><b>${s.name}</b><span>+${num(s.riders)}</span></span><i style="width:${100 * s.riders / max}%"></i></button></li>`).join("")}</ol></section>
     ${LINE.splits ? `<section><h2>EGP 20M for the whole line</h2><p class="note" style="margin:0 0 10px">The best way to share it adds +${num(LINE.splits[2].riders)} riders a day:</p>
       <dl class="kv">${LINE.splits[2].picks.slice().sort((a, b) => b.riders - a.riders).map((q) => `<dt>${st.find((s) => s.slug === q.slug).name}</dt><dd>${money(q.budget_egp)}, +${num(q.riders)}</dd>`).join("")}</dl></section>` : ""}
-    <section id="line-note"><p class="note" style="margin:0">A ranking to decide where to look next, not a plan. Nobody has checked these sites, most station entrances are assumed,
+    <section id="line-note"><p class="note" style="margin:0">A ranking to decide where to look next, not a plan. Each home counts for its nearest station only, so Narges is a little lower here. Nobody has checked these sites, most station entrances are assumed,
       and the Metro near Cairo Stadium is not counted. Narges is in teal.</p></section>`;
 }
 function wireLine() {
@@ -237,7 +237,7 @@ function lineStation(slug) {
   const s = LINE.stations.find((x) => x.slug === slug);
   line.focus(slug);
   $("line-note").innerHTML = `<h2>${s.name}</h2><dl class="kv"><dt>Commuters nearby</dt><dd>${num(s.commuters)}</dd><dt>Modelled riders today</dt><dd>${num(s.base)}</dd>
-    <dt>With EGP 5M</dt><dd>+${num(s.riders)}</dd><dt>What it buys</dt><dd>${[s.vans && `${s.vans} vans`, s.docks && `${s.docks} docks`].filter(Boolean).join(", ")}</dd>
+    <dt>With EGP 5M</dt><dd>+${num(s.riders)}</dd><dt>What it buys</dt><dd>${[s.vans && `${s.vans} ${s.vans > 1 ? "vans" : "van"}`, s.docks && `${s.docks} ${s.docks > 1 ? "docks" : "dock"}`].filter(Boolean).join(", ")}</dd>
     <dt>Reach in 15 min, 08:00</dt><dd>${num(s.access0, 1)}% to ${num(s.access1, 1)}%</dd></dl>
     <p class="note">Desk scan, not site-checked.${s.assumed ? " Station entrances are assumed." : ""}</p>`;
 }
@@ -255,14 +255,14 @@ const STORY = [
     p: () => { const l = D.history.loops.reduce((a, b) => (b.legal_loop_km > a.legal_loop_km ? b : a));
       return `On real one-way streets, one of its shuttle loops grows to ${num(l.legal_loop_km, 1)} km and ${num(l.legal_cycle_min)} minutes. The promised ${num(D.history.submitted)} riders become ${num(D.history.legal_streets)}.`; } },
   { set: { plan: true, shade: false, old: false, time: 0 }, box: "plan",
-    h: () => `So we redesigned it: ${detail().lines.length === 1 ? "one loop" : `${["zero", "one", "two", "three", "four"][detail().lines.length]} loops`}, ${detail().lines.reduce((s, l) => s + l.vans, 0)} vans.`,
+    h: () => `Redesigned: ${detail().lines.length === 1 ? "one loop" : `${["zero", "one", "two", "three", "four"][detail().lines.length]} loops`}, ${detail().lines.reduce((s, l) => s + l.vans, 0)} vans.`,
     p: () => `A van every ${num(Math.max(...detail().lines.map((l) => l.every_min)))} minutes, only on public streets it may legally drive, with every seat counted. The search tried tens of thousands of layouts.` },
   { set: { plan: true, time: 0 }, box: AREA,
     h: () => `+${num(tier().wasl_unlocked_riders)} riders a day for ${money(tier().wasl_cost_egp)}.`,
     p: () => `Reach goes from ${num(R.baseline.access_15m_pct.std_08)}% to ${num(tier().access_15m_pct.std_08)}%. After dark, for women, from ${num(R.baseline.access_15m_pct.fem_19)}% to ${num(tier().access_15m_pct.fem_19)}%. In a wheelchair, from ${num(R.baseline.access_15m_pct.whl_13, 1)}% to ${num(tier().access_15m_pct.whl_13, 1)}%.` },
   { view: "3d", h: () => "The station, rebuilt from a dashcam drive.", p: () => "Its shape was fitted to real video frames. The crossing and the green lane are a concept, not part of this plan." },
-  { view: "line", left: true, if: () => LINE, h: () => `The next station could gain ${num(LINE.stations[0].riders / LINE.stations.find((s) => s.slug === "narges").riders, 1)} times as much.`,
-    p: () => `We ran the same design at ${LINE.stations.length} stations. ${LINE.stations[0].name} comes first. These need a site visit before they are plans.` },
+  { view: "line", left: true, if: () => LINE, h: () => `The same money could do ${num(LINE.stations[0].riders / LINE.stations.find((s) => s.slug === "narges").riders, 1)} times as much up the line.`,
+    p: () => `We ran the same design at ${LINE.stations.length} stations. ${LINE.stations[0].name} comes first. Each needs a site visit before it is a plan.` },
 ];
 function steps() { return STORY.filter((s) => !s.if || s.if()); }
 function story(on = true) {

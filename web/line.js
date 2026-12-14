@@ -86,12 +86,13 @@ export class LineMap {
     const clash = (a) => taken.some((b) => a[0] < b[2] && a[2] > b[0] && a[1] < b[3] && a[3] > b[1]);
     for (const q of this.data.stations) {
       const [x, y] = this.px(q.x, q.y), r = close ? 9 : this.radius(q), w = c.measureText(q.name).width + 12;
-      for (const cy of [y + r + 14, y - r - 14, y + r + 34, y - r - 34]) {
-        const box = [x - w / 2, cy - 10, x + w / 2, cy + 10];
-        if (clash(box)) continue;
+      const side = r + w / 2 + 5;
+      for (const [cx, cy] of [[x, y + r + 14], [x, y - r - 14], [x + side, y], [x - side, y], [x + side, y - 18], [x + side, y + 18], [x, y + r + 34], [x, y - r - 34]]) {
+        const box = [cx - w / 2, cy - 10, cx + w / 2, cy + 10];
+        if (clash(box) || box[0] < 4 || box[2] > this.w - 4) continue;
         taken.push(box);
         c.fillStyle = "rgba(255,253,249,.88)"; c.beginPath(); c.roundRect(box[0], box[1], w, 20, 5); c.fill();
-        c.fillStyle = COLOR.ink; c.fillText(q.name, x, cy + 1);
+        c.fillStyle = COLOR.ink; c.fillText(q.name, cx, cy + 1);
         break;
       }
     }

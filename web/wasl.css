@@ -59,7 +59,7 @@ main { display: grid; grid-template-columns: minmax(0, 1fr) 420px; min-height: 0
 /* story captions: big enough for the back of the room */
 .caption { position: absolute; left: 24px; bottom: 24px; z-index: 6; max-width: min(680px, calc(100% - 48px)); background: var(--ink); color: #fff; border-radius: 14px; padding: 22px 28px 20px; box-shadow: 0 12px 40px rgba(20,32,43,.35); }
 .caption.right { left: auto; right: 24px; }
-.caption h2 { font-size: clamp(26px, 2.5vw, 40px); line-height: 1.15; font-weight: 650; letter-spacing: -.01em; text-wrap: balance; }
+.caption h2 { font-size: clamp(26px, 2.5vw, 40px); line-height: 1.15; font-weight: 650; letter-spacing: -.01em; text-wrap: pretty; }
 .caption p { font-size: clamp(17px, 1.35vw, 22px); color: #c9d4dc; margin-top: 8px; max-width: 62ch; }
 .caption nav { display: flex; align-items: center; gap: 10px; margin-top: 14px; color: #93a2ae; font-size: 14px; }
 .caption nav button { border: 0; background: rgba(255,255,255,.12); color: #fff; border-radius: 7px; padding: 5px 13px; font-weight: 600; }

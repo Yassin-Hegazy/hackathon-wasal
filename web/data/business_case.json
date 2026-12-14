@@ -994,6 +994,28 @@
    "ratio_recipe_to_file": 0.12
   },
   {
+   "id": "LN75",
+   "category": "lane",
+   "subtype": "shared_network",
+   "cost_egp": 662358,
+   "recipe_low": 441936,
+   "recipe_base": 662904,
+   "recipe_high": 1104840,
+   "spec": "1394 m of protected lane (posts every 2.5 m), only where the street is busy",
+   "ratio_recipe_to_file": 1.0
+  },
+  {
+   "id": "D75-01",
+   "category": "micromobility",
+   "subtype": "network_dock",
+   "cost_egp": 782320,
+   "recipe_low": 145200,
+   "recipe_base": 232320,
+   "recipe_high": 435600,
+   "spec": "2 x 15-unit dock pad(s) with signage and power on the shared lane network",
+   "ratio_recipe_to_file": 0.3
+  },
+  {
    "id": "SH75-1",
    "category": "shuttle",
    "subtype": "designed_feeder",
@@ -1008,12 +1030,12 @@
    "id": "SH75-2",
    "category": "shuttle",
    "subtype": "designed_feeder",
-   "cost_egp": 3690880,
-   "recipe_low": 277200,
-   "recipe_base": 440880,
-   "recipe_high": 739200,
-   "spec": "Accessible shaded bay, 7 signed stops, 6.3 km loop on one-way streets",
-   "ratio_recipe_to_file": 0.12
+   "cost_egp": 2298640,
+   "recipe_low": 250800,
+   "recipe_base": 398640,
+   "recipe_high": 660000,
+   "spec": "Accessible shaded bay, 3 signed stops, 5.5 km loop on one-way streets",
+   "ratio_recipe_to_file": 0.17
   },
   {
    "id": "LN10",
@@ -2286,10 +2308,24 @@
    "budget_egp": 7500000,
    "wasl_recipe": {
     "ids": [
+     "LN75",
+     "D75-01",
      "SH75-1",
      "SH75-2"
     ],
     "lines": [
+     {
+      "id": "LN75",
+      "category": "lane",
+      "capex": 662904,
+      "buyer": null
+     },
+     {
+      "id": "D75-01",
+      "category": "micromobility",
+      "capex": 232320,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
      {
       "id": "SH75-1",
       "category": "shuttle",
@@ -2299,47 +2335,61 @@
      {
       "id": "SH75-2",
       "category": "shuttle",
-      "capex": 440880,
+      "capex": 398640,
       "buyer": "Compound HOAs & developers (same model as Rehab / Madinaty internal EV shuttles) + NUCA accessible boarding bay"
      }
     ],
-    "capex": 871200,
-    "om_per_year": 6630680,
+    "capex": 1724184,
+    "om_per_year": 5851201,
     "shared_connector_savings_egp": 0,
-    "riders": 627.4,
-    "choice_riders": 339.9,
+    "riders": 623.5,
+    "choice_riders": 342.6,
     "benefits_per_year": {
-     "fare": 3262480,
-     "fare_from_car_switchers": 972114,
-     "car_costs_avoided": 5191089,
-     "co2_value": 918677,
-     "social_total": 8400132
+     "fare": 3242200,
+     "fare_from_car_switchers": 979836,
+     "car_costs_avoided": 5232324,
+     "co2_value": 925974,
+     "social_total": 8420663
     },
-    "co2_t_per_year": 330.5,
+    "co2_t_per_year": 333.1,
     "operator_view": {
-     "npv": -21567331,
-     "bcr": 0.48,
+     "npv": -17755364,
+     "bcr": 0.53,
      "payback_years": null
     },
     "social_view": {
-     "npv": 10001314,
-     "bcr": 1.24,
-     "payback_years": 0.54
+     "npv": 14064047,
+     "bcr": 1.37,
+     "payback_years": 0.74
     },
-    "egp_per_daily_rider": 1389,
+    "egp_per_daily_rider": 2765,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.571,
-     "serious_injuries_per_year": 2.28
+     "deaths_per_year": 0.512,
+     "serious_injuries_per_year": 2.05
     }
    },
    "wasl_file": {
     "ids": [
+     "LN75",
+     "D75-01",
      "SH75-1",
      "SH75-2"
     ],
     "lines": [
+     {
+      "id": "LN75",
+      "category": "lane",
+      "capex": 662358,
+      "buyer": null
+     },
+     {
+      "id": "D75-01",
+      "category": "micromobility",
+      "capex": 232320,
+      "buyer": "Scooter operators (Rabbit, Baddel) pay the dock and fleet; the city only provides the site and the protected connector"
+     },
      {
       "id": "SH75-1",
       "category": "shuttle",
@@ -2349,39 +2399,39 @@
      {
       "id": "SH75-2",
       "category": "shuttle",
-      "capex": 440880,
+      "capex": 398640,
       "buyer": "Compound HOAs & developers (same model as Rehab / Madinaty internal EV shuttles) + NUCA accessible boarding bay"
      }
     ],
-    "capex": 871200,
-    "om_per_year": 6630680,
+    "capex": 1723638,
+    "om_per_year": 5851184,
     "shared_connector_savings_egp": 0,
-    "riders": 627.4,
-    "choice_riders": 339.9,
+    "riders": 623.5,
+    "choice_riders": 342.6,
     "benefits_per_year": {
-     "fare": 3262480,
-     "fare_from_car_switchers": 972114,
-     "car_costs_avoided": 5191089,
-     "co2_value": 918677,
-     "social_total": 8400132
+     "fare": 3242200,
+     "fare_from_car_switchers": 979836,
+     "car_costs_avoided": 5232324,
+     "co2_value": 925974,
+     "social_total": 8420663
     },
-    "co2_t_per_year": 330.5,
+    "co2_t_per_year": 333.1,
     "operator_view": {
-     "npv": -21567331,
-     "bcr": 0.48,
+     "npv": -17754717,
+     "bcr": 0.53,
      "payback_years": null
     },
     "social_view": {
-     "npv": 10001314,
-     "bcr": 1.24,
-     "payback_years": 0.54
+     "npv": 14064694,
+     "bcr": 1.37,
+     "payback_years": 0.74
     },
-    "egp_per_daily_rider": 1389,
+    "egp_per_daily_rider": 2764,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
-     "deaths_per_year": 0.571,
-     "serious_injuries_per_year": 2.28
+     "deaths_per_year": 0.512,
+     "serious_injuries_per_year": 2.05
     }
    },
    "naive_recipe": {
@@ -2579,27 +2629,27 @@
     "capex": 2019864,
     "om_per_year": 8085140,
     "shared_connector_savings_egp": 0,
-    "riders": 761.8,
-    "choice_riders": 418.9,
+    "riders": 755.0,
+    "choice_riders": 415.0,
     "benefits_per_year": {
-     "fare": 3961360,
-     "fare_from_car_switchers": 1198054,
-     "car_costs_avoided": 6397608,
-     "co2_value": 1132197,
-     "social_total": 10293111
+     "fare": 3926000,
+     "fare_from_car_switchers": 1186900,
+     "car_costs_avoided": 6338046,
+     "co2_value": 1121656,
+     "social_total": 10198802
     },
-    "co2_t_per_year": 407.3,
+    "co2_t_per_year": 403.5,
     "operator_view": {
-     "npv": -27358706,
+     "npv": -27575978,
      "bcr": 0.47,
      "payback_years": null
     },
     "social_view": {
-     "npv": 11547165,
-     "bcr": 1.22,
-     "payback_years": 1.01
+     "npv": 10967675,
+     "bcr": 1.21,
+     "payback_years": 1.06
     },
-    "egp_per_daily_rider": 2651,
+    "egp_per_daily_rider": 2675,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,
@@ -2657,27 +2707,27 @@
     "capex": 2019318,
     "om_per_year": 8085124,
     "shared_connector_savings_egp": 0,
-    "riders": 761.8,
-    "choice_riders": 418.9,
+    "riders": 755.0,
+    "choice_riders": 415.0,
     "benefits_per_year": {
-     "fare": 3961360,
-     "fare_from_car_switchers": 1198054,
-     "car_costs_avoided": 6397608,
-     "co2_value": 1132197,
-     "social_total": 10293111
+     "fare": 3926000,
+     "fare_from_car_switchers": 1186900,
+     "car_costs_avoided": 6338046,
+     "co2_value": 1121656,
+     "social_total": 10198802
     },
-    "co2_t_per_year": 407.3,
+    "co2_t_per_year": 403.5,
     "operator_view": {
-     "npv": -27358060,
+     "npv": -27575332,
      "bcr": 0.47,
      "payback_years": null
     },
     "social_view": {
-     "npv": 11547811,
-     "bcr": 1.22,
-     "payback_years": 1.01
+     "npv": 10968322,
+     "bcr": 1.21,
+     "payback_years": 1.06
     },
-    "egp_per_daily_rider": 2651,
+    "egp_per_daily_rider": 2675,
     "monorail_egp_per_daily_rider": 408750,
     "safety_break_even": {
      "vsl_egp": 11773090,

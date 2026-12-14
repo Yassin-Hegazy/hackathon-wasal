@@ -42,14 +42,18 @@ Two accounts, always reported together:
 
 ## Corrections made after the first search
 
-Two facts about the map turned out to be wrong. Both were found by checking results against real images. Behaviour
+Three things turned out to be wrong. All were found by checking results against real images. Behaviour
 numbers and prices did not change, and every plan (new and old) was scored again afterwards.
 
 1. **The south stairs were not joined to the street.** OpenStreetMap ends them 3 m from the frontage road. The model
    sent everyone living south of the station on a detour of up to 4 minutes. Dashcam clip F shows the entrance
    standing at street level on the strip between the two roads, with no fence. `scripts/19_join_entrances.py` joins every entrance to the street it stands on. Today's modelled
-   ridership rises from 977 to 1,179 a day, and every plan's gain was measured again from there.
+   ridership rises from about 975 to 1,179 a day, and every plan's gain was measured again from there.
 2. **A van route ran through a private club.** The first designed loop passed the club's swimming pool. The map has no
    access tag on that road; the satellite check (`scripts/23_satellite_check.py`) caught it. Vans and scooters are now
    kept off service roads inside clubs, hotels, schools, malls and similar grounds, and off roads marked permissive.
    This makes loops longer and gains smaller.
+3. **Vans were allowed to turn round in the street.** At the busiest station the loops came back the way they went, which
+   needs a U-turn inside a junction in Nasr City. A van that would leave a stop by the street it came in on now drives
+   250 m round the block. The Narges loop in the EGP 2M, 3M and 5M plans never turns round, so those plans stayed the same.
+   The EGP 7.5M and 10M plans and all 12 station designs were searched again with this rule.

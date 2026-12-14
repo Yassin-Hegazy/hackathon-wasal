@@ -117,3 +117,35 @@ def test_grow_respects_the_budget(world):
         docks = world.grow(budget)
         assert world.cost(docks) <= budget
         assert world.score(docks) >= world.score() - 1e-6
+
+
+def test_vans_go_round_the_block_instead_of_turning_in_the_street(tmp_path):
+    """A straight two-way road forces a turn at its far stop; a ring road does not."""
+    from types import SimpleNamespace as NS
+    from pyproj import Transformer
+    back = Transformer.from_crs(32636, 4326, always_xy=True)
+    x0, y0 = 351_000.0, 3_322_000.0
+
+    def osm(points, ways):
+        rows = ["<osm>"]
+        for k, (x, y) in points.items():
+            lon, lat = back.transform(x0 + x, y0 + y)
+            rows.append(f'<node id="{k}" lon="{lon:.9f}" lat="{lat:.9f}"/>')
+        for k, refs in enumerate(ways):
+            rows.append(f'<way id="w{k}">' + "".join(f'<nd ref="{r}"/>' for r in refs) + '<tag k="highway" v="residential"/></way>')
+        path = tmp_path / f"m{len(ways)}_{len(points)}.osm"
+        path.write_text("\n".join(rows + ["</osm>"]))
+        return path
+
+    def designer(path, stop):
+        xy = np.array([[x0, y0], [x0 + stop[0], y0 + stop[1]]])
+        w = NS(p=Params(), net=NS(xy=xy, sources=[0]), stops=np.array([0, 1]))
+        return D.LineDesigner(w, D.DriveNet(path, (x0, y0)))
+
+    road = designer(osm({"a": (0, 0), "b": (300, 0), "c": (600, 0)}, [["a", "b", "c"]]), (600, 0))
+    ring = designer(osm({"a": (0, 0), "b": (300, 0), "c": (300, 300), "d": (0, 300)},
+                        [["a", "b"], ["b", "c"], ["c", "d"], ["d", "a"]]), (300, 300))
+    straight = road.line([1], 0, 2, False)
+    assert straight.cycle_m == pytest.approx(1200 + 2 * D.TURN_M, abs=1)      # one turn out there, one at the station
+    assert sum(straight.legs) == pytest.approx(straight.cycle_m)
+    assert ring.line([1], 0, 2, False).cycle_m >= 1200 - 1

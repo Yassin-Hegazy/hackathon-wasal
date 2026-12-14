@@ -41,6 +41,7 @@ VAN_EGP_YEAR = 650_000                # team estimate: EGP 1.3M a year for two v
 VAN_PEAK_EGP_YEAR = 475_000           # one driver shift, half the energy
 SHUTTLE_BAY_EGP = (UNIT_COSTS["ev_shuttle_bay"][1] + 2 * UNIT_COSTS["signage"][1]
                    + 2 * UNIT_COSTS["solar_led_pole"][1]) * SOFT
+TURN_M = 250.0                        # a van may not turn round in the street: it drives round the block instead
 STOP_EGP = SIGN_EGP                   # every further pickup point gets a sign
 LTS4_FACTOR = 4.0                     # arterial metres count this much when choosing a route
 QUIET = ("residential", "service", "unclassified", "living_street")
@@ -96,6 +97,7 @@ class Line:
     peak: bool
     station_stop: int
     coords: list = field(default_factory=list)
+    legs: tuple = ()
 
     @property
     def service_egp(self):
@@ -501,13 +503,32 @@ class LineDesigner:
         self.all_nodes = np.r_[[k for k, _ in self.station], node[self.ok]].astype(int)
         self.D, self.pred = drive.between(self.all_nodes)
         self.M = self.D[:, self.all_nodes]
+        self._hops()
         self.ns = len(self.station)
         self.pos = {int(s): self.ns + i for i, s in enumerate(self.ok)}
+
+    def _hops(self):
+        """The first and last street node on every leg, to spot a van that would have to turn round at a stop."""
+        self.last = self.pred[:, self.all_nodes]
+        first = np.full(self.D.shape, -1, np.int32)
+        for a, start in enumerate(self.all_nodes):
+            order = np.argsort(self.D[a], kind="stable")
+            order = order[: int(np.isfinite(self.D[a]).sum())]
+            pred, row = self.pred[a].tolist(), [-1] * self.D.shape[1]
+            for v in order.tolist():
+                q = pred[v]
+                if q >= 0:
+                    row[v] = v if q == start else row[q]
+            first[a] = row
+        self.first = first[:, self.all_nodes]
 
     def line(self, stops, station, vans, peak):
         p = self.w.p
         seq = [station] + [self.pos[s] for s in stops] + [station]
         legs = np.array([self.M[a, b] for a, b in zip(seq, seq[1:])])
+        for i, (a, s, b) in enumerate(zip([seq[-2]] + seq[:-2], seq[:-1], seq[1:])):
+            if self.last[a, s] == self.first[s, b] >= 0:         # in and out by the same street
+                legs[i] += TURN_M
         metres = float(legs.sum())
         if not np.isfinite(metres):
             return None
@@ -516,7 +537,7 @@ class LineDesigner:
         wait = cycle / vans / 2
         after = np.array([legs[i + 1:].sum() / speed + (len(stops) - 1 - i) * dwell for i in range(len(stops))])
         minutes = (wait + after + dwell + self.station[station][1]).astype(np.float32)
-        return Line(tuple(stops), minutes, cycle, metres, vans, peak, station)
+        return Line(tuple(stops), minutes, cycle, metres, vans, peak, station, legs=tuple(float(x) for x in legs))
 
     def coords(self, line):
         """The driven loop as lon/lat points."""
@@ -652,8 +673,7 @@ def to_candidates(world: FastWorld, docks=(), lines=(), designer: LineDesigner =
                 **({"first_year_service_egp": service} if full else {})))
     for k, ln in enumerate(lines, 1):
         stops = [_lonlat(net, world.stops[s]) for s in ln.stops]
-        seq = [ln.station_stop] + [designer.pos[s] for s in ln.stops] + [ln.station_stop]
-        legs = [round(float(designer.M[a, b]), 1) for a, b in zip(seq, seq[1:])]
+        legs = [round(x, 1) for x in ln.legs]
         out.append(dict(
             id=f"SH{tag}-{k}" if len(lines) > 1 else f"SH{tag}", category="shuttle", subtype="designed_feeder",
             lat=stops[0][1], lon=stops[0][0], n_stops=len(stops), length_m=round(ln.cycle_m),

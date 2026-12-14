@@ -27,7 +27,7 @@ function utm36(lon, lat) {
   return [x, y];
 }
 
-const getJSON = (p) => fetch(p).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+const getJSON = (p) => fetch(p, { cache: "no-cache" }).then((r) => (r.ok ? r.json() : null)).catch(() => null);
 const [S, BLD, MONORAIL, TR, hubData, accessData] = await Promise.all([
   getJSON(DIR + "scene.json"), getJSON(DIR + "buildings.json"), getJSON("data/wasl_results.json"),
   getJSON("data/transit_scenario.json"), getJSON("data/wasl_hub.json"), getJSON("data/catchment.json"),
