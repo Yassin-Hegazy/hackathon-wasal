@@ -63,6 +63,26 @@ def main():
     else:
         frozen = trace(results, args.data)
         cache.write_text(json.dumps(frozen, indent=2, allow_nan=False) + "\n")
+    from wasl.queues import experiment
+    minutes = frozen["hours"]["08:00"] * 60
+    options = dict(train=150, test=1000, seed=74136)
+    report = dict(generated_at=frozen["generated_at"], seats=frozen["seats"],
+                  minutes=minutes, tiers={}, **options)
+    computed = {}
+    for key, lines in frozen["tiers"].items():
+        report["tiers"][key] = {}
+        for line in lines:
+            signature = json.dumps({k: v for k, v in line.items() if k != "id"})
+            if signature not in computed:
+                computed[signature] = experiment(line, frozen["seats"], minutes, **options)
+            data = computed[signature]
+            report["tiers"][key][line["id"]] = data
+            print(key, line["id"], data["cap"], data["age"], flush=True)
+            for case, value in data["scenarios"].items():
+                print(case, [[round(value[policy][k], 2) for k in
+                              ("worst_pct", "over10_pct", "boarded_mean")]
+                             for policy in ("ordinary", "protected")], flush=True)
+    (WEB / "shuttle_replay.json").write_text(json.dumps(report, allow_nan=False) + "\n")
 
 
 if __name__ == "__main__":
