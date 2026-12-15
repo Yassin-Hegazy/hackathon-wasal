@@ -32,6 +32,22 @@ def test_period_starts_mid_loop_and_vans_recur_on_cycle():
     assert len(events) == len(set(events))
 
 
+def test_spacing_delays_real_vehicles_and_preserves_arrival_stream():
+    line = dict(cycle=20, vans=4, offsets=[0, 2, 5], requests={"08:00": [22, 21, 37]})
+    free, held = [sample(line, 120, np.random.default_rng(27), "combined", s) for s in (0, .6)]
+    assert free.arrivals == held.arrivals and held.reporting_delay == 2
+    assert min(np.diff([t for t, _, i in held.visits if i == 0])) >= 3 - 1e-9
+    starts = {k:t for t,k,i in free.visits if i == 0}
+    assert all(t >= starts.get(k, 0) for t,k,i in held.visits if i == 0)
+
+
+def test_fallback_uses_observed_gap_not_future_visits():
+    rule = Dispatch(1, 0, 0)
+    for previous, expected in [(0, 1), (2, 2)]:
+        trial = Trial(((4, 4.5), (3,)), ((previous, -1, 0), (5, 0, 0)), 20, 5, (0, 2))
+        assert replay(trial, 2, rule)[0, 3] == expected
+
+
 def test_downstream_hold_and_upstream_deadline():
     # At t=5 there are two people at stop 1, one already waiting at 2.
     # The latter will have waited 12 minutes by the next van.
@@ -89,7 +105,7 @@ def test_published_inputs_and_paired_runs():
                 assert len(requests) == len(line["stops"])
                 assert sum(requests) == pytest.approx(line["loads"][period]["requested"])
             cases = report["tiers"][key][line["id"]]["scenarios"]
-            assert {"scheduled", "traffic", "pulse", "delay", "irregular"} <= cases.keys()
+            assert {"scheduled", "traffic", "pulse", "delay", "irregular", "combined"} <= cases.keys()
             for case in cases.values():
                 x, y = case["ordinary"], case["protected"]
                 assert x["requested"] == y["requested"]

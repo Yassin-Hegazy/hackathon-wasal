@@ -6,6 +6,7 @@ const cases = {
   outage: ["One van out", "One van is unavailable on this loop for the full morning."],
   irregular: ["Bunched vans", "Each lap runs up to 20% faster or slower, so gaps build up."],
   delay: ["Delayed reports", "New arrivals take two minutes to appear in downstream counts."],
+  combined: ["Both", "Uneven laps and a two-minute lag in queue reports."],
 };
 const pct = v => v > 0 && v < .05 ? "<0.1%" : v.toFixed(1) + "%";
 const letter = i => String.fromCharCode(65 + i);
@@ -85,12 +86,14 @@ export function openQueues(report, lines, budget, city) {
     const msg = trial.cap ? `${Math.abs(diff).toFixed(1)} ${diff>=0?"fewer":"more"} long waits per simulated morning` :
       "The search kept ordinary boarding for this loop";
     get(".q-bottom").innerHTML = `<b>${msg}</b>
+      ${run.fixed ? `<p>Gaps under half the timetable at all stops &nbsp; ${pct(a.all_bunched_pct)} → ${pct(b.all_bunched_pct)}.</p>` : ""}
       <p>Average wait recorded by closing time &nbsp; ${a.observed_wait_mean.toFixed(2)} → ${b.observed_wait_mean.toFixed(2)} min.
       &nbsp; Still queued at closing &nbsp; ${a.waiting_mean.toFixed(1)} → ${b.waiting_mean.toFixed(1)}.</p>`;
     get(".q-method").innerHTML = `<p>${trial.cap ?
       `At each stop, hold up to ${trial.cap} seats for people already waiting${trial.age ? " at least "+trial.age+" minutes" : ""} downstream who will see this van next. Recheck at each stop. Board local riders first if the next van would miss their 10-minute target or arrive after closing. This assumes live queue counts and arrival times.` :
       "The search found no eligible rule that ranked above ordinary boarding. Both columns show the same service."}</p>
-      <p>WASL assigns requests to stops using the street network. We compared ${1+4*(report.seats-1)} seat rules on ${report.train} mornings per training scenario, aiming to reduce long waits at the worst stop. We then replayed ${report.test.toLocaleString("en")} new mornings per scenario with identical arrivals for both options. Bunching and delayed reports were kept out of the search. No field counts were available.</p>
+      ${trial.cap ? `<p>${trial.spacing ? "Space empty vans by at least "+Math.round(60*trial.spacing*line.cycle_min/line.vans)+" seconds before stop 1. " : ""}If a gap differs from schedule by over 10%, cap seat holds at ${trial.fallback} for the rest of the morning. ${run.fixed ? "With the previous fixed seat rule, "+pct(run.fixed.over10_pct)+" waited over ten minutes." : ""}</p>` : ""}
+      <p>WASL assigns requests to stops using the street network. We compared ${1+4*(report.seats-1)} seat rules on ${report.train} mornings per training scenario and tested dispatch settings on ${report.train*3} uneven mornings. We replayed ${report.test.toLocaleString("en")} new mornings per scenario with identical arrivals for both options. Delayed reports were excluded from selection. No field counts were available.</p>
       <p>The 95th percentile of recorded wait was ${a.observed_wait_p95.toFixed(1)} min with ordinary boarding and ${b.observed_wait_p95.toFixed(1)} min with the selected rule. The rule produced fewer long waits on ${pct(run.fewer_late_day_pct)} of mornings and more on ${pct(run.more_late_day_pct)}.</p>
       <p>Long waits include people still in line. We exclude arrivals in the final 10 minutes from that rate. Average wait counts all arrivals up to boarding or closing. This test keeps demand fixed and does not change WASL’s ridership estimate.</p>`;
   }

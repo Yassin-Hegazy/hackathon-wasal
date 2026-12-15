@@ -8,6 +8,7 @@ from bisect import bisect_left, bisect_right
 from dataclasses import dataclass
 from math import isfinite
 from statistics import fmean
+from heapq import heapify, heappop, heappush
 
 import numpy as np
 
@@ -16,6 +17,7 @@ import numpy as np
 class Dispatch:
     cap: int = 0       # maximum seats held on any leg
     age: float = 0.0   # minimum minutes already waiting at a later stop
+    fallback: int | None = None
 
 
 @dataclass(frozen=True)
@@ -41,31 +43,49 @@ def timetable(cycle, vans, offsets, horizon, phase):
                         if 0 <= (t := (k + phase) * gap + dt) <= horizon))
 
 
-def irregular(cycle, vans, offsets, horizon, phase, rng):
+def irregular(cycle, vans, offsets, horizon, phase, rng, spacing=0.):
     """Each van starts on an even schedule one lap before the observation.
 
     Every subsequent run starts on completion of that vehicle's last loop.
     Scale each lap by a uniform 0.8–1.2, preserving mean lap time, allowing
     bunching. The controller still expects the published timetable.
     """
-    visits = []
+    # Draw each van's complete unregulated sequence first. Holding may
+    # postpone a lap beyond closing but cannot change any travel-time draw.
+    laps, starts = {}, []
     for vehicle in range(vans):
         t = (vehicle + phase) * cycle / vans - cycle
         run = vehicle - vans
+        starts.append((t, run))
         while t <= horizon:
             factor = rng.uniform(.8, 1.2)
-            for i, dt in enumerate(offsets):
-                when = t + factor * dt
-                if 0 <= when <= horizon:
-                    visits.append((when, run, i))
+            laps[run] = factor
             run += vans
             t += factor * cycle
+    heapify(starts)
+    last = -float("inf")
+    visits = []
+    while starts:
+        ready, run = heappop(starts)
+        # Meter empty vans immediately before stop one. No overtaking
+        # at the dispatch point, no skipped stops or speed recovery.
+        t = max(ready, last + spacing * cycle / vans)
+        if t > horizon:
+            break
+        last = t
+        factor = laps[run]
+        for i, dt in enumerate(offsets):
+            when = t + factor * dt
+            if 0 <= when <= horizon:
+                visits.append((when, run, i))
+        if run + vans in laps:
+            heappush(starts, (t + factor * cycle, run + vans))
     return tuple(sorted(visits))
 
 
-def sample(line, minutes, rng, scenario):
+def sample(line, minutes, rng, scenario, spacing=0.):
     """Same rider draws and vehicle phase for every policy within a trial."""
-    if scenario not in {"scheduled", "pulse", "outage", "traffic", "irregular", "delay"}:
+    if scenario not in {"scheduled", "pulse", "outage", "traffic", "irregular", "delay", "combined"}:
         raise ValueError("unknown scenario")
     cycle = line["cycle"]
     vans = line["vans"] - int(scenario == "outage")
@@ -82,10 +102,10 @@ def sample(line, minutes, rng, scenario):
         arrivals.append(tuple(np.sort(u * minutes).tolist()))
     offsets = [scale * x for x in line["offsets"]]
     visits = timetable(cycle * scale, vans, offsets, minutes, phase)
-    if scenario == "irregular":
-        visits = irregular(cycle, vans, offsets, minutes, phase, rng)
+    if scenario in ("irregular", "combined"):
+        visits = irregular(cycle, vans, offsets, minutes, phase, rng, spacing)
     return Trial(tuple(arrivals), visits, minutes, cycle * scale / vans, tuple(offsets),
-                 2. if scenario == "delay" else 0.)
+                 2. if scenario in ("delay", "combined") else 0.)
 
 
 def replay(trial, seats, policy, limit=10., *, waits=None):
@@ -104,7 +124,14 @@ def replay(trial, seats, policy, limit=10., *, waits=None):
     on_time = [0] * n
     eligible = [bisect_right(a, trial.horizon - limit) for a in trial.arrivals]
     remaining = {}
+    previous = [None] * n
+    cap = policy.cap
     for t, run, i in trial.visits:
+        # Latch for the remaining shift using only observed pickup times.
+        if policy.fallback is not None and previous[i] is not None:
+            if abs(t - previous[i] - trial.headway) > .1 * trial.headway:
+                cap = min(cap, policy.fallback)
+        previous[i] = t
         a = trial.arrivals[i]
         left = remaining.get(run, seats)
         ready = bisect_right(a, t, lo=boarded[i]) - boarded[i]
@@ -114,14 +141,14 @@ def replay(trial, seats, policy, limit=10., *, waits=None):
         # Only protect stops reached before a following van's headway.
         # More distant queues will have another van reach them first.
         hold = 0
-        if policy.cap and ready > left - policy.cap:
+        if cap and ready > left - cap:
             for j in range(i + 1, n):
                 if offsets[j] - offsets[i] >= trial.headway:
                     break
                 cutoff = t - max(policy.age, trial.reporting_delay)
                 waiting = bisect_right(trial.arrivals[j], cutoff, lo=boarded[j]) - boarded[j]
-                hold = min(left, policy.cap, hold + waiting)
-                if hold >= min(left, policy.cap):
+                hold = min(left, cap, hold + waiting)
+                if hold >= min(left, cap):
                     break
         if hold:
             # Don't intentionally displace someone whose next scheduled
@@ -179,12 +206,17 @@ def choose(training, seats):
     return best[1]
 
 
-def assess(trials, seats, rule):
+def assess(trials, seats, rule, controlled=None):
     results = []
-    for policy in (Dispatch(), rule):
+    for policy, days in ((Dispatch(), trials), (rule, controlled or trials)):
         waits = []
-        runs = np.stack([replay(t, seats, policy, waits=waits) for t in trials])
+        runs = np.stack([replay(t, seats, policy, waits=waits) for t in days])
         summary = rates(runs.sum(axis=0))
+        gaps = np.concatenate([np.diff([t for t, _, i in d.visits if i == 0]) / d.headway for d in days])
+        summary["bunched_pct"] = float(100 * np.mean(gaps < .5 - 1e-9)) if gaps.size else None
+        all_gaps = np.concatenate([np.diff([t for t, _, i in d.visits if i == j]) / d.headway
+                                   for d in days for j in range(len(d.offsets))])
+        summary["all_bunched_pct"] = float(100 * np.mean(all_gaps < .5 - 1e-9)) if all_gaps.size else None
         summary["observed_wait_mean"] = fmean(waits) if waits else None
         summary["observed_wait_p95"] = float(np.percentile(waits, 95)) if waits else None
         summary["boarded_mean"] = summary["boarded"] / len(runs)
@@ -209,9 +241,35 @@ def experiment(line, seats, minutes, train=150, test=500, seed=4217):
         training[scenario] = [sample(line, minutes, rng, scenario) for _ in range(train)]
     rule = choose(training, seats)
     cases = {}
-    # Deliberately keep the final two failure modes out of policy selection.
-    for scenario in (*training, "irregular", "delay"):
-        rng = np.random.default_rng(seed + 1)
+    # Tune the response on separate uneven mornings. Keep the combined
+    # disruption and the final seed out of both searches.
+    spacing = 0.
+    if rule.cap:
+        results = []
+        for gap in (0., .5, .55, .6):
+            rng = np.random.default_rng(seed + 12)
+            days = [sample(line, minutes, rng, "irregular", gap) for _ in range(train * 3)]
+            if not gap:
+                base = rates(sum(replay(d, seats, Dispatch()) for d in days))
+            for cap in range(rule.cap + 1):
+                candidate = Dispatch(rule.cap, rule.age, cap)
+                stats = rates(sum(replay(d, seats, candidate) for d in days))
+                if (stats["boarded"] >= base["boarded"] - len(days)
+                        and stats["worst_pct"] <= base["worst_pct"]
+                        and stats["over10_pct"] <= base["over10_pct"]):
+                    results.append((gap == 0, stats["over10_pct"] + .05 * stats["worst_pct"] - 5 * gap, gap, cap))
+        _, _, spacing, fallback = min(results, default=(True, 0., 0., 0))
+        rule = Dispatch(rule.cap, rule.age, fallback)
+    for scenario in (*training, "irregular", "delay", "combined"):
+        uneven = scenario in ("irregular", "combined")
+        draw = seed + (931 if uneven else 1)
+        rng = np.random.default_rng(draw)
         trials = [sample(line, minutes, rng, scenario) for _ in range(test)]
-        cases[scenario] = assess(trials, seats, rule)
-    return dict(cap=rule.cap, age=rule.age, scenarios=cases)
+        controlled = None
+        if uneven and spacing:
+            rng = np.random.default_rng(draw)
+            controlled = [sample(line, minutes, rng, scenario, spacing) for _ in range(test)]
+        cases[scenario] = assess(trials, seats, rule, controlled)
+        if uneven:
+            cases[scenario]["fixed"] = rates(sum(replay(d, seats, Dispatch(rule.cap, rule.age)) for d in trials))
+    return dict(cap=rule.cap, age=rule.age, fallback=rule.fallback, spacing=spacing, scenarios=cases)
