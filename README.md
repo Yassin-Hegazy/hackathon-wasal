@@ -9,6 +9,9 @@ plan in 50 worlds where its assumptions are wrong. The worked example is **Narge
 
 ## See it
 
+Play the [76-second walkthrough](web/media/WASL_gala.mp4) or use the
+[timed presentation notes](docs/GALA_SHOW.md). The film is silent for live narration.
+
 ```
 Start WASL demo.bat          # Windows, double-click
 python -m http.server 8765 -d web      # anywhere, then open http://localhost:8765
@@ -23,6 +26,8 @@ whole line. In the 3D view `C` plays a 40-second flight.
 | File | What is in it |
 |---|---|
 | [docs/GALA.md](docs/GALA.md) | The current numbers, what they mean, and the hard questions |
+| [Morning queues](docs/SHUTTLE_REPLAY.md) | How spacing vans and protecting later stops affects long waits |
+| [Dock field review](docs/DOCK_PILOT.md) | An alternative within EGP 5M and a [map for QGIS](docs/dock_pilot.geojson) |
 | [docs/DESIGN_RULES.md](docs/DESIGN_RULES.md) | Rules written before the search ran, and the two corrections made after |
 | [docs/WFEO.md](docs/WFEO.md) | The audit that found the first plan's shuttles had no seats and no timetable |
 | [tools/station3d/NOTES.md](tools/station3d/NOTES.md) | How the 3D station was fitted to video frames, its errors and its guesses |
