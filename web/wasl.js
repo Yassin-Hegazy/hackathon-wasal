@@ -1,7 +1,7 @@
 // WASL page. Reads the engine's results (data/wasl_results.json) and shows them; it computes no rider numbers itself.
-import { CityMap, COLOR } from "./map.js?v=3";
-import { LineMap } from "./line.js?v=6";
-import { openQueues } from "./queues.js?v=1";
+import { CityMap, COLOR } from "./map.js?v=4";
+import { LineMap } from "./line.js?v=7";
+import { openQueues } from "./queues.js?v=2";
 
 const $ = (id) => document.getElementById(id);
 const num = (x, d = 0) => (x == null ? "–" : Number(x).toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d }));

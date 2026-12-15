@@ -1,5 +1,5 @@
 // The whole monorail line: homes as a density picture, the track, and what the same money does at each scanned station.
-import { COLOR } from "./map.js?v=3";
+import { COLOR } from "./map.js?v=4";
 
 const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const ease = (t) => (t < 0.5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2);
@@ -21,6 +21,7 @@ export class LineMap {
     const r = Math.min(devicePixelRatio || 1, 2), w = this.canvas.clientWidth, h = this.canvas.clientHeight;
     if (!w || !h) return;
     this.canvas.width = w * r; this.canvas.height = h * r;
+    this.dirty = true;
     const first = !this.w; Object.assign(this, { r, w, h });
     if (first || !this.focused) this.view = this.home(true);
   }
@@ -46,6 +47,10 @@ export class LineMap {
   frame(t) {
     requestAnimationFrame((u) => this.frame(u));
     if (!this.w || this.canvas.offsetParent === null) return;
+    if (!this.dirty && !this.fly && this.lastHover === this.over && this.settled) return;
+    this.settled = REDUCED || t >= this.born + this.data.stations.length * 120 + 500;
+    this.dirty = false;
+    this.lastHover = this.over;
     const c = this.ctx;
     if (this.fly) {
       const k = Math.min(1, (t - this.fly.t0) / 1100), e = ease(k), { a, b } = this.fly;

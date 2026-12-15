@@ -56,6 +56,8 @@ export class CityMap {
     this.streets = streets.map((f) => ({ pts: f.geometry.coordinates.map(([a, b]) => this.geo(a, b)), p: f.properties }))
       .filter((s) => s.p.crossing_type === "");
     this.track = monorail;
+    this.roads = [1,2,3,4].map(level => this.streets.filter(s => s.p.lts === level));
+    this.heatBins = new Map();
     this.trackLen = monorail.map((l) => l.slice(1).reduce((s, p, i) => s + Math.hypot(p[0] - l[i][0], p[1] - l[i][1]), 0));
     this.dirty = true;
   }
@@ -71,7 +73,7 @@ export class CityMap {
     });
     this.from = this.mixing() > 0 && this.anim ? this.state.slice() : this.state;
     this.state = next;
-    this.anim = REDUCED ? null : { t0: performance.now(), ms: 1300 };
+    this.anim = REDUCED || !next.some((v,i)=>v!==this.from[i]) ? null : { t0: performance.now(), ms: 1300 };
     this.dirty = true;
   }
   mixing() { return this.anim ? 1 : 0; }
@@ -99,7 +101,7 @@ export class CityMap {
   // ---------------------------------------------------------------- camera
   resize() {
     const r = Math.min(devicePixelRatio || 1, 2), w = this.canvas.clientWidth, h = this.canvas.clientHeight;
-    if (!w || !h) return;
+    if (!w || !h || (this.w === w && this.h === h && this.r === r)) return;
     for (const c of [this.canvas, this.still]) { c.width = Math.round(w * r); c.height = Math.round(h * r); }
     this.r = r; this.w = w; this.h = h; this.dirty = true;
     if (this.lastFit && !this.moved) this.jump(this.fitView(this.lastFit));
@@ -135,7 +137,13 @@ export class CityMap {
     this.drawLive(c, t);
   }
 
-  path(c, pts) { pts.forEach((p, i) => { const [x, y] = this.px(p[0], p[1]); i ? c.lineTo(x, y) : c.moveTo(x, y); }); }
+  path(c, pts) {
+    const v = this.view, cx = this.w/2, cy = this.h/2;
+    for(let i=0; i<pts.length; ++i) {
+      const x=(pts[i][0]-v.x)*v.s+cx, y=(v.y-pts[i][1])*v.s+cy;
+      if(i) c.lineTo(x,y); else c.moveTo(x,y);
+    }
+  }
 
   drawStill(t) {
     const c = this.still.getContext("2d"), v = this.view, heat = this.lens === "heat";
@@ -150,19 +158,23 @@ export class CityMap {
     const width = (s) => Math.max(s.p.lts >= 4 ? 2.2 : s.p.lts === 3 ? 1.6 : 0.9,
       (s.p.lts >= 4 ? 13 : s.p.lts === 3 ? 10 : s.p.lts === 2 ? 7 : 2.5) * v.s);
     if (heat) {
-      const bins = new Map();
-      for (const s of this.streets) {
-        const shade = s.p[this.shadeKey] ?? 0, k = `${Math.round(shade * 5)}|${s.p.lts}`;
-        if (!bins.has(k)) bins.set(k, []);
-        bins.get(k).push(s);
+      if (!this.heatBins.has(this.shadeKey)) {
+        const groups = new Map();
+        for (const s of this.streets) {
+          const shade = s.p[this.shadeKey] ?? 0, k = `${Math.round(shade * 5)}|${s.p.lts}`;
+          if (!groups.has(k)) groups.set(k, []);
+          groups.get(k).push(s);
+        }
+        this.heatBins.set(this.shadeKey,groups);
       }
+      const bins = this.heatBins.get(this.shadeKey);
       for (const [k, list] of bins) {
         c.beginPath(); list.forEach((s) => this.path(c, s.pts));
         c.strokeStyle = mix("#e58a3c", "#3f6ea3", +k.split("|")[0] / 5); c.lineWidth = width(list[0]) * 0.8; c.stroke();
       }
     } else {
       for (const pass of [0, 1]) for (const lts of [1, 2, 3, 4]) {
-        const list = this.streets.filter((s) => s.p.lts === lts);
+        const list = this.roads[lts-1];
         if (lts === 1 && v.s < 0.5) continue;
         c.beginPath(); list.forEach((s) => this.path(c, s.pts));
         c.strokeStyle = pass ? (lts >= 3 ? "#fffdf8" : COLOR.road) : COLOR.roadEdge;
