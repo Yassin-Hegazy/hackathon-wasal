@@ -151,9 +151,9 @@ export class CityMap {
     c.fillStyle = heat ? "#f6ead9" : COLOR.ground; c.fillRect(0, 0, this.w, this.h);
     c.lineCap = c.lineJoin = "round";
     if (heat && this.shade) {                                // the real building shadows at this hour
-      c.beginPath();
-      for (const ring of this.shade) { this.path(c, ring); c.closePath(); }
-      c.fillStyle = "rgba(60,86,122,.20)"; c.fill();
+      const shadows = new Path2D();
+      for (const ring of this.shade) { this.path(shadows, ring); }
+      c.fillStyle = "rgba(60,86,122,.20)"; c.fill(shadows);
     }
     const width = (s) => Math.max(s.p.lts >= 4 ? 2.2 : s.p.lts === 3 ? 1.6 : 0.9,
       (s.p.lts >= 4 ? 13 : s.p.lts === 3 ? 10 : s.p.lts === 2 ? 7 : 2.5) * v.s);
@@ -195,23 +195,23 @@ export class CityMap {
       if (!groups.has(key)) groups.set(key, { list: [], a: this.from[i], b: this.state[i], k: this.from[i] === this.state[i] || k >= 1 ? 1 : k <= 0 ? 0 : Math.round(k * L) / L });
       groups.get(key).list.push(b);
     });
-    const poly = (b, dx, dy) => {
+    const poly = (path, b, dx, dy) => {
       const p = b.c;
       for (let i = 0; i < p.length; i += 2) {
         const x = (p[i] - v.x) * v.s + this.w / 2 + dx, y = (v.y - p[i + 1]) * v.s + this.h / 2 + dy;
-        i ? c.lineTo(x, y) : c.moveTo(x, y);
+        i ? path.lineTo(x, y) : path.moveTo(x, y);
       }
-      c.closePath();
+      // fill() implicitly closes each subpath. No stroke is applied here.
     };
     if (v.s > 0.28 && !heat) {                               // a soft drop so blocks read as buildings
-      c.beginPath();
-      for (const { list } of groups.values()) for (const b of list) poly(b, b.h * v.s * 0.22, b.h * v.s * 0.3);
-      c.fillStyle = "rgba(60,50,35,.10)"; c.fill();
+      const drops = new Path2D();
+      for (const { list } of groups.values()) for (const b of list) poly(drops, b, b.h * v.s * 0.22, b.h * v.s * 0.3);
+      c.fillStyle = "rgba(60,50,35,.10)"; c.fill(drops);
     }
     for (const g of groups.values()) {
-      c.beginPath(); for (const b of g.list) poly(b, 0, 0);
+      const homes = new Path2D(); for (const b of g.list) poly(homes, b, 0, 0);
       c.fillStyle = g.k === 1 ? kinds[g.b] : g.k === 0 ? kinds[g.a] : mix(kinds[g.a], kinds[g.b], g.k);
-      c.fill();
+      c.fill(homes);
     }
     // the monorail
     c.beginPath(); for (const l of this.track) this.path(c, l);
